@@ -1,0 +1,9 @@
+/.godot/
+/.godot-toolchain/
+/build/
+/.vscode/settings.local.json
+/scripts/browser/node_modules/
+*.tmp
+*.log
+.DS_Store
+Thumbs.db

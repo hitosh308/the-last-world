@@ -1,0 +1,6 @@
+{
+  "field_name": "Prototype Field",
+  "field_description": "Free movement inside\nthe test area.",
+  "spawn": [359, 206],
+  "movement_speed": 220
+}
