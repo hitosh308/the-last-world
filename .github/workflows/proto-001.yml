@@ -14,14 +14,16 @@ jobs:
     name: Linux import, tests and Web browser
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    env:
-      GODOT_TOOLCHAIN_DIR: ${{ runner.temp }}/godot-4.8
-      XDG_DATA_HOME: ${{ runner.temp }}/godot-data
-      GODOT_BIN: ${{ runner.temp }}/godot-4.8/Godot_v4.8-stable_linux.x86_64
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Configure Godot paths
+        run: |
+          printf '%s\n' \
+            "GODOT_TOOLCHAIN_DIR=$RUNNER_TEMP/godot-4.8" \
+            "XDG_DATA_HOME=$RUNNER_TEMP/godot-data" \
+            "GODOT_BIN=$RUNNER_TEMP/godot-4.8/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
       - name: Install verified Godot and Web templates
         run: ./scripts/install-godot-linux.sh
       - name: Import and run tests
