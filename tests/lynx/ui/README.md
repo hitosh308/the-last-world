@@ -43,12 +43,14 @@ Tab または矢印で移動、Enter で確定、Esc で確認ダイアログま
 
 ## 004Eへの接続
 
-- `res://scenes/lynx/growth.tscn` を生成し、`add_child` の前に `bind_growth_port(port)` を呼ぶ。ポートの `get_view()` と `submit(command)` は004Aの `GrowthView` と `GrowthReply` を返す。`arts` の `configured=true` の行は継承希望順で返す。ホストの編集可否を同期するときは `refresh_growth_view()` を呼ぶ。Close は `close_requested` を通知するので、画面破棄と探索への入力復帰はホストで行う。
+- `res://scenes/lynx/growth.tscn` を生成し、`add_child` の前に `bind_growth_port(port)` を呼ぶ。ポートの `get_view()` と `submit(command)` は004Aの `GrowthView` と `GrowthReply` を返す。004B が返す `GrowthView` をそのまま渡す。ホストの編集可否を同期するときは `refresh_growth_view()` を呼ぶ。Close は `close_requested` を通知するので、画面破棄と探索への入力復帰はホストで行う。
 - `res://scenes/battle/battle.tscn` の `bind_session(session)`、`exit_requested`、`receive_exit_reply(reply)` を使用する。v1 セッションと004拡張版1は同じ入口を通り、接続成功時は `null` が返る。未対応拡張版では `unsupported_version` の Error が返り、画面をツリーに追加した場合はエラー文言を表示する。選択肢・対象・コスト・状態・報酬はCから取得する。
 - 結果確定は探索ホストが行う。成功後は元の戦闘画面へ対応する応答を返してから画面を交換する。育成画面の再接続・復元時は新しい `view_id` を発行する。
 
 ### 004B/C 実装との照合
 
-一時チェックアウトで 004B のブランチ `7eac5d0` と 004C の `4bdf9ce` に接続し、004B のリンク交換による装備無効化、および 004C のリンクアーツ・ゲージ支払い・法則ブレイクの表示を確認した。
+main `02630f02c75e7f89f11aa4e8e6821927726a30f5` を取り込んだうえで、004B の育成応答を育成画面へ渡し、004B が組み立てた戦闘プロファイルで 004C の実セッションを生成して戦闘画面へ接続した。
 
-`7eac5d0` の `growth_edits.gd::_art_views` はネイティブ技を先に並べる。シンクロとは独立した継承希望順 `[pulse, mend]` を保存した状態で両方をネイティブとして持つジョブに交換すると、表示用の設定済み行が `[mend, pulse]` の順で返る。再編集時の希望順を維持するには、004B の返却順を修正するか、004E のポートで保存済み希望順に設定済み行を並べてから渡す必要がある。
+PR #14 で設定済みアーツ行は保存された継承希望順で返るようになった。Rowan の希望順を `[pulse, mend]` に変更し、Dew とのリンク交換で両技がネイティブになった後も画面が同じ順序を維持することを確認した。ネイティブ状態で順番を変更し、Mend の継承設定を削除してもジョブの技として使用できる。Cinder に戻すと Pulse の継承が有効になり、Mend は習得済みのまま未設定になる。継承容量は Cinder で2/2、Dew で0/4となり、耐熱バンドは希望装備として保持され、Cinder に戻ると再有効化された。**004E 側で設定済みのアーツ行を並べ替える補正は不要。**
+
+実戦闘ではリンクアーツの取消・発動、APとリンクゲージの個別更新、支援、法則ブレイクと復元、勝利報酬、重複する帰還操作の抑止と要求に対応する応答を確認した。
