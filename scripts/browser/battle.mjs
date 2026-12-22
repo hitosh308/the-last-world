@@ -59,10 +59,11 @@ export function battleControls(page, wait, save) {
         await selection();
         await choose(target);
         break;
-      case 'art': {
+      case 'art':
+      case 'mend': {
         await click(285, 535);
         const arts = await selection();
-        await choose(actorIndex === 0 ? 0 : 1);
+        await choose(kind === 'mend' || actorIndex === 0 ? 0 : 1);
         await selection(arts);
         await choose();
         break;
@@ -101,10 +102,13 @@ export function battleControls(page, wait, save) {
       if (strategy === 'guard') {
         await act('guard');
       } else if (strategy === 'escape') {
-        const rearEnemy = gauge(frame, 2, 'hp') > 0 && gauge(frame, 3, 'hp') > 0;
-        if (rearEnemy && active === 0) await act('attack', active, 1);
-        else if (rearEnemy && gauge(frame, 0, 'hp') > 0) await act('guard');
-        else await act('escape');
+        const twoEnemies = gauge(frame, 2, 'hp') > 0 && gauge(frame, 3, 'hp') > 0;
+        const rowanHP = gauge(frame, 0, 'hp');
+        // After the rear bat falls, two living party members guarantee escape,
+        // even against Cave Wisp. Mira can heal Rowan or help kill the bat.
+        if (!twoEnemies) await act('escape');
+        else if (active === 1 && rowanHP > 0 && rowanHP <= 80 && miraAP >= 19) await act('mend', active);
+        else await act('attack', active, 1);
       } else {
         const rowanHP = Math.round(gauge(frame, 0, 'hp') * 44 / 100);
         const miraHP = Math.round(gauge(frame, 1, 'hp') * 32 / 100);

@@ -2,7 +2,10 @@ extends RefCounted
 
 const Validation := preload("res://src/data/battle/battle_validation.gd")
 const Effects := preload("res://src/domain/battle/battle_effects.gd")
+const LynxData := preload("res://src/data/battle/lynx_battle_data.gd")
+const LynxBattle := preload("res://src/domain/battle/lynx_battle.gd")
 
+var _lynx: LynxBattle
 var _battle_id: String
 var _attempt: int
 var _catalog: Dictionary
@@ -39,7 +42,27 @@ static func create(start: Dictionary, catalog: Dictionary, roll: Callable) -> Di
 	return {"session": session, "error": null}
 
 
-func _setup(start: Dictionary, catalog: Dictionary, roll: Callable) -> void:
+static func create_lynx(
+		start: Dictionary, catalog: Dictionary, context: Variant, rules: Variant, roll: Callable
+) -> Dictionary:
+	var checked_catalog := Validation.validate_catalog(catalog)
+	if checked_catalog["error"] != null:
+		return {"session": null, "error": checked_catalog["error"]}
+	var checked_rules := LynxData.validate_rules(rules, checked_catalog["catalog"])
+	if checked_rules["error"] != null:
+		return {"session": null, "error": checked_rules["error"]}
+	var checked_start := LynxData.validate_lynx_start(start, context, checked_catalog["catalog"], checked_rules["rules"])
+	if checked_start["error"] != null:
+		return {"session": null, "error": checked_start["error"]}
+	if not roll.is_valid():
+		return {"session": null, "error": Validation.error("invalid_start", "Expected a valid roll Callable.", "roll")}
+	var session := new()
+	session._setup(checked_start["start"], checked_catalog["catalog"], roll, checked_start["profiles"])
+	session._lynx = LynxBattle.new(checked_start["profiles"], checked_rules["rules"], session._formation["enemy_slots"])
+	return {"session": session, "error": null}
+
+
+func _setup(start: Dictionary, catalog: Dictionary, roll: Callable, profiles: Dictionary = {}) -> void:
 	_battle_id = start["battle_id"]
 	_attempt = start["attempt"]
 	_catalog = catalog
@@ -52,6 +75,9 @@ func _setup(start: Dictionary, catalog: Dictionary, roll: Callable) -> void:
 	for member in start["party"]:
 		var id: String = member["unit_id"]
 		var definition: Dictionary = catalog["characters"][member["character_id"]]
+		if profiles.has(id):
+			var profile: Dictionary = profiles[id]
+			definition = definition.merged({"stats": profile["stats"], "art_ids": profile["art_ids"]}, true)
 		_party_order.append(id)
 		_units[id] = _unit(definition, "party", member["lynx_name"], member["hp"], member["ap"], strengths.get(id))
 	for slot in _formation["enemy_slots"]:
@@ -80,7 +106,7 @@ func get_snapshot() -> Dictionary:
 			"hp": unit["hp"], "max_hp": unit["stats"]["max_hp"], "ap": unit["ap"], "max_ap": unit["stats"]["max_ap"],
 			"ko": unit["hp"] == 0, "guarding": unit["guarding"],
 		}
-	return {
+	var snapshot := {
 		"battle_id": _battle_id, "attempt": _attempt, "revision": _revision,
 		"encounter_name": _formation["name"], "encounter_kind": _formation["kind"],
 		"phase": _phase, "round": _round, "actor_id": _actor_id, "units": views,
@@ -88,6 +114,9 @@ func get_snapshot() -> Dictionary:
 		"turn_order": _turn_order.duplicate(), "request": _request.duplicate(true) if _request != null else null,
 		"outcome": null if _result == null else _result["outcome"],
 	}
+	if _lynx != null:
+		snapshot["lynx"] = _lynx.snapshot(_round)
+	return snapshot
 
 
 func get_result() -> Variant:
@@ -185,6 +214,8 @@ func _start_round(events: Array) -> void:
 		_turn_order.append(entry["id"])
 	_phase = "turn_start"
 	_emit(events, "round_started", null, {"order": _turn_order.duplicate()})
+	if _lynx != null:
+		_lynx.restore_fields(_living(_enemy_order), _round, events, _emit)
 
 
 func _start_turn(events: Array) -> void:
@@ -201,8 +232,11 @@ func _start_turn(events: Array) -> void:
 		}
 		_phase = "awaiting_command"
 	else:
-		var attack := _action_option("attack", "attack", actor["definition"]["attack"], actor)
-		_pending = {"option": attack, "targets": [attack["target_ids"][0]]}
+		var definition: Dictionary = actor["definition"]["attack"]
+		if _lynx != null:
+			definition = _lynx.enemy_action(_actor_id, definition)
+		var attack := _action_option("attack", "attack", definition, actor)
+		_pending = {"option": attack, "targets": [attack["target_ids"][0]], "definition": definition}
 		_phase = "resolve"
 
 
@@ -210,6 +244,14 @@ func _options(actor: Dictionary) -> Array:
 	var options := [_action_option("attack", "attack", actor["definition"]["attack"], actor)]
 	for id in actor["definition"]["art_ids"]:
 		options.append(_action_option("art/" + id, "art", _catalog["arts"][id], actor))
+	if _lynx != null:
+		for id in _lynx.link_art_ids(_actor_id):
+			var art := _lynx.link_art(id)
+			var option := _action_option("link_art/" + id, "link_art", art["action"], actor)
+			option["link_gauge_cost"] = art["gauge_cost"]
+			option["reason"] = _lynx.link_art_reason(_actor_id, art, option["reason"])
+			option["enabled"] = option["reason"] == null
+			options.append(option)
 	options.append(_option("guard", "guard", "防御", "none", []))
 	var item_ids: Array = _catalog["items"].keys()
 	item_ids.sort()
@@ -220,6 +262,10 @@ func _options(actor: Dictionary) -> Array:
 	options.append(_option("swap", "swap", "交代", "choose_one", reserves, "no_reserve" if reserves.is_empty() else null))
 	var escape_reason: Variant = null if _formation["escape_allowed"] else "escape_forbidden"
 	options.append(_option("escape", "escape", "逃走", "none", [], escape_reason))
+	if _lynx != null:
+		for option in options:
+			if option["kind"] != "link_art":
+				option["link_gauge_cost"] = null
 	return options
 
 
@@ -293,12 +339,20 @@ func _resolve(events: Array) -> void:
 		"swap_in_id": null, "escape_succeeded": null,
 	}
 	match option["kind"]:
-		"attack", "art", "item":
-			var definition := _pay_and_get_definition(actor, option, action)
+		"attack", "art", "item", "link_art":
+			var definition: Dictionary
+			var power_multiplier := 1.0
+			if option["kind"] == "link_art":
+				var link_art := _lynx.link_art(option["option_id"].trim_prefix("link_art/"))
+				_lynx.pay_link_cost(_actor_id, link_art["gauge_cost"], events, _emit)
+				power_multiplier = _lynx.power_multiplier(_actor_id, link_art)
+				definition = link_art["action"]
+			else:
+				definition = _pay_and_get_definition(actor, option, action)
 			for id in targets:
 				var target: Dictionary = _units[id]
 				action["targets"].append(Effects.apply(
-					id, actor, target, definition["effect"], _catalog["damage_defaults"], _roll
+					id, actor, target, definition["effect"], _catalog["damage_defaults"], _roll, power_multiplier
 				))
 				if target["hp"] == 0:
 					_turn_order.erase(id)
@@ -316,6 +370,8 @@ func _resolve(events: Array) -> void:
 	_pending = {"escaped": action["escape_succeeded"] == true}
 	_phase = "after_action"
 	_emit(events, "action_resolved", _actor_id, action)
+	if _lynx != null:
+		_lynx.after_resolve(_actor_id, option["option_id"], action, _round, events, _emit)
 
 
 func _pay_and_get_definition(actor: Dictionary, option: Dictionary, action: Dictionary) -> Dictionary:
@@ -330,7 +386,7 @@ func _pay_and_get_definition(actor: Dictionary, option: Dictionary, action: Dict
 			action["item_spent"] = 1
 			return _catalog["items"][item_id]
 		_:
-			return actor["definition"]["attack"]
+			return _pending.get("definition", actor["definition"]["attack"])
 
 
 func _after_action(events: Array) -> void:
@@ -371,6 +427,8 @@ func _finish(outcome: String, events: Array) -> void:
 		"party_vitals": vitals, "inventory": _inventory.duplicate(), "rewards": {"character_exp": exp_by_id},
 		"available_actions": ["retry", "load_checkpoint"] if outcome == "defeat" else ["return"],
 	}
+	if _lynx != null:
+		_result["lynx"] = _lynx.result(outcome, _party_order)
 	_turn_order.clear()
 	_phase = "finished"
 	_emit(events, "battle_ended", null, {"outcome": outcome})
