@@ -115,7 +115,8 @@ static func _art_views(member: Dictionary, job: Dictionary, native: Array, inher
 		growth: Dictionary, arts: Dictionary, capacity: int) -> Array:
 	var protocol_ids: Array = growth["protocols"].keys()
 	protocol_ids.sort()
-	var order: Array = native + member["inherited_art_ids"].filter(func(art_id: String) -> bool: return art_id not in native)
+	var configured_ids: Array = member["inherited_art_ids"]
+	var order := native.filter(func(art_id: String) -> bool: return art_id not in configured_ids) + configured_ids
 	for art_id in protocol_ids:
 		if art_id not in order:
 			order.append(art_id)
@@ -123,7 +124,7 @@ static func _art_views(member: Dictionary, job: Dictionary, native: Array, inher
 	var views := []
 	for art_id in order:
 		var is_native: bool = art_id in native
-		var configured: bool = art_id in member["inherited_art_ids"]
+		var configured: bool = art_id in configured_ids
 		var protocol: Dictionary = growth["protocols"].get(art_id, {})
 		var learned: bool = art_id in member["learned_art_ids"]
 		var reason: Variant = inherited["reasons"].get(art_id)
