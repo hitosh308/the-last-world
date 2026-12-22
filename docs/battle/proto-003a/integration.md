@@ -5,7 +5,7 @@
 1. 通常遭遇は現行の `src/game/exploration.gd::_physics_process` で、移動後の距離を `EncounterMeter.advance` に渡し、IDが返った時に `_begin_battle("random", id)` に入る。固定遭遇は `_interact` の `"fixed"` 分岐から `_begin_battle("fixed", event["encounter"])` に入る。
 2. 現行の `ExplorationState.begin_battle(kind, encounter_id, position)` が重複と種別を確認し、 `{kind, encounter_id, map_id, position}` を保持する。Dはこの帰還情報を探索側に保ち、Bのカタログから `(kind, encounter_id)` が一意に一致する編成を引く。 `mire_fox`、`reed_wisp`、`shale_bat`、`cave_wisp` は通常、`gate_warden` は固定。資料のカタログは `mire_fox` と `gate_warden` の例を含み、Bの実データは5件を網羅する。
 3. Dは `Mode.BATTLE` で探索の移動とイベントを止め、探索シーンを維持したまま戦闘シーンを重ねる。探索側の `_input` とHUDの `primary_pressed` は戦闘中に従来の `_advance_modal` で帰還しないようにし、戦闘UIに入力を渡す。 `_advance_modal` の会話進行は引き続き使用する。
-4. Dは探索パーティーのHP/AP・参加編成・所持品から開始データを作る。帰還情報、開始データ、戦闘用シード、探索の更新前状態を試行に紐づけて保持する。Bの `create` 成功後、Cのルートにセッションを注入し、 `exit_requested` を接続してからシーンツリーに追加する。
+4. Dは探索パーティーのHP/AP・参加編成・所持品から開始データを作る。試作で優先出場者が全員戦闘不能なら、生存同行者を同行者順に最大4人選んで開始枠とする。帰還情報、開始データ、戦闘用シード、探索の更新前状態を試行に紐づけて保持する。Bの `create` 成功後、Cのルートにセッションを注入し、 `exit_requested` を接続してからシーンツリーに追加する。
 5. 編成の未対応、データ不正、戦闘シーンの生成失敗時はDが開始を取り消し、通知とログを出す。 `begin_battle` 後の失敗なら `finish_battle` でロックを解放し、保存座標・帰還猶予で探索に戻す。パーティーや所持品の変更は一切発生させない。
 
 ## 結果と帰還

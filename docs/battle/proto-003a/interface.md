@@ -18,7 +18,7 @@
 | `FormationDef` | `encounter_id:Id`, `kind:String`（`random/fixed`）、`name:String`, `escape_allowed:bool`, `enemy_slots:EnemySlot[]` |
 | `EnemySlot` | `unit_id:Id`, `enemy_id:Id`。配列順が敵の表示順。同じ敵定義から複数体の生成可 |
 | `ActionDef` | `name:String`, `target:TargetSpec`, `ap_cost:int`（0以上、アーツのみ正の値を指定可）、`effect:EffectDef` |
-| `TargetSpec` | `side:String`（`self/ally/opponent`）、`scope:String`（`single/all`）、`condition:String`（`alive/ko`）。sideは行動者基準。試作の効果対象は戦闘枠内で、自己対象は `single/alive` |
+| `TargetSpec` | `side:String`（`self/ally/opponent`）、`scope:String`（`single/all`）、`condition:String`（`alive/ko`）。sideは行動者基準で、`ally` は本人を含む同陣営、`self` は本人のみ。試作の効果対象は戦闘枠内で、`self` は `single/alive` |
 | `DamageEffect` | `kind:"damage"`, `channel:String`（`physical/art`）、`power:float`（正）、`hit_rate:float`, `crit_rate:float`（ともに0〜1）。対象条件は `alive` |
 | `RecoveryEffect` | `kind:String`（`heal/revive`）、`mode:String`（`fixed/ratio/stat`）、`amount:float`（正）、`stat:String?`（`stat` 時は `Stats` のキー、それ以外は `null`）。`heal` は `alive`、`revive` は `ko` の味方のみ。 `ratio` の値は1以下 |
 
