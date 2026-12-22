@@ -8,6 +8,7 @@ const LYNX := preload("res://assets/battle/lynx.png")
 
 var unit_id := ""
 var unit: Dictionary
+var extension: Dictionary
 var title := ""
 var party := true
 var active := false
@@ -34,9 +35,10 @@ func _ready() -> void:
 
 
 func show_unit(id: String, info: Dictionary, display_name: String, is_party: bool,
-		is_active: bool, target_preview: bool, clickable: bool, sprite_index: int) -> void:
+		is_active: bool, target_preview: bool, clickable: bool, sprite_index: int, extra: Dictionary = {}) -> void:
 	unit_id = id
 	unit = info
+	extension = extra
 	title = display_name
 	party = is_party
 	active = is_active
@@ -50,6 +52,13 @@ func show_unit(id: String, info: Dictionary, display_name: String, is_party: boo
 		var pairing := "" if info["lynx_name"] == null else "  /  Lynx " + str(info["lynx_name"])
 		tooltip_text = "%s%s\nHP %d/%d   AP %d/%d" % [
 			display_name, pairing, info["hp"], info["max_hp"], info["ap"], info["max_ap"]]
+		if party and not extension.is_empty():
+			tooltip_text += "\nLink gauge %d/%d   Sync %d" % [
+				extension["link_gauge"], extension["link_gauge_max"], extension["sync"]]
+		elif not extension.is_empty():
+			tooltip_text += "\nOtherworld field %d/%d  ·  %s" % [
+				extension["current"], extension["maximum"], _field_status()]
+	_hit_area.tooltip_text = tooltip_text
 	queue_redraw()
 
 
@@ -110,7 +119,7 @@ func _draw() -> void:
 		_draw_text(feedback, 22 - offset, 14, feedback_color)
 
 	var border := accent if active or targeted else Style.EDGE
-	draw_style_box(Style.surface(Color("#12212af5"), border), Rect2(0, 164, width, 81))
+	draw_style_box(Style.surface(Color("#12212af5"), border), Rect2(0, 164, width, 81 if extension.is_empty() else 105))
 	_draw_text(title, 184, 16, Style.TEXT)
 	var state := ""
 	var state_tint := Style.MUTED
@@ -133,6 +142,19 @@ func _draw() -> void:
 		_draw_text(companion + state, 203, 11, state_tint)
 	_draw_gauge(221, "HP", unit["hp"], unit["max_hp"], accent)
 	_draw_gauge(237, "AP", unit["ap"], unit["max_ap"], Style.BLUE)
+	if extension.is_empty():
+		return
+	if party:
+		_draw_gauge(256, "Link", extension["link_gauge"], extension["link_gauge_max"], Style.AMBER)
+	else:
+		_draw_gauge(254, "Field", extension["current"], extension["maximum"], Style.MINT)
+		_draw_text(_field_status(), 267, 10, Style.TEXT)
+
+
+func _field_status() -> String:
+	if extension["state"] == "broken":
+		return "Law Break  ·  %dR left" % extension["break_rounds_remaining"]
+	return "Field active"
 
 
 func _draw_text(value: String, y: float, font_size: int, color: Color) -> void:

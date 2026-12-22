@@ -16,6 +16,11 @@ static func frames(before: Dictionary, after: Dictionary, events: Array) -> Arra
 		match event["type"]:
 			"round_started":
 				display["turn_order"] = data["order"]
+				for id: String in display.get("lynx", {}).get("fields", {}):
+					var field: Dictionary = display["lynx"]["fields"][id]
+					var latest: Dictionary = after["lynx"]["fields"][id]
+					if field["state"] == "broken" and latest["state"] == "broken":
+						field["break_rounds_remaining"] = latest["break_rounds_remaining"]
 				result.append(_frame(display, "Round %d begins." % event["round"], 0.20))
 			"guard_expired":
 				display["units"][actor]["guarding"] = false
@@ -36,9 +41,49 @@ static func frames(before: Dictionary, after: Dictionary, events: Array) -> Arra
 						names.append(Field.unit_name(display, id))
 				result.append(_frame(display, "Emergency reinforcements: %s." % ", ".join(names), 0.84,
 					_effect(data["active_slots"][0], "Reinforced", Style.MINT, "heal")))
+			"link_gauge_changed", "field_changed", "law_break_started", "law_break_ended", "lynx_support_triggered":
+				if display.has("lynx"):
+					result.append(_lynx_frame(display, after, event))
 			"battle_ended":
 				result.append(_frame(after, "%s." % OUTCOMES[data["outcome"]], 0.36))
 	return result
+
+
+static func _lynx_frame(display: Dictionary, after: Dictionary, event: Dictionary) -> Dictionary:
+	var data: Dictionary = event["data"]
+	var lynx: Dictionary = display["lynx"]
+	var id: String
+	var text: String
+	var tint := Style.AMBER
+	match event["type"]:
+		"link_gauge_changed":
+			id = event["actor_id"]
+			lynx["party"][id]["link_gauge"] = data["after"]
+			text = "Link gauge %s%d" % ["+" if data["after"] >= data["before"] else "−",
+				absi(data["after"] - data["before"])]
+		"lynx_support_triggered":
+			id = event["actor_id"]
+			var companion: Variant = display["units"][id]["lynx_name"]
+			return _frame(display, "%s  ·  Lynx support: %s (%s)" % [
+				Field.unit_name(display, id), companion, data["support_id"]], 0.65,
+				_effect(id, "Lynx support", Style.MINT, "heal"))
+		_:
+			id = data["target_id"]
+			var field_id: String = data["field_id"]
+			if event["type"] == "field_changed":
+				if not lynx["fields"].has(field_id):
+					lynx["fields"][field_id] = after["lynx"]["fields"][field_id].duplicate()
+				lynx["field_id_by_enemy"][id] = field_id
+				lynx["fields"][field_id]["current"] = data["after"]
+				text = "Field %d → %d" % [data["before"], data["after"]]
+			else:
+				lynx["fields"][field_id] = after["lynx"]["fields"][field_id].duplicate()
+				text = "Field restored"
+				if event["type"] == "law_break_started":
+					text = "Law Break  ·  %dR" % lynx["fields"][field_id]["break_rounds_remaining"]
+			tint = Style.MINT
+	return _frame(display, "%s  ·  %s" % [Field.unit_name(display, id), text], 0.52,
+		_effect(id, text, tint))
 
 
 static func _action_frames(result: Array[Dictionary], display: Dictionary, after: Dictionary,
@@ -48,6 +93,8 @@ static func _action_frames(result: Array[Dictionary], display: Dictionary, after
 	actor_info["ap"] = action["actor_ap_before"]
 	var label: String = action["label"]
 	var log := "%s  /  %s" % [actor_name, label]
+	if action["kind"] == "link_art":
+		log += "  ·  Link Art"
 	if action["item_spent"] > 0:
 		log += "  ·  ×%d used" % action["item_spent"]
 	result.append(_frame(display, log, 0.22, _effect(actor, label, Style.TEXT, "cast")))

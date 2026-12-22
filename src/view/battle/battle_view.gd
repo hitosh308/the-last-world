@@ -8,9 +8,11 @@ const Field := preload("res://src/view/battle/battle_field.gd")
 
 const COMMANDS := {
 	"attack": "Attack", "art": "Arts", "guard": "Guard",
-	"item": "Items", "swap": "Swap", "escape": "Escape",
+	"item": "Items", "swap": "Swap", "escape": "Escape", "link_art": "Link Arts",
 }
+const CATEGORIES := ["art", "item", "link_art"]
 const REASONS := {
+	"no_link_gauge": "Not enough link gauge", "insufficient_sync": "Sync too low",
 	"no_ap": "Not enough AP", "out_of_stock": "Out of stock",
 	"no_target": "No valid target", "no_reserve": "No reserve",
 	"escape_forbidden": "Forbidden",
@@ -31,6 +33,7 @@ var _request: Dictionary
 var _group := ""
 var _option: Dictionary
 var _command_buttons: Dictionary
+var _command_grid: GridContainer
 var _order: HBoxContainer
 var _round: Label
 var _name: Label
@@ -86,18 +89,21 @@ func _ready() -> void:
 	var menu := _panel(canvas, Rect2(20, 481, 394, 174))
 	_menu_title = _label_at(menu, "Commands", 18, Style.TEXT, Rect2(12, 6, 365, 27))
 	var grid := GridContainer.new()
+	_command_grid = grid
 	grid.columns = 2
+	grid.name = "Commands"
 	grid.add_theme_constant_override("h_separation", 7)
 	grid.add_theme_constant_override("v_separation", 6)
 	Style.place(grid, menu, Rect2(12, 39, 370, 116))
 	for kind: String in COMMANDS:
 		var button := Style.button(COMMANDS[kind])
-		button.name = kind.capitalize()
+		button.name = "LinkArt" if kind == "link_art" else kind.capitalize()
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(_choose_kind.bind(kind))
 		grid.add_child(button)
 		_command_buttons[kind] = button
+	_command_buttons["link_art"].hide()
 
 	var selection := _panel(canvas, Rect2(425, 481, 337, 174))
 	_selection_title = _label_at(selection, "", 17, Style.TEXT, Rect2(12, 6, 312, 27))
@@ -150,6 +156,12 @@ func _label_at(parent: Node, text: String, font_size: int, tint: Color, rect: Re
 
 func show_snapshot(value: Dictionary, effect: Dictionary = {}) -> void:
 	snapshot = value
+	var expanded := value.has("lynx")
+	if expanded != _command_buttons["link_art"].visible:
+		_command_buttons["link_art"].visible = expanded
+		_command_grid.add_theme_constant_override("v_separation", 4 if expanded else 6)
+		for button: Button in _command_buttons.values():
+			button.custom_minimum_size.y = 28 if expanded else 34
 	_kind.text = "FIXED ENCOUNTER" if value["encounter_kind"] == "fixed" else "FIELD ENCOUNTER"
 	_name.text = value["encounter_name"]
 	_round.text = "Round %02d" % value["round"] if value["round"] > 0 else "Preparing"
@@ -218,8 +230,8 @@ func show_request(request: Dictionary) -> void:
 			elif not enabled:
 				reason = _reason(option)
 		# Category panels can be opened to inspect disabled entries and their costs.
-		var category := kind in ["art", "item"]
-		button.disabled = not enabled and (not category or candidates.is_empty())
+		var category := kind in CATEGORIES
+		button.disabled = not button.visible or (not enabled and (not category or candidates.is_empty()))
 		button.text = COMMANDS[kind]
 		if not enabled:
 			button.text += "  ·  " + ("Unavailable" if category and not candidates.is_empty() else reason)
@@ -231,7 +243,7 @@ func show_request(request: Dictionary) -> void:
 func cancel_selection() -> bool:
 	if _request.is_empty() or _group.is_empty():
 		return false
-	if not _option.is_empty() and _group in ["art", "item"]:
+	if not _option.is_empty() and _group in CATEGORIES:
 		var previous_id: String = _option["option_id"]
 		_show_group(previous_id)
 		return true
@@ -249,7 +261,7 @@ func _choose_kind(kind: String) -> void:
 		return
 	show_notice("")
 	_group = kind
-	if kind in ["art", "item"]:
+	if kind in CATEGORIES:
 		_show_group()
 		return
 	var candidates := _matching(kind)
@@ -266,6 +278,8 @@ func _show_group(previous_id := "") -> void:
 		var text: String = option["label"]
 		if option["ap_cost"] > 0:
 			text += "  ·  %d AP" % option["ap_cost"]
+		if option.get("link_gauge_cost") != null:
+			text += "  ·  %d Link" % option["link_gauge_cost"]
 		if option["item_count"] != null:
 			text += "  ·  ×%d" % option["item_count"]
 		if not option["enabled"]:
@@ -292,18 +306,21 @@ func _choose_option(option: Dictionary) -> void:
 	var first: Button
 	if option["target_mode"] == "choose_one":
 		var title := "Choose a reserve" if option["kind"] == "swap" else "Choose a target"
-		_set_selection(title + "  /  " + option["label"], "", true)
+		_set_selection(title + "  /  " + option["label"] + _link_cost(option), "", true)
 		for id: String in option["target_ids"]:
 			var info: Dictionary = snapshot["units"][id]
 			var detail := "  ·  KO" if info["ko"] else "  ·  HP %d/%d" % [info["hp"], info["max_hp"]]
 			if info["lynx_name"] != null:
 				detail += "  ·  " + info["lynx_name"]
+			var profile: Dictionary = snapshot.get("lynx", {}).get("party", {}).get(id, {})
+			if not profile.is_empty():
+				detail += "  ·  Link %d/%d" % [profile["link_gauge"], profile["link_gauge_max"]]
 			var button := _choice(field.display_name(id) + detail, _pick_target.bind(id))
 			button.name = "Target_" + id.validate_node_name()
 			if first == null:
 				first = button
 	else:
-		_set_selection("Confirm  /  " + option["label"], "", true)
+		_set_selection("Confirm  /  " + option["label"] + _link_cost(option), "", true)
 		first = _choice("Confirm", _send.bind(option, null))
 		first.name = "Confirm"
 		var names: PackedStringArray = []
@@ -318,6 +335,11 @@ func _choose_option(option: Dictionary) -> void:
 		first.grab_focus()
 	else:
 		_back.grab_focus()
+
+
+func _link_cost(option: Dictionary) -> String:
+	var cost: Variant = option.get("link_gauge_cost")
+	return "  ·  %d Link" % cost if cost != null else ""
 
 
 func _set_selection(title: String, description: String, show_back: bool) -> void:
@@ -389,17 +411,31 @@ func _build_result(canvas: Control) -> void:
 
 func show_result(result: Dictionary) -> void:
 	_clear(_modal)
-	var panel := _panel(_modal, Rect2(242, 145, 636, 414))
+	var lynx: Dictionary = result.get("lynx", {})
+	var extra_height := 94 if not lynx.is_empty() else 0
+	var panel := _panel(_modal, Rect2(242, 145 - extra_height * 0.5, 636, 414 + extra_height))
 	var outcome: Array = RESULTS[result["outcome"]]
 	_label_at(panel, outcome[0], 44, outcome[2], Rect2(26, 11, 584, 64))
 	_label_at(panel, outcome[1], 17, Style.MUTED, Rect2(28, 78, 580, 28))
 	var body := ScrollContainer.new()
 	body.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	Style.place(body, panel, Rect2(28, 125, 580, 174))
+	Style.place(body, panel, Rect2(28, 125, 580, 174 + extra_height))
 	var rows := VBoxContainer.new()
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(rows)
 	var rewards: Dictionary = result["rewards"]["character_exp"]
+	if result["outcome"] == "victory" and not lynx.is_empty():
+		rows.add_child(Style.label("Lynx learning  +%d per owned Lynx" % lynx["learning_per_owned"], 16))
+		rows.add_child(Style.label("Sync  +%d per linked pair" % lynx["sync_per_pair"], 16))
+		var experienced := PackedStringArray()
+		for id: String in lynx["experienced_unit_ids"]:
+			experienced.append(field.display_name(id))
+		var names := ", ".join(experienced) if not experienced.is_empty() else "None"
+		var protocol := Style.label("Protocol experience  ·  " + names, 14, Style.MUTED)
+		protocol.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		protocol.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		protocol.custom_minimum_size.y = 23
+		rows.add_child(protocol)
 	var heading := Style.label("Party status" + ("   /   Character EXP" if not rewards.is_empty() else ""),
 		14, Style.MINT)
 	rows.add_child(heading)
@@ -408,12 +444,14 @@ func show_result(result: Dictionary) -> void:
 		var line := "%s     HP %d   /   AP %d" % [field.display_name(id), vitals["hp"], vitals["ap"]]
 		if rewards.has(id):
 			line += "     +%d EXP" % rewards[id]
+		if lynx.get("link_gauge_by_unit", {}).has(id):
+			line += "     Link %d" % lynx["link_gauge_by_unit"][id]
 		rows.add_child(Style.label(line, 16))
-	_result_message = _label_at(panel, "", 15, Style.AMBER, Rect2(28, 303, 580, 42))
+	_result_message = _label_at(panel, "", 15, Style.AMBER, Rect2(28, 303 + extra_height, 580, 42))
 	_result_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_result_actions = HBoxContainer.new()
 	_result_actions.add_theme_constant_override("separation", 10)
-	Style.place(_result_actions, panel, Rect2(28, 354, 580, 40))
+	Style.place(_result_actions, panel, Rect2(28, 354 + extra_height, 580, 40))
 	for action: String in result["available_actions"]:
 		var button := Style.button(EXIT_LABELS[action])
 		button.name = action.capitalize().replace(" ", "")
@@ -421,6 +459,7 @@ func show_result(result: Dictionary) -> void:
 		button.pressed.connect(exit_selected.emit.bind(action))
 		_result_actions.add_child(button)
 	_modal.show()
+	field.set_navigation_enabled(false)
 	set_exit_status(false, "")
 
 

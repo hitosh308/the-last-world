@@ -22,6 +22,7 @@ const EXIT_ERRORS := {
 }
 
 var _session: RefCounted
+var _connection_error: Dictionary
 var _snapshot: Dictionary
 var _result: Dictionary
 var _playing := false
@@ -36,9 +37,21 @@ var _stop_after_reply := false
 @onready var _timer: Timer = $PlaybackTimer
 
 
-func bind_session(session: RefCounted) -> void:
+func bind_session(session: RefCounted) -> Variant:
 	assert(not is_node_ready(), "Bind the session before adding the battle scene to the tree.")
+	_snapshot = session.call("get_snapshot")
+	_connection_error = {}
+	if _snapshot.has("lynx") and not _supports_extension(_snapshot["lynx"]):
+		_connection_error = {"code": "unsupported_version",
+			"message": "Unsupported Lynx battle extension.", "path": "lynx.version"}
+		_session = null
+		return _connection_error.duplicate()
 	_session = session
+	return null
+
+
+func _supports_extension(extension: Variant) -> bool:
+	return extension is Dictionary and extension.get("version") == 1
 
 
 func _ready() -> void:
@@ -46,8 +59,10 @@ func _ready() -> void:
 	_view.exit_selected.connect(_request_exit)
 	_timer.timeout.connect(_play_next)
 	if _session == null:
+		if not _connection_error.is_empty():
+			_view.show_progress("Battle unavailable")
+			_view.show_notice(_connection_error["message"])
 		return
-	_snapshot = _session.call("get_snapshot")
 	_settle()
 
 
@@ -90,6 +105,22 @@ func _lock() -> void:
 
 func _accept_reply(reply: Dictionary) -> void:
 	var after: Dictionary = reply["snapshot"]
+	if not _same_attempt(after) or after["revision"] < _snapshot["revision"] \
+			or (reply["ok"] and after["revision"] == _snapshot["revision"]):
+		# A late reply must never roll the display or its event cursor back.
+		after = _session.call("get_snapshot")
+		if not _same_attempt(after) or after["revision"] <= _snapshot["revision"]:
+			_stop_after_reply = true
+			_view.show_notice(STEP_ERRORS["stale_request"])
+			_settle()
+			return
+		reply = {"ok": false, "error": {"code": "stale_request"}}
+	if after.has("lynx") and not _supports_extension(after["lynx"]):
+		_playing = false
+		_snapshot = {}
+		_view.show_progress("Battle unavailable")
+		_view.show_notice("Unsupported Lynx battle extension.")
+		return
 	var events := []
 	if reply["ok"]:
 		# The bound session fixes battle_id and attempt for this scene.
@@ -108,6 +139,11 @@ func _accept_reply(reply: Dictionary) -> void:
 		_timer.start(0.08)
 	else:
 		_play_next()
+
+
+func _same_attempt(snapshot: Dictionary) -> bool:
+	return snapshot.get("battle_id") == _snapshot["battle_id"] \
+		and snapshot.get("attempt") == _snapshot["attempt"]
 
 
 func _play_next() -> void:
@@ -139,6 +175,10 @@ func _settle() -> void:
 			_playing = false
 			_view.show_progress("Encounter complete")
 			_result = _session.call("get_result")
+			if _result.has("lynx") and not _supports_extension(_result["lynx"]):
+				_result = {}
+				_view.show_notice("Unsupported Lynx battle result extension.")
+				return
 			_view.show_result(_result)
 		_:
 			if _stop_after_reply:

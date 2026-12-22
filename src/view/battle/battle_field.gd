@@ -16,6 +16,9 @@ var _actor: Variant
 var _targets: Array
 var _choose_targets := false
 var _effect: Dictionary
+var _reserve_toggle: Button
+var _reserve_page := -1
+var _navigation_enabled := true
 var _page_label: Label
 var _prev: Button
 var _next: Button
@@ -28,10 +31,15 @@ func _ready() -> void:
 		for index in PAGE_SIZE:
 			var card := Unit.new()
 			card.name = ("Party" if group["start"] == 12 else "Enemy") + str(index + 1)
-			Style.place(card, self, Rect2(group["start"] + index * 126, 76, 116, 247))
+			Style.place(card, self, Rect2(group["start"] + index * 126, 60, 116, 270))
 			card.target_pressed.connect(target_pressed.emit)
 			group["cards"].append(card)
 	Style.place(Style.label("PARTY", 13, Style.MINT), self, Rect2(15, 11, 140, 23))
+	_reserve_toggle = Style.button("")
+	_reserve_toggle.name = "Reserves"
+	_reserve_toggle.custom_minimum_size.y = 26
+	Style.place(_reserve_toggle, self, Rect2(170, 11, 192, 26))
+	_reserve_toggle.pressed.connect(_toggle_reserves)
 	Style.place(Style.label("HOSTILES", 13, Style.CORAL), self, Rect2(566, 11, 140, 23))
 	_page_label = Style.label("", 12, Style.MUTED)
 	_page_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -39,9 +47,11 @@ func _ready() -> void:
 	_prev = Style.button("‹")
 	_next = Style.button("›")
 	for button in [_prev, _next]:
-		button.focus_mode = Control.FOCUS_NONE
+		button.focus_mode = Control.FOCUS_ALL
 		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		button.custom_minimum_size.y = 26
+	_prev.name = "PreviousEnemies"
+	_next.name = "NextEnemies"
 	_prev.tooltip_text = "Previous enemies"
 	_next.tooltip_text = "Next enemies"
 	Style.place(_prev, self, Rect2(911, 11, 32, 26))
@@ -57,6 +67,8 @@ func show_state(snapshot: Dictionary, targets: Array = [], choose_targets := fal
 		if id != null and not _party_art.has(id):
 			_party_art[id] = _party_art.size() % PAGE_SIZE
 	var next_actor: Variant = snapshot["actor_id"]
+	if next_actor != _actor and next_actor in snapshot["active_slots"]:
+		_reserve_page = -1
 	var subject: Variant = effect.get("id", next_actor)
 	if effect != _effect or _actor != next_actor:
 		var index := order.find(subject)
@@ -85,6 +97,18 @@ static func unit_name(snapshot: Dictionary, id: String) -> String:
 	return title
 
 
+func set_navigation_enabled(enabled: bool) -> void:
+	_navigation_enabled = enabled
+	_draw_cards()
+
+
+func _toggle_reserves() -> void:
+	_reserve_page += 1
+	if _reserve_page * PAGE_SIZE >= shown["reserve_ids"].size():
+		_reserve_page = -1
+	_draw_cards()
+
+
 func _flip(direction: int) -> void:
 	_enemy_page += direction
 	_draw_cards()
@@ -98,11 +122,27 @@ func _draw_cards() -> void:
 	_prev.visible = last_page > 0
 	_next.visible = last_page > 0
 	_page_label.text = "%d / %d" % [_enemy_page + 1, last_page + 1]
-	_prev.disabled = _enemy_page == 0
-	_next.disabled = _enemy_page == last_page
+	_prev.disabled = not _navigation_enabled or _enemy_page == 0
+	_next.disabled = not _navigation_enabled or _enemy_page == last_page
+	var reserves: Array = shown["reserve_ids"]
+	_reserve_toggle.visible = shown.has("lynx") and not reserves.is_empty()
+	_reserve_toggle.disabled = not _navigation_enabled
+	var showing_reserves := _reserve_toggle.visible and _reserve_page >= 0
+	var party_ids: Array = shown["active_slots"]
+	if showing_reserves:
+		var pages := ceili(float(reserves.size()) / PAGE_SIZE)
+		_reserve_page = mini(_reserve_page, pages - 1)
+		var first := _reserve_page * PAGE_SIZE
+		party_ids = reserves.slice(first, first + PAGE_SIZE)
+		_reserve_toggle.text = "Show active party"
+		if _reserve_page < pages - 1:
+			_reserve_toggle.text = "Next reserves (%d / %d)" % [_reserve_page + 1, pages]
+	else:
+		_reserve_toggle.text = "Show reserves (%d)" % reserves.size()
 	var visible_count := mini(PAGE_SIZE, order.size() - _enemy_page * PAGE_SIZE)
 	for index in PAGE_SIZE:
-		var party_id: Variant = shown["active_slots"][index]
+		var party_id: Variant = party_ids[index] if index < party_ids.size() else null
+		_party_cards[index].visible = not showing_reserves or index < party_ids.size()
 		_update_card(_party_cards[index], party_id, true, index)
 		var enemy_card := _enemy_cards[index]
 		enemy_card.visible = index < visible_count
@@ -117,8 +157,16 @@ func _update_card(card: Control, id: Variant, is_party: bool, index: int) -> voi
 	var art_index: int = _party_art.get(id, index)
 	if not is_party:
 		art_index = 4 if info["max_hp"] < 50 else 5
+	var lynx: Dictionary = shown.get("lynx", {})
+	var extension: Dictionary
+	if is_party:
+		extension = lynx.get("party", {}).get(id, {})
+	else:
+		var field_id: Variant = lynx.get("field_id_by_enemy", {}).get(id)
+		extension = lynx.get("fields", {}).get(field_id, {})
+	card.position.y = 60 if shown.has("lynx") else 76
 	card.show_unit("" if id == null else id, info, label_text, is_party, id != null and id == _actor,
-		id in _targets, _choose_targets and id in _targets, art_index)
+		id in _targets, _choose_targets and id in _targets, art_index, extension)
 	var has_effect: bool = id != null and id == _effect.get("id")
 	card.show_feedback(_effect["text"] if has_effect else "",
 		_effect["color"] if has_effect else Color.WHITE, _effect["motion"] if has_effect else "")
