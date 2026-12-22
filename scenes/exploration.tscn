@@ -1,7 +1,7 @@
 [gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://src/game/exploration.gd" id="1_game"]
-[ext_resource type="Script" path="res://src/view/exploration_map.gd" id="2_map"]
+[ext_resource type="Script" path="res://src/game/battle_integration/exploration_ground.gd" id="2_map"]
 [ext_resource type="Script" path="res://src/view/exploration_hud.gd" id="3_hud"]
 [ext_resource type="Texture2D" path="res://assets/exploration/actors.png" id="4_actors"]
 
@@ -324,3 +324,6 @@ autowrap_mode = 3
 [node name="Choices" type="VBoxContainer" parent="UI/HUD/Overlay/Center/Card/Margin/Content"]
 layout_mode = 2
 theme_override_constants/separation = 6
+
+[node name="BattleLayer" type="CanvasLayer" parent="."]
+layer = 2

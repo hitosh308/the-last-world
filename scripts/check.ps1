@@ -26,8 +26,18 @@ if ($importExit -ne 0) { exit $importExit }
 if ($importLines -match '^(SCRIPT )?ERROR:') { exit 1 }
 
 if ($Mode -eq 'Test') {
-    & $godot --headless --path $root --script res://tests/run.gd
-    exit $LASTEXITCODE
+    foreach ($suite in 'tests/run.gd', 'tests/battle/domain/run.gd', 'tests/battle/ui/run.gd') {
+        $log = Join-Path $build (($suite -replace '/', '-') + '.log')
+        $ErrorActionPreference = 'Continue'
+        $testOutput = & $godot --headless --path $root --script "res://$suite" 2>&1
+        $testExit = $LASTEXITCODE
+        $ErrorActionPreference = 'Stop'
+        $testLines = $testOutput | ForEach-Object { "$_" }
+        $testLines | Tee-Object -FilePath $log
+        if ($testExit -ne 0) { exit $testExit }
+        if ($testLines -match '^(SCRIPT )?ERROR:') { exit 1 }
+    }
+    exit 0
 }
 
 $web = Join-Path $build 'web'

@@ -24,7 +24,13 @@ if grep -Eq '^(SCRIPT )?ERROR:' "$root/build/import.log"; then
 fi
 
 if [[ "$mode" == test ]]; then
-    "$godot" --headless --path "$root" --script res://tests/run.gd
+    for suite in tests/run.gd tests/battle/domain/run.gd tests/battle/ui/run.gd; do
+        log="$root/build/${suite//\//-}.log"
+        "$godot" --headless --path "$root" --script "res://$suite" 2>&1 | tee "$log"
+        if grep -Eq '^(SCRIPT )?ERROR:' "$log"; then
+            exit 1
+        fi
+    done
 else
     mkdir -p -- "$root/build/web"
     "$godot" --headless --path "$root" --export-release Web "$root/build/web/index.html"

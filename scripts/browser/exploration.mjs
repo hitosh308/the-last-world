@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { capture, launch, matchingPixels, waitForFrame } from './rendered.mjs';
+import { battleControls, isBattle, outcome } from './battle.mjs';
 
 const url = new URL(process.env.PROTO_WEB_URL ?? 'http://127.0.0.1:8765/');
-const output = new URL('../../build/browser-smoke/proto-002/', import.meta.url);
+const output = process.env.PROTO_BROWSER_OUTPUT
+  ? new URL(process.env.PROTO_BROWSER_OUTPUT.replace(/\/?$/, '/'), 'file:///')
+  : new URL('../../build/browser-smoke/proto-002/', import.meta.url);
 const board = { left: 24, top: 88, right: 856, bottom: 664 };
 const center = { left: 349, top: 170, right: 771, bottom: 526 };
 const regionType = { left: 886, top: 105, right: 1080, bottom: 124 };
@@ -31,7 +34,7 @@ const player = (frame) => spot(frame, 'player');
 const inRegion = (frame, region) => player(frame).count > 25 && spot(frame, region, regionType, 10).count > 8;
 const isModal = (frame) => spot(frame, 'card', center, 1).count > 4500;
 const modal = (frame, tag) => isModal(frame) && spot(frame, tag, center, 18).count > 12;
-const isRandom = (frame) => modal(frame, 'chest');
+
 
 function difference(before, after, area) {
   return matchingPixels(after, area, (rgba, i) =>
@@ -83,10 +86,24 @@ async function save(name, shot) {
   await writeFile(new URL(`${name}.png`, output), shot.bytes);
 }
 
+const battles = battleControls(page, wait, save);
+let nextRandom = 'escape';
+let nextVitals;
+let escapedInField = false;
+
 async function returnFromRandom(shot, region) {
   if (!randomScreens.has(region)) await save(`random-${region}`, shot);
   randomScreens.add(region);
-  await page.keyboard.press('e');
+  const strategy = nextRandom;
+  if (nextVitals) battles.assertVitals(shot, nextVitals);
+  const remaining = await battles.fight(strategy, `${strategy}-${region}`);
+  if (strategy === 'victory') nextVitals = remaining;
+  if (strategy === 'escape' && region === 'field' && nextVitals) {
+    escapedInField = true;
+    nextVitals = undefined;
+  }
+  nextRandom = 'escape';
+  await battles.return();
   await wait((frame) => inRegion(frame, region) && !isModal(frame), `return to the ${region}`);
   await settledFrame();
 }
@@ -107,23 +124,38 @@ async function approach(name, region, keys = ['d', 'a', 's', 'w']) {
     const key = horizontal ? (sign > 0 ? right : left) : (sign > 0 ? down : up);
     const milliseconds = Math.min(950, Math.max(65, (Math.abs(target[axis] - from[axis]) - 25) * 5));
     const next = await moveFor(key, milliseconds);
-    if (isRandom(next.frame)) await returnFromRandom(next, region);
+    if (isBattle(next.frame)) await returnFromRandom(next, region);
   }
   throw new Error(`Could not reach the ${name} landmark.`);
 }
 
 async function takeLowerRoad() {
+  const offsets = [];
+  let previousOffset;
+  let minimumPulse = 0;
   let shot = await settledFrame();
-  for (let attempt = 0; attempt < 10; attempt++) {
-    if (isRandom(shot.frame)) {
+  for (let step = 0; step < 10; step++) {
+    if (isBattle(shot.frame)) {
       await returnFromRandom(shot, 'field');
       shot = await settledFrame();
     }
-    const offset = 34 - (player(shot.frame).y - spot(shot.frame, 'exit').y);
-    if (Math.abs(offset) < 5) return;
-    shot = await moveFor(offset > 0 ? 's' : 'w', Math.max(25, Math.abs(offset) * 5));
+    assert(inRegion(shot.frame, 'field') && !isModal(shot.frame), 'Reedmarch accepts movement');
+    const entrance = spot(shot.frame, 'exit');
+    assert(entrance.count > 14, 'The mine entrance is visible when aligning with the road');
+    const offset = 34 - (player(shot.frame).y - entrance.y);
+    offsets.push(Math.round(offset * 10) / 10);
+    if (Math.abs(offset) < 5) {
+      console.log(`PASS: lower road offset ${offsets.join(' → ')} px`);
+      return;
+    }
+    // Key dispatch continues while a Chromium frame is rendering. Keep pulses
+    // short near the lane and verify the actual displacement after key release.
+    minimumPulse = Math.abs(offset - previousOffset) < 0.5 ? minimumPulse + 8 : 0;
+    previousOffset = offset;
+    const pulse = Math.max(minimumPulse, Math.min(95, (Math.abs(offset) - 4) * 3));
+    shot = await moveFor(offset > 0 ? 's' : 'w', pulse);
   }
-  assert.fail('Could not align with the lower Reedmarch road.');
+  assert.fail(`Could not align with the lower Reedmarch road. Offsets in px: ${offsets.join(', ')}`);
 }
 
 async function enterModal(tag, description) {
@@ -131,14 +163,23 @@ async function enterModal(tag, description) {
   return wait((frame) => modal(frame, tag), description);
 }
 
-async function seekRandom(region) {
-  if (randomScreens.has(region)) return;
+async function seekRandom(region, force = false) {
+  if (!force && randomScreens.has(region)) return;
   // Cross the walkable east-west road/gallery repeatedly. Headless Godot tests
   // cover exact probability boundaries with an injected roll source.
   for (let pass = 0; pass < 12; pass++) {
     const key = pass % 2 === 0 ? 'd' : 'a';
-    const shot = await moveFor(key, 4300);
-    if (isRandom(shot.frame)) {
+    await page.keyboard.down(key);
+    const until = Date.now() + 4300;
+    let shot;
+    try {
+      do {
+        shot = await capture(page);
+      } while (!isBattle(shot.frame) && Date.now() < until);
+    } finally {
+      await page.keyboard.up(key);
+    }
+    if (isBattle(shot.frame)) {
       await returnFromRandom(shot, region);
       return;
     }
@@ -202,22 +243,15 @@ try {
   await save('dungeon', dungeon);
   console.log('PASS: world chart to Reedmarch, chest acquired once and direct entry to Hollow Mine');
 
-  const beforeFixed = await approach('fixed', 'dungeon');
-  const battle = await enterModal('fixed', 'the fixed encounter');
-  await save('fixed', battle);
-  await page.keyboard.press('Enter');
-  const returned = await wait((frame) => inRegion(frame, 'dungeon'), 'return from the fixed encounter');
-  assert(Math.hypot(player(beforeFixed.frame).x - player(returned.frame).x,
-    player(beforeFixed.frame).y - player(returned.frame).y) < 5, 'Battle returns to the same position');
   await seekRandom('dungeon');
 
   // The other end of the gallery can be beyond the camera after the encounter.
   for (let attempt = 0; attempt < 8; attempt++) {
     const shot = await settledFrame();
     if (spot(shot.frame, 'world').count > 14) break;
-    const next = await hold('a', (frame) => isRandom(frame) || spot(frame, 'world').count > 14,
+    const next = await hold('a', (frame) => isBattle(frame) || spot(frame, 'world').count > 14,
       'the waystone back from the gallery');
-    if (isRandom(next.frame)) await returnFromRandom(next, 'dungeon');
+    if (isBattle(next.frame)) await returnFromRandom(next, 'dungeon');
   }
   await approach('world', 'dungeon');
   await enterModal('world', 'the mine waystone');
@@ -229,9 +263,68 @@ try {
   await page.keyboard.press('e');
   await wait((frame) => difference(empty.frame, frame, notice) < 10, 'the same empty chest message');
   await takeLowerRoad();
-  await seekRandom('field');
+  nextRandom = 'victory';
+  await seekRandom('field', true);
+  await seekRandom('field', true);
+  assert(escapedInField, 'A later battle retains HP and AP from the victory before escaping');
+
+  // Use the waystones on a fresh start to reach the Lantern seal within entry grace.
+  // This gives the fixed battle the initial two-person party regardless of the earlier route.
+  await page.reload();
+  await wait((frame) => inRegion(frame, 'town'), 'the new Ashford spawn', 25_000);
+  await canvas.click({ position: { x: 360, y: 376 } });
+  await approach('world', 'town');
+  await enterModal('world', 'town waystone for the fixed battle');
+  await page.keyboard.press('Enter');
+  await wait((frame) => inRegion(frame, 'field'), 'Reedmarch');
+  await approach('chest', 'field');
+  await page.keyboard.press('e');
+  await wait((frame) => inRegion(frame, 'field') && spot(frame, 'chest').count === 0,
+    'the opened Reedmarch chest before checkpoint restore');
+  await approach('world', 'field');
+  await enterModal('world', 'unlocked Hollow Mine destination');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await wait((frame) => inRegion(frame, 'dungeon'), 'Hollow Mine from the Reedmarch waystone');
+  const beforeFixed = await approach('fixed', 'dungeon');
+  await page.keyboard.press('e');
+  await wait(isBattle, 'the real fixed encounter');
+  await page.keyboard.press('e');
+  await save('fixed', await battles.fixedCommand());
+  const fixedVitals = await battles.fight('fixed', 'fixed-victory');
+  await page.keyboard.down('d');
+  await battles.return();
+  const returned = await wait((frame) => inRegion(frame, 'dungeon'), 'return from the fixed encounter');
+  await page.waitForTimeout(260);
+  const held = await settledFrame();
+  await page.keyboard.up('d');
+  assert(Math.hypot(player(beforeFixed.frame).x - player(returned.frame).x,
+    player(beforeFixed.frame).y - player(returned.frame).y) < 2, 'Battle returns to the same position');
+  assert(Math.hypot(player(held.frame).x - player(returned.frame).x,
+    player(held.frame).y - player(returned.frame).y) < 1, 'Held movement is suppressed after battle return');
+  await save('fixed-return', returned);
+
+  await page.keyboard.press('e');
+  const repeat = await wait(isBattle, 'the repeatable Lantern seal encounter');
+  battles.assertVitals(repeat, fixedVitals);
+  await battles.fight('guard', 'defeat');
+  await battles.retry();
+  const restarted = await wait((frame) => isBattle(frame) && !outcome(frame), 'the new attempt');
+  battles.assertVitals(restarted, fixedVitals);
+  await save('retry', restarted);
+  await battles.fight('guard', 'retry-defeat');
+  await battles.checkpoint();
+  const restored = await wait((frame) => inRegion(frame, 'town'), 'the Ashford checkpoint');
+  assert(Math.hypot(player(town.frame).x - player(restored.frame).x,
+    player(town.frame).y - player(restored.frame).y) < 1, 'Checkpoint restores the initial spawn');
+  await save('checkpoint', restored);
+  await approach('world', 'town');
+  await enterModal('world', 'the waystone after restoring the checkpoint');
+  await page.keyboard.press('Enter');
+  await wait((frame) => inRegion(frame, 'field') && spot(frame, 'chest').count > 14,
+    'the restored, unopened Reedmarch chest');
   assert.deepEqual(errors, [], 'Chromium reports no JavaScript or console errors');
-  console.log('PASS: fixed encounter, random encounters in both regions, battle return and chest state on revisit');
+  console.log('PASS D04: fixed battle, victory and EXP, escape, defeat, retry, checkpoint and exploration state');
 } catch (error) {
   await page.screenshot({ path: new URL('failure.png', output).pathname, timeout: 10_000 }).catch(() => {});
   if (errors.length) console.error(errors);
