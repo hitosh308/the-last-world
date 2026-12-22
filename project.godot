@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="THE LAST WORLD ― 終焉の彼方 ―"
-run/main_scene="res://scenes/prototype.tscn"
+run/main_scene="res://scenes/exploration.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://assets/marker-icon.png"
 
@@ -31,6 +31,15 @@ move_up={
 move_down={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"keycode":4194322), Object(InputEventKey,"physical_keycode":83)]
+}
+
+explore_interact={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":69)]
+}
+explore_cancel={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194305)]
 }
 
 [rendering]

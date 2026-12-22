@@ -2,7 +2,8 @@ extends SceneTree
 
 const FieldLoader := preload("res://src/data/field_loader.gd")
 const Movement := preload("res://src/domain/movement.gd")
-const MAIN_SCENE := "res://scenes/prototype.tscn"
+const ExplorationSuite := preload("res://tests/exploration.gd")
+const LEGACY_SCENE := "res://scenes/prototype.tscn"
 
 var _total := 0
 var _failed := 0
@@ -16,7 +17,8 @@ func _run() -> void:
 	_test_data()
 	_test_movement()
 	_test_input_map()
-	await _test_main_scene()
+	await _test_legacy_scene()
+	await ExplorationSuite.new().run(self, _check)
 	print("RESULT: %d passed, %d failed, %d total" % [_total - _failed, _failed, _total])
 	quit(1 if _failed > 0 else 0)
 
@@ -80,10 +82,9 @@ func _test_input_map() -> void:
 			InputMap.event_is_action(arrow, action) and InputMap.event_is_action(wasd, action))
 
 
-func _test_main_scene() -> void:
-	var scene_path: String = ProjectSettings.get_setting("application/run/main_scene")
-	var packed := load(scene_path) as PackedScene
-	_check("loads the configured main scene", scene_path == MAIN_SCENE and packed != null)
+func _test_legacy_scene() -> void:
+	var packed := load(LEGACY_SCENE) as PackedScene
+	_check("loads the original PROTO-001 scene", packed != null)
 	if packed == null:
 		return
 

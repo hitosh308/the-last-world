@@ -1,14 +1,14 @@
 # THE LAST WORLD ― 終焉の彼方 ―
 
-PROTO-001 は、Godot と GDScript を使い、Codex と VS Code で 2D RPG の開発・テスト・Web ビルドを回せるか確かめる技術試作です。画面上のマーカーを矢印キーまたは WASD で移動すると、右側の座標と移動状態が更新されます。フィールド名、説明、初期座標、移動速度は JSON から読み込みます。Godot の正式採用は PROTO-008 で判断します。
+PROTO-002 は見下ろし型 2D RPG の探索、地域移動、イベント、遭遇から探索へ戻る流れを検証する技術試作です。起動すると街 **Ashford** から探索を始めます。Godot の正式採用は PROTO-008 で判断します。
 
 ## Windows 11 で起動する
 
-1. [Godot 4.8-stable 公式リリース](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable) から `Godot_v4.8-stable_win64.exe.zip` を取得し、通常版とコンソール版を同じディレクトリに展開します。公式配布物の SHA-512 は [scripts/godot-4.8.sha512](scripts/godot-4.8.sha512) に記録しています。
-2. PowerShell で以下を実行します。すでにクローン済みの場合はリポジトリを開き、対象ブランチに切り替えてください。`$godotDir` は手元の展開先に合わせます。
+1. Godot を持っていない場合は [Godot 4.8-stable 公式リリース](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable) の `Godot_v4.8-stable_win64.exe.zip` を取得し、通常版とコンソール版を同じフォルダーに展開します。配布物の SHA-512 は [scripts/godot-4.8.sha512](scripts/godot-4.8.sha512) に記録しています。
+2. PowerShell で以下を実行します。取得済みのリポジトリでは `git fetch origin` と `git switch feature/proto-002` で作業ブランチに切り替えます。`$godotDir` は手元の展開先に合わせます。
 
    ```powershell
-   git clone --branch feature/proto-001 https://github.com/hitosh308/the-last-world.git
+   git clone --branch feature/proto-002 https://github.com/hitosh308/the-last-world.git
    Set-Location the-last-world
    $godotDir = 'C:\tools\Godot\4.8'
    $env:GODOT_BIN = Join-Path $godotDir 'Godot_v4.8-stable_win64_console.exe'
@@ -18,70 +18,70 @@ PROTO-001 は、Godot と GDScript を使い、Codex と VS Code で 2D RPG の�
    & $env:GODOT_BIN --path .
    ```
 
-   バージョンは `4.8.stable.official.6b1d9928d` です。スクリプトはインポートに続いて自動テストを実行します。起動後は、マーカーの初期座標 `X 359 / Y 206` と、キー操作に伴う座標・状態の変化を確認できます。
+   バージョンは `4.8.stable.official.6b1d9928d` です。検証スクリプトはインポート後に PROTO-001 と PROTO-002 の自動テストを実行します。
 
-PowerShell の既定ポリシーでローカルスクリプトが止まる場合は、`powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\check.ps1` でこの実行に限ってポリシーを指定できます。
+PowerShell の実行ポリシーで止まる場合は、`powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\check.ps1` で、この実行に限ってポリシーを指定できます。
+
+## 操作と試遊ルート
+
+| 操作 | キー |
+| --- | --- |
+| 移動 | 矢印キー、WASD |
+| 話す、調べる、会話を進める | E |
+| 広域画面の選択 | ↑ / ↓ と Enter、またはクリック |
+| 会話や広域画面を閉じる | Esc |
+| 仮戦闘から戻る | E、Enter、または **Return to exploration** をクリック |
+
+1. **Ashford** の広場で、右上の NPC **Mara** の近くまで進み、`E` で話します。出発地点の南の柵に向かうと衝突を確認できます。
+2. 広場の東にある緑の道標 **Town waystone** を調べ、**Reedmarch** を選びます。
+3. **Reedmarch** の街道で東側の宝箱を調べます。さらに東の青い **Mine entrance** へは、街道を一段南に寄ってから東に進みます。**Hollow Mine** は Reedmarch を訪れると広域画面からも選べます。
+4. **Hollow Mine** で東に進み、赤い **Lantern seal** を調べて固定遭遇から帰還します。Reedmarch と Hollow Mine では、歩き続けると通常遭遇も発生します。
+5. 洞窟の西側の青い階段 **Steps to Reedmarch** か **Mine waystone** を使って Reedmarch を再訪し、宝箱が空のままであることを確認します。
 
 ## VS Code で編集・デバッグする
 
-1. VS Code の拡張機能 `geequlim.godot-tools` をインストールします。
-2. 上記と同じ PowerShell で `code .` を実行し、リポジトリのルートを開きます。既に起動している VS Code に環境変数が反映されていない場合は、VS Code を一度閉じて同じ PowerShell から起動し直します。
-3. 補完が必要な場合は、別の PowerShell で `& $env:GODOT_EDITOR --editor --path .` を実行して Godot エディタを開きます。その PowerShell にも環境変数を設定してください。拡張機能は起動中の Godot エディタの LSP に接続します。
-4. VS Code の「実行とデバッグ」で **Godot: PROTO-001** を選び、F5 で起動します。移動の確認には `src/game/prototype.gd` の `_physics_process` にブレークポイントを置けます。ファイルを編集したら統合ターミナルから `.\scripts\check.ps1` を再実行します。
+VS Code の拡張機能 `geequlim.godot-tools` を入れ、環境変数を設定した PowerShell から `code .` を実行します。LSP を使う場合は、同じ設定の PowerShell から `& $env:GODOT_EDITOR --editor --path .` を実行します。VS Code の「実行とデバッグ」で **Godot: PROTO-002** を選び、F5 で起動します。移動の入口は `src/game/exploration.gd` の `_physics_process` です。
 
-Godot エディタのパスは `GODOT_EDITOR`、コマンド実行用のパスは `GODOT_BIN` で切り替えられます。シーンは `scenes/prototype.tscn` をコードとして編集できます。
+## Web ビルドと Chromium 検証
 
-## Web ビルドをローカルで試す
-
-Web プリセットは Compatibility のシングルスレッド版です。ブラウザでの試遊には WebGL 2 とローカル HTTP サーバーが必要です。
+Web プリセットは Compatibility のシングルスレッド版です。試遊には WebGL 2 対応のブラウザと HTTP サーバーを使います。
 
 ### Windows PowerShell
 
-Godot エディタの **Editor → Manage Export Templates** から 4.8.stable のテンプレートをインストールします。手動で取得する場合は公式リリースの `Godot_v4.8-stable_export_templates.tpz` を使用し、`Get-FileHash -Algorithm SHA512 <ファイルのパス>` の結果を [固定済みチェックサム](scripts/godot-4.8.sha512) と照合できます。
+4.8.stable のエクスポートテンプレートを Godot エディタの **Editor → Manage Export Templates** からインストールできます。手動で取得する場合、公式の `Godot_v4.8-stable_export_templates.tpz` を使用し、`Get-FileHash -Algorithm SHA512 <ファイルのパス>` を [固定済みチェックサム](scripts/godot-4.8.sha512) と照合します。
 
 ```powershell
 .\scripts\check.ps1 -Mode Web
 py -3 -m http.server 8765 --bind 127.0.0.1 --directory build/web
 ```
 
-[http://127.0.0.1:8765/](http://127.0.0.1:8765/) をブラウザで開きます。必要に応じて画面をクリックしてから、矢印キーと WASD の両方で移動し、フィールド名、説明、座標と移動状態の変化を確認します。
+[http://127.0.0.1:8765/](http://127.0.0.1:8765/) を Chromium または Chrome で開き、必要に応じて画面をクリックしてから操作します。
 
-### Linux と CI
+### Linux
 
-Linux x86-64 では Bash、curl、unzip、sha512sum を使用します。ローカル配信には Python 3、ブラウザテストには Node.js 20 以上が必要です。
+保存済みの Godot とテンプレートを使う場合は、`GODOT_BIN` と、テンプレートを配置した `XDG_DATA_HOME` を反映します。未セットアップの場合は `./scripts/install-godot-linux.sh` が SHA-512 を検証して公式 Godot とテンプレートを配置します。既定の Godot 本体は `$PWD/.godot-toolchain/Godot_v4.8-stable_linux.x86_64`、Web テンプレートは `${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/4.8.stable/` です。
 
 ```bash
-./scripts/install-godot-linux.sh
-export GODOT_BIN="$PWD/.godot-toolchain/Godot_v4.8-stable_linux.x86_64"
+"$GODOT_BIN" --version
 ./scripts/check.sh
 ./scripts/check.sh web
 python3 -m http.server 8765 --bind 127.0.0.1 --directory build/web
 ```
 
-インストーラは公式リリースの Godot とテンプレートを SHA-512 で検証します。Linux では Web 用のシングルスレッドテンプレートのみを `${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/4.8.stable/` に展開します。ダウンロード先は `GODOT_TOOLCHAIN_DIR` で変更できます。
-
-HTTP サーバーを起動した状態で、別の端末から以下を実行すると Chromium で再現できます。
+HTTP サーバーの実行中に、別端末から以下を実行します。ブラウザテストには Node.js 20 以上を使います。既設の Chromium を使う場合は `BROWSER_EXECUTABLE` を設定すると、Playwright のブラウザ取得を省略できます。
 
 ```bash
 npm --prefix scripts/browser ci
+# 既設 Chromium を使う例
+BROWSER_EXECUTABLE=/usr/bin/chromium npm --prefix scripts/browser run smoke
+# Playwright 管理の Chromium を使う場合
 (cd scripts/browser && npx playwright install chromium)
 npm --prefix scripts/browser run smoke
 ```
 
-描画環境に Chromium が既にある場合は、`BROWSER_EXECUTABLE` に実行ファイルを指定して Playwright のダウンロードを省略できます。スモークテストの起動 URL は `PROTO_WEB_URL` で変更でき、スクリーンショットは `build/browser-smoke/` に保存されます。
+`PROTO_WEB_URL` でテストの URL を変更できます。スクリーンショットは `build/browser-smoke/` に保存されます。GitHub Actions の Linux ジョブは Web 出力とブラウザ検証結果を `proto-002-web` アーティファクトに保存します。Windows ジョブでは、Windows PowerShell でインポートと自動テストを実行します。
 
-GitHub Actions は Linux のインポート・テスト・Web ビルド・ブラウザ検証と、Windows PowerShell のインポート・テストを実行します。Web ビルドと画面キャプチャは Actions の `proto-001-web` アーティファクトから取得できます。
+PROTO-001 を単体で試すには、Godot に `--path . res://scenes/prototype.tscn` を渡すか、[Web の PROTO-001](http://127.0.0.1:8765/?prototype=001) を開きます。
 
-## ディレクトリ
-
-| パス | 役割 |
-| --- | --- |
-| `project.godot`, `export_presets.cfg` | プロジェクト、入力、Web エクスポート設定 |
-| `scenes/` | テキスト形式のシーン |
-| `src/domain/`, `src/data/` | 移動ルール、JSON の読み込みと検証 |
-| `src/game/`, `src/view/` | シーン進行、2D 描画、HUD |
-| `data/`, `assets/` | JSON、アイコン、フォントとライセンス |
-| `tests/`, `scripts/` | 自動テスト、セットアップ・ビルド・ブラウザ検証用スクリプト |
-| `docs/`, `.vscode/`, `.github/workflows/` | 設計、IDE 設定、CI |
-
-[PROTO-001 の設計と検証範囲](docs/proto-001.md)
+- [PROTO-002 の設計・検証範囲・スクリーンショット](docs/proto-002.md)
+- [PROTO-001 の設計と検証範囲](docs/proto-001.md)
