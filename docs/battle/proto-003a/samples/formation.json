@@ -62,5 +62,9 @@
   "inventory": {
     "tonic": 2,
     "salts": 1
+  },
+  "strength_overrides": {
+    "p_rowan": 14,
+    "e1": 32
   }
 }

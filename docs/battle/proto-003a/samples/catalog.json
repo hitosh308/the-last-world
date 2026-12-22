@@ -1,5 +1,12 @@
 {
   "version": 1,
+  "damage_defaults": {
+    "variance_min": 0.9,
+    "variance_max": 1.1,
+    "crit_enabled": true,
+    "crit_rate": 0.1,
+    "crit_multiplier": 1.5
+  },
   "characters": {
     "rowan": {
       "name": "Rowan",
@@ -25,7 +32,7 @@
           "channel": "physical",
           "power": 1,
           "hit_rate": 0.95,
-          "crit_rate": 0.1
+          "modifiers": {}
         }
       },
       "art_ids": [
@@ -57,12 +64,13 @@
           "channel": "physical",
           "power": 1,
           "hit_rate": 0.95,
-          "crit_rate": 0.1
+          "modifiers": {}
         }
       },
       "art_ids": [
         "mend",
-        "pulse"
+        "pulse",
+        "focus"
       ],
       "strength": 10
     },
@@ -90,7 +98,7 @@
           "channel": "physical",
           "power": 1,
           "hit_rate": 0.95,
-          "crit_rate": 0.1
+          "modifiers": {}
         }
       },
       "art_ids": [],
@@ -120,7 +128,7 @@
           "channel": "physical",
           "power": 1,
           "hit_rate": 0.95,
-          "crit_rate": 0.1
+          "modifiers": {}
         }
       },
       "art_ids": [],
@@ -150,7 +158,7 @@
           "channel": "physical",
           "power": 1,
           "hit_rate": 0.95,
-          "crit_rate": 0.1
+          "modifiers": {}
         }
       },
       "art_ids": [
@@ -182,7 +190,7 @@
           "channel": "physical",
           "power": 1,
           "hit_rate": 0.95,
-          "crit_rate": 0.1
+          "modifiers": {}
         }
       },
       "art_ids": [
@@ -216,7 +224,7 @@
           "channel": "physical",
           "power": 1,
           "hit_rate": 0.95,
-          "crit_rate": 0.1
+          "modifiers": {}
         }
       },
       "strength": 8,
@@ -246,7 +254,7 @@
           "channel": "physical",
           "power": 1,
           "hit_rate": 0.95,
-          "crit_rate": 0.1
+          "modifiers": {}
         }
       },
       "strength": 30,
@@ -267,7 +275,12 @@
         "channel": "art",
         "power": 1.2,
         "hit_rate": 0.9,
-        "crit_rate": 0.1
+        "modifiers": {
+          "variance_min": 0.95,
+          "variance_max": 1.05,
+          "crit_rate": 0.15,
+          "crit_multiplier": 1.75
+        }
       }
     },
     "pulse": {
@@ -283,7 +296,11 @@
         "channel": "art",
         "power": 0.9,
         "hit_rate": 0.95,
-        "crit_rate": 0.05
+        "modifiers": {
+          "variance_min": 1.0,
+          "variance_max": 1.0,
+          "crit_enabled": false
+        }
       }
     },
     "mend": {
@@ -296,9 +313,26 @@
       "ap_cost": 3,
       "effect": {
         "kind": "heal",
+        "resource": "hp",
         "mode": "stat",
         "amount": 0.5,
         "stat": "art_power"
+      }
+    },
+    "focus": {
+      "name": "集中",
+      "target": {
+        "side": "self",
+        "scope": "single",
+        "condition": "alive"
+      },
+      "ap_cost": 3,
+      "effect": {
+        "kind": "heal",
+        "resource": "ap",
+        "mode": "ratio",
+        "amount": 0.75,
+        "stat": null
       }
     }
   },
@@ -313,6 +347,7 @@
       "ap_cost": 0,
       "effect": {
         "kind": "heal",
+        "resource": "hp",
         "mode": "fixed",
         "amount": 12,
         "stat": null
@@ -328,6 +363,7 @@
       "ap_cost": 0,
       "effect": {
         "kind": "revive",
+        "resource": "hp",
         "mode": "ratio",
         "amount": 0.25,
         "stat": null

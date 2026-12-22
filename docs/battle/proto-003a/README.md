@@ -9,8 +9,11 @@ THE LAST WORLD の2Dサイドビュー型コマンド戦闘の試作契約。参
 - [探索接続と責任分界](integration.md) — PROTO-002との接続箇所、変更範囲、依存関係、個別完了条件
 - [テスト計画](test-plan.md) — 現行の回帰確認と後続タスクの受け入れ条件
 - [定義カタログ](samples/catalog.json)、[開始・UI・結果の会話例](samples/session.json)、[4枠・控え検証用データ](samples/formation.json)
+- [APの支払いと回復のイベント例](samples/recovery.json)、[結果画面での失敗と再選択の例](samples/result-exit.json)
 
 `session.json` の `start` は `BattleStart`、 `rolls` はテスト用固定列、 `steps` は呼び出しと応答の順序を示すサンプル用の包み。初手の攻撃で勝利する例として、命中、再送拒否、イベント、EXP配布までを収録している。 `formation.json` は同じカタログに対して直接渡せる別の `BattleStart`。
+
+`recovery.json` は `focus` の定義を使った自己AP回復のイベント抜粋。 `result-exit.json` の各 `steps` は結果画面からの要求、Dの応答、表示の期待値を順に格納したモック用の例。 `reply=null` は重複または旧試行の要求を無視したことを表す。
 
 文書内の「契約」は後続タスクで共有する交換形式と動作境界を指す。「試作値」「試作方針」は係数、仮データ、未承認の例外時の扱いを指し、本編仕様の確定は保留する。試遊は操作人物2人を基本とし、最大4枠や緊急参戦は専用データでも確認する。リンクス育成・異界場・装備・正式アート・永続セーブは後続の検討範囲。
 

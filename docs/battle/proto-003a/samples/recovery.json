@@ -1,0 +1,44 @@
+{
+  "art_id": "focus",
+  "character_id": "mira",
+  "actor_before": {
+    "unit_id": "p_mira",
+    "hp": 26,
+    "ap": 9
+  },
+  "rolls": [],
+  "event": {
+    "seq": 3,
+    "round": 1,
+    "type": "action_resolved",
+    "actor_id": "p_mira",
+    "data": {
+      "kind": "art",
+      "label": "集中",
+      "ap_spent": 3,
+      "actor_ap_before": 9,
+      "actor_ap_after_cost": 6,
+      "item_id": null,
+      "item_spent": 0,
+      "targets": [
+        {
+          "target_id": "p_mira",
+          "hit": true,
+          "critical": false,
+          "hp_before": 26,
+          "hp_after": 26,
+          "ap_before": 6,
+          "ap_after": 16
+        }
+      ],
+      "guard_applied": false,
+      "swap_in_id": null,
+      "escape_succeeded": null
+    }
+  },
+  "actor_after": {
+    "unit_id": "p_mira",
+    "hp": 26,
+    "ap": 16
+  }
+}

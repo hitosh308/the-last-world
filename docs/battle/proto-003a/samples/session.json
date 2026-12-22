@@ -32,7 +32,8 @@
     "inventory": {
       "tonic": 1,
       "salts": 0
-    }
+    },
+    "strength_overrides": {}
   },
   "rolls": [
     {
@@ -609,12 +610,16 @@
                   "hit": true,
                   "critical": false,
                   "hp_before": 24,
-                  "hp_after": 0
+                  "hp_after": 0,
+                  "ap_before": 0,
+                  "ap_after": 0
                 }
               ],
               "guard_applied": false,
               "swap_in_id": null,
-              "escape_succeeded": null
+              "escape_succeeded": null,
+              "actor_ap_before": 5,
+              "actor_ap_after_cost": 5
             }
           }
         ],

@@ -1,0 +1,245 @@
+{
+  "retry": {
+    "result": {
+      "battle_id": "enc-18",
+      "attempt": 1,
+      "outcome": "defeat",
+      "party_vitals": {
+        "p_rowan": {
+          "hp": 0,
+          "ap": 2
+        },
+        "p_mira": {
+          "hp": 0,
+          "ap": 5
+        }
+      },
+      "inventory": {
+        "tonic": 0,
+        "salts": 0
+      },
+      "rewards": {
+        "character_exp": {}
+      },
+      "available_actions": [
+        "retry",
+        "load_checkpoint"
+      ]
+    },
+    "steps": [
+      {
+        "request": {
+          "battle_id": "enc-18",
+          "attempt": 1,
+          "request_id": 1,
+          "action": "retry"
+        },
+        "reply": {
+          "battle_id": "enc-18",
+          "attempt": 1,
+          "request_id": 1,
+          "action": "retry",
+          "ok": false,
+          "error": {
+            "code": "retry_failed",
+            "message": "The battle scene could not be prepared.",
+            "path": null
+          }
+        },
+        "expected_screen": "result"
+      },
+      {
+        "request": {
+          "battle_id": "enc-18",
+          "attempt": 1,
+          "request_id": 1,
+          "action": "retry"
+        },
+        "reply": null,
+        "expected_screen": "result"
+      },
+      {
+        "request": {
+          "battle_id": "enc-18",
+          "attempt": 1,
+          "request_id": 2,
+          "action": "retry"
+        },
+        "reply": {
+          "battle_id": "enc-18",
+          "attempt": 1,
+          "request_id": 2,
+          "action": "retry",
+          "ok": true,
+          "error": null
+        },
+        "expected_screen": "battle"
+      },
+      {
+        "request": {
+          "battle_id": "enc-18",
+          "attempt": 1,
+          "request_id": 3,
+          "action": "retry"
+        },
+        "reply": null,
+        "expected_screen": "battle"
+      }
+    ],
+    "next_attempt": 2,
+    "ignored_reply_on_new_attempt": {
+      "battle_id": "enc-18",
+      "attempt": 1,
+      "request_id": 1,
+      "action": "retry",
+      "ok": false,
+      "error": {
+        "code": "retry_failed",
+        "message": "The battle scene could not be prepared.",
+        "path": null
+      }
+    }
+  },
+  "load_checkpoint": {
+    "result": {
+      "battle_id": "enc-19",
+      "attempt": 1,
+      "outcome": "defeat",
+      "party_vitals": {
+        "p_rowan": {
+          "hp": 0,
+          "ap": 2
+        },
+        "p_mira": {
+          "hp": 0,
+          "ap": 5
+        }
+      },
+      "inventory": {
+        "tonic": 0,
+        "salts": 0
+      },
+      "rewards": {
+        "character_exp": {}
+      },
+      "available_actions": [
+        "retry",
+        "load_checkpoint"
+      ]
+    },
+    "steps": [
+      {
+        "request": {
+          "battle_id": "enc-19",
+          "attempt": 1,
+          "request_id": 1,
+          "action": "load_checkpoint"
+        },
+        "reply": {
+          "battle_id": "enc-19",
+          "attempt": 1,
+          "request_id": 1,
+          "action": "load_checkpoint",
+          "ok": false,
+          "error": {
+            "code": "checkpoint_unavailable",
+            "message": "The checkpoint could not be read.",
+            "path": null
+          }
+        },
+        "expected_screen": "result"
+      },
+      {
+        "request": {
+          "battle_id": "enc-19",
+          "attempt": 1,
+          "request_id": 2,
+          "action": "load_checkpoint"
+        },
+        "reply": {
+          "battle_id": "enc-19",
+          "attempt": 1,
+          "request_id": 2,
+          "action": "load_checkpoint",
+          "ok": false,
+          "error": {
+            "code": "checkpoint_restore_failed",
+            "message": "The checkpoint destination could not be prepared.",
+            "path": null
+          }
+        },
+        "expected_screen": "result"
+      },
+      {
+        "request": {
+          "battle_id": "enc-19",
+          "attempt": 1,
+          "request_id": 3,
+          "action": "load_checkpoint"
+        },
+        "reply": {
+          "battle_id": "enc-19",
+          "attempt": 1,
+          "request_id": 3,
+          "action": "load_checkpoint",
+          "ok": true,
+          "error": null
+        },
+        "expected_screen": "exploration"
+      }
+    ]
+  },
+  "return": {
+    "result_ref": "session.json#result",
+    "steps": [
+      {
+        "request": {
+          "battle_id": "enc-17",
+          "attempt": 1,
+          "request_id": 1,
+          "action": "return"
+        },
+        "reply": {
+          "battle_id": "enc-17",
+          "attempt": 1,
+          "request_id": 1,
+          "action": "return",
+          "ok": false,
+          "error": {
+            "code": "result_apply_failed",
+            "message": "The exploration state could not be prepared.",
+            "path": null
+          }
+        },
+        "expected_screen": "result"
+      },
+      {
+        "request": {
+          "battle_id": "enc-17",
+          "attempt": 1,
+          "request_id": 2,
+          "action": "return"
+        },
+        "reply": {
+          "battle_id": "enc-17",
+          "attempt": 1,
+          "request_id": 2,
+          "action": "return",
+          "ok": true,
+          "error": null
+        },
+        "expected_screen": "exploration"
+      },
+      {
+        "request": {
+          "battle_id": "enc-17",
+          "attempt": 1,
+          "request_id": 2,
+          "action": "return"
+        },
+        "reply": null,
+        "expected_screen": "exploration"
+      }
+    ]
+  }
+}
