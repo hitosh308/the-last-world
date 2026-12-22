@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "link_gauge_max": 100,
+  "sync_max": 100,
+  "gauge_gain": {"base_by_kind": {"attack": 4, "art": 4, "item": 4, "guard": 8}, "effective_bonus": 4},
+  "art_interference": {"ember": {"channel": "heat", "power": 8}, "pulse": {"channel": "wave", "power": 6}},
+  "link_arts": {
+    "cinder_arc": {
+      "action": {
+        "name": "炎の弧",
+        "target": {"side": "opponent", "scope": "single", "condition": "alive"},
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1.2,
+          "hit_rate": 1,
+          "modifiers": {"variance_min": 1, "variance_max": 1, "crit_enabled": false}
+        }
+      },
+      "gauge_cost": 45,
+      "min_sync": 25,
+      "pair_lock": null,
+      "interference": {"channel": "heat", "power": 20},
+      "sync_power_bonus_percent": 25
+    },
+    "dew_veil": {
+      "action": {
+        "name": "水の帳",
+        "target": {"side": "ally", "scope": "all", "condition": "alive"},
+        "ap_cost": 0,
+        "effect": {"kind": "heal", "resource": "hp", "mode": "ratio", "amount": 0.25, "stat": null}
+      },
+      "gauge_cost": 40,
+      "min_sync": 20,
+      "pair_lock": null,
+      "interference": null,
+      "sync_power_bonus_percent": 0
+    },
+    "flint_ram": {
+      "action": {
+        "name": "石の衝角",
+        "target": {"side": "opponent", "scope": "single", "condition": "alive"},
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1.35,
+          "hit_rate": 1,
+          "modifiers": {"variance_min": 1, "variance_max": 1, "crit_enabled": false}
+        }
+      },
+      "gauge_cost": 50,
+      "min_sync": 20,
+      "pair_lock": null,
+      "interference": {"channel": "impact", "power": 18},
+      "sync_power_bonus_percent": 0
+    },
+    "flare_bond": {
+      "action": {
+        "name": "双炎",
+        "target": {"side": "opponent", "scope": "single", "condition": "alive"},
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "art",
+          "power": 1.8,
+          "hit_rate": 1,
+          "modifiers": {"variance_min": 1, "variance_max": 1, "crit_enabled": false}
+        }
+      },
+      "gauge_cost": 65,
+      "min_sync": 60,
+      "pair_lock": {"unit_id": "p_rowan", "lynx_instance_id": "lynx_rowan"},
+      "interference": {"channel": "heat", "power": 24},
+      "sync_power_bonus_percent": 0
+    }
+  },
+  "supports": {
+    "guard_resonance": {"trigger": "guard_resolved", "min_sync": 35, "once_per_round": true, "gauge_gain": 3}
+  },
+  "enemies": {
+    "fox": {"learning": 4, "sync": 2, "field": null},
+    "reed_wisp": {"learning": 5, "sync": 2, "field": null},
+    "shale_bat": {"learning": 3, "sync": 1, "field": null},
+    "warden": {
+      "learning": 8,
+      "sync": 4,
+      "field": {
+        "maximum": 30,
+        "break_rounds": 2,
+        "affinity_percent": {"heat": 150, "wave": 100, "impact": 50},
+        "dependent_action_id": "warden_surge"
+      }
+    }
+  },
+  "enemy_actions": {
+    "warden_surge": {
+      "name": "場の衝撃",
+      "target": {"side": "opponent", "scope": "single", "condition": "alive"},
+      "ap_cost": 0,
+      "effect": {
+        "kind": "damage",
+        "channel": "physical",
+        "power": 1.35,
+        "hit_rate": 1,
+        "modifiers": {"variance_min": 1, "variance_max": 1, "crit_enabled": false}
+      }
+    }
+  },
+  "mandatory_break_formations": []
+}

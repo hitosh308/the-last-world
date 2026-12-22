@@ -1,0 +1,21 @@
+{
+  "species_by_instance": {
+    "lynx_rowan": "cinder",
+    "lynx_mira": "dew"
+  },
+  "unlinked_instances": {
+    "lynx_cinder_spare": {
+      "species_id": "cinder",
+      "learning": 0,
+      "evolution_id": null
+    },
+    "lynx_flint": {
+      "species_id": "flint",
+      "learning": 0,
+      "evolution_id": null
+    }
+  },
+  "materials": {
+    "warden_core": 1
+  }
+}

@@ -147,14 +147,9 @@ func _combatant(value: Variant, arts: Dictionary, defaults: Dictionary, path: St
 		return {}
 	if not _string(value["name"], path + ".name") or not _integer(value["strength"], path + ".strength", 1):
 		return {}
-	if not _object(value["stats"], STATS, path + ".stats"):
+	var stats := _stats(value["stats"], path + ".stats")
+	if _error != null:
 		return {}
-	var stats := {}
-	for stat in STATS:
-		var minimum := 1 if stat == "max_hp" else 0
-		if not _integer(value["stats"][stat], "%s.stats.%s" % [path, stat], minimum):
-			return {}
-		stats[stat] = int(value["stats"][stat])
 
 	var attack := _action(value["attack"], defaults, path + ".attack", false)
 	if _error != null:
@@ -168,20 +163,38 @@ func _combatant(value: Variant, arts: Dictionary, defaults: Dictionary, path: St
 		if _integer(value["exp"], path + ".exp"):
 			definition["exp"] = int(value["exp"])
 	else:
-		if not _array(value["art_ids"], path + ".art_ids"):
-			return {}
-		var art_ids: Array = []
-		for index in range(value["art_ids"].size()):
-			var id: Variant = value["art_ids"][index]
-			var art_path := "%s.art_ids[%d]" % [path, index]
-			if not _id(id, art_path):
-				return {}
-			if not arts.has(id) or id in art_ids:
-				_fail(art_path, "Unknown or duplicate art ID.")
-				return {}
-			art_ids.append(id)
-		definition["art_ids"] = art_ids
+		definition["art_ids"] = _reference_ids(value["art_ids"], arts, path + ".art_ids")
 	return definition
+
+
+func _stats(value: Variant, path: String) -> Dictionary:
+	if not _object(value, STATS, path):
+		return {}
+	var stats := {}
+	for stat in STATS:
+		var minimum := 1 if stat == "max_hp" else 0
+		if not _integer(value[stat], path + "." + stat, minimum):
+			return {}
+		stats[stat] = int(value[stat])
+	return stats
+
+
+func _reference_ids(value: Variant, known: Dictionary, path: String, label: String = "art") -> Array:
+	if not _array(value, path):
+		return []
+	var ids := []
+	var seen := {}
+	for index in range(value.size()):
+		var id: Variant = value[index]
+		var field := "%s[%d]" % [path, index]
+		if not _id(id, field):
+			return []
+		if not known.has(id) or seen.has(id):
+			_fail(field, "Unknown or duplicate %s ID." % label)
+			return []
+		seen[id] = true
+		ids.append(id)
+	return ids
 
 
 func _formation(value: Variant, enemies: Dictionary, path: String) -> Dictionary:
@@ -321,7 +334,7 @@ func _modifiers(value: Variant, defaults: Dictionary, path: String) -> Dictionar
 	return modifiers
 
 
-func _start(value: Dictionary, catalog: Dictionary) -> Dictionary:
+func _start(value: Dictionary, catalog: Dictionary, profiles: Dictionary = {}) -> Dictionary:
 	if (not _object(value, ["version", "battle_id", "attempt", "formation_id", "party",
 			"active_slots", "inventory", "strength_overrides"], "start") or not _version(value["version"])
 			or not _id(value["battle_id"], "battle_id") or not _integer(value["attempt"], "attempt", 1)
@@ -345,7 +358,7 @@ func _start(value: Dictionary, catalog: Dictionary) -> Dictionary:
 	var lynx_ids := {}
 	for index in range(value["party"].size()):
 		var path := "party[%d]" % index
-		var member := _party_member(value["party"][index], catalog["characters"], path)
+		var member := _party_member(value["party"][index], catalog["characters"], path, profiles)
 		if _error != null:
 			return {}
 		if party_hp.has(member["unit_id"]) or enemy_ids.has(member["unit_id"]):
@@ -384,7 +397,7 @@ func _start(value: Dictionary, catalog: Dictionary) -> Dictionary:
 	}
 
 
-func _party_member(value: Variant, characters: Dictionary, path: String) -> Dictionary:
+func _party_member(value: Variant, characters: Dictionary, path: String, profiles: Dictionary) -> Dictionary:
 	if (not _object(value, ["unit_id", "character_id", "lynx_id", "lynx_name", "hp", "ap"], path)
 			or not _id(value["unit_id"], path + ".unit_id")
 			or not _id(value["character_id"], path + ".character_id")
@@ -395,6 +408,8 @@ func _party_member(value: Variant, characters: Dictionary, path: String) -> Dict
 		_fail(path + ".character_id", "Unknown character definition.")
 		return {}
 	var stats: Dictionary = characters[value["character_id"]]["stats"]
+	if profiles.has(value["unit_id"]):
+		stats = profiles[value["unit_id"]]["stats"]
 	if not _integer(value["hp"], path + ".hp", 0, stats["max_hp"]) or not _integer(value["ap"], path + ".ap", 0, stats["max_ap"]):
 		return {}
 	return {
