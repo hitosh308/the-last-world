@@ -1,0 +1,387 @@
+{
+  "movement_speed": 184,
+  "entry_grace": 144,
+  "return_grace": 144,
+  "start_map": "ashford",
+  "start_spawn": "square",
+  "initial_unlocks": [
+    "ashford",
+    "reedmarch"
+  ],
+  "destinations": [
+    {
+      "map": "ashford",
+      "spawn": "square"
+    },
+    {
+      "map": "reedmarch",
+      "spawn": "road"
+    },
+    {
+      "map": "hollow_mine",
+      "spawn": "landing"
+    }
+  ],
+  "encounters": {
+    "mire_fox": {
+      "kind": "random",
+      "name": "Mire Fox"
+    },
+    "reed_wisp": {
+      "kind": "random",
+      "name": "Reed Wisp"
+    },
+    "shale_bat": {
+      "kind": "random",
+      "name": "Shale Bat"
+    },
+    "cave_wisp": {
+      "kind": "random",
+      "name": "Cave Wisp"
+    },
+    "gate_warden": {
+      "kind": "fixed",
+      "name": "Gate Warden"
+    }
+  },
+  "maps": {
+    "ashford": {
+      "type": "town",
+      "name": "Ashford",
+      "description": "A quiet market town at the edge of the marsh.",
+      "objective": "Find the green waystone east of the square.",
+      "atlas": "res://assets/exploration/town.png",
+      "tiles": {
+        ".": {
+          "index": 0,
+          "solid": false
+        },
+        ",": {
+          "index": 1,
+          "solid": false
+        },
+        "=": {
+          "index": 2,
+          "solid": false
+        },
+        "#": {
+          "index": 3,
+          "solid": true
+        },
+        "h": {
+          "index": 4,
+          "solid": true
+        },
+        "w": {
+          "index": 5,
+          "solid": true
+        },
+        "~": {
+          "index": 6,
+          "solid": true
+        },
+        "f": {
+          "index": 7,
+          "solid": true
+        },
+        "t": {
+          "index": 8,
+          "solid": true
+        }
+      },
+      "layout": [
+        "####################################",
+        "#..................................#",
+        "#.,,,,,,...,.,,,,===.,,....,...,.,.#",
+        "#....,.....,..t,.===,..,.,,,.,,.,t.#",
+        "#.tt,hhhhhh.,....===.t,...,,.,,.,,.#",
+        "#.t,.hhhhhh,hhhh,===,.thhhhhhh,tt..#",
+        "#.,,,hhhhhh.hhhh.===,..hhhhhhh..,..#",
+        "#..,.hhhhhh.hhhh.===.,.hhhhhhh.,...#",
+        "#...twwwwww,wwww.===.,,hhhhhhh...,t#",
+        "#..,,...==,,.,...===...hhhhhhh..,..#",
+        "#...,...==.,.,,,.===.,.wwwwwww,,...#",
+        "#.================================.#",
+        "#.================================.#",
+        "#.=======fff======================.#",
+        "#.,.,.,.,fff,...,=====,..hhhhhh..,.#",
+        "#..t..,~~~~~~....=====...hhhhhh,...#",
+        "#..t...~~~~~~tt.,=====..,hhhhhht.,.#",
+        "#..,t.,~~~~~~.,.,=====...wwwwww.,t.#",
+        "#.,...,~~~~~~,,,,===.,,....,....,t.#",
+        "#.,...,.ffff,,t,.===.,tt,,,....,,..#",
+        "#.,t,.,.,,..,,,..===,....,..tt,,t,.#",
+        "#..,,t...,,..,.,.===.,..,..,....,,.#",
+        "#..................................#",
+        "####################################"
+      ],
+      "spawns": {
+        "square": [
+          10,
+          12
+        ]
+      },
+      "events": [
+        {
+          "id": "ashford_guide",
+          "kind": "npc",
+          "label": "Mara",
+          "at": [
+            12,
+            11
+          ],
+          "lines": [
+            "The green waystone opens the region chart.",
+            "Follow the road through Reedmarch to find the old mine."
+          ]
+        },
+        {
+          "id": "ashford_chart",
+          "kind": "world",
+          "label": "Town waystone",
+          "at": [
+            17,
+            12
+          ]
+        }
+      ],
+      "random": {},
+      "unlock_on_visit": []
+    },
+    "reedmarch": {
+      "type": "field",
+      "name": "Reedmarch",
+      "description": "An old trade road through the flooded lowlands.",
+      "objective": "Look for the chest on the road and the stone mine entrance farther east.",
+      "atlas": "res://assets/exploration/field.png",
+      "tiles": {
+        ".": {
+          "index": 0,
+          "solid": false
+        },
+        ",": {
+          "index": 1,
+          "solid": false
+        },
+        "=": {
+          "index": 2,
+          "solid": false
+        },
+        "t": {
+          "index": 3,
+          "solid": true
+        },
+        "#": {
+          "index": 4,
+          "solid": true
+        },
+        "~": {
+          "index": 5,
+          "solid": true
+        },
+        "f": {
+          "index": 6,
+          "solid": true
+        },
+        "p": {
+          "index": 7,
+          "solid": false
+        }
+      },
+      "layout": [
+        "tttttttttttttttttttttttttttttttttttttt",
+        "t.,,.,,.,.,.,.....,..,,........,.,...t",
+        "t,ttt,.,...,..,,.,.....,.,.,...,,.,.,t",
+        "t,tt,t.~~~~tt..==..t....,....,..,,..,t",
+        "t,.,t,,~~~~.,t.==,,.t,.,...,,,t.,..,.t",
+        "t.,.,t,~~~~.,t.==t.,t.t,..,,,..t..,,.t",
+        "t.,t,,,~~~~,t..==,....t,,...,..,t....t",
+        "t.,,,,.,~~~~,,.==.,...,t.ttt,,,,tt,..t",
+        "t.t,t...~~~~.,,==,..,...,..,,..,,.t,.t",
+        "t.ff..,.~~~~~,.###,,,.,.,f,..,,,.,,t.t",
+        "t,..,,,.,,.,..#pp#.,,,.f..f..,.,,,.,.t",
+        "t.============#pp#==================,t",
+        "t,==================================,t",
+        "t,,,.,.,,,,.,,,,..==..,,.,......,.,,,t",
+        "t,,.,..,,..f..,ff,==.,,..,,.,,...,,,,t",
+        "t,.t,,...,..t...,.==....,~~~~f~..f...t",
+        "t,,.tt....,,t...,.==.,t,~~~~~~~~...,.t",
+        "t,,..t.,....t,...,==,.t.~~~~~~~~.t...t",
+        "t,,...,tt..,,..,..==,,,t~~~~~~~~,.tt,t",
+        "t,.....,t..,..t...==,.,.~~~~~~~~..t..t",
+        "t.,.,.tt..,.,.tt.,==.....~~~~~...,..,t",
+        "t,...t,.,..,,...,.==.......,.,,,....,t",
+        "t..,..,t,,,.,.....==.,,,..,,,,.tt,..,t",
+        "t......,..,,..,,.,...,.,..,,.,,,.,..,t",
+        "tttttttttttttttttttttttttttttttttttttt"
+      ],
+      "spawns": {
+        "road": [
+          6,
+          11
+        ],
+        "mine_trail": [
+          16,
+          12
+        ]
+      },
+      "events": [
+        {
+          "id": "reedmarch_chart",
+          "kind": "world",
+          "label": "Road waystone",
+          "at": [
+            4,
+            11
+          ]
+        },
+        {
+          "id": "roadside_chest",
+          "kind": "chest",
+          "label": "Roadside chest",
+          "at": [
+            8,
+            11
+          ],
+          "item": "Copper token"
+        },
+        {
+          "id": "mine_entrance",
+          "kind": "exit",
+          "label": "Mine entrance",
+          "at": [
+            16,
+            11
+          ],
+          "map": "hollow_mine",
+          "spawn": "landing"
+        }
+      ],
+      "random": {
+        "interval": 64,
+        "chance": 0.18,
+        "ids": [
+          "mire_fox",
+          "reed_wisp"
+        ]
+      },
+      "unlock_on_visit": [
+        "hollow_mine"
+      ]
+    },
+    "hollow_mine": {
+      "type": "dungeon",
+      "name": "Hollow Mine",
+      "description": "The old galleries still glow beneath the hillside.",
+      "objective": "Approach the lantern seal to meet the Warden.",
+      "atlas": "res://assets/exploration/dungeon.png",
+      "tiles": {
+        ".": {
+          "index": 0,
+          "solid": false
+        },
+        ",": {
+          "index": 1,
+          "solid": false
+        },
+        "=": {
+          "index": 2,
+          "solid": false
+        },
+        "#": {
+          "index": 3,
+          "solid": true
+        },
+        "c": {
+          "index": 4,
+          "solid": true
+        },
+        "~": {
+          "index": 5,
+          "solid": true
+        },
+        "f": {
+          "index": 6,
+          "solid": true
+        },
+        "p": {
+          "index": 7,
+          "solid": false
+        }
+      },
+      "layout": [
+        "####################################",
+        "####################################",
+        "####################################",
+        "####################################",
+        "####....,cc#########ccc.,cc.c..,####",
+        "####.,....,#########,,.,,.,.,,,c####",
+        "####.,.,,,.#########.f,,.,.~~~~.####",
+        "##,c..,..f.c,.c#####,,.,.~~~~~~.####",
+        "##,c.f...,,.ff,#####.,.f,~~~~~~c.c##",
+        "##...,,,,p...p.#####..,,,..~~~~,..##",
+        "##..,.....===,,...c.,..,,.,.,,.,.,##",
+        "##.==============================.##",
+        "##...,....===..c.....,..,,.,,,,.,.##",
+        "##.,,.f....,..,#####,~~~~.,,,,,.f.##",
+        "##...,..,,,.f..#####.~~~~,,,f..,.,##",
+        "##.,,,,,,,.,.c,#####,~~~~..,f.....##",
+        "##,.,,..f,,,,..#####.~~~~.,,,,,,..##",
+        "#######,.c.,,#######c.~~~..,.,..,,##",
+        "#######.,,.,.#######c,..,,...c,.####",
+        "#######,..,f.#######c,..,.cc.,..####",
+        "#######,.,...#######################",
+        "####################################",
+        "####################################",
+        "####################################"
+      ],
+      "spawns": {
+        "landing": [
+          6,
+          11
+        ]
+      },
+      "events": [
+        {
+          "id": "mine_chart",
+          "kind": "world",
+          "label": "Mine waystone",
+          "at": [
+            4,
+            11
+          ]
+        },
+        {
+          "id": "mine_return",
+          "kind": "exit",
+          "label": "Steps to Reedmarch",
+          "at": [
+            4,
+            13
+          ],
+          "map": "reedmarch",
+          "spawn": "mine_trail"
+        },
+        {
+          "id": "warden_seal",
+          "kind": "fixed",
+          "label": "Lantern seal",
+          "at": [
+            10,
+            11
+          ],
+          "encounter": "gate_warden"
+        }
+      ],
+      "random": {
+        "interval": 64,
+        "chance": 0.24,
+        "ids": [
+          "shale_bat",
+          "cave_wisp"
+        ]
+      },
+      "unlock_on_visit": []
+    }
+  }
+}

@@ -1,0 +1,326 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://src/game/exploration.gd" id="1_game"]
+[ext_resource type="Script" path="res://src/view/exploration_map.gd" id="2_map"]
+[ext_resource type="Script" path="res://src/view/exploration_hud.gd" id="3_hud"]
+[ext_resource type="Texture2D" path="res://assets/exploration/actors.png" id="4_actors"]
+
+[sub_resource type="CircleShape2D" id="Circle_player"]
+radius = 10.0
+
+[sub_resource type="StyleBoxFlat" id="Style_region"]
+bg_color = Color(0.073, 0.11, 0.137, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.18, 0.28, 0.3, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="Style_modal"]
+bg_color = Color(0.078, 0.121, 0.154, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.46, 0.47, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0.02, 0.03, 0.04, 0.7)
+shadow_size = 16
+
+[sub_resource type="StyleBoxFlat" id="Style_button"]
+content_margin_left = 14.0
+content_margin_right = 14.0
+bg_color = Color(0.115, 0.181, 0.218, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Style_hover"]
+content_margin_left = 14.0
+content_margin_right = 14.0
+bg_color = Color(0.16, 0.26, 0.29, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Style_pressed"]
+content_margin_left = 14.0
+content_margin_right = 14.0
+bg_color = Color(0.21, 0.35, 0.34, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Style_disabled"]
+content_margin_left = 14.0
+content_margin_right = 14.0
+bg_color = Color(0.088, 0.139, 0.17, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Style_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.56, 0.84, 0.72, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="Theme" id="Theme_hud"]
+default_font_size = 17
+Button/colors/font_color = Color(0.9, 0.94, 0.91, 1)
+Button/colors/font_disabled_color = Color(0.51, 0.6, 0.63, 1)
+Button/styles/disabled = SubResource("Style_disabled")
+Button/styles/focus = SubResource("Style_focus")
+Button/styles/hover = SubResource("Style_hover")
+Button/styles/normal = SubResource("Style_button")
+Button/styles/pressed = SubResource("Style_pressed")
+Label/colors/font_color = Color(0.88, 0.92, 0.88, 1)
+
+[sub_resource type="StyleBoxFlat" id="Style_board"]
+bg_color = Color(0.13, 0.22, 0.23, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="Exploration" type="Node2D"]
+script = ExtResource("1_game")
+
+[node name="Matte" type="ColorRect" parent="."]
+offset_right = 1120.0
+offset_bottom = 704.0
+mouse_filter = 2
+color = Color(0.039, 0.063, 0.082, 1)
+
+[node name="Border" type="Panel" parent="."]
+offset_left = 22.0
+offset_top = 86.0
+offset_right = 858.0
+offset_bottom = 666.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_board")
+
+[node name="Board" type="SubViewportContainer" parent="."]
+texture_filter = 1
+offset_left = 24.0
+offset_top = 88.0
+offset_right = 856.0
+offset_bottom = 664.0
+mouse_filter = 2
+stretch = true
+
+[node name="Viewport" type="SubViewport" parent="Board"]
+canvas_item_default_texture_filter = 0
+size = Vector2i(832, 576)
+disable_3d = true
+gui_disable_input = true
+render_target_update_mode = 4
+
+[node name="World" type="Node2D" parent="Board/Viewport"]
+
+[node name="Ground" type="Node2D" parent="Board/Viewport/World"]
+script = ExtResource("2_map")
+
+[node name="Solids" type="StaticBody2D" parent="Board/Viewport/World"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Player" type="CharacterBody2D" parent="Board/Viewport/World"]
+collision_layer = 2
+collision_mask = 1
+motion_mode = 1
+
+[node name="Body" type="CollisionShape2D" parent="Board/Viewport/World/Player"]
+shape = SubResource("Circle_player")
+
+[node name="Sprite" type="Sprite2D" parent="Board/Viewport/World/Player"]
+texture = ExtResource("4_actors")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 32)
+
+[node name="Camera" type="Camera2D" parent="Board/Viewport/World/Player"]
+process_callback = 0
+limit_left = 0
+limit_top = 0
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="HUD" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_hud")
+script = ExtResource("3_hud")
+
+[node name="Title" type="Label" parent="UI/HUD"]
+offset_left = 24.0
+offset_top = 15.0
+offset_right = 430.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(0.96, 0.93, 0.82, 1)
+theme_override_font_sizes/font_size = 32
+text = "THE LAST WORLD"
+
+[node name="Prototype" type="Label" parent="UI/HUD"]
+offset_left = 25.0
+offset_top = 58.0
+offset_right = 400.0
+offset_bottom = 75.0
+theme_override_colors/font_color = Color(0.57, 0.69, 0.71, 1)
+theme_override_font_sizes/font_size = 13
+text = "PROTO-002   /   EXPLORATION"
+
+[node name="Controls" type="Label" parent="UI/HUD"]
+offset_left = 585.0
+offset_top = 41.0
+offset_right = 1096.0
+offset_bottom = 73.0
+theme_override_colors/font_color = Color(0.69, 0.78, 0.79, 1)
+theme_override_font_sizes/font_size = 15
+text = "Arrows / WASD   Move         E   Interact         Esc   Back"
+horizontal_alignment = 2
+
+[node name="Region" type="Panel" parent="UI/HUD"]
+offset_left = 872.0
+offset_top = 88.0
+offset_right = 1096.0
+offset_bottom = 664.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_region")
+
+[node name="Type" type="Label" parent="UI/HUD/Region"]
+offset_left = 16.0
+offset_top = 17.0
+offset_right = 208.0
+theme_override_font_sizes/font_size = 13
+
+[node name="Name" type="Label" parent="UI/HUD/Region"]
+offset_left = 16.0
+offset_top = 37.0
+offset_right = 208.0
+offset_bottom = 81.0
+theme_override_colors/font_color = Color(0.96, 0.93, 0.82, 1)
+theme_override_font_sizes/font_size = 27
+
+[node name="Description" type="Label" parent="UI/HUD/Region"]
+offset_left = 16.0
+offset_top = 91.0
+offset_right = 208.0
+offset_bottom = 172.0
+theme_override_colors/font_color = Color(0.73, 0.81, 0.81, 1)
+autowrap_mode = 3
+
+[node name="Divider" type="ColorRect" parent="UI/HUD/Region"]
+offset_left = 16.0
+offset_top = 182.0
+offset_right = 208.0
+offset_bottom = 183.0
+mouse_filter = 2
+color = Color(0.22, 0.34, 0.35, 1)
+
+[node name="ObjectiveHeading" type="Label" parent="UI/HUD/Region"]
+offset_left = 16.0
+offset_top = 200.0
+offset_right = 208.0
+theme_override_colors/font_color = Color(0.57, 0.69, 0.71, 1)
+theme_override_font_sizes/font_size = 13
+text = "LOCAL LEAD"
+
+[node name="Objective" type="Label" parent="UI/HUD/Region"]
+offset_left = 16.0
+offset_top = 229.0
+offset_right = 208.0
+offset_bottom = 335.0
+autowrap_mode = 3
+
+[node name="Prompt" type="Label" parent="UI/HUD/Region"]
+offset_left = 16.0
+offset_top = 372.0
+offset_right = 208.0
+offset_bottom = 426.0
+theme_override_colors/font_color = Color(0.98, 0.83, 0.57, 1)
+autowrap_mode = 3
+
+[node name="Notice" type="Label" parent="UI/HUD/Region"]
+offset_left = 16.0
+offset_top = 438.0
+offset_right = 208.0
+offset_bottom = 516.0
+theme_override_colors/font_color = Color(0.57, 0.86, 0.73, 1)
+autowrap_mode = 3
+
+[node name="Position" type="Label" parent="UI/HUD/Region"]
+offset_left = 16.0
+offset_top = 532.0
+offset_right = 208.0
+offset_bottom = 560.0
+theme_override_colors/font_color = Color(0.57, 0.69, 0.71, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="Overlay" type="ColorRect" parent="UI/HUD"]
+visible = false
+layout_mode = 0
+offset_right = 1120.0
+offset_bottom = 704.0
+color = Color(0.024, 0.043, 0.06, 0.73)
+
+[node name="Center" type="CenterContainer" parent="UI/HUD/Overlay"]
+layout_mode = 0
+offset_right = 1120.0
+offset_bottom = 704.0
+
+[node name="Card" type="PanelContainer" parent="UI/HUD/Overlay/Center"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_modal")
+
+[node name="Margin" type="MarginContainer" parent="UI/HUD/Overlay/Center/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 22
+
+[node name="Content" type="VBoxContainer" parent="UI/HUD/Overlay/Center/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Tag" type="Label" parent="UI/HUD/Overlay/Center/Card/Margin/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+
+[node name="Title" type="Label" parent="UI/HUD/Overlay/Center/Card/Margin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.93, 0.82, 1)
+theme_override_font_sizes/font_size = 28
+autowrap_mode = 3
+
+[node name="Body" type="Label" parent="UI/HUD/Overlay/Center/Card/Margin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.83, 0.84, 1)
+autowrap_mode = 3
+
+[node name="Choices" type="VBoxContainer" parent="UI/HUD/Overlay/Center/Card/Margin/Content"]
+layout_mode = 2
+theme_override_constants/separation = 6
