@@ -2,7 +2,7 @@
   "name": "the-last-world-browser-smoke",
   "private": true,
   "scripts": {
-    "smoke": "node smoke.mjs"
+    "smoke": "node exploration.mjs && node smoke.mjs"
   },
   "devDependencies": {
     "playwright": "1.66.1",

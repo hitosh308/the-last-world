@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Godot: PROTO-001",
+      "name": "Godot: PROTO-002",
       "type": "godot",
       "request": "launch",
       "project": "${workspaceFolder}",

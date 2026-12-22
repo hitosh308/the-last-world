@@ -1,30 +1,13 @@
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { chromium } from 'playwright';
-import { PNG } from 'pngjs';
+import { capture, launch, matchingPixels, waitForFrame } from './rendered.mjs';
 
 const url = new URL(process.env.PROTO_WEB_URL ?? 'http://127.0.0.1:8765/');
-const output = new URL('../../build/browser-smoke/', import.meta.url);
+url.searchParams.set('prototype', '001');
+const output = new URL('../../build/browser-smoke/proto-001/', import.meta.url);
 const field = { left: 48, top: 208, right: 766, bottom: 620 };
 const coordinates = { left: 807, top: 404, right: 1048, bottom: 439 };
 const fieldName = { left: 808, top: 224, right: 1052, bottom: 261 };
-
-function matchingPixels(frame, region, matches) {
-  let count = 0;
-  let xTotal = 0;
-  let yTotal = 0;
-  for (let y = region.top; y < region.bottom; y++) {
-    for (let x = region.left; x < region.right; x++) {
-      const index = (y * frame.width + x) * 4;
-      if (matches(frame.data, index)) {
-        count++;
-        xTotal += x;
-        yTotal += y;
-      }
-    }
-  }
-  return { count, x: xTotal / count, y: yTotal / count };
-}
 
 function marker(frame) {
   return matchingPixels(frame, field, (rgba, i) =>
@@ -36,26 +19,8 @@ function brightText(frame, region) {
     rgba[i] > 170 && rgba[i + 1] > 185 && rgba[i + 2] > 170).count;
 }
 
-async function capture(page) {
-  const bytes = await page.screenshot({ timeout: 10_000 });
-  return { bytes, frame: PNG.sync.read(bytes) };
-}
-
-async function waitForFrame(page, predicate, timeout) {
-  const deadline = Date.now() + timeout;
-  do {
-    const captureResult = await capture(page);
-    if (predicate(captureResult.frame)) return captureResult;
-  } while (Date.now() < deadline);
-  throw new Error('The expected state did not appear in the rendered canvas.');
-}
-
 await mkdir(output, { recursive: true });
-const browser = await chromium.launch({
-  executablePath: process.env.BROWSER_EXECUTABLE || undefined,
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
-});
-console.log(`Chromium ${browser.version()}`);
+const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1120, height: 704 }, deviceScaleFactor: 1 });
 const errors = [];
 let packLoaded = false;
