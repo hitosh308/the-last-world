@@ -7,7 +7,7 @@ const STRENGTH_BASE := 1 << 60
 
 static func apply(
 		id: String, actor: Dictionary, target: Dictionary, effect: Dictionary,
-		defaults: Dictionary, roll: Callable
+		defaults: Dictionary, roll: Callable, power_multiplier: float = 1.0
 ) -> Dictionary:
 	var result := {
 		"target_id": id, "hit": true, "critical": false,
@@ -17,7 +17,7 @@ static func apply(
 	if effect["kind"] == "damage":
 		result["hit"] = roll.call("hit") < effect["hit_rate"]
 		if result["hit"]:
-			_damage(actor, target, effect, defaults.merged(effect["modifiers"], true), roll, result)
+			_damage(actor, target, effect, defaults.merged(effect["modifiers"], true), roll, result, power_multiplier)
 	else:
 		_recover(actor, target, effect)
 	result["hp_after"] = target["hp"]
@@ -27,7 +27,7 @@ static func apply(
 
 static func _damage(
 		actor: Dictionary, target: Dictionary, effect: Dictionary, modifiers: Dictionary,
-		roll: Callable, result: Dictionary
+		roll: Callable, result: Dictionary, power_multiplier: float
 ) -> void:
 	var critical := false
 	if modifiers["crit_enabled"]:
@@ -42,7 +42,8 @@ static func _damage(
 	var defense: int = target["stats"]["physical_defense" if physical else "art_resistance"]
 	var critical_multiplier: float = modifiers["crit_multiplier"] if critical else 1.0
 	var guard_multiplier := 0.5 if target["guarding"] else 1.0
-	var damage: float = float(attack) * effect["power"] * (100.0 / (100.0 + float(defense)))
+	var power: float = effect["power"] * (power_multiplier if attack > 0 else 1.0)
+	var damage := float(attack) * power * (100.0 / (100.0 + float(defense)))
 	damage *= critical_multiplier
 	damage *= variance
 	damage *= guard_multiplier
