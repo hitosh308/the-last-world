@@ -3,6 +3,9 @@ extends Node2D
 const Data := preload("res://src/data/exploration_loader.gd")
 const State := preload("res://src/domain/exploration_state.gd")
 const EncounterMeter := preload("res://src/domain/encounter_meter.gd")
+const Catalog := preload("res://src/data/battle/battle_catalog.gd")
+const Party := preload("res://src/game/battle_integration/party.gd")
+const BattleAttempt := preload("res://src/game/battle_integration/battle_attempt.gd")
 const INTERACT_RADIUS := 46.0
 const LEGACY_SCENE := "res://scenes/prototype.tscn"
 const MOVE_ACTIONS := [&"move_left", &"move_right", &"move_up", &"move_down"]
@@ -17,6 +20,7 @@ var encounter_roll: Callable
 @onready var _player: CharacterBody2D = $Board/Viewport/World/Player
 @onready var _camera: Camera2D = $Board/Viewport/World/Player/Camera
 @onready var _hud := $UI/HUD
+@onready var _battle_layer := $BattleLayer
 
 var _world: Dictionary
 var _map: Dictionary
@@ -26,6 +30,13 @@ var _mode := Mode.LOADING
 var _await_release := false
 var _dialogue: Dictionary
 var _dialogue_index := 0
+var _catalog: Dictionary
+var _party: Dictionary
+var _checkpoint: Dictionary
+var _battle_seeds := RandomNumberGenerator.new()
+var _battle_number := 0
+var _battle: BattleAttempt
+var _exit_busy := false
 
 
 func _ready() -> void:
@@ -42,6 +53,15 @@ func _ready() -> void:
 	_world = result["data"]
 	_state = State.new(_world)
 	_meter = EncounterMeter.new(encounter_roll)
+	var loaded := Catalog.load_catalog()
+	if loaded["error"] == null:
+		_catalog = loaded["catalog"]
+		_party = Party.initial(_catalog)
+	else:
+		push_warning(loaded["error"]["message"])
+	if not _party.is_empty():
+		_checkpoint = {"progress": _state.progress(), "spawn": _world["start_spawn"],
+			"party": _party.duplicate(true)}
 	_hud.destination_selected.connect(_travel)
 	_hud.primary_pressed.connect(_advance_modal)
 	_hud.back_pressed.connect(_cancel_modal)
@@ -68,6 +88,8 @@ func _physics_process(_delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _mode == Mode.BATTLE or _mode == Mode.LOADING or event.is_echo():
+		return
 	if event.is_action_pressed("explore_interact"):
 		get_viewport().set_input_as_handled()
 		if _mode == Mode.EXPLORE:
@@ -80,6 +102,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _interact() -> void:
+	if _mode != Mode.EXPLORE:
+		return
 	var event := _nearest_event()
 	if event.is_empty():
 		return
@@ -117,6 +141,7 @@ func _load_region(spawn_id: String) -> void:
 	_map = _world["maps"][_state.map_id]
 	_replace_colliders()
 	_ground.show_map(_map)
+	_ground.restore_opened_chests(_state.progress()["opened"])
 	var rows: Array = _map["layout"]
 	_camera.limit_right = rows[0].length() * Data.TILE_SIZE
 	_camera.limit_bottom = rows.size() * Data.TILE_SIZE
@@ -181,11 +206,6 @@ func _advance_modal() -> void:
 				_resume_exploration()
 			else:
 				_show_dialogue_line()
-		Mode.BATTLE:
-			var result := _state.finish_battle()
-			_place_player(result["position"])
-			_meter.reset(_map["random"], float(_world["return_grace"]))
-			_resume_exploration()
 
 
 func _cancel_modal() -> void:
@@ -194,11 +214,137 @@ func _cancel_modal() -> void:
 
 
 func _begin_battle(kind: String, encounter_id: String) -> void:
-	var battle := _state.begin_battle(kind, encounter_id, _player.position)
-	if not battle.is_empty():
-		_mode = Mode.BATTLE
-		_hud.show_battle(battle, _world["encounters"][encounter_id]["name"],
-			_world["maps"][battle["map_id"]]["name"])
+	if _mode != Mode.EXPLORE:
+		return
+	var encounter := _state.begin_battle(kind, encounter_id, _player.position)
+	if encounter.is_empty():
+		return
+	_mode = Mode.BATTLE
+	_player.velocity = Vector2.ZERO
+	var formation: Variant = null if _catalog.is_empty() else Catalog.find_formation(_catalog, kind, encounter_id)
+	if formation == null or _party.is_empty():
+		_cancel_battle_start("No battle data for %s (%s)." % [encounter_id, kind])
+		return
+	_battle_number += 1
+	var data := Party.battle_start(_party, formation, "encounter-%d" % _battle_number)
+	var prepared := BattleAttempt.prepare(data, _catalog, _battle_seeds.randi())
+	if prepared["error"] != null:
+		_cancel_battle_start(prepared["error"]["message"])
+		return
+	_show_battle(prepared["attempt"])
+
+
+func _cancel_battle_start(message: String) -> void:
+	_return_to_exploration(_state.finish_battle())
+	_hud.show_notice("The encounter could not start.")
+	push_warning(message)
+
+
+func _show_battle(attempt: BattleAttempt) -> void:
+	_battle = attempt
+	_battle.scene.exit_requested.connect(_exit_battle.bind(_battle.scene))
+	_hud.hide()
+	_battle_layer.add_child(_battle.scene)
+
+
+func _exit_battle(request: Dictionary, source: Control) -> void:
+	if _mode != Mode.BATTLE or _battle == null or source != _battle.scene or _exit_busy:
+		return
+	var number: Variant = request.get("request_id")
+	var action: Variant = request.get("action")
+	if not number is int or number <= _battle.last_exit_request or not action is String \
+			or not request.get("battle_id") is String or request["battle_id"] != _battle.start["battle_id"] \
+			or not request.get("attempt") is int or request["attempt"] != _battle.start["attempt"]:
+		return
+	var result: Variant = _battle.session.get_result()
+	if result == null:
+		return
+
+	_exit_busy = true
+	_battle.last_exit_request = number
+	var transition := _prepare_exit(action, result) if action in result["available_actions"] else {
+		"error": "invalid_exit_action"}
+	var code: String = transition.get("error", "")
+	if code.is_empty():
+		match action:
+			"return":
+				_party = transition["party"]
+				transition["return"] = _state.finish_battle()
+			"load_checkpoint":
+				_state.finish_battle()
+				_state = transition["state"]
+				_party = transition["party"]
+	var reply := {"battle_id": request["battle_id"], "attempt": request["attempt"],
+		"request_id": number, "action": action, "ok": code.is_empty(), "error": null}
+	if not code.is_empty():
+		reply["error"] = {"code": code, "message": transition.get("message", code), "path": null}
+		_exit_busy = false
+	source.receive_exit_reply(reply)
+	if code.is_empty():
+		source.exit_requested.disconnect(_exit_battle.bind(source))
+		_complete_exit.call_deferred(action, transition)
+
+
+func _prepare_exit(action: String, result: Dictionary) -> Dictionary:
+	match action:
+		"return":
+			var location := _state.pending_battle()
+			var party := Party.apply_result(_party, _catalog, result)
+			if party.is_empty() or not _valid_return(location):
+				return {"error": "result_apply_failed"}
+			return {"party": party}
+		"retry":
+			var data := _battle.start.duplicate(true)
+			data["attempt"] += 1
+			var prepared := BattleAttempt.prepare(data, _catalog, _battle.seed)
+			if prepared["error"] != null:
+				return {"error": "retry_failed", "message": prepared["error"]["message"]}
+			return {"attempt": prepared["attempt"]}
+		"load_checkpoint":
+			if _checkpoint.is_empty():
+				return {"error": "checkpoint_unavailable"}
+			var spawn: Variant = _checkpoint.get("spawn")
+			var state := State.restore(_world, _checkpoint.get("progress"), spawn) as State
+			var party: Variant = _checkpoint.get("party")
+			if state == null or not Party.valid_checkpoint(party, _catalog):
+				return {"error": "checkpoint_restore_failed"}
+			return {"state": state, "party": party.duplicate(true), "spawn": spawn}
+	return {"error": "invalid_exit_action"}
+
+
+func _valid_return(location: Dictionary) -> bool:
+	if not location.get("map_id") is String or location["map_id"] != _state.map_id \
+			or not location.get("position") is Vector2:
+		return false
+	var position: Vector2 = location["position"]
+	var rows: Array = _map["layout"]
+	var bounds := Rect2(Vector2.ZERO, Vector2(rows[0].length(), rows.size()) * Data.TILE_SIZE)
+	if not position.is_finite() or not bounds.has_point(position):
+		return false
+	var cell := Vector2i(position / Data.TILE_SIZE)
+	return not _map["tiles"][rows[cell.y][cell.x]]["solid"]
+
+
+func _complete_exit(action: String, transition: Dictionary) -> void:
+	var old_scene := _battle.scene
+	_battle = null
+	_battle_layer.remove_child(old_scene)
+	old_scene.queue_free()
+	_exit_busy = false
+	match action:
+		"retry":
+			_show_battle(transition["attempt"])
+		"return":
+			_return_to_exploration(transition["return"])
+		"load_checkpoint":
+			_load_region(transition["spawn"])
+			_hud.show_notice("Checkpoint restored.")
+
+
+func _return_to_exploration(location: Dictionary) -> void:
+	_place_player(location["position"])
+	_meter.reset(_map["random"], float(_world["return_grace"]))
+	_resume_exploration()
 
 
 func _place_player(position: Vector2) -> void:
@@ -212,6 +358,7 @@ func _resume_exploration() -> void:
 	_await_release = _movement_held()
 	_mode = Mode.EXPLORE
 	_hud.dismiss()
+	_hud.show()
 	_refresh_position()
 
 

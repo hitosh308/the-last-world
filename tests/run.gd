@@ -1,5 +1,7 @@
 extends SceneTree
 
+const BattleIntegration := preload("res://tests/battle/integration/suite.gd")
+
 const FieldLoader := preload("res://src/data/field_loader.gd")
 const Movement := preload("res://src/domain/movement.gd")
 const ExplorationSuite := preload("res://tests/exploration.gd")
@@ -19,6 +21,8 @@ func _run() -> void:
 	_test_input_map()
 	await _test_legacy_scene()
 	await ExplorationSuite.new().run(self, _check)
+	print("PROTO-001/002: %d passed, %d failed, %d total" % [_total - _failed, _failed, _total])
+	await BattleIntegration.new().run(self, _check)
 	print("RESULT: %d passed, %d failed, %d total" % [_total - _failed, _failed, _total])
 	quit(1 if _failed > 0 else 0)
 

@@ -1,4 +1,4 @@
-name: PROTO-002
+name: PROTO-002 / PROTO-003D
 
 on:
   push:
@@ -35,7 +35,7 @@ jobs:
           npm --prefix scripts/browser ci
           cd scripts/browser
           npx playwright install --with-deps chromium
-      - name: Smoke test in Chromium
+      - name: D04 and exploration regressions in Chromium
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 --directory build/web > build/http.log 2>&1 &
           server_pid=$!
@@ -51,6 +51,7 @@ jobs:
             build/web/
             build/browser-smoke/
             build/import.log
+            build/tests-*.log
             build/http.log
           if-no-files-found: ignore
 

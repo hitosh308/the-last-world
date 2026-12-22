@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Driver := preload("res://tests/battle/integration/battle_driver.gd")
+
 const Data := preload("res://src/data/exploration_loader.gd")
 const State := preload("res://src/domain/exploration_state.gd")
 const EncounterMeter := preload("res://src/domain/encounter_meter.gd")
@@ -149,6 +151,7 @@ func _test_scene(tree: SceneTree) -> void:
 	scene.encounter_roll = func() -> float:
 		_rolls += 1
 		return 0.0
+	scene._battle_seeds.seed = 420
 	tree.root.add_child(scene)
 	var player := scene.get_node("Board/Viewport/World/Player") as CharacterBody2D
 	var camera := player.get_node("Camera") as Camera2D
@@ -209,14 +212,15 @@ func _test_scene(tree: SceneTree) -> void:
 	_check.call("opening the chest again reports it empty", notice.text == "The chest is empty.")
 	await _move(tree, ["move_right"], 78)
 	var battle_position := player.position
-	_check.call("accepted field movement opens exactly one random battle", overlay.visible
-		and tag.text == "RANDOM ENCOUNTER" and "mire_fox" in body.text and _rolls == 2)
-	await _interact(tree)
+	_check.call("accepted field movement opens exactly one random battle",
+		scene._battle != null and scene._battle.start["formation_id"] == "reedmarch_fox"
+		and not hud.visible and _rolls == 2)
+	var escaped := await _finish_battle(tree, scene, Driver.prefer.bind(["escape"]))
 	_check.call("battle return restores the exact location",
-		not overlay.visible and player.position == battle_position)
+		escaped == "escaped" and hud.visible and scene._battle == null and player.position == battle_position)
 	await _move(tree, ["move_right"], 120)
 	_check.call("holding against a field obstacle after return cannot trigger a random battle",
-		not overlay.visible and absf(player.position.x - 438.0) < 0.2 and _rolls == 2)
+		scene._battle == null and absf(player.position.x - 438.0) < 0.2 and _rolls == 2)
 
 	# Stage the next approach next to an exit so this check is independent of further rolls.
 	player.position = Vector2(528, 400)
@@ -228,10 +232,11 @@ func _test_scene(tree: SceneTree) -> void:
 	await _interact(tree)
 	var fixed_position := player.position
 	_check.call("the lantern seal opens the fixed encounter independently of movement RNG",
-		overlay.visible and tag.text == "FIXED ENCOUNTER" and "gate_warden" in body.text and _rolls == 2)
-	await _interact(tree)
+		scene._battle != null and scene._battle.start["formation_id"] == "mine_warden"
+		and not hud.visible and _rolls == 2)
+	var won := await _finish_battle(tree, scene, Driver.fight_warden)
 	_check.call("fixed battle return also keeps the player in place",
-		not overlay.visible and player.position == fixed_position)
+		won == "victory" and hud.visible and scene._battle == null and player.position == fixed_position)
 	player.position = Vector2(144, 432)
 	await _interact(tree)
 	_check.call("the dungeon stairs return to the field's trail spawn",
@@ -240,6 +245,17 @@ func _test_scene(tree: SceneTree) -> void:
 	await _interact(tree)
 	_check.call("the chest stays empty after returning to Reedmarch", notice.text == "The chest is empty.")
 	scene.free()
+
+
+func _finish_battle(tree: SceneTree, scene: Node, choose: Callable) -> String:
+	if scene._battle == null:
+		return ""
+	var fight := Driver.finish(scene._battle, choose)
+	var result: Dictionary = fight.get("result", {})
+	if result.get("available_actions", []) == ["return"]:
+		scene._battle.scene._view.exit_selected.emit("return")
+		await tree.process_frame
+	return result.get("outcome", "")
 
 
 func _frames(tree: SceneTree, count: int) -> void:
