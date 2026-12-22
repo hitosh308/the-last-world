@@ -58,6 +58,10 @@ func _test_movement() -> void:
 	_check("clamps at upper-left boundary", movement.position == Movement.PLAYABLE_AREA.position)
 	movement.advance(Vector2.RIGHT, -1.0)
 	_check("ignores negative time", movement.position == Movement.PLAYABLE_AREA.position)
+	var fast_movement := Movement.new(start, 1.0e300)
+	fast_movement.advance(Vector2.RIGHT, 0.25)
+	_check("clamps a very high finite speed without affecting the other axis",
+		fast_movement.position == Vector2(Movement.PLAYABLE_AREA.end.x, start.y))
 
 
 func _test_input_map() -> void:

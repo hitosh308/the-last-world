@@ -20,6 +20,8 @@ PROTO-001 は、Godot と GDScript を使い、Codex と VS Code で 2D RPG の�
 
    バージョンは `4.8.stable.official.6b1d9928d` です。スクリプトはインポートに続いて自動テストを実行します。起動後は、マーカーの初期座標 `X 359 / Y 206` と、キー操作に伴う座標・状態の変化を確認できます。
 
+PowerShell の既定ポリシーでローカルスクリプトが止まる場合は、`powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\check.ps1` でこの実行に限ってポリシーを指定できます。
+
 ## VS Code で編集・デバッグする
 
 1. VS Code の拡張機能 `geequlim.godot-tools` をインストールします。

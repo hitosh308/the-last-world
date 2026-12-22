@@ -2,7 +2,7 @@ name: PROTO-001
 
 on:
   push:
-    branches: [main, feature/proto-001]
+    branches: [main]
   pull_request:
     branches: [main]
 
