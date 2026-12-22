@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "link_gauge_max": 100,
+  "sync_max": 100,
+  "stages": [
+    {
+      "min_learning": 0,
+      "inherit_capacity": 2
+    },
+    {
+      "min_learning": 20,
+      "inherit_capacity": 4
+    },
+    {
+      "min_learning": 45,
+      "inherit_capacity": 6
+    }
+  ],
+  "characters": {
+    "rowan": {
+      "level_exp": [
+        0,
+        20,
+        45,
+        80
+      ],
+      "growth_per_level": {
+        "max_hp": 5,
+        "max_ap": 1,
+        "physical_attack": 3,
+        "physical_defense": 2,
+        "art_power": 1,
+        "speed": 1
+      }
+    },
+    "mira": {
+      "level_exp": [
+        0,
+        20,
+        45,
+        80
+      ],
+      "growth_per_level": {
+        "max_hp": 3,
+        "max_ap": 2,
+        "physical_attack": 1,
+        "art_power": 3,
+        "art_resistance": 2,
+        "speed": 1
+      }
+    }
+  },
+  "species": {
+    "cinder": {
+      "name": "Cinder",
+      "base_job_id": "vanguard",
+      "story_unique": false,
+      "stage_modifiers": [
+        {
+          "max_hp": 4,
+          "physical_attack": 3,
+          "speed": 1
+        },
+        {
+          "max_hp": 7,
+          "physical_attack": 5,
+          "speed": 2
+        },
+        {
+          "max_hp": 10,
+          "physical_attack": 7,
+          "speed": 3
+        }
+      ]
+    },
+    "dew": {
+      "name": "Dew",
+      "base_job_id": "mender",
+      "story_unique": false,
+      "stage_modifiers": [
+        {
+          "max_ap": 2,
+          "art_power": 3
+        },
+        {
+          "max_hp": 3,
+          "max_ap": 4,
+          "art_power": 5,
+          "art_resistance": 1
+        },
+        {
+          "max_hp": 5,
+          "max_ap": 6,
+          "art_power": 7,
+          "art_resistance": 2
+        }
+      ]
+    },
+    "flint": {
+      "name": "Flint",
+      "base_job_id": "sentinel",
+      "story_unique": true,
+      "stage_modifiers": [
+        {
+          "physical_defense": 4
+        },
+        {
+          "physical_defense": 6,
+          "art_resistance": 2
+        },
+        {
+          "physical_defense": 8,
+          "art_resistance": 3
+        }
+      ]
+    }
+  },
+  "jobs": {
+    "vanguard": {
+      "name": "先導士",
+      "capabilities": [
+        "heat",
+        "pulse",
+        "support"
+      ],
+      "native_art_ids": [
+        "ember"
+      ],
+      "support_ids": [
+        "guard_resonance"
+      ],
+      "link_art_candidate_ids": [
+        "cinder_arc",
+        "flare_bond"
+      ],
+      "native_art_min_stage": {
+        "ember": 0
+      }
+    },
+    "mender": {
+      "name": "修復士",
+      "capabilities": [
+        "pulse",
+        "support"
+      ],
+      "native_art_ids": [
+        "mend",
+        "pulse",
+        "focus"
+      ],
+      "support_ids": [],
+      "link_art_candidate_ids": [
+        "dew_veil"
+      ],
+      "native_art_min_stage": {
+        "mend": 0,
+        "pulse": 1,
+        "focus": 0
+      }
+    },
+    "sentinel": {
+      "name": "鎮護士",
+      "capabilities": [
+        "pulse"
+      ],
+      "native_art_ids": [
+        "pulse"
+      ],
+      "support_ids": [
+        "guard_resonance"
+      ],
+      "link_art_candidate_ids": [
+        "flint_ram"
+      ],
+      "native_art_min_stage": {
+        "pulse": 0
+      }
+    },
+    "flare_guard": {
+      "name": "炎護士",
+      "capabilities": [
+        "heat",
+        "pulse",
+        "support"
+      ],
+      "native_art_ids": [
+        "ember",
+        "mend"
+      ],
+      "support_ids": [
+        "guard_resonance"
+      ],
+      "link_art_candidate_ids": [
+        "cinder_arc",
+        "flare_bond"
+      ],
+      "native_art_min_stage": {
+        "ember": 0,
+        "mend": 0
+      }
+    },
+    "flare_sage": {
+      "name": "炎導士",
+      "capabilities": [
+        "heat",
+        "pulse"
+      ],
+      "native_art_ids": [
+        "ember",
+        "pulse"
+      ],
+      "support_ids": [],
+      "link_art_candidate_ids": [
+        "cinder_arc",
+        "flare_bond"
+      ],
+      "native_art_min_stage": {
+        "ember": 0,
+        "pulse": 0
+      }
+    }
+  },
+  "evolutions": {
+    "evolve_flare_guard": {
+      "species_id": "cinder",
+      "job_id": "flare_guard",
+      "stage": 2,
+      "min_learning": 45,
+      "material_cost": {
+        "warden_core": 1
+      }
+    },
+    "evolve_flare_sage": {
+      "species_id": "cinder",
+      "job_id": "flare_sage",
+      "stage": 2,
+      "min_learning": 45,
+      "material_cost": {
+        "warden_core": 1
+      }
+    }
+  },
+  "protocols": {
+    "ember": {
+      "source_species_ids": [
+        "cinder"
+      ],
+      "victories_required": 2,
+      "required_capabilities": [
+        "heat"
+      ],
+      "capacity_cost": 2
+    },
+    "mend": {
+      "source_species_ids": [
+        "dew"
+      ],
+      "victories_required": 2,
+      "required_capabilities": [
+        "support"
+      ],
+      "capacity_cost": 2
+    },
+    "pulse": {
+      "source_species_ids": [
+        "dew",
+        "flint"
+      ],
+      "victories_required": 2,
+      "required_capabilities": [
+        "pulse"
+      ],
+      "capacity_cost": 2
+    }
+  },
+  "materials": [
+    "warden_core"
+  ],
+  "equipment_compatibility": {
+    "heat_band": {
+      "label": "耐熱バンド（試作）",
+      "required_capabilities": [
+        "heat"
+      ]
+    }
+  }
+}
