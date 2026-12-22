@@ -1,11 +1,22 @@
 extends SceneTree
 
+const BattleScene := preload("res://scenes/battle/battle.tscn")
 const Exploration := preload("res://scenes/exploration.tscn")
 const Party := preload("res://src/game/battle_integration/party.gd")
 const LynxParty := preload("res://src/game/battle_integration/lynx_party.gd")
 const BattleRules := preload("res://src/data/battle/lynx_battle_data.gd")
 const Session := preload("res://src/domain/battle/battle_session.gd")
 const Driver := preload("res://tests/battle/integration/battle_driver.gd")
+
+class ReplyProbe extends "res://src/game/battle/battle.gd":
+	var is_locked: Callable
+	var error_locks: Array[bool] = []
+
+	func receive_exit_reply(reply: Dictionary) -> void:
+		if not reply["ok"]:
+			error_locks.append(is_locked.call())
+		super.receive_exit_reply(reply)
+
 
 var _game: Node
 var _player: CharacterBody2D
@@ -124,6 +135,12 @@ func _growth_and_return() -> void:
 	await physics_frame
 	_check("E02 closed growth screen cannot edit", port.submit(clear)["error"]["code"] == "stale_view")
 
+	# Keep the real UI and observe the host lock when it delivers an error.
+	_game.battle_scene_factory = func() -> Control:
+		var battle_scene := BattleScene.instantiate() as Control
+		battle_scene.set_script(ReplyProbe)
+		battle_scene.is_locked = func() -> bool: return _game._exit_busy
+		return battle_scene
 	# Use real movement and collision to enter the first random encounter.
 	_player.position = Vector2(208, 400)
 	Input.action_press("move_right")
@@ -133,6 +150,7 @@ func _growth_and_return() -> void:
 		await physics_frame
 	Input.action_release("move_right")
 	var first: RefCounted = _game._battle
+	_game.battle_scene_factory = Callable()
 	_check("E01 walking into a random encounter opens the real Lynx battle", first != null
 		and first.start["formation_id"] == "reedmarch_fox" and first.session.get_snapshot().has("lynx"))
 	if first == null:
@@ -170,6 +188,8 @@ func _growth_and_return() -> void:
 	_check("E01 invalid destination also leaves the complete state untouched", _game._growth == before
 		and _game._state.progress() == progress and _game._applied_attempts.is_empty()
 		and "could not be applied" in source._view._result_message.text)
+	_check("E01 failures unlock the host before it replies to the original scene",
+		source.error_locks == [false, false])
 	_game._state._battle["position"] = location["position"]
 	Input.action_press("move_right")
 	source._view.exit_selected.emit("return")

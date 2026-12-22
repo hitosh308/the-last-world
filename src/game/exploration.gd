@@ -404,10 +404,9 @@ func _exit_battle(request: Dictionary, source: Control) -> void:
 		"request_id": number, "action": action, "ok": code.is_empty(), "error": null}
 	if not code.is_empty():
 		reply["error"] = {"code": code, "message": transition.get("message", code), "path": null}
-	source.receive_exit_reply(reply)
-	if not code.is_empty():
 		_exit_busy = false
-	else:
+	source.receive_exit_reply(reply)
+	if code.is_empty():
 		source.exit_requested.disconnect(_exit_battle.bind(source))
 		_complete_exit.call_deferred(action, transition)
 
