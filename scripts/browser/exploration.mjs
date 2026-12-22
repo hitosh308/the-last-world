@@ -278,6 +278,10 @@ async function checkBattleRoutes(town, empty, canvas) {
   await page.keyboard.press('e');
   await wait((frame) => difference(empty.frame, frame, notice) < 10, 'the same empty chest message');
   await takeLowerRoad();
+  // Test victory from a fresh party so the earlier dungeon encounters cannot
+  // leave the victory scenario with a single combatant at critically low HP.
+  await startInReedmarch(canvas);
+  await takeLowerRoad();
   nextRandom = 'victory';
   await seekRandom('field', true);
   await seekRandom('field', true);
@@ -285,13 +289,7 @@ async function checkBattleRoutes(town, empty, canvas) {
 
   // Use the waystones on a fresh start to reach the Lantern seal within entry grace.
   // This gives the fixed battle the initial two-person party regardless of the earlier route.
-  await page.reload();
-  await wait((frame) => inRegion(frame, 'town'), 'the new Ashford spawn', 25_000);
-  await canvas.click({ position: { x: 360, y: 376 } });
-  await approach('world', 'town');
-  await enterModal('world', 'town waystone for the fixed battle');
-  await page.keyboard.press('Enter');
-  await wait((frame) => inRegion(frame, 'field'), 'Reedmarch');
+  await startInReedmarch(canvas);
   await approach('chest', 'field');
   await page.keyboard.press('e');
   await wait((frame) => inRegion(frame, 'field') && spot(frame, 'chest').count === 0,
@@ -337,4 +335,14 @@ async function checkBattleRoutes(town, empty, canvas) {
   await page.keyboard.press('Enter');
   await wait((frame) => inRegion(frame, 'field') && spot(frame, 'chest').count > 14,
     'the restored, unopened Reedmarch chest');
+}
+
+async function startInReedmarch(canvas) {
+  await page.reload();
+  await wait((frame) => inRegion(frame, 'town'), 'the new Ashford spawn', 25_000);
+  await canvas.click({ position: { x: 360, y: 376 } });
+  await approach('world', 'town');
+  await enterModal('world', 'the town waystone');
+  await page.keyboard.press('Enter');
+  await wait((frame) => inRegion(frame, 'field'), 'Reedmarch');
 }
