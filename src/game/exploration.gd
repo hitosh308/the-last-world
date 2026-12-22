@@ -253,7 +253,7 @@ func _exit_battle(request: Dictionary, source: Control) -> void:
 	var number: Variant = request.get("request_id")
 	var action: Variant = request.get("action")
 	if not number is int or number <= _battle.last_exit_request or not action is String \
-			or request.get("battle_id") != _battle.start["battle_id"] \
+			or not request.get("battle_id") is String or request["battle_id"] != _battle.start["battle_id"] \
 			or not request.get("attempt") is int or request["attempt"] != _battle.start["attempt"]:
 		return
 	var result: Variant = _battle.session.get_result()
@@ -313,7 +313,8 @@ func _prepare_exit(action: String, result: Dictionary) -> Dictionary:
 
 
 func _valid_return(location: Dictionary) -> bool:
-	if location.get("map_id") != _state.map_id or not location.get("position") is Vector2:
+	if not location.get("map_id") is String or location["map_id"] != _state.map_id \
+			or not location.get("position") is Vector2:
 		return false
 	var position: Vector2 = location["position"]
 	var rows: Array = _map["layout"]

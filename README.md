@@ -87,6 +87,8 @@ npm --prefix scripts/browser run smoke
 
 `PROTO_WEB_URL` でテストの URL を変更できます。スクリーンショットは `build/browser-smoke/` に保存されます。GitHub Actions の Linux ジョブは Web 出力とブラウザ検証結果を `proto-002-web` アーティファクトに保存します。Windows ジョブでは、Windows PowerShell で同じ自動テストを実行します。Chromium では実際の Web 版で通常・固定遭遇、戦闘結果、HP/AP の引き継ぎ、敗北からの再戦と復元、既存探索と PROTO-001 を検証します。
 
+Reedmarch の宝箱から坑道までを連続検証するときは、同じ Web ビルドに対して `npm --prefix scripts/browser run smoke:road` を実行します。位置合わせの各補正量をログに出し、画面を `build/browser-smoke/reedmarch/` に保存します。
+
 PROTO-001 を単体で試すには、Godot に `--path . res://scenes/prototype.tscn` を渡すか、[Web の PROTO-001](http://127.0.0.1:8765/?prototype=001) を開きます。
 
 - [PROTO-003 の承認済み戦闘契約と検証計画](docs/battle/proto-003a/README.md)

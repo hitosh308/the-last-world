@@ -83,7 +83,7 @@ static func restore(world: Dictionary, saved: Variant, spawn: Variant) -> RefCou
 			or not unlocked is Dictionary or not opened is Dictionary or not unlocked.has(region):
 		return null
 	for id in unlocked:
-		if not maps.has(id) or unlocked[id] != true:
+		if not maps.has(id) or not unlocked[id] is bool or not unlocked[id]:
 			return null
 	var known_chests := {}
 	for map: Dictionary in maps.values():
@@ -91,7 +91,7 @@ static func restore(world: Dictionary, saved: Variant, spawn: Variant) -> RefCou
 			if event["kind"] == "chest":
 				known_chests[event["id"]] = true
 	for id in opened:
-		if not known_chests.has(id) or opened[id] != true:
+		if not known_chests.has(id) or not opened[id] is bool or not opened[id]:
 			return null
 	var state := new(world)
 	state._map_id = region

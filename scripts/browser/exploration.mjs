@@ -3,10 +3,11 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { capture, launch, matchingPixels, waitForFrame } from './rendered.mjs';
 import { battleControls, isBattle, outcome } from './battle.mjs';
 
+const roadOnly = process.argv.includes('--road');
 const url = new URL(process.env.PROTO_WEB_URL ?? 'http://127.0.0.1:8765/');
 const output = process.env.PROTO_BROWSER_OUTPUT
   ? new URL(process.env.PROTO_BROWSER_OUTPUT.replace(/\/?$/, '/'), 'file:///')
-  : new URL('../../build/browser-smoke/proto-002/', import.meta.url);
+  : new URL(roadOnly ? '../../build/browser-smoke/reedmarch/' : '../../build/browser-smoke/proto-002/', import.meta.url);
 const board = { left: 24, top: 88, right: 856, bottom: 664 };
 const center = { left: 349, top: 170, right: 771, bottom: 526 };
 const regionType = { left: 886, top: 105, right: 1080, bottom: 124 };
@@ -170,7 +171,7 @@ async function seekRandom(region, force = false) {
   for (let pass = 0; pass < 12; pass++) {
     const key = pass % 2 === 0 ? 'd' : 'a';
     await page.keyboard.down(key);
-    const until = Date.now() + 4300;
+    const until = Date.now() + (region === 'dungeon' ? 1550 : 3500);
     let shot;
     try {
       do {
@@ -243,6 +244,20 @@ try {
   await save('dungeon', dungeon);
   console.log('PASS: world chart to Reedmarch, chest acquired once and direct entry to Hollow Mine');
 
+  if (!roadOnly) await checkBattleRoutes(town, empty, canvas);
+  assert.deepEqual(errors, [], 'Chromium reports no JavaScript or console errors');
+  console.log(roadOnly
+    ? 'PASS: Reedmarch chest and lower road to Hollow Mine'
+    : 'PASS D04: fixed battle, victory and EXP, escape, defeat, retry, checkpoint and exploration state');
+} catch (error) {
+  await page.screenshot({ path: new URL('failure.png', output).pathname, timeout: 10_000 }).catch(() => {});
+  if (errors.length) console.error(errors);
+  throw error;
+} finally {
+  await browser.close();
+}
+
+async function checkBattleRoutes(town, empty, canvas) {
   await seekRandom('dungeon');
 
   // The other end of the gallery can be beyond the camera after the encounter.
@@ -283,8 +298,7 @@ try {
     'the opened Reedmarch chest before checkpoint restore');
   await approach('world', 'field');
   await enterModal('world', 'unlocked Hollow Mine destination');
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('Enter');
+  await page.mouse.click(558, 427);
   await wait((frame) => inRegion(frame, 'dungeon'), 'Hollow Mine from the Reedmarch waystone');
   const beforeFixed = await approach('fixed', 'dungeon');
   await page.keyboard.press('e');
@@ -323,12 +337,4 @@ try {
   await page.keyboard.press('Enter');
   await wait((frame) => inRegion(frame, 'field') && spot(frame, 'chest').count > 14,
     'the restored, unopened Reedmarch chest');
-  assert.deepEqual(errors, [], 'Chromium reports no JavaScript or console errors');
-  console.log('PASS D04: fixed battle, victory and EXP, escape, defeat, retry, checkpoint and exploration state');
-} catch (error) {
-  await page.screenshot({ path: new URL('failure.png', output).pathname, timeout: 10_000 }).catch(() => {});
-  if (errors.length) console.error(errors);
-  throw error;
-} finally {
-  await browser.close();
 }
