@@ -292,7 +292,7 @@ func _art_row(unit_id: String, art: Dictionary, wanted: Array) -> void:
 	var index := wanted.find(id)
 	if index == -1:
 		if art["learned"] and art["capacity_cost"] != null and art["reason"] != "not_inheritable":
-			_button(row, "Add_" + id, "Inherit", inheritance_selected.emit.bind(unit_id, wanted + [id]), locked)
+			_art_action(row, "Add_" + id, "Inherit", inheritance_selected.emit.bind(unit_id, wanted + [id]), locked)
 		return
 	for delta: int in [-1, 1]:
 		var dest := index + delta
@@ -301,11 +301,16 @@ func _art_row(unit_id: String, art: Dictionary, wanted: Array) -> void:
 		if not boundary:
 			reordered[index] = wanted[dest]
 			reordered[dest] = id
-		_button(row, ("Earlier_" if delta < 0 else "Later_") + id, "Earlier" if delta < 0 else "Later",
+		_art_action(row, ("Earlier_" if delta < 0 else "Later_") + id, "Earlier" if delta < 0 else "Later",
 			inheritance_selected.emit.bind(unit_id, reordered), locked or boundary)
 	var removed := wanted.duplicate()
 	removed.erase(id)
-	_button(row, "Remove_" + id, "Remove", inheritance_selected.emit.bind(unit_id, removed), locked)
+	_art_action(row, "Remove_" + id, "Remove", inheritance_selected.emit.bind(unit_id, removed), locked)
+
+
+func _art_action(row: HBoxContainer, id: String, text: String, callback: Callable, locked: bool) -> void:
+	var button := _button(row, id, text, callback, locked)
+	button.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 
 
 func show_confirmation(choice: Dictionary) -> void:
