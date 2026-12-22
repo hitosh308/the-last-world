@@ -1,0 +1,275 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/game/prototype.gd" id="1_game"]
+[ext_resource type="Script" path="res://src/view/field_view.gd" id="2_field"]
+[ext_resource type="Script" path="res://src/view/marker.gd" id="3_marker"]
+[ext_resource type="Script" path="res://src/view/hud.gd" id="4_hud"]
+[ext_resource type="FontFile" path="res://assets/fonts/NotoSansJP-Prototype.ttf" id="5_font"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.060, 0.100, 0.113, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.192, 0.296, 0.302, 1)
+
+[sub_resource type="FontVariation" id="FontVariation_title"]
+variation_embolden = 0.65
+
+[node name="Prototype" type="Node2D"]
+script = ExtResource("1_game")
+
+[node name="Field" type="Node2D" parent="."]
+position = Vector2(48, 208)
+script = ExtResource("2_field")
+
+[node name="Marker" type="Node2D" parent="Field"]
+visible = false
+script = ExtResource("3_marker")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="HUD" type="Control" parent="UI"]
+layout_mode = 0
+offset_right = 1120.0
+offset_bottom = 704.0
+mouse_filter = 2
+script = ExtResource("4_hud")
+
+[node name="PageRule" type="ColorRect" parent="UI/HUD"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 46.0
+offset_right = 1072.0
+offset_bottom = 47.0
+mouse_filter = 2
+color = Color(0.192, 0.296, 0.302, 1)
+
+[node name="HeaderAccent" type="ColorRect" parent="UI/HUD"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 46.0
+offset_right = 90.0
+offset_bottom = 48.0
+mouse_filter = 2
+color = Color(0.969, 0.827, 0.545, 1)
+
+[node name="PrototypeLabel" type="Label" parent="UI/HUD"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 57.0
+offset_right = 348.0
+offset_bottom = 79.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.549, 0.737, 0.678, 1)
+theme_override_font_sizes/font_size = 14
+text = "PROTO-001   /   TECHNICAL SPIKE"
+
+[node name="Title" type="Label" parent="UI/HUD"]
+layout_mode = 0
+offset_left = 45.0
+offset_top = 86.0
+offset_right = 885.0
+offset_bottom = 144.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.875, 0.922, 0.889, 1)
+theme_override_font_sizes/font_size = 54
+text = "THE LAST WORLD"
+theme_override_fonts/font = SubResource("FontVariation_title")
+
+[node name="Subtitle" type="Label" parent="UI/HUD"]
+layout_mode = 0
+offset_left = 49.0
+offset_top = 150.0
+offset_right = 449.0
+offset_bottom = 180.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.969, 0.827, 0.545, 1)
+theme_override_font_sizes/font_size = 21
+text = "― 終焉の彼方 ―"
+theme_override_fonts/font = ExtResource("5_font")
+
+[node name="FieldLabel" type="Label" parent="UI/HUD"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 184.0
+offset_right = 328.0
+offset_bottom = 204.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.549, 0.737, 0.678, 1)
+theme_override_font_sizes/font_size = 13
+text = "FIELD VIEW"
+
+[node name="DataLabel" type="Label" parent="UI/HUD"]
+layout_mode = 0
+offset_left = 790.0
+offset_top = 184.0
+offset_right = 1072.0
+offset_bottom = 204.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.549, 0.737, 0.678, 1)
+theme_override_font_sizes/font_size = 13
+text = "FIELD DATA   /   JSON"
+
+[node name="DataPanel" type="Panel" parent="UI/HUD"]
+layout_mode = 0
+offset_left = 790.0
+offset_top = 208.0
+offset_right = 1072.0
+offset_bottom = 351.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="FieldName" type="Label" parent="UI/HUD"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 809.0
+offset_top = 225.0
+offset_right = 1051.0
+offset_bottom = 257.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.875, 0.922, 0.889, 1)
+theme_override_font_sizes/font_size = 24
+text = ""
+text_overrun_behavior = 3
+
+[node name="FieldDescription" type="Label" parent="UI/HUD"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 810.0
+offset_top = 271.0
+offset_right = 1052.0
+offset_bottom = 336.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.625, 0.719, 0.694, 1)
+theme_override_font_sizes/font_size = 16
+text = ""
+autowrap_mode = 2
+max_lines_visible = 3
+text_overrun_behavior = 3
+
+[node name="PositionPanel" type="Panel" parent="UI/HUD"]
+layout_mode = 0
+offset_left = 790.0
+offset_top = 363.0
+offset_right = 1072.0
+offset_bottom = 497.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="CoordinateLabel" type="Label" parent="UI/HUD"]
+layout_mode = 0
+offset_left = 810.0
+offset_top = 377.0
+offset_right = 1048.0
+offset_bottom = 397.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.549, 0.737, 0.678, 1)
+theme_override_font_sizes/font_size = 13
+text = "POSITION"
+
+[node name="Coordinates" type="Label" parent="UI/HUD"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 809.0
+offset_top = 400.0
+offset_right = 1059.0
+offset_bottom = 436.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.875, 0.922, 0.889, 1)
+theme_override_font_sizes/font_size = 28
+text = ""
+
+[node name="PositionRule" type="ColorRect" parent="UI/HUD"]
+layout_mode = 0
+offset_left = 810.0
+offset_top = 450.0
+offset_right = 1052.0
+offset_bottom = 451.0
+mouse_filter = 2
+color = Color(0.192, 0.296, 0.302, 1)
+
+[node name="MovementLabel" type="Label" parent="UI/HUD"]
+layout_mode = 0
+offset_left = 810.0
+offset_top = 462.0
+offset_right = 950.0
+offset_bottom = 485.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.625, 0.719, 0.694, 1)
+theme_override_font_sizes/font_size = 15
+text = "Movement"
+
+[node name="MovementStatus" type="Label" parent="UI/HUD"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 929.0
+offset_top = 462.0
+offset_right = 1051.0
+offset_bottom = 485.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.969, 0.827, 0.545, 1)
+theme_override_font_sizes/font_size = 15
+text = ""
+horizontal_alignment = 2
+
+[node name="ControlsPanel" type="Panel" parent="UI/HUD"]
+layout_mode = 0
+offset_left = 790.0
+offset_top = 509.0
+offset_right = 1072.0
+offset_bottom = 620.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="ControlsLabel" type="Label" parent="UI/HUD"]
+layout_mode = 0
+offset_left = 810.0
+offset_top = 523.0
+offset_right = 1054.0
+offset_bottom = 545.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.549, 0.737, 0.678, 1)
+theme_override_font_sizes/font_size = 13
+text = "KEYBOARD"
+
+[node name="ControlsKeys" type="Label" parent="UI/HUD"]
+layout_mode = 0
+offset_left = 810.0
+offset_top = 549.0
+offset_right = 1052.0
+offset_bottom = 591.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.875, 0.922, 0.889, 1)
+theme_override_font_sizes/font_size = 18
+text = "Arrow keys / WASD"
+
+[node name="FooterRule" type="ColorRect" parent="UI/HUD"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 650.0
+offset_right = 1072.0
+offset_bottom = 651.0
+mouse_filter = 2
+color = Color(0.192, 0.296, 0.302, 1)
+
+[node name="MarkerLegend" type="ColorRect" parent="UI/HUD"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 668.0
+offset_right = 56.0
+offset_bottom = 676.0
+mouse_filter = 2
+color = Color(0.969, 0.827, 0.545, 1)
+
+[node name="MarkerLabel" type="Label" parent="UI/HUD"]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 660.0
+offset_right = 320.0
+offset_bottom = 684.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.625, 0.719, 0.694, 1)
+theme_override_font_sizes/font_size = 14
+text = "Player marker"

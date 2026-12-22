@@ -1,0 +1,19 @@
+extends RefCounted
+
+const FIELD_SIZE := Vector2(718, 412)
+const PLAYABLE_AREA := Rect2(Vector2(24, 24), FIELD_SIZE - Vector2(48, 48))
+
+var position: Vector2
+var speed: float
+
+
+func _init(spawn: Vector2, units_per_second: float) -> void:
+	position = spawn.clamp(PLAYABLE_AREA.position, PLAYABLE_AREA.end)
+	speed = units_per_second
+
+
+func advance(direction: Vector2, delta: float) -> void:
+	if delta <= 0.0:
+		return
+	var step := direction.limit_length() * speed * delta
+	position = (position + step).clamp(PLAYABLE_AREA.position, PLAYABLE_AREA.end)
