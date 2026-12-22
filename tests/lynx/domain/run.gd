@@ -50,6 +50,12 @@ func _run() -> void:
 		if cases[index].call() != true:
 			_check(false, "case did not finish")
 		print("%s: %d checks, %d failures" % [_case, _checks - first, _failures - failed])
+	_case = "FIX01"
+	var first := _checks
+	var failed := _failures
+	if not _inherited_view_order():
+		_check(false, "case did not finish")
+	print("%s: %d checks, %d failures" % [_case, _checks - first, _failures - failed])
 	print("PROTO-004B: %d checks, %d failures" % [_checks, _failures])
 	quit(0 if _failures == 0 else 1)
 
@@ -376,6 +382,79 @@ func _b03() -> bool:
 	_equal(Domain.build_profiles(state, cost, _battle)["context"]["party_by_unit"][ROWAN]["art_ids"],
 		["ember", "pulse"], "an oversized earlier wish does not block the next one")
 	return true
+
+
+func _inherited_view_order() -> bool:
+	var state := _change_wishes(_state(), ["pulse", "mend"])
+	if state.is_empty():
+		return false
+
+	var dew := _edit(state, {"kind": "swap_link", "unit_id": ROWAN, "lynx_instance_id": DEW})
+	_check_wish_rows(dew, [
+		["pulse", "native", false, "native_art"],
+		["mend", "native", false, "native_art"],
+	], 0, ["mend", "pulse", "focus"])
+
+	var reordered := _change_wishes(dew, ["mend", "pulse"])
+	if reordered.is_empty():
+		return false
+	_check_wish_rows(reordered, [
+		["mend", "native", false, "native_art"],
+		["pulse", "native", false, "native_art"],
+	], 0, ["mend", "pulse", "focus"])
+	var restored := _edit(reordered, {"kind": "swap_link", "unit_id": ROWAN, "lynx_instance_id": CINDER})
+	_check_wish_rows(restored, [
+		["mend", "inherited", true, null],
+		["pulse", "inherited", false, "over_capacity"],
+	], 2, ["ember", "mend"])
+
+	# At stage 0 Dew has Mend, while Pulse is available through inheritance.
+	state["owned_lynxes"][DEW]["learning"] = 19
+	var mixed := _edit(state, {"kind": "swap_link", "unit_id": ROWAN, "lynx_instance_id": DEW})
+	_check_wish_rows(mixed, [
+		["pulse", "inherited", true, null],
+		["mend", "native", false, "native_art"],
+	], 2, ["mend", "focus", "pulse"])
+	var removed := _change_wishes(mixed, ["pulse"])
+	if removed.is_empty():
+		return false
+	_check_wish_rows(removed, [["pulse", "inherited", true, null]], 2, ["mend", "focus", "pulse"])
+	var mend := _row(_row(_view(removed)["members"], "unit_id", ROWAN)["arts"], "art_id", "mend")
+	_equal([mend["origin"], mend["configured"], mend["enabled"], mend["reason"]],
+		["native", false, true, null], "removed wish leaves an enabled native art")
+	restored = _edit(removed, {"kind": "swap_link", "unit_id": ROWAN, "lynx_instance_id": CINDER})
+	_check_wish_rows(restored, [["pulse", "inherited", true, null]], 2, ["ember", "pulse"])
+	_equal(restored["members"][ROWAN]["learned_art_ids"], ["mend", "pulse"], "removing a wish preserves learned arts")
+	return true
+
+
+func _change_wishes(state: Dictionary, desired: Array) -> Dictionary:
+	var view := _view(state)
+	var reply := Domain.prepare_growth_change(state, _growth, _battle, view, _set_inherited(view, ROWAN, desired))
+	_equal(reply["error"], null, "update inherited wishes")
+	if reply["state"] == null:
+		return {}
+	_equal(reply["state"]["revision"], state["revision"] + 1, "revision advances after changing wishes")
+	return reply["state"]
+
+
+func _check_wish_rows(state: Dictionary, wishes: Array, used: int, combat_arts: Array) -> void:
+	var member := _row(_view(state)["members"], "unit_id", ROWAN)
+	var visible := []
+	var seen := {}
+	for row: Dictionary in member["arts"]:
+		_check(not seen.has(row["art_id"]), "one view row per art")
+		seen[row["art_id"]] = true
+		if row["configured"]:
+			visible.append([row["art_id"], row["origin"], row["enabled"], row["reason"]])
+	_equal(visible, wishes, "configured rows follow wish order with current eligibility")
+	_equal(state["members"][ROWAN]["inherited_art_ids"], wishes.map(func(wish: Array) -> String: return wish[0]),
+		"saved wishes preserve the requested order")
+	_equal(member["capacity_used"], used, "capacity counts only eligible inherited arts")
+	var profiles := Domain.build_profiles(state, _growth, _battle)
+	_equal(profiles["error"], null, "build combat profile")
+	if profiles["context"] != null:
+		_equal(profiles["context"]["party_by_unit"][ROWAN]["art_ids"], combat_arts, "combat arts keep native order first")
 
 
 func _b04() -> bool:
