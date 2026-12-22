@@ -411,18 +411,19 @@ func _build_result(canvas: Control) -> void:
 
 func show_result(result: Dictionary) -> void:
 	_clear(_modal)
-	var panel := _panel(_modal, Rect2(242, 145, 636, 414))
+	var lynx: Dictionary = result.get("lynx", {})
+	var extra_height := 94 if not lynx.is_empty() else 0
+	var panel := _panel(_modal, Rect2(242, 145 - extra_height * 0.5, 636, 414 + extra_height))
 	var outcome: Array = RESULTS[result["outcome"]]
 	_label_at(panel, outcome[0], 44, outcome[2], Rect2(26, 11, 584, 64))
 	_label_at(panel, outcome[1], 17, Style.MUTED, Rect2(28, 78, 580, 28))
 	var body := ScrollContainer.new()
 	body.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	Style.place(body, panel, Rect2(28, 125, 580, 174))
+	Style.place(body, panel, Rect2(28, 125, 580, 174 + extra_height))
 	var rows := VBoxContainer.new()
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(rows)
 	var rewards: Dictionary = result["rewards"]["character_exp"]
-	var lynx: Dictionary = result.get("lynx", {})
 	if result["outcome"] == "victory" and not lynx.is_empty():
 		rows.add_child(Style.label("Lynx learning  +%d per owned Lynx" % lynx["learning_per_owned"], 16))
 		rows.add_child(Style.label("Sync  +%d per linked pair" % lynx["sync_per_pair"], 16))
@@ -432,6 +433,8 @@ func show_result(result: Dictionary) -> void:
 		var names := ", ".join(experienced) if not experienced.is_empty() else "None"
 		var protocol := Style.label("Protocol experience  ·  " + names, 14, Style.MUTED)
 		protocol.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		protocol.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		protocol.custom_minimum_size.y = 23
 		rows.add_child(protocol)
 	var heading := Style.label("Party status" + ("   /   Character EXP" if not rewards.is_empty() else ""),
 		14, Style.MINT)
@@ -444,11 +447,11 @@ func show_result(result: Dictionary) -> void:
 		if lynx.get("link_gauge_by_unit", {}).has(id):
 			line += "     Link %d" % lynx["link_gauge_by_unit"][id]
 		rows.add_child(Style.label(line, 16))
-	_result_message = _label_at(panel, "", 15, Style.AMBER, Rect2(28, 303, 580, 42))
+	_result_message = _label_at(panel, "", 15, Style.AMBER, Rect2(28, 303 + extra_height, 580, 42))
 	_result_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_result_actions = HBoxContainer.new()
 	_result_actions.add_theme_constant_override("separation", 10)
-	Style.place(_result_actions, panel, Rect2(28, 354, 580, 40))
+	Style.place(_result_actions, panel, Rect2(28, 354 + extra_height, 580, 40))
 	for action: String in result["available_actions"]:
 		var button := Style.button(EXIT_LABELS[action])
 		button.name = action.capitalize().replace(" ", "")

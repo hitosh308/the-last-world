@@ -20,6 +20,8 @@ const REASONS := {
 	"battle_active": "Editing locked during battle",
 	"already_evolved": "Already evolved",
 	"last_active_member": "Keep at least one active member",
+	"no_link_to_swap": "This member has no link to exchange",
+	"already_in_slot": "This member already has an active slot",
 }
 const STATS := {
 	"physical_attack": "Physical attack", "physical_defense": "Physical defense",

@@ -83,10 +83,11 @@ func advance() -> Dictionary:
 	var events: Array
 	match _state["phase"]:
 		"turn_start":
-			_state["actor_id"] = ROWAN
+			var actor: String = _state["active_slots"][0]
+			_state["actor_id"] = actor
 			_state["phase"] = "awaiting_command"
-			_state["request"] = _request()
-			events = [_event("turn_started", ROWAN)]
+			_state["request"] = _request(actor)
+			events = [_event("turn_started", actor)]
 		"resolve":
 			events = _resolve()
 		"after_action":
@@ -140,26 +141,30 @@ func get_result() -> Variant:
 			"sync_per_pair": 6, "experienced_unit_ids": [ROWAN]}}
 
 
-func _request() -> Dictionary:
-	var used: bool = _state["lynx"]["party"][ROWAN]["link_gauge"] < 45
-	var opening_targets := ["e2", WARDEN]
-	var reserve_targets: Array = _state["reserve_ids"].duplicate()
+func _request(actor: String) -> Dictionary:
+	var options := [
+		_option("guard", "guard", "Guard", "none", []),
+		_option("swap", "swap", "Swap", "choose_one", _state["reserve_ids"].duplicate()),
+	]
+	if actor == ROWAN:
+		var used: bool = _state["lynx"]["party"][ROWAN]["link_gauge"] < 45
+		var opening_targets := ["e2", WARDEN]
+		options.push_front(_option("attack", "attack", "Finish encounter", "choose_one", [WARDEN], null,
+			"no_target" if not used or _field()["state"] == "broken" else null))
+		options.append(_option("link_art/cinder_arc", "link_art", "炎の弧", "choose_one", opening_targets,
+			45, "no_link_gauge" if used else null))
+		options.append(_option("link_art/flare_bond", "link_art", "双炎", "choose_one", opening_targets,
+			65, "insufficient_sync"))
 	return {"request_id": "%s:1:%d" % [_state["battle_id"], _state["revision"] + 1],
-		"actor_id": ROWAN, "options": [
-			_option("attack", "attack", "Finish encounter", "choose_one", [WARDEN], null,
-				"no_target" if not used or _field()["state"] == "broken" else null),
-			_option("guard", "guard", "Guard", "none", []),
-			_option("swap", "swap", "Swap", "choose_one", reserve_targets),
-			_option("link_art/cinder_arc", "link_art", "炎の弧", "choose_one", opening_targets, 45,
-				"no_link_gauge" if used else null),
-			_option("link_art/flare_bond", "link_art", "双炎", "choose_one", opening_targets, 65, "insufficient_sync"),
-		]}
+		"actor_id": actor, "options": options}
 
 
 func _resolve() -> Array:
 	_state["phase"] = "after_action"
+	var actor: String = _state["actor_id"]
+	var ap: int = _state["units"][actor]["ap"]
 	var action := {"kind": "guard", "label": "Guard", "ap_spent": 0,
-		"actor_ap_before": 10, "actor_ap_after_cost": 10, "item_id": null, "item_spent": 0,
+		"actor_ap_before": ap, "actor_ap_after_cost": ap, "item_id": null, "item_spent": 0,
 		"targets": [], "guard_applied": false, "swap_in_id": null, "escape_succeeded": null}
 	var events := []
 	match _choice:
@@ -180,23 +185,20 @@ func _resolve() -> Array:
 				_restoration = [2, 1, 0]
 		"guard":
 			action["guard_applied"] = true
-			_state["units"][ROWAN]["guarding"] = true
-			events.append(_event("action_resolved", ROWAN, action))
-			events.append(_event("lynx_support_triggered", ROWAN,
-				{"support_id": "guard_resonance", "lynx_instance_id": PARTY[ROWAN][9]}))
-			events.append(_gauge_change(-3, "support"))
+			_state["units"][actor]["guarding"] = true
+			events.append(_event("action_resolved", actor, action))
+			if actor == ROWAN:
+				events.append(_event("lynx_support_triggered", ROWAN,
+					{"support_id": "guard_resonance", "lynx_instance_id": PARTY[ROWAN][9]}))
+				events.append(_gauge_change(-3, "support"))
 		"swap":
-			var slot: int = _state["active_slots"].find("p_toma")
-			if slot == -1:
-				slot = 3
-			var outgoing: String = _state["active_slots"][slot]
-			_state["active_slots"][slot] = _target
-			_state["reserve_ids"].erase(_target)
-			_state["reserve_ids"].append(outgoing)
+			_state["active_slots"][0] = _target
+			_state["reserve_ids"] = PARTY.keys().filter(func(id: String) -> bool:
+				return id not in _state["active_slots"])
 			action["kind"] = "swap"
 			action["label"] = "Swap"
 			action["swap_in_id"] = _target
-			events.append(_event("action_resolved", ROWAN, action))
+			events.append(_event("action_resolved", actor, action))
 		"attack":
 			action["kind"] = "attack"
 			action["label"] = "Finish encounter"

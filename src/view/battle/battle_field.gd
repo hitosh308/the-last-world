@@ -17,7 +17,7 @@ var _targets: Array
 var _choose_targets := false
 var _effect: Dictionary
 var _reserve_toggle: Button
-var _show_reserves := false
+var _reserve_page := -1
 var _navigation_enabled := true
 var _page_label: Label
 var _prev: Button
@@ -68,7 +68,7 @@ func show_state(snapshot: Dictionary, targets: Array = [], choose_targets := fal
 			_party_art[id] = _party_art.size() % PAGE_SIZE
 	var next_actor: Variant = snapshot["actor_id"]
 	if next_actor != _actor and next_actor in snapshot["active_slots"]:
-		_show_reserves = false
+		_reserve_page = -1
 	var subject: Variant = effect.get("id", next_actor)
 	if effect != _effect or _actor != next_actor:
 		var index := order.find(subject)
@@ -103,7 +103,9 @@ func set_navigation_enabled(enabled: bool) -> void:
 
 
 func _toggle_reserves() -> void:
-	_show_reserves = not _show_reserves
+	_reserve_page += 1
+	if _reserve_page * PAGE_SIZE >= shown["reserve_ids"].size():
+		_reserve_page = -1
 	_draw_cards()
 
 
@@ -125,14 +127,22 @@ func _draw_cards() -> void:
 	var reserves: Array = shown["reserve_ids"]
 	_reserve_toggle.visible = shown.has("lynx") and not reserves.is_empty()
 	_reserve_toggle.disabled = not _navigation_enabled
-	_reserve_toggle.text = "Show active party" if _show_reserves else "Show reserves (%d)" % reserves.size()
+	var showing_reserves := _reserve_toggle.visible and _reserve_page >= 0
 	var party_ids: Array = shown["active_slots"]
-	if _reserve_toggle.visible and _show_reserves:
-		party_ids = reserves
+	if showing_reserves:
+		var pages := ceili(float(reserves.size()) / PAGE_SIZE)
+		_reserve_page = mini(_reserve_page, pages - 1)
+		var first := _reserve_page * PAGE_SIZE
+		party_ids = reserves.slice(first, first + PAGE_SIZE)
+		_reserve_toggle.text = "Show active party"
+		if _reserve_page < pages - 1:
+			_reserve_toggle.text = "Next reserves (%d / %d)" % [_reserve_page + 1, pages]
+	else:
+		_reserve_toggle.text = "Show reserves (%d)" % reserves.size()
 	var visible_count := mini(PAGE_SIZE, order.size() - _enemy_page * PAGE_SIZE)
 	for index in PAGE_SIZE:
 		var party_id: Variant = party_ids[index] if index < party_ids.size() else null
-		_party_cards[index].visible = not _show_reserves or not _reserve_toggle.visible or index < party_ids.size()
+		_party_cards[index].visible = not showing_reserves or index < party_ids.size()
 		_update_card(_party_cards[index], party_id, true, index)
 		var enemy_card := _enemy_cards[index]
 		enemy_card.visible = index < visible_count

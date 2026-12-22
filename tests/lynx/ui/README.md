@@ -46,3 +46,9 @@ Tab または矢印で移動、Enter で確定、Esc で確認ダイアログま
 - `res://scenes/lynx/growth.tscn` を生成し、`add_child` の前に `bind_growth_port(port)` を呼ぶ。ポートの `get_view()` と `submit(command)` は004Aの `GrowthView` と `GrowthReply` を返す。`arts` の `configured=true` の行は継承希望順で返す。ホストの編集可否を同期するときは `refresh_growth_view()` を呼ぶ。Close は `close_requested` を通知するので、画面破棄と探索への入力復帰はホストで行う。
 - `res://scenes/battle/battle.tscn` の `bind_session(session)`、`exit_requested`、`receive_exit_reply(reply)` を使用する。v1 セッションと004拡張版1は同じ入口を通り、接続成功時は `null` が返る。未対応拡張版では `unsupported_version` の Error が返り、画面をツリーに追加した場合はエラー文言を表示する。選択肢・対象・コスト・状態・報酬はCから取得する。
 - 結果確定は探索ホストが行う。成功後は元の戦闘画面へ対応する応答を返してから画面を交換する。育成画面の再接続・復元時は新しい `view_id` を発行する。
+
+### 004B/C 実装との照合
+
+一時チェックアウトで 004B のブランチ `7eac5d0` と 004C の `4bdf9ce` に接続し、004B のリンク交換による装備無効化、および 004C のリンクアーツ・ゲージ支払い・法則ブレイクの表示を確認した。
+
+`7eac5d0` の `growth_edits.gd::_art_views` はネイティブ技を先に並べる。シンクロとは独立した継承希望順 `[pulse, mend]` を保存した状態で両方をネイティブとして持つジョブに交換すると、表示用の設定済み行が `[mend, pulse]` の順で返る。再編集時の希望順を維持するには、004B の返却順を修正するか、004E のポートで保存済み希望順に設定済み行を並べてから渡す必要がある。

@@ -33,6 +33,7 @@ func _initialize() -> void:
 func _run() -> void:
 	await _growth()
 	await _legacy_and_versions()
+	await _reserve_swap()
 	await _battle()
 	_screen.queue_free()
 	await process_frame
@@ -149,6 +150,21 @@ func _legacy_and_versions() -> void:
 		and _has_text("Unsupported Lynx battle extension"), "D03 unsupported version rejects binding and displays reason")
 
 
+func _reserve_swap() -> void:
+	var mock := BattleMock.new()
+	var screen := Battle.instantiate()
+	screen.bind_session(mock)
+	_mount(screen)
+	if not await _until(func() -> bool: return _view._request.get("actor_id") == "p_rowan", "reserve scenario"):
+		return
+	await _press(_button("Swap"))
+	await _press(_button("Target_p_sera"))
+	if not await _until(func() -> bool: return _view._request.get("actor_id") == "p_sera", "incoming reserve turn"):
+		return
+	_check(_view.field.get_node("Party1").unit_id == "p_sera"
+		and _view.snapshot["reserve_ids"].has("p_rowan"), "D03 reserve swap updates active slot and reserves")
+
+
 func _battle() -> void:
 	var session := BattleMock.new()
 	var screen := Battle.instantiate()
@@ -239,6 +255,11 @@ func _battle() -> void:
 	await _press(_button("Target_e1"))
 	if not await _until(func() -> bool: return _view._modal.visible, "victory result"):
 		return
+	var reward_labels: Array[Node] = _view._modal.find_children("*", "Label", true, false)
+	var protocol_row := reward_labels.filter(func(label: Label) -> bool:
+		return label.text.begins_with("Protocol experience"))
+	_check(not protocol_row.is_empty() and protocol_row[0].size.y > 0,
+		"D02 protocol experience occupies a visible result row")
 	_check(_has_text("Lynx learning  +12 per owned Lynx") and _has_text("Sync  +6 per linked pair")
 		and _has_text("Protocol experience  ·  Rowan") and _has_text("Mira     HP 32   /   AP 16     +28 EXP"),
 		"D02 victory displays host-supplied rewards including reserves")
