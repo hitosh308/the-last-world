@@ -11,6 +11,7 @@ const output = process.env.PROTO_BROWSER_OUTPUT
 const board = { left: 24, top: 88, right: 856, bottom: 664 };
 const center = { left: 349, top: 170, right: 771, bottom: 526 };
 const regionType = { left: 886, top: 105, right: 1080, bottom: 124 };
+const interaction = { left: 886, top: 460, right: 1080, bottom: 515 };
 const notice = { left: 886, top: 527, right: 1080, bottom: 592 };
 const colors = {
   player: [255, 241, 172],
@@ -20,6 +21,7 @@ const colors = {
   exit: [137, 200, 255],
   fixed: [255, 105, 87],
   card: [20, 31, 39],
+  prompt: [250, 212, 145],
   town: [126, 196, 157],
   field: [186, 188, 116],
   dungeon: [165, 164, 210],
@@ -117,8 +119,12 @@ async function approach(name, region, keys = ['d', 'a', 's', 'w']) {
     const shot = await settledFrame();
     const from = player(shot.frame);
     const target = spot(shot.frame, name);
+    const distance = Math.hypot(target.x - from.x, target.y - from.y);
+    // Standing on a landmark can hide most of its sprite behind the player.
+    // Require visible pixels of that landmark and a live interaction prompt.
+    const reachable = distance < 39 && spot(shot.frame, 'prompt', interaction, 8).count > 20;
+    if (reachable) return shot;
     assert(target.count > 14, `${name} landmark is visible`);
-    if (Math.hypot(target.x - from.x, target.y - from.y) < 39) return shot;
     const horizontal = Math.abs(target.x - from.x) >= Math.abs(target.y - from.y);
     const axis = horizontal ? 'x' : 'y';
     const sign = Math.sign(target[axis] - from[axis]);
