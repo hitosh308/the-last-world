@@ -477,7 +477,6 @@ func _complete_exit(action: String, transition: Dictionary) -> void:
 	_battle = null
 	_battle_layer.remove_child(old_scene)
 	old_scene.queue_free()
-	_exit_busy = false
 	match action:
 		"retry":
 			_show_battle(transition["attempt"])
@@ -486,6 +485,7 @@ func _complete_exit(action: String, transition: Dictionary) -> void:
 		"load_checkpoint":
 			_load_region(transition["spawn"])
 			_hud.show_notice("Checkpoint restored.")
+	_exit_busy = false
 
 
 func _return_to_exploration(location: Dictionary) -> void:

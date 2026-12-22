@@ -10,12 +10,17 @@ const Driver := preload("res://tests/battle/integration/battle_driver.gd")
 
 class ReplyProbe extends "res://src/game/battle/battle.gd":
 	var is_locked: Callable
+	var on_success: Callable
 	var error_locks: Array[bool] = []
 
 	func receive_exit_reply(reply: Dictionary) -> void:
 		if not reply["ok"]:
 			error_locks.append(is_locked.call())
 		super.receive_exit_reply(reply)
+		if reply["ok"] and on_success.is_valid():
+			var notify := on_success
+			on_success = Callable()
+			notify.call(reply)
 
 
 var _game: Node
@@ -38,6 +43,7 @@ func _run() -> void:
 	_dismount()
 	_escape_boundary()
 	await _warden_paths()
+	await _exit_request_lock_lifetime()
 	print("LYNX INTEGRATION: %d passed, %d failed, %d total" % [_checks - _failures, _failures, _checks])
 	quit(0 if _failures == 0 else 1)
 
@@ -136,11 +142,7 @@ func _growth_and_return() -> void:
 	_check("E02 closed growth screen cannot edit", port.submit(clear)["error"]["code"] == "stale_view")
 
 	# Keep the real UI and observe the host lock when it delivers an error.
-	_game.battle_scene_factory = func() -> Control:
-		var battle_scene := BattleScene.instantiate() as Control
-		battle_scene.set_script(ReplyProbe)
-		battle_scene.is_locked = func() -> bool: return _game._exit_busy
-		return battle_scene
+	_game.battle_scene_factory = _make_reply_probe
 	# Use real movement and collision to enter the first random encounter.
 	_player.position = Vector2(208, 400)
 	Input.action_press("move_right")
@@ -511,6 +513,86 @@ func _warden_paths() -> void:
 				_game._battle == null and _game._growth["members"]["p_rowan"]["exp"] == 28
 				and _game._growth["owned_lynxes"]["lynx_flint"]["learning"] == 12)
 		_dismount()
+
+
+func _exit_request_lock_lifetime() -> void:
+	for action: String in ["return", "retry", "load_checkpoint"]:
+		_mount()
+		_game.battle_scene_factory = _make_reply_probe
+		var expected_outcome := "defeat"
+		var tactic := "guard"
+		if action == "return":
+			_game._travel("reedmarch", "road")
+			_game._begin_battle("random", "mire_fox")
+			expected_outcome = "victory"
+			tactic = "attack"
+		else:
+			_enter_warden()
+		var attempt: RefCounted = _game._battle
+		if attempt == null:
+			_check("Exit lock %s has a real encounter" % action, false)
+			_dismount()
+			continue
+		var fight := Driver.finish(attempt, Driver.prefer.bind([tactic]))
+		var result: Dictionary = fight.get("result", {})
+		if result.get("outcome") != expected_outcome:
+			_check("Exit lock %s has a valid battle result" % action, false)
+			_dismount()
+			continue
+
+		var source: ReplyProbe = attempt.scene
+		var connection: Callable = _game._exit_battle.bind(source)
+		var during_reply: Array[bool] = []
+		source.on_success = func(reply: Dictionary) -> void:
+			during_reply.append(_game._exit_busy and source.is_inside_tree()
+				and source.exit_requested.is_connected(connection))
+			source.exit_requested.emit(_exit(attempt, reply["request_id"] + 1, action))
+			during_reply.append(attempt.last_exit_request == reply["request_id"])
+		var during_switch: Array[bool] = []
+		if action == "retry":
+			_game._battle_layer.child_entered_tree.connect(func(_node: Node) -> void:
+				during_switch.append(_game._exit_busy))
+		else:
+			_game._hud.visibility_changed.connect(func() -> void:
+				during_switch.append(_game._exit_busy))
+
+		source._view.exit_selected.emit(action)
+		_check("Exit lock %s rejects a newer request during the connected success reply" % action,
+			during_reply == [true, true])
+		var committed_state: RefCounted = _game._state
+		_game._exit_battle(_exit(attempt, 1, action), source)
+		var competing_action: String = {"return": "return", "retry": "load_checkpoint", "load_checkpoint": "retry"}[action]
+		_game._exit_battle(_exit(attempt, 3, competing_action), source)
+		_check("Exit lock %s rejects duplicate and newer requests before the deferred switch" % action,
+			_game._exit_busy and _game._battle == attempt and attempt.last_exit_request == 1
+			and source._exit_succeeded and source.is_inside_tree()
+			and not source.exit_requested.is_connected(connection) and is_same(_game._state, committed_state))
+		await process_frame
+		_check("Exit lock %s stays held while the destination appears, then releases" % action,
+			during_switch == [true] and not _game._exit_busy and not is_instance_valid(source))
+		match action:
+			"return":
+				var experience: Dictionary = result["rewards"]["character_exp"]
+				_check("Exit lock commits one set of victory rewards", _game._battle == null
+					and _game._growth["members"]["p_rowan"]["exp"] == experience["p_rowan"]
+					and _game._applied_attempts == {attempt.start["battle_id"]: 1})
+			"retry":
+				var retry: RefCounted = _game._battle
+				_check("Exit lock starts exactly one replacement attempt", retry != null and retry != attempt
+					and retry.start["battle_id"] == attempt.start["battle_id"] and retry.start["attempt"] == 2
+					and _game._battle_layer.get_child_count() == 1)
+			"load_checkpoint":
+				_check("Exit lock restores the valid checkpoint once", _game._battle == null
+					and is_same(_game._state, committed_state) and _game._state.progress() == _game._checkpoint["progress"]
+					and _game._growth == _game._checkpoint["growth"] and _player.position == Vector2(336, 400))
+		_dismount()
+
+
+func _make_reply_probe() -> Control:
+	var battle_scene := BattleScene.instantiate() as Control
+	battle_scene.set_script(ReplyProbe)
+	battle_scene.is_locked = func() -> bool: return _game._exit_busy
+	return battle_scene
 
 
 func _warden_option(options: Array, battle: RefCounted, break_field: bool) -> Dictionary:
