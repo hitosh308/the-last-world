@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "battle_id": "fixture-four-slots",
+  "attempt": 1,
+  "formation_id": "mine_warden",
+  "party": [
+    {
+      "unit_id": "p_rowan",
+      "character_id": "rowan",
+      "lynx_id": "lynx_rowan",
+      "lynx_name": "Cinder",
+      "hp": 44,
+      "ap": 5
+    },
+    {
+      "unit_id": "p_mira",
+      "character_id": "mira",
+      "lynx_id": "lynx_mira",
+      "lynx_name": "Dew",
+      "hp": 26,
+      "ap": 9
+    },
+    {
+      "unit_id": "p_lena",
+      "character_id": "lena",
+      "lynx_id": "lynx_lena",
+      "lynx_name": "Fern",
+      "hp": 36,
+      "ap": 6
+    },
+    {
+      "unit_id": "p_toma",
+      "character_id": "toma",
+      "lynx_id": "lynx_toma",
+      "lynx_name": "Boulder",
+      "hp": 40,
+      "ap": 3
+    },
+    {
+      "unit_id": "p_sera",
+      "character_id": "sera",
+      "lynx_id": "lynx_sera",
+      "lynx_name": "Mist",
+      "hp": 24,
+      "ap": 11
+    },
+    {
+      "unit_id": "p_nilo",
+      "character_id": "nilo",
+      "lynx_id": "lynx_nilo",
+      "lynx_name": "Flint",
+      "hp": 30,
+      "ap": 0
+    }
+  ],
+  "active_slots": [
+    "p_rowan",
+    "p_mira",
+    "p_lena",
+    "p_toma"
+  ],
+  "inventory": {
+    "tonic": 2,
+    "salts": 1
+  }
+}

@@ -1,0 +1,367 @@
+{
+  "version": 1,
+  "characters": {
+    "rowan": {
+      "name": "Rowan",
+      "stats": {
+        "max_hp": 44,
+        "max_ap": 10,
+        "physical_attack": 30,
+        "physical_defense": 15,
+        "art_power": 14,
+        "art_resistance": 10,
+        "speed": 18
+      },
+      "attack": {
+        "name": "攻撃",
+        "target": {
+          "side": "opponent",
+          "scope": "single",
+          "condition": "alive"
+        },
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1,
+          "hit_rate": 0.95,
+          "crit_rate": 0.1
+        }
+      },
+      "art_ids": [
+        "ember"
+      ],
+      "strength": 12
+    },
+    "mira": {
+      "name": "Mira",
+      "stats": {
+        "max_hp": 32,
+        "max_ap": 16,
+        "physical_attack": 15,
+        "physical_defense": 10,
+        "art_power": 25,
+        "art_resistance": 14,
+        "speed": 12
+      },
+      "attack": {
+        "name": "攻撃",
+        "target": {
+          "side": "opponent",
+          "scope": "single",
+          "condition": "alive"
+        },
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1,
+          "hit_rate": 0.95,
+          "crit_rate": 0.1
+        }
+      },
+      "art_ids": [
+        "mend",
+        "pulse"
+      ],
+      "strength": 10
+    },
+    "lena": {
+      "name": "Lena",
+      "stats": {
+        "max_hp": 36,
+        "max_ap": 8,
+        "physical_attack": 22,
+        "physical_defense": 10,
+        "art_power": 13,
+        "art_resistance": 12,
+        "speed": 17
+      },
+      "attack": {
+        "name": "攻撃",
+        "target": {
+          "side": "opponent",
+          "scope": "single",
+          "condition": "alive"
+        },
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1,
+          "hit_rate": 0.95,
+          "crit_rate": 0.1
+        }
+      },
+      "art_ids": [],
+      "strength": 11
+    },
+    "toma": {
+      "name": "Toma",
+      "stats": {
+        "max_hp": 40,
+        "max_ap": 7,
+        "physical_attack": 21,
+        "physical_defense": 18,
+        "art_power": 10,
+        "art_resistance": 10,
+        "speed": 9
+      },
+      "attack": {
+        "name": "攻撃",
+        "target": {
+          "side": "opponent",
+          "scope": "single",
+          "condition": "alive"
+        },
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1,
+          "hit_rate": 0.95,
+          "crit_rate": 0.1
+        }
+      },
+      "art_ids": [],
+      "strength": 11
+    },
+    "sera": {
+      "name": "Sera",
+      "stats": {
+        "max_hp": 28,
+        "max_ap": 15,
+        "physical_attack": 11,
+        "physical_defense": 9,
+        "art_power": 29,
+        "art_resistance": 15,
+        "speed": 13
+      },
+      "attack": {
+        "name": "攻撃",
+        "target": {
+          "side": "opponent",
+          "scope": "single",
+          "condition": "alive"
+        },
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1,
+          "hit_rate": 0.95,
+          "crit_rate": 0.1
+        }
+      },
+      "art_ids": [
+        "mend"
+      ],
+      "strength": 10
+    },
+    "nilo": {
+      "name": "Nilo",
+      "stats": {
+        "max_hp": 30,
+        "max_ap": 10,
+        "physical_attack": 19,
+        "physical_defense": 12,
+        "art_power": 17,
+        "art_resistance": 11,
+        "speed": 16
+      },
+      "attack": {
+        "name": "攻撃",
+        "target": {
+          "side": "opponent",
+          "scope": "single",
+          "condition": "alive"
+        },
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1,
+          "hit_rate": 0.95,
+          "crit_rate": 0.1
+        }
+      },
+      "art_ids": [
+        "ember"
+      ],
+      "strength": 10
+    }
+  },
+  "enemies": {
+    "fox": {
+      "name": "Mire Fox",
+      "stats": {
+        "max_hp": 24,
+        "max_ap": 0,
+        "physical_attack": 16,
+        "physical_defense": 20,
+        "art_power": 0,
+        "art_resistance": 8,
+        "speed": 10
+      },
+      "attack": {
+        "name": "攻撃",
+        "target": {
+          "side": "opponent",
+          "scope": "single",
+          "condition": "alive"
+        },
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1,
+          "hit_rate": 0.95,
+          "crit_rate": 0.1
+        }
+      },
+      "strength": 8,
+      "exp": 8
+    },
+    "warden": {
+      "name": "Gate Warden",
+      "stats": {
+        "max_hp": 75,
+        "max_ap": 0,
+        "physical_attack": 32,
+        "physical_defense": 24,
+        "art_power": 0,
+        "art_resistance": 14,
+        "speed": 14
+      },
+      "attack": {
+        "name": "攻撃",
+        "target": {
+          "side": "opponent",
+          "scope": "single",
+          "condition": "alive"
+        },
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1,
+          "hit_rate": 0.95,
+          "crit_rate": 0.1
+        }
+      },
+      "strength": 30,
+      "exp": 20
+    }
+  },
+  "arts": {
+    "ember": {
+      "name": "火花",
+      "target": {
+        "side": "opponent",
+        "scope": "single",
+        "condition": "alive"
+      },
+      "ap_cost": 3,
+      "effect": {
+        "kind": "damage",
+        "channel": "art",
+        "power": 1.2,
+        "hit_rate": 0.9,
+        "crit_rate": 0.1
+      }
+    },
+    "pulse": {
+      "name": "波動",
+      "target": {
+        "side": "opponent",
+        "scope": "all",
+        "condition": "alive"
+      },
+      "ap_cost": 5,
+      "effect": {
+        "kind": "damage",
+        "channel": "art",
+        "power": 0.9,
+        "hit_rate": 0.95,
+        "crit_rate": 0.05
+      }
+    },
+    "mend": {
+      "name": "手当て",
+      "target": {
+        "side": "ally",
+        "scope": "single",
+        "condition": "alive"
+      },
+      "ap_cost": 3,
+      "effect": {
+        "kind": "heal",
+        "mode": "stat",
+        "amount": 0.5,
+        "stat": "art_power"
+      }
+    }
+  },
+  "items": {
+    "tonic": {
+      "name": "薬草",
+      "target": {
+        "side": "ally",
+        "scope": "single",
+        "condition": "alive"
+      },
+      "ap_cost": 0,
+      "effect": {
+        "kind": "heal",
+        "mode": "fixed",
+        "amount": 12,
+        "stat": null
+      }
+    },
+    "salts": {
+      "name": "蘇生薬",
+      "target": {
+        "side": "ally",
+        "scope": "single",
+        "condition": "ko"
+      },
+      "ap_cost": 0,
+      "effect": {
+        "kind": "revive",
+        "mode": "ratio",
+        "amount": 0.25,
+        "stat": null
+      }
+    }
+  },
+  "formations": {
+    "reedmarch_fox": {
+      "encounter_id": "mire_fox",
+      "kind": "random",
+      "name": "Mire Fox",
+      "escape_allowed": true,
+      "enemy_slots": [
+        {
+          "unit_id": "e1",
+          "enemy_id": "fox"
+        }
+      ]
+    },
+    "mine_warden": {
+      "encounter_id": "gate_warden",
+      "kind": "fixed",
+      "name": "Gate Warden",
+      "escape_allowed": false,
+      "enemy_slots": [
+        {
+          "unit_id": "e1",
+          "enemy_id": "warden"
+        },
+        {
+          "unit_id": "e2",
+          "enemy_id": "fox"
+        }
+      ]
+    }
+  }
+}
