@@ -1,0 +1,262 @@
+{
+  "start": {
+    "version": 1,
+    "battle_id": "encounter-004a-example",
+    "attempt": 1,
+    "formation_id": "mine_warden",
+    "party": [
+      {
+        "unit_id": "p_rowan",
+        "character_id": "rowan",
+        "lynx_id": "lynx_rowan",
+        "lynx_name": "Cinder",
+        "hp": 44,
+        "ap": 10
+      },
+      {
+        "unit_id": "p_mira",
+        "character_id": "mira",
+        "lynx_id": "lynx_mira",
+        "lynx_name": "Dew",
+        "hp": 32,
+        "ap": 16
+      }
+    ],
+    "active_slots": ["p_rowan", null, null, null],
+    "inventory": {"tonic": 3, "salts": 1},
+    "strength_overrides": {"p_rowan": 12, "p_mira": 11}
+  },
+  "context": {
+    "version": 1,
+    "party_by_unit": {
+      "p_rowan": {
+        "lynx_instance_id": "lynx_rowan",
+        "job_id": "vanguard",
+        "stats": {
+          "max_hp": 48,
+          "max_ap": 10,
+          "physical_attack": 33,
+          "physical_defense": 15,
+          "art_power": 14,
+          "art_resistance": 10,
+          "speed": 19
+        },
+        "art_ids": ["ember", "mend"],
+        "sync": 42,
+        "link_gauge": 52,
+        "link_art_ids": ["cinder_arc", "flare_bond"],
+        "support_ids": ["guard_resonance"]
+      },
+      "p_mira": {
+        "lynx_instance_id": "lynx_mira",
+        "job_id": "mender",
+        "stats": {
+          "max_hp": 35,
+          "max_ap": 20,
+          "physical_attack": 15,
+          "physical_defense": 10,
+          "art_power": 30,
+          "art_resistance": 15,
+          "speed": 12
+        },
+        "art_ids": ["mend", "pulse", "focus"],
+        "sync": 96,
+        "link_gauge": 12,
+        "link_art_ids": ["dew_veil"],
+        "support_ids": []
+      }
+    }
+  },
+  "frozen_recipients": {
+    "revision": 5,
+    "owned_ids": ["lynx_cinder_spare", "lynx_flint", "lynx_mira", "lynx_rowan"],
+    "linked_pairs": {"p_rowan": "lynx_rowan", "p_mira": "lynx_mira"}
+  },
+  "initial_lynx_view": {
+    "version": 1,
+    "party": {
+      "p_rowan": {"link_gauge": 52, "link_gauge_max": 100, "sync": 42, "job_id": "vanguard"},
+      "p_mira": {"link_gauge": 12, "link_gauge_max": 100, "sync": 96, "job_id": "mender"}
+    },
+    "field_id_by_enemy": {"e1": "field/e1"},
+    "fields": {"field/e1": {"current": 30, "maximum": 30, "state": "active", "break_rounds_remaining": 0}}
+  },
+  "link_art_excerpt": {
+    "round": 1,
+    "presented_request_excerpt": {
+      "request_id": "encounter-004a-example:1:2",
+      "actor_id": "p_rowan",
+      "options": [
+        {
+          "option_id": "link_art/cinder_arc",
+          "kind": "link_art",
+          "label": "炎の弧",
+          "ap_cost": 0,
+          "item_count": null,
+          "enabled": true,
+          "reason": null,
+          "target_mode": "choose_one",
+          "target_ids": ["e1", "e2"],
+          "link_gauge_cost": 45
+        },
+        {
+          "option_id": "link_art/flare_bond",
+          "kind": "link_art",
+          "label": "双炎",
+          "ap_cost": 0,
+          "item_count": null,
+          "enabled": false,
+          "reason": "insufficient_sync",
+          "target_mode": "choose_one",
+          "target_ids": ["e1", "e2"],
+          "link_gauge_cost": 65
+        }
+      ]
+    },
+    "intent": {
+      "battle_id": "encounter-004a-example",
+      "attempt": 1,
+      "request_id": "encounter-004a-example:1:2",
+      "actor_id": "p_rowan",
+      "option_id": "link_art/cinder_arc",
+      "selected_target_id": "e1"
+    },
+    "rolls_for_resolve": [{"tag": "hit", "value": 0.25}],
+    "resolve_events": [
+      {
+        "seq": 3,
+        "round": 1,
+        "type": "link_gauge_changed",
+        "actor_id": "p_rowan",
+        "data": {"before": 52, "after": 7, "cause": "cost"}
+      },
+      {
+        "seq": 4,
+        "round": 1,
+        "type": "action_resolved",
+        "actor_id": "p_rowan",
+        "data": {
+          "kind": "link_art",
+          "label": "炎の弧",
+          "ap_spent": 0,
+          "actor_ap_before": 10,
+          "actor_ap_after_cost": 10,
+          "item_id": null,
+          "item_spent": 0,
+          "targets": [
+            {
+              "target_id": "e1",
+              "hit": true,
+              "critical": false,
+              "hp_before": 64,
+              "hp_after": 33,
+              "ap_before": 0,
+              "ap_after": 0
+            }
+          ],
+          "guard_applied": false,
+          "swap_in_id": null,
+          "escape_succeeded": null
+        }
+      },
+      {
+        "seq": 5,
+        "round": 1,
+        "type": "field_changed",
+        "actor_id": "p_rowan",
+        "data": {"field_id": "field/e1", "target_id": "e1", "before": 30, "after": 0, "cause": "interference"}
+      },
+      {
+        "seq": 6,
+        "round": 1,
+        "type": "law_break_started",
+        "actor_id": "p_rowan",
+        "data": {"field_id": "field/e1", "target_id": "e1", "restore_round": 4}
+      }
+    ],
+    "field_after_resolve": {"current": 0, "maximum": 30, "state": "broken", "break_rounds_remaining": 3},
+    "restoration_if_alive_excerpt": [
+      {
+        "seq": 28,
+        "round": 4,
+        "type": "round_started",
+        "actor_id": null,
+        "data": {"order": ["p_rowan", "e1", "e2"]}
+      },
+      {
+        "seq": 29,
+        "round": 4,
+        "type": "field_changed",
+        "actor_id": null,
+        "data": {"field_id": "field/e1", "target_id": "e1", "before": 0, "after": 30, "cause": "restore"}
+      },
+      {
+        "seq": 30,
+        "round": 4,
+        "type": "law_break_ended",
+        "actor_id": null,
+        "data": {"field_id": "field/e1", "target_id": "e1"}
+      }
+    ]
+  },
+  "independent_end_examples": {
+    "victory": {
+      "battle_id": "encounter-004a-example",
+      "attempt": 1,
+      "outcome": "victory",
+      "party_vitals": {"p_rowan": {"hp": 22, "ap": 7}, "p_mira": {"hp": 32, "ap": 16}},
+      "inventory": {"tonic": 2, "salts": 1},
+      "rewards": {"character_exp": {"p_rowan": 28, "p_mira": 28}},
+      "available_actions": ["return"],
+      "lynx": {
+        "version": 1,
+        "link_gauge_by_unit": {"p_rowan": 23, "p_mira": 12},
+        "learning_per_owned": 12,
+        "sync_per_pair": 6,
+        "experienced_unit_ids": ["p_rowan"]
+      }
+    },
+    "defeat": {
+      "battle_id": "encounter-004a-example",
+      "attempt": 1,
+      "outcome": "defeat",
+      "party_vitals": {"p_rowan": {"hp": 0, "ap": 7}, "p_mira": {"hp": 0, "ap": 13}},
+      "inventory": {"tonic": 2, "salts": 1},
+      "rewards": {"character_exp": {}},
+      "available_actions": ["retry", "load_checkpoint"],
+      "lynx": {
+        "version": 1,
+        "link_gauge_by_unit": {"p_rowan": 23, "p_mira": 20},
+        "learning_per_owned": 0,
+        "sync_per_pair": 0,
+        "experienced_unit_ids": []
+      }
+    }
+  },
+  "expected_after_victory_return": {
+    "revision": 6,
+    "exp_by_unit": {"p_rowan": 46, "p_mira": 30},
+    "level_by_unit": {"p_rowan": 3, "p_mira": 2},
+    "max_hp_by_unit": {"p_rowan": 61, "p_mira": 38},
+    "learning_by_instance": {"lynx_rowan": 24, "lynx_mira": 34, "lynx_cinder_spare": 12, "lynx_flint": 12},
+    "stage_by_instance": {"lynx_rowan": 1, "lynx_mira": 1, "lynx_cinder_spare": 0, "lynx_flint": 0},
+    "sync": {"p_rowan": {"lynx_rowan": 48, "lynx_cinder_spare": 19}, "p_mira": {"lynx_mira": 100}},
+    "learned_art_ids_by_unit": {"p_rowan": ["mend", "pulse", "ember"], "p_mira": []},
+    "effective_inherited_art_ids_by_unit": {"p_rowan": ["mend", "pulse"], "p_mira": []},
+    "link_gauge_by_unit": {"p_rowan": 23, "p_mira": 12}
+  },
+  "retry": {
+    "request": {"battle_id": "encounter-004a-example", "attempt": 1, "request_id": 1, "action": "retry"},
+    "reply": {
+      "battle_id": "encounter-004a-example",
+      "attempt": 1,
+      "request_id": 1,
+      "action": "retry",
+      "ok": true,
+      "error": null
+    },
+    "next_attempt": 2,
+    "initial_link_gauge_by_unit": {"p_rowan": 52, "p_mira": 12},
+    "initial_field": {"current": 30, "maximum": 30, "state": "active", "break_rounds_remaining": 0}
+  }
+}
