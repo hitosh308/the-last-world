@@ -1,0 +1,25 @@
+{
+  "unit_id": "p_rowan",
+  "equipment_ids": ["heat_band"],
+  "steps": [
+    {
+      "job_id": "vanguard",
+      "expected_equipment": [{"equipment_id": "heat_band", "label": "耐熱バンド（試作）", "enabled": true, "reason": null}]
+    },
+    {
+      "job_id": "mender",
+      "expected_equipment": [
+        {
+          "equipment_id": "heat_band",
+          "label": "耐熱バンド（試作）",
+          "enabled": false,
+          "reason": "incompatible_equipment"
+        }
+      ]
+    },
+    {
+      "job_id": "vanguard",
+      "expected_equipment": [{"equipment_id": "heat_band", "label": "耐熱バンド（試作）", "enabled": true, "reason": null}]
+    }
+  ]
+}

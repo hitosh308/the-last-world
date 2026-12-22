@@ -1,0 +1,260 @@
+{
+  "growth": {
+    "version": 1,
+    "link_gauge_max": 100,
+    "sync_max": 100,
+    "stages": [
+      {"min_learning": 0, "inherit_capacity": 2},
+      {"min_learning": 20, "inherit_capacity": 4},
+      {"min_learning": 45, "inherit_capacity": 6}
+    ],
+    "characters": {
+      "rowan": {
+        "level_exp": [0, 20, 45, 80],
+        "growth_per_level": {
+          "max_hp": 5,
+          "max_ap": 1,
+          "physical_attack": 3,
+          "physical_defense": 2,
+          "art_power": 1,
+          "speed": 1
+        }
+      },
+      "mira": {
+        "level_exp": [0, 20, 45, 80],
+        "growth_per_level": {
+          "max_hp": 3,
+          "max_ap": 2,
+          "physical_attack": 1,
+          "art_power": 3,
+          "art_resistance": 2,
+          "speed": 1
+        }
+      }
+    },
+    "species": {
+      "cinder": {
+        "name": "Cinder",
+        "base_job_id": "vanguard",
+        "story_unique": false,
+        "stage_modifiers": [
+          {"max_hp": 4, "physical_attack": 3, "speed": 1},
+          {"max_hp": 7, "physical_attack": 5, "speed": 2},
+          {"max_hp": 10, "physical_attack": 7, "speed": 3}
+        ]
+      },
+      "dew": {
+        "name": "Dew",
+        "base_job_id": "mender",
+        "story_unique": false,
+        "stage_modifiers": [
+          {"max_ap": 2, "art_power": 3},
+          {"max_hp": 3, "max_ap": 4, "art_power": 5, "art_resistance": 1},
+          {"max_hp": 5, "max_ap": 6, "art_power": 7, "art_resistance": 2}
+        ]
+      },
+      "flint": {
+        "name": "Flint",
+        "base_job_id": "sentinel",
+        "story_unique": true,
+        "stage_modifiers": [
+          {"physical_defense": 4},
+          {"physical_defense": 6, "art_resistance": 2},
+          {"physical_defense": 8, "art_resistance": 3}
+        ]
+      }
+    },
+    "jobs": {
+      "vanguard": {
+        "name": "先導士",
+        "capabilities": ["heat", "pulse", "support"],
+        "native_art_ids": ["ember"],
+        "support_ids": ["guard_resonance"],
+        "link_art_candidate_ids": ["cinder_arc", "flare_bond"],
+        "native_art_min_stage": {"ember": 0}
+      },
+      "mender": {
+        "name": "修復士",
+        "capabilities": ["pulse", "support"],
+        "native_art_ids": ["mend", "pulse", "focus"],
+        "support_ids": [],
+        "link_art_candidate_ids": ["dew_veil"],
+        "native_art_min_stage": {"mend": 0, "pulse": 1, "focus": 0}
+      },
+      "sentinel": {
+        "name": "鎮護士",
+        "capabilities": ["pulse"],
+        "native_art_ids": ["pulse"],
+        "support_ids": ["guard_resonance"],
+        "link_art_candidate_ids": ["flint_ram"],
+        "native_art_min_stage": {"pulse": 0}
+      },
+      "flare_guard": {
+        "name": "炎護士",
+        "capabilities": ["heat", "pulse", "support"],
+        "native_art_ids": ["ember", "mend"],
+        "support_ids": ["guard_resonance"],
+        "link_art_candidate_ids": ["cinder_arc", "flare_bond"],
+        "native_art_min_stage": {"ember": 0, "mend": 0}
+      },
+      "flare_sage": {
+        "name": "炎導士",
+        "capabilities": ["heat", "pulse"],
+        "native_art_ids": ["ember", "pulse"],
+        "support_ids": [],
+        "link_art_candidate_ids": ["cinder_arc", "flare_bond"],
+        "native_art_min_stage": {"ember": 0, "pulse": 0}
+      }
+    },
+    "evolutions": {
+      "evolve_flare_guard": {
+        "species_id": "cinder",
+        "job_id": "flare_guard",
+        "stage": 2,
+        "min_learning": 45,
+        "material_cost": {"warden_core": 1}
+      },
+      "evolve_flare_sage": {
+        "species_id": "cinder",
+        "job_id": "flare_sage",
+        "stage": 2,
+        "min_learning": 45,
+        "material_cost": {"warden_core": 1}
+      }
+    },
+    "protocols": {
+      "ember": {
+        "source_species_ids": ["cinder"],
+        "victories_required": 2,
+        "required_capabilities": ["heat"],
+        "capacity_cost": 2
+      },
+      "mend": {
+        "source_species_ids": ["dew"],
+        "victories_required": 2,
+        "required_capabilities": ["support"],
+        "capacity_cost": 2
+      },
+      "pulse": {
+        "source_species_ids": ["dew", "flint"],
+        "victories_required": 2,
+        "required_capabilities": ["pulse"],
+        "capacity_cost": 2
+      }
+    },
+    "materials": ["warden_core"],
+    "equipment_compatibility": {"heat_band": {"label": "耐熱バンド（試作）", "required_capabilities": ["heat"]}}
+  },
+  "rules": {
+    "version": 1,
+    "link_gauge_max": 100,
+    "sync_max": 100,
+    "gauge_gain": {"base_by_kind": {"attack": 4, "art": 4, "item": 4, "guard": 8}, "effective_bonus": 4},
+    "art_interference": {"ember": {"channel": "heat", "power": 8}, "pulse": {"channel": "wave", "power": 6}},
+    "link_arts": {
+      "cinder_arc": {
+        "action": {
+          "name": "炎の弧",
+          "target": {"side": "opponent", "scope": "single", "condition": "alive"},
+          "ap_cost": 0,
+          "effect": {
+            "kind": "damage",
+            "channel": "physical",
+            "power": 1.2,
+            "hit_rate": 1,
+            "modifiers": {"variance_min": 1, "variance_max": 1, "crit_enabled": false}
+          }
+        },
+        "gauge_cost": 45,
+        "min_sync": 25,
+        "pair_lock": null,
+        "interference": {"channel": "heat", "power": 20},
+        "sync_power_bonus_percent": 25
+      },
+      "dew_veil": {
+        "action": {
+          "name": "水の帳",
+          "target": {"side": "ally", "scope": "all", "condition": "alive"},
+          "ap_cost": 0,
+          "effect": {"kind": "heal", "resource": "hp", "mode": "ratio", "amount": 0.25, "stat": null}
+        },
+        "gauge_cost": 40,
+        "min_sync": 20,
+        "pair_lock": null,
+        "interference": null,
+        "sync_power_bonus_percent": 0
+      },
+      "flint_ram": {
+        "action": {
+          "name": "石の衝角",
+          "target": {"side": "opponent", "scope": "single", "condition": "alive"},
+          "ap_cost": 0,
+          "effect": {
+            "kind": "damage",
+            "channel": "physical",
+            "power": 1.35,
+            "hit_rate": 1,
+            "modifiers": {"variance_min": 1, "variance_max": 1, "crit_enabled": false}
+          }
+        },
+        "gauge_cost": 50,
+        "min_sync": 20,
+        "pair_lock": null,
+        "interference": {"channel": "impact", "power": 18},
+        "sync_power_bonus_percent": 0
+      },
+      "flare_bond": {
+        "action": {
+          "name": "双炎",
+          "target": {"side": "opponent", "scope": "single", "condition": "alive"},
+          "ap_cost": 0,
+          "effect": {
+            "kind": "damage",
+            "channel": "art",
+            "power": 1.8,
+            "hit_rate": 1,
+            "modifiers": {"variance_min": 1, "variance_max": 1, "crit_enabled": false}
+          }
+        },
+        "gauge_cost": 65,
+        "min_sync": 60,
+        "pair_lock": {"unit_id": "p_rowan", "lynx_instance_id": "lynx_rowan"},
+        "interference": {"channel": "heat", "power": 24},
+        "sync_power_bonus_percent": 0
+      }
+    },
+    "supports": {
+      "guard_resonance": {"trigger": "guard_resolved", "min_sync": 35, "once_per_round": true, "gauge_gain": 3}
+    },
+    "enemies": {
+      "fox": {"learning": 4, "sync": 2, "field": null},
+      "reed_wisp": {"learning": 5, "sync": 2, "field": null},
+      "shale_bat": {"learning": 3, "sync": 1, "field": null},
+      "warden": {
+        "learning": 8,
+        "sync": 4,
+        "field": {
+          "maximum": 30,
+          "break_rounds": 2,
+          "affinity_percent": {"heat": 150, "wave": 100, "impact": 50},
+          "dependent_action_id": "warden_surge"
+        }
+      }
+    },
+    "enemy_actions": {
+      "warden_surge": {
+        "name": "場の衝撃",
+        "target": {"side": "opponent", "scope": "single", "condition": "alive"},
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1.35,
+          "hit_rate": 1,
+          "modifiers": {"variance_min": 1, "variance_max": 1, "crit_enabled": false}
+        }
+      }
+    },
+    "mandatory_break_formations": []
+  }
+}

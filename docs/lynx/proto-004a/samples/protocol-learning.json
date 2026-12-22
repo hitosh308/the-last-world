@@ -1,0 +1,49 @@
+{
+  "source_species_id": "dew",
+  "job_id": "mender",
+  "unit_id": "p_mira",
+  "independent_victory_cases": [
+    {
+      "start_stage": 0,
+      "end_stage": 1,
+      "art_id": "pulse",
+      "wins_before": 1,
+      "wins_after": 1,
+      "learned_before": false,
+      "learned_after": false
+    },
+    {
+      "start_stage": 1,
+      "end_stage": 1,
+      "art_id": "pulse",
+      "wins_before": 1,
+      "wins_after": 2,
+      "learned_before": false,
+      "learned_after": true
+    },
+    {
+      "start_stage": 1,
+      "end_stage": 1,
+      "art_id": "pulse",
+      "wins_before": 2,
+      "wins_after": 2,
+      "learned_before": true,
+      "learned_after": true
+    },
+    {
+      "start_stage": 1,
+      "end_stage": 1,
+      "art_id": "focus",
+      "wins_before": 0,
+      "wins_after": 0,
+      "learned_before": false,
+      "learned_after": false
+    }
+  ],
+  "link_change_case": {
+    "job_ids": ["mender", "vanguard", "mender"],
+    "art_id": "pulse",
+    "wins_by_step": [1, 1, 1],
+    "learned_by_step": [false, false, false]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "revision": 5,
+  "roster": ["p_rowan", "p_mira"],
+  "active_slots": ["p_rowan", null, null, null],
+  "members": {
+    "p_rowan": {
+      "character_id": "rowan",
+      "exp": 18,
+      "hp": 44,
+      "ap": 10,
+      "link_gauge": 52,
+      "equipment_ids": ["heat_band"],
+      "inherited_art_ids": ["mend", "pulse"],
+      "protocol_wins": {"mend": 2, "pulse": 2, "ember": 1},
+      "learned_art_ids": ["mend", "pulse"]
+    },
+    "p_mira": {
+      "character_id": "mira",
+      "exp": 2,
+      "hp": 32,
+      "ap": 16,
+      "link_gauge": 12,
+      "equipment_ids": [],
+      "inherited_art_ids": [],
+      "protocol_wins": {},
+      "learned_art_ids": []
+    }
+  },
+  "links": {"p_rowan": "lynx_rowan", "p_mira": "lynx_mira"},
+  "owned_lynxes": {
+    "lynx_rowan": {"species_id": "cinder", "learning": 12, "evolution_id": null},
+    "lynx_mira": {"species_id": "dew", "learning": 22, "evolution_id": null},
+    "lynx_cinder_spare": {"species_id": "cinder", "learning": 0, "evolution_id": null},
+    "lynx_flint": {"species_id": "flint", "learning": 0, "evolution_id": null}
+  },
+  "sync": {"p_rowan": {"lynx_rowan": 42, "lynx_cinder_spare": 19}, "p_mira": {"lynx_mira": 96}},
+  "inventory": {"tonic": 3, "salts": 1},
+  "materials": {"warden_core": 1}
+}
