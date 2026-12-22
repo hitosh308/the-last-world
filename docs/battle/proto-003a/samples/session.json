@@ -1,0 +1,734 @@
+{
+  "catalog_file": "catalog.json",
+  "start": {
+    "version": 1,
+    "battle_id": "enc-17",
+    "attempt": 1,
+    "formation_id": "reedmarch_fox",
+    "party": [
+      {
+        "unit_id": "p_rowan",
+        "character_id": "rowan",
+        "lynx_id": "lynx_rowan",
+        "lynx_name": "Cinder",
+        "hp": 44,
+        "ap": 5
+      },
+      {
+        "unit_id": "p_mira",
+        "character_id": "mira",
+        "lynx_id": "lynx_mira",
+        "lynx_name": "Dew",
+        "hp": 26,
+        "ap": 9
+      }
+    ],
+    "active_slots": [
+      "p_rowan",
+      "p_mira",
+      null,
+      null
+    ],
+    "inventory": {
+      "tonic": 1,
+      "salts": 0
+    },
+    "strength_overrides": {}
+  },
+  "rolls": [
+    {
+      "tag": "initiative",
+      "value": 0.5
+    },
+    {
+      "tag": "initiative",
+      "value": 0.5
+    },
+    {
+      "tag": "initiative",
+      "value": 0.5
+    },
+    {
+      "tag": "hit",
+      "value": 0.2
+    },
+    {
+      "tag": "crit",
+      "value": 0.8
+    },
+    {
+      "tag": "variance",
+      "value": 0.5
+    }
+  ],
+  "initial_snapshot": {
+    "battle_id": "enc-17",
+    "attempt": 1,
+    "revision": 0,
+    "encounter_name": "Mire Fox",
+    "encounter_kind": "random",
+    "phase": "round_start",
+    "round": 0,
+    "actor_id": null,
+    "units": {
+      "p_rowan": {
+        "name": "Rowan",
+        "side": "party",
+        "lynx_name": "Cinder",
+        "hp": 44,
+        "max_hp": 44,
+        "ap": 5,
+        "max_ap": 10,
+        "ko": false,
+        "guarding": false
+      },
+      "p_mira": {
+        "name": "Mira",
+        "side": "party",
+        "lynx_name": "Dew",
+        "hp": 26,
+        "max_hp": 32,
+        "ap": 9,
+        "max_ap": 16,
+        "ko": false,
+        "guarding": false
+      },
+      "e1": {
+        "name": "Mire Fox",
+        "side": "enemy",
+        "lynx_name": null,
+        "hp": 24,
+        "max_hp": 24,
+        "ap": 0,
+        "max_ap": 0,
+        "ko": false,
+        "guarding": false
+      }
+    },
+    "active_slots": [
+      "p_rowan",
+      "p_mira",
+      null,
+      null
+    ],
+    "enemy_order": [
+      "e1"
+    ],
+    "reserve_ids": [],
+    "turn_order": [],
+    "request": null,
+    "outcome": null
+  },
+  "steps": [
+    {
+      "call": "advance",
+      "reply": {
+        "ok": true,
+        "snapshot": {
+          "battle_id": "enc-17",
+          "attempt": 1,
+          "revision": 1,
+          "encounter_name": "Mire Fox",
+          "encounter_kind": "random",
+          "phase": "turn_start",
+          "round": 1,
+          "actor_id": null,
+          "units": {
+            "p_rowan": {
+              "name": "Rowan",
+              "side": "party",
+              "lynx_name": "Cinder",
+              "hp": 44,
+              "max_hp": 44,
+              "ap": 5,
+              "max_ap": 10,
+              "ko": false,
+              "guarding": false
+            },
+            "p_mira": {
+              "name": "Mira",
+              "side": "party",
+              "lynx_name": "Dew",
+              "hp": 26,
+              "max_hp": 32,
+              "ap": 9,
+              "max_ap": 16,
+              "ko": false,
+              "guarding": false
+            },
+            "e1": {
+              "name": "Mire Fox",
+              "side": "enemy",
+              "lynx_name": null,
+              "hp": 24,
+              "max_hp": 24,
+              "ap": 0,
+              "max_ap": 0,
+              "ko": false,
+              "guarding": false
+            }
+          },
+          "active_slots": [
+            "p_rowan",
+            "p_mira",
+            null,
+            null
+          ],
+          "enemy_order": [
+            "e1"
+          ],
+          "reserve_ids": [],
+          "turn_order": [
+            "p_rowan",
+            "p_mira",
+            "e1"
+          ],
+          "request": null,
+          "outcome": null
+        },
+        "events": [
+          {
+            "seq": 1,
+            "round": 1,
+            "type": "round_started",
+            "actor_id": null,
+            "data": {
+              "order": [
+                "p_rowan",
+                "p_mira",
+                "e1"
+              ]
+            }
+          }
+        ],
+        "error": null
+      }
+    },
+    {
+      "call": "advance",
+      "reply": {
+        "ok": true,
+        "snapshot": {
+          "battle_id": "enc-17",
+          "attempt": 1,
+          "revision": 2,
+          "encounter_name": "Mire Fox",
+          "encounter_kind": "random",
+          "phase": "awaiting_command",
+          "round": 1,
+          "actor_id": "p_rowan",
+          "units": {
+            "p_rowan": {
+              "name": "Rowan",
+              "side": "party",
+              "lynx_name": "Cinder",
+              "hp": 44,
+              "max_hp": 44,
+              "ap": 5,
+              "max_ap": 10,
+              "ko": false,
+              "guarding": false
+            },
+            "p_mira": {
+              "name": "Mira",
+              "side": "party",
+              "lynx_name": "Dew",
+              "hp": 26,
+              "max_hp": 32,
+              "ap": 9,
+              "max_ap": 16,
+              "ko": false,
+              "guarding": false
+            },
+            "e1": {
+              "name": "Mire Fox",
+              "side": "enemy",
+              "lynx_name": null,
+              "hp": 24,
+              "max_hp": 24,
+              "ap": 0,
+              "max_ap": 0,
+              "ko": false,
+              "guarding": false
+            }
+          },
+          "active_slots": [
+            "p_rowan",
+            "p_mira",
+            null,
+            null
+          ],
+          "enemy_order": [
+            "e1"
+          ],
+          "reserve_ids": [],
+          "turn_order": [
+            "p_mira",
+            "e1"
+          ],
+          "request": {
+            "request_id": "enc-17:1:2",
+            "actor_id": "p_rowan",
+            "options": [
+              {
+                "option_id": "attack",
+                "kind": "attack",
+                "label": "攻撃",
+                "ap_cost": 0,
+                "item_count": null,
+                "enabled": true,
+                "reason": null,
+                "target_mode": "choose_one",
+                "target_ids": [
+                  "e1"
+                ]
+              },
+              {
+                "option_id": "art/ember",
+                "kind": "art",
+                "label": "火花",
+                "ap_cost": 3,
+                "item_count": null,
+                "enabled": true,
+                "reason": null,
+                "target_mode": "choose_one",
+                "target_ids": [
+                  "e1"
+                ]
+              },
+              {
+                "option_id": "guard",
+                "kind": "guard",
+                "label": "防御",
+                "ap_cost": 0,
+                "item_count": null,
+                "enabled": true,
+                "reason": null,
+                "target_mode": "none",
+                "target_ids": []
+              },
+              {
+                "option_id": "item/salts",
+                "kind": "item",
+                "label": "蘇生薬",
+                "ap_cost": 0,
+                "item_count": 0,
+                "enabled": false,
+                "reason": "out_of_stock",
+                "target_mode": "choose_one",
+                "target_ids": []
+              },
+              {
+                "option_id": "item/tonic",
+                "kind": "item",
+                "label": "薬草",
+                "ap_cost": 0,
+                "item_count": 1,
+                "enabled": true,
+                "reason": null,
+                "target_mode": "choose_one",
+                "target_ids": [
+                  "p_rowan",
+                  "p_mira"
+                ]
+              },
+              {
+                "option_id": "swap",
+                "kind": "swap",
+                "label": "交代",
+                "ap_cost": 0,
+                "item_count": null,
+                "enabled": false,
+                "reason": "no_reserve",
+                "target_mode": "choose_one",
+                "target_ids": []
+              },
+              {
+                "option_id": "escape",
+                "kind": "escape",
+                "label": "逃走",
+                "ap_cost": 0,
+                "item_count": null,
+                "enabled": true,
+                "reason": null,
+                "target_mode": "none",
+                "target_ids": []
+              }
+            ]
+          },
+          "outcome": null
+        },
+        "events": [
+          {
+            "seq": 2,
+            "round": 1,
+            "type": "turn_started",
+            "actor_id": "p_rowan",
+            "data": {}
+          }
+        ],
+        "error": null
+      }
+    },
+    {
+      "call": "submit",
+      "intent": {
+        "battle_id": "enc-17",
+        "attempt": 1,
+        "request_id": "enc-17:1:2",
+        "actor_id": "p_rowan",
+        "option_id": "attack",
+        "selected_target_id": "e1"
+      },
+      "reply": {
+        "ok": true,
+        "snapshot": {
+          "battle_id": "enc-17",
+          "attempt": 1,
+          "revision": 3,
+          "encounter_name": "Mire Fox",
+          "encounter_kind": "random",
+          "phase": "resolve",
+          "round": 1,
+          "actor_id": "p_rowan",
+          "units": {
+            "p_rowan": {
+              "name": "Rowan",
+              "side": "party",
+              "lynx_name": "Cinder",
+              "hp": 44,
+              "max_hp": 44,
+              "ap": 5,
+              "max_ap": 10,
+              "ko": false,
+              "guarding": false
+            },
+            "p_mira": {
+              "name": "Mira",
+              "side": "party",
+              "lynx_name": "Dew",
+              "hp": 26,
+              "max_hp": 32,
+              "ap": 9,
+              "max_ap": 16,
+              "ko": false,
+              "guarding": false
+            },
+            "e1": {
+              "name": "Mire Fox",
+              "side": "enemy",
+              "lynx_name": null,
+              "hp": 24,
+              "max_hp": 24,
+              "ap": 0,
+              "max_ap": 0,
+              "ko": false,
+              "guarding": false
+            }
+          },
+          "active_slots": [
+            "p_rowan",
+            "p_mira",
+            null,
+            null
+          ],
+          "enemy_order": [
+            "e1"
+          ],
+          "reserve_ids": [],
+          "turn_order": [
+            "p_mira",
+            "e1"
+          ],
+          "request": null,
+          "outcome": null
+        },
+        "events": [],
+        "error": null
+      }
+    },
+    {
+      "call": "submit",
+      "intent": {
+        "battle_id": "enc-17",
+        "attempt": 1,
+        "request_id": "enc-17:1:2",
+        "actor_id": "p_rowan",
+        "option_id": "attack",
+        "selected_target_id": "e1"
+      },
+      "reply": {
+        "ok": false,
+        "snapshot": {
+          "battle_id": "enc-17",
+          "attempt": 1,
+          "revision": 3,
+          "encounter_name": "Mire Fox",
+          "encounter_kind": "random",
+          "phase": "resolve",
+          "round": 1,
+          "actor_id": "p_rowan",
+          "units": {
+            "p_rowan": {
+              "name": "Rowan",
+              "side": "party",
+              "lynx_name": "Cinder",
+              "hp": 44,
+              "max_hp": 44,
+              "ap": 5,
+              "max_ap": 10,
+              "ko": false,
+              "guarding": false
+            },
+            "p_mira": {
+              "name": "Mira",
+              "side": "party",
+              "lynx_name": "Dew",
+              "hp": 26,
+              "max_hp": 32,
+              "ap": 9,
+              "max_ap": 16,
+              "ko": false,
+              "guarding": false
+            },
+            "e1": {
+              "name": "Mire Fox",
+              "side": "enemy",
+              "lynx_name": null,
+              "hp": 24,
+              "max_hp": 24,
+              "ap": 0,
+              "max_ap": 0,
+              "ko": false,
+              "guarding": false
+            }
+          },
+          "active_slots": [
+            "p_rowan",
+            "p_mira",
+            null,
+            null
+          ],
+          "enemy_order": [
+            "e1"
+          ],
+          "reserve_ids": [],
+          "turn_order": [
+            "p_mira",
+            "e1"
+          ],
+          "request": null,
+          "outcome": null
+        },
+        "events": [],
+        "error": {
+          "code": "stale_request",
+          "message": "The command request is no longer active.",
+          "path": "request_id"
+        }
+      }
+    },
+    {
+      "call": "advance",
+      "reply": {
+        "ok": true,
+        "snapshot": {
+          "battle_id": "enc-17",
+          "attempt": 1,
+          "revision": 4,
+          "encounter_name": "Mire Fox",
+          "encounter_kind": "random",
+          "phase": "after_action",
+          "round": 1,
+          "actor_id": "p_rowan",
+          "units": {
+            "p_rowan": {
+              "name": "Rowan",
+              "side": "party",
+              "lynx_name": "Cinder",
+              "hp": 44,
+              "max_hp": 44,
+              "ap": 5,
+              "max_ap": 10,
+              "ko": false,
+              "guarding": false
+            },
+            "p_mira": {
+              "name": "Mira",
+              "side": "party",
+              "lynx_name": "Dew",
+              "hp": 26,
+              "max_hp": 32,
+              "ap": 9,
+              "max_ap": 16,
+              "ko": false,
+              "guarding": false
+            },
+            "e1": {
+              "name": "Mire Fox",
+              "side": "enemy",
+              "lynx_name": null,
+              "hp": 0,
+              "max_hp": 24,
+              "ap": 0,
+              "max_ap": 0,
+              "ko": true,
+              "guarding": false
+            }
+          },
+          "active_slots": [
+            "p_rowan",
+            "p_mira",
+            null,
+            null
+          ],
+          "enemy_order": [
+            "e1"
+          ],
+          "reserve_ids": [],
+          "turn_order": [
+            "p_mira"
+          ],
+          "request": null,
+          "outcome": null
+        },
+        "events": [
+          {
+            "seq": 3,
+            "round": 1,
+            "type": "action_resolved",
+            "actor_id": "p_rowan",
+            "data": {
+              "kind": "attack",
+              "label": "攻撃",
+              "ap_spent": 0,
+              "item_id": null,
+              "item_spent": 0,
+              "targets": [
+                {
+                  "target_id": "e1",
+                  "hit": true,
+                  "critical": false,
+                  "hp_before": 24,
+                  "hp_after": 0,
+                  "ap_before": 0,
+                  "ap_after": 0
+                }
+              ],
+              "guard_applied": false,
+              "swap_in_id": null,
+              "escape_succeeded": null,
+              "actor_ap_before": 5,
+              "actor_ap_after_cost": 5
+            }
+          }
+        ],
+        "error": null
+      }
+    },
+    {
+      "call": "advance",
+      "reply": {
+        "ok": true,
+        "snapshot": {
+          "battle_id": "enc-17",
+          "attempt": 1,
+          "revision": 5,
+          "encounter_name": "Mire Fox",
+          "encounter_kind": "random",
+          "phase": "finished",
+          "round": 1,
+          "actor_id": null,
+          "units": {
+            "p_rowan": {
+              "name": "Rowan",
+              "side": "party",
+              "lynx_name": "Cinder",
+              "hp": 44,
+              "max_hp": 44,
+              "ap": 5,
+              "max_ap": 10,
+              "ko": false,
+              "guarding": false
+            },
+            "p_mira": {
+              "name": "Mira",
+              "side": "party",
+              "lynx_name": "Dew",
+              "hp": 26,
+              "max_hp": 32,
+              "ap": 9,
+              "max_ap": 16,
+              "ko": false,
+              "guarding": false
+            },
+            "e1": {
+              "name": "Mire Fox",
+              "side": "enemy",
+              "lynx_name": null,
+              "hp": 0,
+              "max_hp": 24,
+              "ap": 0,
+              "max_ap": 0,
+              "ko": true,
+              "guarding": false
+            }
+          },
+          "active_slots": [
+            "p_rowan",
+            "p_mira",
+            null,
+            null
+          ],
+          "enemy_order": [
+            "e1"
+          ],
+          "reserve_ids": [],
+          "turn_order": [],
+          "request": null,
+          "outcome": "victory"
+        },
+        "events": [
+          {
+            "seq": 4,
+            "round": 1,
+            "type": "battle_ended",
+            "actor_id": null,
+            "data": {
+              "outcome": "victory"
+            }
+          }
+        ],
+        "error": null
+      }
+    }
+  ],
+  "result": {
+    "battle_id": "enc-17",
+    "attempt": 1,
+    "outcome": "victory",
+    "party_vitals": {
+      "p_rowan": {
+        "hp": 44,
+        "ap": 5
+      },
+      "p_mira": {
+        "hp": 26,
+        "ap": 9
+      }
+    },
+    "inventory": {
+      "tonic": 1,
+      "salts": 0
+    },
+    "rewards": {
+      "character_exp": {
+        "p_rowan": 8,
+        "p_mira": 8
+      }
+    },
+    "available_actions": [
+      "return"
+    ]
+  }
+}
