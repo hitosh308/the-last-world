@@ -1,0 +1,131 @@
+extends Control
+
+signal target_pressed(unit_id: String)
+
+const Style := preload("res://src/view/battle/battle_style.gd")
+const Unit := preload("res://src/view/battle/battle_unit.gd")
+const BACKDROP := preload("res://assets/battle/relay.png")
+const PAGE_SIZE := 4
+
+var shown: Dictionary
+var _party_cards: Array[Control] = []
+var _enemy_cards: Array[Control] = []
+var _enemy_page := 0
+var _party_art: Dictionary
+var _actor: Variant
+var _targets: Array
+var _choose_targets := false
+var _effect: Dictionary
+var _page_label: Label
+var _prev: Button
+var _next: Button
+
+
+func _ready() -> void:
+	clip_contents = true
+	var groups := [{"cards": _party_cards, "start": 12}, {"cards": _enemy_cards, "start": 564}]
+	for group: Dictionary in groups:
+		for index in PAGE_SIZE:
+			var card := Unit.new()
+			card.name = ("Party" if group["start"] == 12 else "Enemy") + str(index + 1)
+			Style.place(card, self, Rect2(group["start"] + index * 126, 76, 116, 247))
+			card.target_pressed.connect(target_pressed.emit)
+			group["cards"].append(card)
+	Style.place(Style.label("PARTY", 13, Style.MINT), self, Rect2(15, 11, 140, 23))
+	Style.place(Style.label("HOSTILES", 13, Style.CORAL), self, Rect2(566, 11, 140, 23))
+	_page_label = Style.label("", 12, Style.MUTED)
+	_page_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Style.place(_page_label, self, Rect2(943, 11, 65, 27))
+	_prev = Style.button("‹")
+	_next = Style.button("›")
+	for button in [_prev, _next]:
+		button.focus_mode = Control.FOCUS_NONE
+		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.custom_minimum_size.y = 26
+	_prev.tooltip_text = "Previous enemies"
+	_next.tooltip_text = "Next enemies"
+	Style.place(_prev, self, Rect2(911, 11, 32, 26))
+	Style.place(_next, self, Rect2(1008, 11, 32, 26))
+	_prev.pressed.connect(_flip.bind(-1))
+	_next.pressed.connect(_flip.bind(1))
+
+
+func show_state(snapshot: Dictionary, targets: Array = [], choose_targets := false,
+		effect: Dictionary = {}) -> void:
+	var order: Array = snapshot["enemy_order"]
+	for id: Variant in snapshot["active_slots"] + snapshot["reserve_ids"]:
+		if id != null and not _party_art.has(id):
+			_party_art[id] = _party_art.size() % PAGE_SIZE
+	var next_actor: Variant = snapshot["actor_id"]
+	var subject: Variant = effect.get("id", next_actor)
+	if effect != _effect or _actor != next_actor:
+		var index := order.find(subject)
+		if index >= 0:
+			_enemy_page = floori(float(index) / PAGE_SIZE)
+	shown = snapshot
+	_actor = next_actor
+	_targets = targets
+	_choose_targets = choose_targets
+	_effect = effect
+	_draw_cards()
+
+
+func display_name(id: String) -> String:
+	return unit_name(shown, id)
+
+
+static func unit_name(snapshot: Dictionary, id: String) -> String:
+	var unit: Dictionary = snapshot["units"][id]
+	var title: String = unit["name"]
+	if unit["side"] == "enemy":
+		var order: Array = snapshot["enemy_order"]
+		for other: String in order:
+			if other != id and snapshot["units"][other]["name"] == title:
+				return "%s %d" % [title, order.find(id) + 1]
+	return title
+
+
+func _flip(direction: int) -> void:
+	_enemy_page += direction
+	_draw_cards()
+
+
+func _draw_cards() -> void:
+	var order: Array = shown["enemy_order"]
+	var last_page := maxi(0, ceili(float(order.size()) / PAGE_SIZE) - 1)
+	_enemy_page = clampi(_enemy_page, 0, last_page)
+	_page_label.visible = last_page > 0
+	_prev.visible = last_page > 0
+	_next.visible = last_page > 0
+	_page_label.text = "%d / %d" % [_enemy_page + 1, last_page + 1]
+	_prev.disabled = _enemy_page == 0
+	_next.disabled = _enemy_page == last_page
+	var visible_count := mini(PAGE_SIZE, order.size() - _enemy_page * PAGE_SIZE)
+	for index in PAGE_SIZE:
+		var party_id: Variant = shown["active_slots"][index]
+		_update_card(_party_cards[index], party_id, true, index)
+		var enemy_card := _enemy_cards[index]
+		enemy_card.visible = index < visible_count
+		if enemy_card.visible:
+			enemy_card.position.x = 564 + (PAGE_SIZE - visible_count + index) * 126
+			_update_card(enemy_card, order[_enemy_page * PAGE_SIZE + index], false, index)
+
+
+func _update_card(card: Control, id: Variant, is_party: bool, index: int) -> void:
+	var info: Dictionary = shown["units"].get(id, {})
+	var label_text := str(index + 1) if id == null else display_name(id)
+	var art_index: int = _party_art.get(id, index)
+	if not is_party:
+		art_index = 4 if info["max_hp"] < 50 else 5
+	card.show_unit("" if id == null else id, info, label_text, is_party, id != null and id == _actor,
+		id in _targets, _choose_targets and id in _targets, art_index)
+	var has_effect: bool = id != null and id == _effect.get("id")
+	card.show_feedback(_effect["text"] if has_effect else "",
+		_effect["color"] if has_effect else Color.WHITE, _effect["motion"] if has_effect else "")
+
+
+func _draw() -> void:
+	draw_texture_rect(BACKDROP, Rect2(Vector2.ZERO, size), false)
+	draw_rect(Rect2(0, 0, size.x, 42), Color("#10212fe8"))
+	draw_line(Vector2(0, 42), Vector2(size.x, 42), Color("#426170"))
+	draw_rect(Rect2(Vector2.ZERO, size), Style.EDGE, false, 1.0)

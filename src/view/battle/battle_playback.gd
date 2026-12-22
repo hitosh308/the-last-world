@@ -1,0 +1,116 @@
+extends RefCounted
+
+const Style := preload("res://src/view/battle/battle_style.gd")
+const Field := preload("res://src/view/battle/battle_field.gd")
+
+const OUTCOMES := {"victory": "Victory", "defeat": "Defeat", "escaped": "Escaped"}
+
+
+static func frames(before: Dictionary, after: Dictionary, events: Array) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var display := before.duplicate(true)
+	display["round"] = after["round"]
+	for event: Dictionary in events:
+		var actor: Variant = event["actor_id"]
+		var data: Dictionary = event["data"]
+		match event["type"]:
+			"round_started":
+				display["turn_order"] = data["order"]
+				result.append(_frame(display, "Round %d begins." % event["round"], 0.20))
+			"guard_expired":
+				display["units"][actor]["guarding"] = false
+				result.append(_frame(display, "%s drops their guard." % Field.unit_name(display, actor), 0.24))
+			"turn_started":
+				display["actor_id"] = actor
+				display["turn_order"] = after["turn_order"]
+				result.append(_frame(display, "%s takes the turn." % Field.unit_name(display, actor), 0.17))
+			"action_resolved":
+				_action_frames(result, display, after, actor, data)
+			"reinforcements":
+				display["actor_id"] = null
+				display["turn_order"] = after["turn_order"]
+				display["active_slots"] = data["active_slots"]
+				var names: PackedStringArray = []
+				for id: Variant in data["active_slots"]:
+					if id != null:
+						names.append(Field.unit_name(display, id))
+				result.append(_frame(display, "Emergency reinforcements: %s." % ", ".join(names), 0.84,
+					_effect(data["active_slots"][0], "Reinforced", Style.MINT, "heal")))
+			"battle_ended":
+				result.append(_frame(after, "%s." % OUTCOMES[data["outcome"]], 0.36))
+	return result
+
+
+static func _action_frames(result: Array[Dictionary], display: Dictionary, after: Dictionary,
+		actor: String, action: Dictionary) -> void:
+	var actor_info: Dictionary = display["units"][actor]
+	var actor_name := Field.unit_name(display, actor)
+	actor_info["ap"] = action["actor_ap_before"]
+	var label: String = action["label"]
+	var log := "%s  /  %s" % [actor_name, label]
+	if action["item_spent"] > 0:
+		log += "  ·  ×%d used" % action["item_spent"]
+	result.append(_frame(display, log, 0.22, _effect(actor, label, Style.TEXT, "cast")))
+	actor_info["ap"] = action["actor_ap_after_cost"]
+	if action["ap_spent"] > 0:
+		var payment := "AP −%d" % action["ap_spent"]
+		result.append(_frame(display, "%s  %s" % [actor_name, payment], 0.48,
+			_effect(actor, payment, Style.AMBER)))
+
+	for target: Dictionary in action["targets"]:
+		var id: String = target["target_id"]
+		var unit: Dictionary = display["units"][id]
+		var before_hp: int = target["hp_before"]
+		var after_hp: int = target["hp_after"]
+		unit["hp"] = after_hp
+		unit["ap"] = target["ap_after"]
+		unit["ko"] = after_hp == 0
+		if unit["ko"]:
+			unit["guarding"] = false
+		var reaction := _target_feedback(target)
+		var message := "%s  %s" % [Field.unit_name(display, id), reaction[0]]
+		result.append(_frame(display, message, 0.52, _effect(id, reaction[0], reaction[1], reaction[2])))
+		if before_hp > 0 and after_hp == 0:
+			result.append(_frame(display, "%s is down." % Field.unit_name(display, id),
+				0.50, _effect(id, "KO", Style.CORAL)))
+		elif before_hp == 0 and after_hp > 0:
+			result.append(_frame(display, "%s is back on their feet." % Field.unit_name(display, id),
+				0.48, _effect(id, "Revived", Style.MINT)))
+
+	if action["guard_applied"]:
+		actor_info["guarding"] = true
+		result.append(_frame(display, "%s is guarding." % actor_name, 0.48,
+			_effect(actor, "Guard", Style.BLUE)))
+	if action["swap_in_id"] != null:
+		var incoming: String = action["swap_in_id"]
+		display["active_slots"] = after["active_slots"]
+		result.append(_frame(display, "%s swaps with %s." % [actor_name, Field.unit_name(display, incoming)],
+			0.72, _effect(incoming, "Swapped in", Style.MINT)))
+	if action["escape_succeeded"] != null:
+		var message := "The party broke away." if action["escape_succeeded"] else "The party could not escape."
+		result.append(_frame(display, message, 0.60))
+
+
+static func _target_feedback(target: Dictionary) -> Array:
+	if not target["hit"]:
+		return ["Miss", Style.MUTED, ""]
+	var hp: int = target["hp_after"] - target["hp_before"]
+	var ap: int = target["ap_after"] - target["ap_before"]
+	if hp < 0:
+		var text := "−%d HP" % -hp
+		if target["critical"]:
+			text = "Crit  " + text
+		return [text, Style.CORAL, "damage"]
+	if hp > 0:
+		return ["HP +%d" % hp, Style.MINT, "heal"]
+	if ap > 0:
+		return ["AP +%d" % ap, Style.MINT, "heal"]
+	return ["No change", Style.MUTED, ""]
+
+
+static func _frame(snapshot: Dictionary, message: String, delay: float, effect: Dictionary = {}) -> Dictionary:
+	return {"snapshot": snapshot.duplicate(true), "message": message, "delay": delay, "effect": effect}
+
+
+static func _effect(id: String, text: String, color: Color, motion := "") -> Dictionary:
+	return {"id": id, "text": text, "color": color, "motion": motion}
