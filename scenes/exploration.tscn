@@ -201,6 +201,14 @@ theme_override_font_sizes/font_size = 15
 text = "Arrows / WASD   Move         E   Interact         Esc   Back"
 horizontal_alignment = 2
 
+[node name="Growth" type="Button" parent="UI/HUD"]
+visible = false
+offset_left = 432.0
+offset_top = 25.0
+offset_right = 568.0
+offset_bottom = 64.0
+text = "Lynxes  [G]"
+
 [node name="Region" type="Panel" parent="UI/HUD"]
 offset_left = 872.0
 offset_top = 88.0

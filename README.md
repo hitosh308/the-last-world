@@ -5,24 +5,28 @@ PROTO-003D は PROTO-002 の見下ろし型探索と、サイドビューのコ�
 ## Windows 11 で起動する
 
 1. Godot を持っていない場合は [Godot 4.8-stable 公式リリース](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable) の `Godot_v4.8-stable_win64.exe.zip` を取得し、通常版とコンソール版を同じフォルダーに展開します。配布物の SHA-512 は [scripts/godot-4.8.sha512](scripts/godot-4.8.sha512) に記録しています。
-2. PowerShell で以下を実行します。取得済みのリポジトリでは `git fetch origin` と `git switch feature/proto-003d` で作業ブランチに切り替えます。`$godotDir` は手元の展開先に合わせます。
+2. PowerShell で以下を実行します。取得済みのリポジトリでは `git fetch origin` と `git switch feature/proto-004e` で作業ブランチに切り替えます。`$godotDir` は手元の展開先に合わせます。
 
    ```powershell
-   git clone --branch feature/proto-003d https://github.com/hitosh308/the-last-world.git
+   git clone --branch feature/proto-004e https://github.com/hitosh308/the-last-world.git
    Set-Location the-last-world
    $godotDir = 'C:\tools\Godot\4.8'
    $env:GODOT_BIN = Join-Path $godotDir 'Godot_v4.8-stable_win64_console.exe'
    $env:GODOT_EDITOR = Join-Path $godotDir 'Godot_v4.8-stable_win64.exe'
    & $env:GODOT_BIN --version
    .\scripts\check.ps1
-   & $env:GODOT_BIN --path .
+   & $env:GODOT_BIN --path . -- --prototype=004
    ```
 
-   バージョンは `4.8.stable.official.6b1d9928d` です。検証スクリプトはインポート後に PROTO-001/002 の回帰、003B の戦闘ドメイン、003C の戦闘 UI、003D の探索統合テストを実行します。
+   バージョンは `4.8.stable.official.6b1d9928d` です。検証スクリプトはインポート後に PROTO-001〜003 の回帰2,411件と、004Bの育成、004Cの拡張戦闘、004DのUI、004Eの探索統合を実行します。従来の探索・v1戦闘で起動するには `& $env:GODOT_BIN --path .` を実行します。
 
 PowerShell の実行ポリシーで止まる場合は、`powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\check.ps1` で、この実行に限ってポリシーを指定できます。
 
 ## 操作と試遊ルート
+
+PROTO-004を選んだ場合は探索中の **Lynxes [G]** から育成・編成画面を開きます。**Link & evolve** でリンク交換と進化、**Inheritance** で習得済みアーツの継承、**Formation** で出場枠を操作できます。**Close** で探索に戻ります。勝利帰還後に育成画面を開くと、人物EXP、所持個体の学習データ、ペアのシンクロ、リンクゲージ、習得進捗を確認できます。逃走帰還ではHP/AP、在庫、リンクゲージを引き継ぎます。
+
+Gate Wardenの異界場にはCinderの通常アーツ「火花」で干渉できます。法則ブレイクで場に依存する技が一時停止します。通常攻撃と回復でHPを削り切るルートでも勝利できます。敗北時は **Retry battle** で同じ戦闘開始状態へ戻り、**Load checkpoint** で起動時の探索と育成状態を復元します。
 
 | 操作 | キー |
 | --- | --- |
@@ -61,7 +65,7 @@ Web プリセットは Compatibility のシングルスレッド版です。試�
 py -3 -m http.server 8765 --bind 127.0.0.1 --directory build/web
 ```
 
-[http://127.0.0.1:8765/](http://127.0.0.1:8765/) を Chromium または Chrome で開き、必要に応じて画面をクリックしてから操作します。
+Chromium または Chrome で試遊プロファイルを開きます。必要に応じて画面をクリックしてから操作します。 [従来の探索とv1戦闘](http://127.0.0.1:8765/) · [PROTO-004](http://127.0.0.1:8765/?prototype=004)
 
 ### Linux
 
@@ -83,14 +87,16 @@ BROWSER_EXECUTABLE=/usr/bin/chromium npm --prefix scripts/browser run smoke
 # Playwright 管理の Chromium を使う場合
 (cd scripts/browser && npx playwright install chromium)
 npm --prefix scripts/browser run smoke
+npm --prefix scripts/browser run smoke:lynx
 ```
 
-`PROTO_WEB_URL` でテストの URL を変更できます。スクリーンショットは `build/browser-smoke/` に保存されます。GitHub Actions の Linux ジョブは Web 出力とブラウザ検証結果を `proto-002-web` アーティファクトに保存します。Windows ジョブでは、Windows PowerShell で同じ自動テストを実行します。Chromium では実際の Web 版で通常・固定遭遇、戦闘結果、HP/AP の引き継ぎ、敗北からの再戦と復元、既存探索と PROTO-001 を検証します。
+`PROTO_WEB_URL` でテストの URL を変更できます。スクリーンショットは `build/browser-smoke/` に保存されます。GitHub Actions の Linux ジョブは Web 出力とブラウザ検証結果を `proto-002-web` アーティファクトに保存します。Windows ジョブでは、Windows PowerShell で同じ自動テストを実行します。Chromium では実際の Web 版で通常・固定遭遇、戦闘結果、HP/AP の引き継ぎ、敗北からの再戦と復元、既存探索と PROTO-001 を検証します。 `smoke:lynx` は `?prototype=004` を開き、育成・編成、通常戦からの成長とゲージ継続、逃走、固定戦の異界場、敗北・再戦・復元を確認します。スクリーンショットは `build/browser-smoke/proto-004/` に保存されます。既設ブラウザで実行するときはこのコマンドにも `BROWSER_EXECUTABLE` を設定します。
 
 Reedmarch の宝箱から坑道までを連続検証するときは、同じ Web ビルドに対して `npm --prefix scripts/browser run smoke:road` を実行します。位置合わせの各補正量をログに出し、画面を `build/browser-smoke/reedmarch/` に保存します。
 
 PROTO-001 を単体で試すには、Godot に `--path . res://scenes/prototype.tscn` を渡すか、[Web の PROTO-001](http://127.0.0.1:8765/?prototype=001) を開きます。
 
+- [PROTO-004の共通契約とE01〜E05の受入条件](docs/lynx/proto-004a/README.md)
 - [PROTO-003 の承認済み戦闘契約と検証計画](docs/battle/proto-003a/README.md)
 - [PROTO-002 の設計・検証範囲・スクリーンショット](docs/proto-002.md)
 - [PROTO-001 の設計と検証範囲](docs/proto-001.md)

@@ -6,20 +6,28 @@ const EncounterMeter := preload("res://src/domain/encounter_meter.gd")
 const Catalog := preload("res://src/data/battle/battle_catalog.gd")
 const Party := preload("res://src/game/battle_integration/party.gd")
 const BattleAttempt := preload("res://src/game/battle_integration/battle_attempt.gd")
+const LynxParty := preload("res://src/game/battle_integration/lynx_party.gd")
+const GrowthPort := preload("res://src/game/battle_integration/growth_port.gd")
+const GrowthScene := preload("res://scenes/lynx/growth.tscn")
 const INTERACT_RADIUS := 46.0
 const LEGACY_SCENE := "res://scenes/prototype.tscn"
 const MOVE_ACTIONS := [&"move_left", &"move_right", &"move_up", &"move_down"]
 
-enum Mode { LOADING, EXPLORE, DIALOGUE, WORLD, BATTLE }
+enum Mode { LOADING, EXPLORE, DIALOGUE, WORLD, BATTLE, GROWTH }
 
-# Tests can supply a roll source before the scene enters the tree.
+# Optional injection before the scene enters the tree.
 var encounter_roll: Callable
+var prototype_override := ""
+var lynx_session_factory: Callable
+var battle_scene_factory: Callable
+var growth_domain: Script = preload("res://src/domain/lynx/growth_domain.gd")
 
 @onready var _ground := $Board/Viewport/World/Ground
 @onready var _solids: StaticBody2D = $Board/Viewport/World/Solids
 @onready var _player: CharacterBody2D = $Board/Viewport/World/Player
 @onready var _camera: Camera2D = $Board/Viewport/World/Player/Camera
 @onready var _hud := $UI/HUD
+@onready var _growth_button: Button = $UI/HUD/Growth
 @onready var _battle_layer := $BattleLayer
 
 var _world: Dictionary
@@ -32,7 +40,15 @@ var _dialogue: Dictionary
 var _dialogue_index := 0
 var _catalog: Dictionary
 var _party: Dictionary
+var _lynx_enabled := false
+var _growth: Dictionary
+var _growth_catalog: Dictionary
+var _lynx_rules: Dictionary
+var _growth_scene: Control
+var _growth_port: GrowthPort
+var _view_number := 0
 var _checkpoint: Dictionary
+var _applied_attempts := {}
 var _battle_seeds := RandomNumberGenerator.new()
 var _battle_number := 0
 var _battle: BattleAttempt
@@ -40,11 +56,11 @@ var _exit_busy := false
 
 
 func _ready() -> void:
-	# Keep the original exported prototype accessible for trial and regression checks.
-	if OS.has_feature("web") and JavaScriptBridge.eval(
-			"new URLSearchParams(location.search).get('prototype') ?? ''") == "001":
+	var prototype := _requested_prototype()
+	if prototype == "001":
 		get_tree().change_scene_to_file.call_deferred(LEGACY_SCENE)
 		return
+	_lynx_enabled = prototype == "004"
 	var result := Data.load_world()
 	if result.has("error"):
 		_hud.show_error(result["error"])
@@ -54,18 +70,103 @@ func _ready() -> void:
 	_state = State.new(_world)
 	_meter = EncounterMeter.new(encounter_roll)
 	var loaded := Catalog.load_catalog()
-	if loaded["error"] == null:
+	var startup_error: Variant = loaded["error"]
+	if startup_error == null:
 		_catalog = loaded["catalog"]
-		_party = Party.initial(_catalog)
-	else:
-		push_warning(loaded["error"]["message"])
-	if not _party.is_empty():
-		_checkpoint = {"progress": _state.progress(), "spawn": _world["start_spawn"],
-			"party": _party.duplicate(true)}
+		var v1_party := Party.initial(_catalog)
+		if _lynx_enabled:
+			startup_error = _initialize_growth(v1_party)
+		else:
+			_party = v1_party
+	elif not _lynx_enabled:
+		push_warning(startup_error["message"])
+	if not _party.is_empty() or not _growth.is_empty():
+		_checkpoint = {"progress": _state.progress(), "spawn": _world["start_spawn"]}
+		if _lynx_enabled:
+			_checkpoint["growth"] = _growth.duplicate(true)
+		else:
+			_checkpoint["party"] = _party.duplicate(true)
 	_hud.destination_selected.connect(_travel)
 	_hud.primary_pressed.connect(_advance_modal)
 	_hud.back_pressed.connect(_cancel_modal)
+	_growth_button.pressed.connect(_open_growth)
+	if _lynx_enabled:
+		$UI/HUD/Prototype.text = "PROTO-004   /   EXPLORATION"
 	_load_region(_world["start_spawn"])
+	if _lynx_enabled and startup_error != null:
+		_mode = Mode.LOADING
+		_growth_button.hide()
+		_hud.show_error(startup_error["message"])
+		push_warning(startup_error["message"])
+
+
+func _requested_prototype() -> String:
+	if not prototype_override.is_empty():
+		return prototype_override
+	if OS.has_feature("web"):
+		return str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('prototype') ?? ''"))
+	return "004" if "--prototype=004" in OS.get_cmdline_user_args() else ""
+
+
+func _initialize_growth(v1_party: Dictionary) -> Variant:
+	var loaded := LynxParty.load_trial(v1_party, _catalog, growth_domain)
+	if loaded["error"] == null:
+		_growth = loaded["state"]
+		_growth_catalog = loaded["growth"]
+		_lynx_rules = loaded["rules"]
+	return loaded["error"]
+
+
+func _open_growth() -> void:
+	if _mode != Mode.EXPLORE or not _lynx_enabled or _growth.is_empty():
+		return
+	_view_number += 1
+	_growth_port = GrowthPort.new(self, "growth-%d-%d" % [get_instance_id(), _view_number])
+	_growth_scene = GrowthScene.instantiate() as Control
+	_growth_scene.bind_growth_port(_growth_port)
+	_growth_scene.close_requested.connect(_close_growth.bind(_growth_scene))
+	_mode = Mode.GROWTH
+	_player.velocity = Vector2.ZERO
+	_hud.hide()
+	_battle_layer.add_child(_growth_scene)
+
+
+func _close_growth(source: Control) -> void:
+	if _mode != Mode.GROWTH or source != _growth_scene:
+		return
+	_growth_port = null
+	_growth_scene = null
+	source.hide()
+	source.queue_free()
+	_resume_exploration()
+
+
+func _growth_view(port: GrowthPort) -> Dictionary:
+	var editable := _mode == Mode.GROWTH and port == _growth_port
+	var built: Dictionary = growth_domain.build_growth_view(_growth, _growth_catalog, _catalog, port.view_id, editable)
+	return built["view"] if built["error"] == null else {}
+
+
+func _submit_growth(port: GrowthPort, command: Dictionary) -> Dictionary:
+	var view := _growth_view(port)
+	var error: Variant
+	if command.get("view_id") != port.view_id:
+		error = {"code": "stale_view", "message": "This growth screen has changed.", "path": "view_id"}
+	elif _mode == Mode.BATTLE:
+		error = {"code": "battle_active", "message": "Editing is locked during battle.", "path": null}
+	elif _mode != Mode.GROWTH or port != _growth_port:
+		error = {"code": "stale_view", "message": "This growth screen has closed.", "path": "view_id"}
+	else:
+		var prepared: Dictionary = growth_domain.prepare_growth_change(_growth, _growth_catalog, _catalog, view, command)
+		error = prepared["error"]
+		if error == null:
+			if _mode == Mode.GROWTH and port == _growth_port and _growth["revision"] == view["revision"]:
+				_growth = prepared["state"]
+				view = _growth_view(port)
+			else:
+				error = {"code": "stale_view", "message": "This growth screen has changed.", "path": "view_id"}
+				view = _growth_view(port)
+	return {"ok": error == null, "view": view, "error": error}
 
 
 func _physics_process(_delta: float) -> void:
@@ -88,9 +189,13 @@ func _physics_process(_delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _mode == Mode.BATTLE or _mode == Mode.LOADING or event.is_echo():
+	if _mode in [Mode.BATTLE, Mode.GROWTH, Mode.LOADING] or event.is_echo():
 		return
-	if event.is_action_pressed("explore_interact"):
+	if _lynx_enabled and _mode == Mode.EXPLORE and event is InputEventKey \
+			and event.physical_keycode == KEY_G and event.pressed:
+		get_viewport().set_input_as_handled()
+		_open_growth()
+	elif event.is_action_pressed("explore_interact"):
 		get_viewport().set_input_as_handled()
 		if _mode == Mode.EXPLORE:
 			_interact()
@@ -110,6 +215,7 @@ func _interact() -> void:
 	match event["kind"]:
 		"npc":
 			_mode = Mode.DIALOGUE
+			_growth_button.hide()
 			_dialogue = event
 			_dialogue_index = 0
 			_show_dialogue_line()
@@ -121,6 +227,7 @@ func _interact() -> void:
 				_hud.show_notice("The chest is empty.")
 		"world":
 			_mode = Mode.WORLD
+			_growth_button.hide()
 			_hud.show_destinations(_state.map_id, _world["destinations"], _world["maps"], _state.is_unlocked)
 		"exit":
 			_travel(event["map"], event["spawn"])
@@ -222,13 +329,28 @@ func _begin_battle(kind: String, encounter_id: String) -> void:
 	_mode = Mode.BATTLE
 	_player.velocity = Vector2.ZERO
 	var formation: Variant = null if _catalog.is_empty() else Catalog.find_formation(_catalog, kind, encounter_id)
-	if formation == null or _party.is_empty():
+	if formation == null or (_growth.is_empty() if _lynx_enabled else _party.is_empty()):
 		_cancel_battle_start("No battle data for %s (%s)." % [encounter_id, kind])
 		return
 	_battle_number += 1
-	var data := Party.battle_start(_party, formation, "encounter-%d" % _battle_number)
-	var prepared := BattleAttempt.prepare(data, _catalog, _battle_seeds.randi())
+	var battle_id := "encounter-%d" % _battle_number
+	var data: Dictionary
+	var extension := {}
+	if _lynx_enabled:
+		var setup := LynxParty.prepare_start(_growth, _growth_catalog, _catalog, growth_domain, formation, battle_id)
+		if setup["error"] != null:
+			_cancel_battle_start(setup["error"]["message"])
+			return
+		data = setup["start"]
+		extension = {"context": setup["context"], "recipients": setup["recipients"], "rules": _lynx_rules}
+	else:
+		data = Party.battle_start(_party, formation, battle_id)
+	var seed_state := _battle_seeds.state
+	var prepared := BattleAttempt.prepare(data, _catalog, _battle_seeds.randi(), extension,
+		lynx_session_factory, battle_scene_factory)
 	if prepared["error"] != null:
+		if _lynx_enabled:
+			_battle_seeds.state = seed_state
 		_cancel_battle_start(prepared["error"]["message"])
 		return
 	_show_battle(prepared["attempt"])
@@ -257,7 +379,11 @@ func _exit_battle(request: Dictionary, source: Control) -> void:
 			or not request.get("attempt") is int or request["attempt"] != _battle.start["attempt"]:
 		return
 	var result: Variant = _battle.session.get_result()
-	if result == null:
+	if not result is Dictionary or not result.get("available_actions") is Array \
+			or result.get("battle_id") != request["battle_id"] \
+			or result.get("attempt") != request["attempt"]:
+		return
+	if _applied_attempts.has(request["battle_id"]):
 		return
 
 	_exit_busy = true
@@ -268,35 +394,50 @@ func _exit_battle(request: Dictionary, source: Control) -> void:
 	if code.is_empty():
 		match action:
 			"return":
-				_party = transition["party"]
+				_commit_party(transition)
 				transition["return"] = _state.finish_battle()
+				_applied_attempts[request["battle_id"]] = request["attempt"]
 			"load_checkpoint":
-				_state.finish_battle()
 				_state = transition["state"]
-				_party = transition["party"]
+				_commit_party(transition)
 	var reply := {"battle_id": request["battle_id"], "attempt": request["attempt"],
 		"request_id": number, "action": action, "ok": code.is_empty(), "error": null}
 	if not code.is_empty():
 		reply["error"] = {"code": code, "message": transition.get("message", code), "path": null}
-		_exit_busy = false
 	source.receive_exit_reply(reply)
-	if code.is_empty():
+	if not code.is_empty():
+		_exit_busy = false
+	else:
 		source.exit_requested.disconnect(_exit_battle.bind(source))
 		_complete_exit.call_deferred(action, transition)
+
+
+func _commit_party(transition: Dictionary) -> void:
+	if _lynx_enabled:
+		_growth = transition["growth"]
+	else:
+		_party = transition["party"]
 
 
 func _prepare_exit(action: String, result: Dictionary) -> Dictionary:
 	match action:
 		"return":
-			var location := _state.pending_battle()
-			var party := Party.apply_result(_party, _catalog, result)
-			if party.is_empty() or not _valid_return(location):
+			if not _valid_return(_state.pending_battle()):
 				return {"error": "result_apply_failed"}
-			return {"party": party}
+			if _lynx_enabled:
+				var prepared: Dictionary = growth_domain.prepare_battle_return(_growth, _growth_catalog,
+					_battle.catalog, _battle.start, _battle.lynx["context"], _battle.lynx["recipients"], result)
+				if prepared["error"] != null:
+					return {"error": "result_apply_failed", "message": prepared["error"]["message"]}
+				return {"growth": prepared["state"]}
+			var party := Party.apply_result(_party, _catalog, result)
+			return {"error": "result_apply_failed"} if party.is_empty() else {"party": party}
 		"retry":
 			var data := _battle.start.duplicate(true)
 			data["attempt"] += 1
-			var prepared := BattleAttempt.prepare(data, _catalog, _battle.seed)
+			var catalog := _battle.catalog if _lynx_enabled else _catalog
+			var prepared := BattleAttempt.prepare(data, catalog, _battle.seed, _battle.lynx,
+				lynx_session_factory, battle_scene_factory)
 			if prepared["error"] != null:
 				return {"error": "retry_failed", "message": prepared["error"]["message"]}
 			return {"attempt": prepared["attempt"]}
@@ -305,8 +446,15 @@ func _prepare_exit(action: String, result: Dictionary) -> Dictionary:
 				return {"error": "checkpoint_unavailable"}
 			var spawn: Variant = _checkpoint.get("spawn")
 			var state := State.restore(_world, _checkpoint.get("progress"), spawn) as State
+			if state == null:
+				return {"error": "checkpoint_restore_failed"}
+			if _lynx_enabled:
+				var checked: Dictionary = growth_domain.validate_state(_checkpoint.get("growth"), _growth_catalog, _catalog)
+				if checked["error"] != null:
+					return {"error": "checkpoint_restore_failed", "message": checked["error"]["message"]}
+				return {"state": state, "growth": checked["state"], "spawn": spawn}
 			var party: Variant = _checkpoint.get("party")
-			if state == null or not Party.valid_checkpoint(party, _catalog):
+			if not Party.valid_checkpoint(party, _catalog):
 				return {"error": "checkpoint_restore_failed"}
 			return {"state": state, "party": party.duplicate(true), "spawn": spawn}
 	return {"error": "invalid_exit_action"}
@@ -359,6 +507,7 @@ func _resume_exploration() -> void:
 	_mode = Mode.EXPLORE
 	_hud.dismiss()
 	_hud.show()
+	_growth_button.visible = _lynx_enabled and not _growth.is_empty()
 	_refresh_position()
 
 

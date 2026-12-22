@@ -24,7 +24,16 @@ if grep -Eq '^(SCRIPT )?ERROR:' "$root/build/import.log"; then
 fi
 
 if [[ "$mode" == test ]]; then
-    for suite in tests/run.gd tests/battle/domain/run.gd tests/battle/ui/run.gd; do
+    suites=(
+        tests/run.gd
+        tests/battle/domain/run.gd
+        tests/battle/ui/run.gd
+        tests/lynx/domain/run.gd
+        tests/battle/lynx_domain/run.gd
+        tests/lynx/ui/run.gd
+        tests/lynx/integration/run.gd
+    )
+    for suite in "${suites[@]}"; do
         log="$root/build/${suite//\//-}.log"
         "$godot" --headless --path "$root" --script "res://$suite" 2>&1 | tee "$log"
         if grep -Eq '^(SCRIPT )?ERROR:' "$log"; then
