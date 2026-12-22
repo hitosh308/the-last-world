@@ -24,11 +24,11 @@
 | 拡張データ | 必須フィールド |
 | --- | --- |
 | `StartContext` | `{version:int, party_by_unit:{unit_id:CombatProfile}}`。全同行者と完全一致 |
-| `CombatProfile` | `{lynx_instance_id:Id, job_id:Id, stats:Stats, art_ids:Id[], sync:int, link_gauge:int, link_art_ids:Id[], support_ids:Id[]}`。ペアIDは `BattleStart.party[].lynx_id` と一致。技・支援は確定済みの参照 |
-| `FrozenRecipients`（E内部） | `{revision:int, owned_ids:Id[], linked_pairs:{unit_id:lynx_instance_id}}`。 `linked_pairs` は開始時同行者と完全一致。ソートした所持IDと同行順を使って進行を再現できるようにする |
+| `CombatProfile` | `{lynx_instance_id:Id, job_id:Id, stats:Stats, art_ids:Id[], sync:int, link_gauge:int, link_art_candidate_ids:Id[], support_ids:Id[]}`。ペアIDは `BattleStart.party[].lynx_id` と一致。通常技と支援は確定済みの参照。リンクアーツは現ジョブの候補ID。Cが専用ペアの条件を評価 |
+| `FrozenRecipients`（E内部） | `{revision:int, owned_ids:Id[], linked_pairs:{unit_id:lynx_instance_id}, native_art_ids_by_unit:{unit_id:Id[]}}`。 `linked_pairs` は開始時同行者と完全一致。ソートした所持IDと同行順を使う。`native_art_ids_by_unit` はBが開始時に解放済みのネイティブ技だけを算出した値で、継承分を含まない。キーは開始時同行者と完全一致 |
 | `rules` | [戦闘ルール定義](battle.md#戦闘ルール定義) |
 
-基準の `party.gd::initial` は `data/battle/start_two.json` からEXP=0で初期化する。004試作プロファイルはその `unit_id`、`character_id`、`lynx_id`、編成・残量・在庫・EXPを引き継ぎ、承認された初期個体、未設定の学習・シンクロ・ゲージ・習得履歴の値を明示的に補う。既存の任意のリンクスIDを名前から種に変換せず、初期化データに個体IDと種の明示対応を持つ。既存のv1チェックポイントを変換する場合も同じ規則で検証し、変換できない参照は `checkpoint_restore_failed`。試作プロファイルの切替案は [責任分界](delivery.md#並列実装とマージの順序) に記載する。
+基準の `party.gd::initial` は `data/battle/start_two.json` からEXP=0で初期化する。004試作プロファイルはその `unit_id`、`character_id`、`lynx_id`、編成・残量・在庫・EXPを引き継ぎ、承認された初期個体、未設定の学習・シンクロ・ゲージ・習得履歴の値を明示的に補う。初期化データに個体IDと種の明示対応を持つ。正式な入力と出力は下表の `initialize_from_v1` を使う。既存のv1チェックポイントを変換する場合も同じ規則で検証し、変換できない参照は `checkpoint_restore_failed`。試作プロファイルの切替案は [責任分界](delivery.md#並列実装とマージの順序) に記載する。
 
 ## 終了結果と反映
 
@@ -36,7 +36,7 @@
 
 | 結果と操作 | 反映手順 |
 | --- | --- |
-| `victory/return` | 開始時の上限で最終HP/APを検証。残アイテム、ゲージ、EXPを候補状態に入れ、開始時の受取名簿で学習・シンクロ・プロトコル成長を適用する。成長後の上限で残量を切り詰める。帰還地点と全領域の候補を検証し、まとめて確定する |
+| `victory/return` | 開始時の上限で最終HP/APを検証。開始時の受取名簿とネイティブ解放一覧を使い、残アイテム・ゲージ・EXP・学習・シンクロ・プロトコル進捗の候補を作る。成長後の上限で残量を切り詰める。帰還地点と全領域の候補を検証し、まとめて確定する |
 | `escaped/return` | HP/AP、在庫、リンクゲージを確定。報酬が空であることを検証。探索では帰還座標と歩行猶予、移動キーの解放を待つ現行経路を使う |
 | `defeat/retry` | 同じ `battle_id`、`attempt+1`、同じ初期値・確定文脈・ルール・乱数シードで準備。味方ゲージも開始時点、敵の異界場も初期値へ。学習・シンクロ・EXP・消費品・進化素材は試行前の状態。新セッションとシーンが揃ってから試行番号を確定し、帰還情報は保持 |
 | `defeat/load_checkpoint` | 保存地点・宝箱・地域解放と、編成・在庫・育成状態全体を一つのスナップショットから復元。未リンク個体、進化素材、全ペア履歴、習得と継承希望、人物ゲージも含める。敵の戦闘内状態と旧試行を破棄し、次の遭遇は新 `battle_id` で始める。試作は現行の起動時メモリ内チェックポイント |
@@ -54,7 +54,7 @@ Eが探索ホストのアダプターを用意し、Dは同じインターフェ
 | `MemberView` | `{unit_id:Id, name:String, level:int, exp:int, next_level_exp:int?, hp:int, ap:int, stats:Stats, lynx_instance_id:Id?, job_name:String?, sync:int?, link_gauge:int, link_gauge_max:int, capacity_used:int, capacity_max:int, arts:ArtView[], equipment:EquipmentView[]}` |
 | `LynxView` | `{lynx_instance_id:Id, species_name:String, stage:int, learning:int, next_stage_learning:int?, linked_unit_id:Id?, evolution_id:Id?}` |
 | `ArtView` | `{art_id:Id, label:String, learned:bool, progress:int?, required:int?, origin:String, capacity_cost:int?, configured:bool, enabled:bool, reason:String?}`。originは `native/inherited/protocol`。無効理由は `not_learned/not_inheritable/native_art/incompatible/over_capacity` 等 |
-| `EquipmentView` | `{equipment_id:Id, label:String, enabled:bool, reason:String?}` |
+| `EquipmentView` | `{equipment_id:Id, label:String, enabled:bool, reason:String?}`。適格なら `reason=null`、不適格なら `incompatible_equipment` |
 | `GrowthChoice` | `{option_id:Id, kind:String, label:String, enabled:bool, reason:String?, unit_id:Id?, lynx_instance_id:Id?, other_unit_id:Id?, evolution_id:Id?, slot_index:int?, material_cost:{Id:int}}`。kindは `change_link/swap_link/evolve/set_slot/clear_slot`。必要素材と無効理由はホスト側から表示用に渡す |
 | `port.submit(command) -> GrowthReply` | `command={view_id:Id, revision:int, action:String, option_id:Id?, unit_id:Id?, inherited_art_ids:Id[]}`。 `action=choose` は現候補のID（人物指定null、配列空）、`action=set_inherited` は人物IDと希望順（候補null）。戻り値は `{ok:bool, view:GrowthView, error:Error?}` |
 
@@ -78,10 +78,14 @@ UIはHP/AP、人物ゲージ、敵の異界場を別に描画する。異界場�
 
 | Bの提供口 | Eが渡す値と受け取る値 |
 | --- | --- |
+| `initialize_from_v1(party, initial, growth_catalog, battle_catalog)` | `party` は正規化済みv1のパーティー状態（`party`・`active_slots`・`inventory`・`exp`）。`initial={species_by_instance:{lynx_instance_id:Id}, unlinked_instances:{lynx_instance_id:Instance}, materials:{Id:int}}`。現リンクはv1行から作り、人物のゲージ・習得・設定・プロトコル進捗とペア履歴、リンク済み個体の学習と進化は0・空・nullの該当値を初期値とする。指定外・不足・重複の対応、未定義人物、上限違反を拒否し、`{state:Dictionary?, error:Error?}` を返す。新規開始はEがv1開始データからEXP=0を付けて呼ぶ。移行時は保存EXPを使う。 |
 | `validate_state(state, growth_catalog, battle_catalog)` | 版・参照・ID・整合性・残量を検証し `{state:Dictionary?, error:Error?}`。旧v1の編成を復元可能な場合は専用の初期化データで事前に変換する |
-| `build_profiles(state, growth_catalog, battle_catalog)` | `{context:StartContext?, strength_overrides:Dictionary?, error:Error?}`。人物のみの戦力を返し、Eが必要に応じて敵個体の値を合わせる |
+| `build_profiles(state, growth_catalog, battle_catalog)` | `{context:StartContext?, strength_overrides:Dictionary?, native_art_ids_by_unit:Dictionary?, error:Error?}`。人物のみの戦力を返し、Eが必要に応じて敵個体の値を合わせる |
+| `evaluate_equipment(equipment_ids, job_id, growth_catalog)` | `{equipment:EquipmentView[]?, error:Error?}`。希望ID順にラベル・可否・理由を返す純粋判定。Bが `build_growth_view` と状態変更の準備に用いる。Dは同じ `EquipmentView` のモックを読み、ポートだけに接続する。 |
 | `build_growth_view(state, growth_catalog, battle_catalog, view_id, editable)` | `{view:GrowthView?, error:Error?}`。探索ホストがモードから編集可否を指定 |
 | `prepare_growth_change(state, growth_catalog, battle_catalog, view, command)` | `{state:Dictionary?, error:Error?}`。Bが現状態と照合して変更候補を作る。Eが現在の画面・モードを再確認してから確定 |
 | `prepare_battle_return(state, growth_catalog, battle_catalog, start, context, recipients, result)` | `{state:Dictionary?, error:Error?}`。開始文脈と結果のバリデーション、報酬と育成済み残量の候補を作る。帰還の成功応答・再送照合・探索状態確定はEが担当 |
 
 Eは、Bが返した育成候補、Cが返す戦闘結果、Dの表示を上のインターフェースで結び付ける。Eの単独テストでは固定の成功・拒否・障害応答を注入できる。
+
+`initialize_from_v1` はリビジョン0で現在のリンクおよび所持を構成し、予備個体の初期値を検証する。 `start_two.json` の初回例と `start_four.json` のv1回帰の期待値は [初期化サンプル](samples/initialization.json) を参照。004試作の移行元は育成定義を持つ2人用状態。4枠回帰データの6人は既存 `BattleSession.create` へ渡す。4枠と控えを拡張経路で検証する後続の独立モックでは、6人全員の育成・種・所持・リンク・戦闘プロファイルを明示した専用フィクスチャを用意する。

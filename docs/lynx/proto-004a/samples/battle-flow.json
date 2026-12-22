@@ -44,8 +44,8 @@
         "art_ids": ["ember", "mend"],
         "sync": 42,
         "link_gauge": 52,
-        "link_art_ids": ["cinder_arc", "flare_bond"],
-        "support_ids": ["guard_resonance"]
+        "support_ids": ["guard_resonance"],
+        "link_art_candidate_ids": ["cinder_arc", "flare_bond"]
       },
       "p_mira": {
         "lynx_instance_id": "lynx_mira",
@@ -62,15 +62,16 @@
         "art_ids": ["mend", "pulse", "focus"],
         "sync": 96,
         "link_gauge": 12,
-        "link_art_ids": ["dew_veil"],
-        "support_ids": []
+        "support_ids": [],
+        "link_art_candidate_ids": ["dew_veil"]
       }
     }
   },
   "frozen_recipients": {
     "revision": 5,
     "owned_ids": ["lynx_cinder_spare", "lynx_flint", "lynx_mira", "lynx_rowan"],
-    "linked_pairs": {"p_rowan": "lynx_rowan", "p_mira": "lynx_mira"}
+    "linked_pairs": {"p_rowan": "lynx_rowan", "p_mira": "lynx_mira"},
+    "native_art_ids_by_unit": {"p_rowan": ["ember"], "p_mira": ["mend", "pulse", "focus"]}
   },
   "initial_lynx_view": {
     "version": 1,
@@ -149,7 +150,7 @@
               "hit": true,
               "critical": false,
               "hp_before": 64,
-              "hp_after": 33,
+              "hp_after": 29,
               "ap_before": 0,
               "ap_after": 0
             }
@@ -258,5 +259,48 @@
     "next_attempt": 2,
     "initial_link_gauge_by_unit": {"p_rowan": 52, "p_mira": 12},
     "initial_field": {"current": 30, "maximum": 30, "state": "active", "break_rounds_remaining": 0}
-  }
+  },
+  "link_art_candidate_cases": [
+    {
+      "unit_id": "p_rowan",
+      "lynx_instance_id": "lynx_rowan",
+      "sync": 42,
+      "link_gauge": 52,
+      "candidate_ids": ["cinder_arc", "flare_bond"],
+      "expected_option_ids": ["link_art/cinder_arc", "link_art/flare_bond"],
+      "flare_bond_reason": "insufficient_sync"
+    },
+    {
+      "unit_id": "p_rowan",
+      "lynx_instance_id": "lynx_cinder_spare",
+      "sync": 100,
+      "link_gauge": 100,
+      "candidate_ids": ["cinder_arc", "flare_bond"],
+      "expected_option_ids": ["link_art/cinder_arc"],
+      "flare_bond_reason": null
+    },
+    {
+      "unit_id": "p_mira",
+      "lynx_instance_id": "lynx_rowan",
+      "sync": 100,
+      "link_gauge": 100,
+      "candidate_ids": ["cinder_arc", "flare_bond"],
+      "expected_option_ids": ["link_art/cinder_arc"],
+      "flare_bond_reason": null
+    },
+    {
+      "unit_id": "p_rowan",
+      "lynx_instance_id": "lynx_rowan",
+      "sync": 100,
+      "link_gauge": 100,
+      "candidate_ids": ["cinder_arc", "flare_bond"],
+      "expected_option_ids": ["link_art/cinder_arc", "link_art/flare_bond"],
+      "flare_bond_reason": null
+    }
+  ],
+  "cinder_arc_sync_cases": [
+    {"sync": 25, "expected_hp_damage": 33, "expected_field_damage": 30},
+    {"sync": 42, "expected_hp_damage": 35, "expected_field_damage": 30},
+    {"sync": 100, "expected_hp_damage": 39, "expected_field_damage": 30}
+  ]
 }

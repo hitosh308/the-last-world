@@ -17,10 +17,10 @@
 
 | タスク | 変更可能パス | 変更禁止の主なパス | 個別完了条件 |
 | --- | --- | --- | --- |
-| **004B 育成・継承** | `src/domain/lynx/**`、`src/data/lynx/**`、`data/lynx/**`、`tests/lynx/domain/**` | `src/{domain,data}/battle/**`、`src/game/battle_integration/**`、シーン・UI、共通ランナー | パーティー純粋状態、移行、成長、編成・継承の可否、戦闘用確定値、成長報酬のトランザクション候補を提供。B01〜B04を独立ランナーで通す |
-| **004C 戦闘ロジック** | `src/domain/battle/**`、`src/data/battle/**`、新規 `data/battle/lynx_rules.json`、新規 `tests/battle/lynx_domain/**` | `data/battle/catalog.json`、既存の `start_*.json`、育成と探索接続、画面、既存テスト | `create_lynx`、拡張候補・ゲージ・支援・敵場・報酬提示を提供。現行カタログと004ルールを併用し、v1契約を回帰。C01〜C04を独立ランナーで通す |
-| **004D 育成・編成・戦闘UI** | `scenes/lynx/**`、`src/game/lynx_ui/**`、`src/view/lynx/**`、`scenes/battle/**`、`src/game/battle/**`、`src/view/battle/**`、`tests/lynx/ui/**` | 本番探索シーン・`exploration.gd`、戦闘・育成のドメインとデータ、既存のブラウザ検証と共通ランナー | 編成・育成の `bind_growth_port` と戦闘の既存 `bind_session` を提供し、両者のモックを単独起動できる。D01〜D03と既存UI回帰を通す |
-| **004E 探索接続・統合** | `src/game/battle_integration/**`、`src/game/exploration.gd`、`scenes/exploration.tscn`、`src/domain/exploration_state.gd`、`tests/lynx/integration/**`、`tests/run.gd`、`scripts/check.{sh,ps1}`、新規 `scripts/browser/lynx*.mjs`、`scripts/browser/package.json` の004起動コマンド、`export_presets.cfg`、`.github/workflows/proto-002.yml`、`README.md` の検証手順 | B/C/Dの所有パス、`data/exploration.json`、`project.godot`、既存ブラウザシナリオ、PROTO-001本体、既存テストの検証内容 | 実セッションとUIを注入し、報酬・敗北からの遷移を結合。E01〜E04、既存全チェック、Web、Chromium、CIを通す |
+| **004B 育成・継承** | `src/domain/lynx/**`、`src/data/lynx/**`、`data/lynx/**`、`tests/lynx/domain/**` | `src/{domain,data}/battle/**`、`src/game/battle_integration/**`、シーン・UI、共通ランナー | パーティー純粋状態、移行、成長、編成・継承の可否、戦闘用確定値、成長報酬のトランザクション候補を提供。B01〜B08を独立ランナーで通す |
+| **004C 戦闘ロジック** | `src/domain/battle/**`、`src/data/battle/**`、新規 `data/battle/lynx_rules.json`、新規 `tests/battle/lynx_domain/**` | `data/battle/catalog.json`、既存の `start_*.json`、育成と探索接続、画面、既存テスト | `create_lynx`、拡張候補・ゲージ・支援・敵場・報酬提示を提供。現行カタログと004ルールを併用し、v1契約を回帰。C01〜C06を独立ランナーで通す |
+| **004D 育成・編成・戦闘UI** | `scenes/lynx/**`、`src/game/lynx_ui/**`、`src/view/lynx/**`、`scenes/battle/**`、`src/game/battle/**`、`src/view/battle/**`、`tests/lynx/ui/**` | 本番探索シーン・`exploration.gd`、戦闘・育成のドメインとデータ、既存のブラウザ検証と共通ランナー | 編成・育成の `bind_growth_port` と戦闘の既存 `bind_session` を提供し、両者のモックを単独起動できる。D01〜D04と既存UI回帰を通す |
+| **004E 探索接続・統合** | `src/game/battle_integration/**`、`src/game/exploration.gd`、`scenes/exploration.tscn`、`src/domain/exploration_state.gd`、`tests/lynx/integration/**`、`tests/run.gd`、`scripts/check.{sh,ps1}`、新規 `scripts/browser/lynx*.mjs`、`scripts/browser/package.json` の004起動コマンド、`export_presets.cfg`、`.github/workflows/proto-002.yml`、`README.md` の検証手順 | B/C/Dの所有パス、`data/exploration.json`、`project.godot`、既存ブラウザシナリオ、PROTO-001本体、既存テストの検証内容 | 実セッションとUIを注入し、報酬・敗北からの遷移を結合。E01〜E05、既存全チェック、Web、Chromium、CIを通す |
 
 004Aの変更範囲はこのディレクトリの新規Markdown・JSON。004B〜Eのパス許可は各後続チケットの承認で有効になる。各タスクが使う共通値は [データモデル](model.md)、[戦闘と探索の契約](interface.md)、[戦闘ルールと通知](battle.md) および [サンプルJSON](README.md#サンプルの読み方)。
 
@@ -33,3 +33,5 @@
 5. **E統合ゲート**。マージ時点のmainでB〜Eの統合・既存検証を再実行し、CIのLinux/Windowsと実ブラウザの結果をレビューに付ける。各レビューの承認を得てから次の統合に進む。
 
 個別ランナーは `$GODOT_BIN --headless --path . --script res://<対象のrun.gd>`。Bは `tests/lynx/domain/run.gd`、Cは `tests/battle/lynx_domain/run.gd`、Dは `tests/lynx/ui/run.gd`、Eは `tests/lynx/integration/run.gd` を入口候補とする。
+
+Bの単独検証は `growth`・v1カタログ・初期化データを使い、Cのペアロックや威力係数を読み込まない。Cは開始時プロファイルの候補IDと自身の `rules` だけで専用ペア・威力を評価する。Dは装備定義と適性判定を読み込まず、モックの `EquipmentView` を描画する。EはBの `initialize_from_v1` と `build_profiles` を使い、ネイティブ解放一覧を報酬用に固定する。6人の4枠・控え検証は [初期化サンプル](samples/initialization.json) のv1経路と、拡張経路の専用フィクスチャを区別する。ローカルブラウザの観測は [MAINT-002への引継ぎ](verification.md#maint-002への引継ぎ) を参照。

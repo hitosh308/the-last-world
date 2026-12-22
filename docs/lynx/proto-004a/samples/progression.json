@@ -10,7 +10,7 @@
       "hp": 44,
       "ap": 10,
       "link_gauge": 52,
-      "equipment_ids": [],
+      "equipment_ids": ["heat_band"],
       "inherited_art_ids": ["mend", "pulse"],
       "protocol_wins": {"mend": 2, "pulse": 2, "ember": 1},
       "learned_art_ids": ["mend", "pulse"]

@@ -1,0 +1,25 @@
+{
+  "v1_start_path": "data/battle/start_two.json",
+  "initial": {
+    "species_by_instance": {"lynx_rowan": "cinder", "lynx_mira": "dew"},
+    "unlinked_instances": {
+      "lynx_cinder_spare": {"species_id": "cinder", "learning": 0, "evolution_id": null},
+      "lynx_flint": {"species_id": "flint", "learning": 0, "evolution_id": null}
+    },
+    "materials": {"warden_core": 1}
+  },
+  "expected_initial_excerpt": {
+    "revision": 0,
+    "links": {"p_rowan": "lynx_rowan", "p_mira": "lynx_mira"},
+    "exp_by_unit": {"p_rowan": 0, "p_mira": 0},
+    "link_gauge_by_unit": {"p_rowan": 0, "p_mira": 0},
+    "sync": {}
+  },
+  "legacy_four_slot_case": {
+    "v1_start_path": "data/battle/start_four.json",
+    "expected_party_order": ["p_rowan", "p_mira", "p_lena", "p_toma", "p_sera", "p_nilo"],
+    "expected_active_slots": ["p_rowan", "p_mira", "p_lena", "p_toma"],
+    "expected_reserve_ids": ["p_sera", "p_nilo"],
+    "expected_strength_overrides": {"p_rowan": 14, "e1": 32}
+  }
+}

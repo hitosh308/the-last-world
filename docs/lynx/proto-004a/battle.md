@@ -11,7 +11,7 @@
 | `version:int`、`link_gauge_max:int`、`sync_max:int` | 版と両上限。上限は育成カタログと一致させる |
 | `gauge_gain:GaugeGain` | `{base_by_kind:{String:int}, effective_bonus:int}`。種別に値がなければ0 |
 | `art_interference:{art_id:Interference}` | v1に登録した通常アーツの干渉。 `Interference={channel:Id, power:int}`、正の `power`。敵の生存対象へのダメージ技だけに設定可 |
-| `link_arts:{art_id:LinkArt}` | `LinkArt={action:ActionDef, gauge_cost:int, min_sync:int, pair_lock:PairLock?, interference:Interference?}`。 `ActionDef` はv1型、APコスト0。 `PairLock={unit_id:Id, lynx_instance_id:Id}`。コストは正でゲージ上限以下、シンクロ条件は範囲内 |
+| `link_arts:{art_id:LinkArt}` | `LinkArt={action:ActionDef, gauge_cost:int, min_sync:int, pair_lock:PairLock?, sync_power_bonus_percent:int, interference:Interference?}`。 `ActionDef` はv1型、APコスト0。 `PairLock={unit_id:Id, lynx_instance_id:Id}`。コストは正でゲージ上限以下、シンクロ条件は範囲内。威力加算率は0〜100の整数で、ダメージ技だけ正値を設定可 |
 | `supports:{support_id:Support}` | `Support={trigger:String, min_sync:int, once_per_round:bool, gauge_gain:int}`。試作は `guard_resolved`、1ラウンド1回、正のゲージ加算のみ |
 | `enemies:{enemy_id:EnemyExtension}` | `EnemyExtension={learning:int, sync:int, field:FieldDef?}`。未登録敵は学習・シンクロ0、異界場なし |
 | `FieldDef` | `{maximum:int, break_rounds:int, affinity_percent:{channel:int}, dependent_action_id:Id}`。最大値と期間は正、倍率は0以上。依存アクションは別辞書を参照 |
@@ -32,9 +32,9 @@
 
 ## リンクアーツ
 
-人物の現ジョブで利用可能な固有技と、条件に合うペア専用技を `CombatProfile.link_art_ids` に出す。Bが人物と個体の組を照合し、Cも `pair_lock` を検証する。同じ種の別個体に専用技を開放しない。Cはシンクロ条件・ゲージ残量・対象候補を手番ごとに評価する。複数理由は `insufficient_sync`、`no_link_gauge`、`no_target` の順で表示する。
+Bは現ジョブが定義するリンクアーツ候補IDを `CombatProfile.link_art_candidate_ids` に出す。Cが候補IDを自分のルール定義に照合し、`pair_lock` がある技は行動者の `unit_id` と `lynx_instance_id` の両方が一致する場合だけコマンド候補に含める。不一致は正常な開始文脈として受け付け、当該技の候補行を作らない。未知の候補IDは開始エラー。Bは `pair_lock` を参照しない。Cはシンクロ条件・ゲージ残量・対象候補を手番ごとに評価する。複数理由は `insufficient_sync`、`no_link_gauge`、`no_target` の順で表示する。
 
-入力契約はv1と同じ。リンクアーツ選択で自身の通常行動枠を使い、`resolve` でリンクゲージだけを1回支払う。命中失敗でも支払いは確定する。シンクロは発動閾値に使う。対象指定・命中・ダメージ・回復はv1の評価順を共有し、シンクロ率を通常の基礎能力に加えない。スナップショット取得、拒否、UIの候補選択ではコストや行動枠の追加消費は発生しない。
+入力契約はv1と同じ。リンクアーツ選択で自身の通常行動枠を使い、`resolve` でリンクゲージだけを1回支払う。命中失敗でも支払いは確定する。発動閾値に加え、BD-L04Bの試作として、正の `sync_power_bonus_percent` を持つリンクアーツのダメージ用 `power` に `1 + (sync / sync_max) × (sync_power_bonus_percent / 100)` を掛ける。例えば「炎の弧」は上限100、加算率25%で、シンクロ25・42・100の威力倍率がそれぞれ1.0625・1.105・1.25。開始時の確定シンクロを使用し、中間値を丸めず、他の倍率とともにv1の最終ダメージ丸めを行う。通常攻撃・通常アーツ・基礎能力値、干渉量、命中、コストにはこの倍率を適用しない。対象指定・命中・ダメージ・回復はv1の評価順を共有する。スナップショット取得、拒否、UIの候補選択ではコストや行動枠の追加消費は発生しない。
 
 ## 自律支援
 

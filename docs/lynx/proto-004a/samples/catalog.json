@@ -69,36 +69,41 @@
         "name": "先導士",
         "capabilities": ["heat", "pulse", "support"],
         "native_art_ids": ["ember"],
-        "link_art_ids": ["cinder_arc", "flare_bond"],
-        "support_ids": ["guard_resonance"]
+        "support_ids": ["guard_resonance"],
+        "link_art_candidate_ids": ["cinder_arc", "flare_bond"],
+        "native_art_min_stage": {"ember": 0}
       },
       "mender": {
         "name": "修復士",
         "capabilities": ["pulse", "support"],
         "native_art_ids": ["mend", "pulse", "focus"],
-        "link_art_ids": ["dew_veil"],
-        "support_ids": []
+        "support_ids": [],
+        "link_art_candidate_ids": ["dew_veil"],
+        "native_art_min_stage": {"mend": 0, "pulse": 1, "focus": 0}
       },
       "sentinel": {
         "name": "鎮護士",
         "capabilities": ["pulse"],
         "native_art_ids": ["pulse"],
-        "link_art_ids": ["flint_ram"],
-        "support_ids": ["guard_resonance"]
+        "support_ids": ["guard_resonance"],
+        "link_art_candidate_ids": ["flint_ram"],
+        "native_art_min_stage": {"pulse": 0}
       },
       "flare_guard": {
         "name": "炎護士",
         "capabilities": ["heat", "pulse", "support"],
         "native_art_ids": ["ember", "mend"],
-        "link_art_ids": ["cinder_arc", "flare_bond"],
-        "support_ids": ["guard_resonance"]
+        "support_ids": ["guard_resonance"],
+        "link_art_candidate_ids": ["cinder_arc", "flare_bond"],
+        "native_art_min_stage": {"ember": 0, "mend": 0}
       },
       "flare_sage": {
         "name": "炎導士",
         "capabilities": ["heat", "pulse"],
         "native_art_ids": ["ember", "pulse"],
-        "link_art_ids": ["cinder_arc", "flare_bond"],
-        "support_ids": []
+        "support_ids": [],
+        "link_art_candidate_ids": ["cinder_arc", "flare_bond"],
+        "native_art_min_stage": {"ember": 0, "pulse": 0}
       }
     },
     "evolutions": {
@@ -137,7 +142,8 @@
         "capacity_cost": 2
       }
     },
-    "materials": ["warden_core"]
+    "materials": ["warden_core"],
+    "equipment_compatibility": {"heat_band": {"label": "耐熱バンド（試作）", "required_capabilities": ["heat"]}}
   },
   "rules": {
     "version": 1,
@@ -162,7 +168,8 @@
         "gauge_cost": 45,
         "min_sync": 25,
         "pair_lock": null,
-        "interference": {"channel": "heat", "power": 20}
+        "interference": {"channel": "heat", "power": 20},
+        "sync_power_bonus_percent": 25
       },
       "dew_veil": {
         "action": {
@@ -174,7 +181,8 @@
         "gauge_cost": 40,
         "min_sync": 20,
         "pair_lock": null,
-        "interference": null
+        "interference": null,
+        "sync_power_bonus_percent": 0
       },
       "flint_ram": {
         "action": {
@@ -192,7 +200,8 @@
         "gauge_cost": 50,
         "min_sync": 20,
         "pair_lock": null,
-        "interference": {"channel": "impact", "power": 18}
+        "interference": {"channel": "impact", "power": 18},
+        "sync_power_bonus_percent": 0
       },
       "flare_bond": {
         "action": {
@@ -210,7 +219,8 @@
         "gauge_cost": 65,
         "min_sync": 60,
         "pair_lock": {"unit_id": "p_rowan", "lynx_instance_id": "lynx_rowan"},
-        "interference": {"channel": "heat", "power": 24}
+        "interference": {"channel": "heat", "power": 24},
+        "sync_power_bonus_percent": 0
       }
     },
     "supports": {
