@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "battle_id": "prototype-two",
+  "attempt": 1,
+  "formation_id": "reedmarch_fox",
+  "party": [
+    {
+      "unit_id": "p_rowan",
+      "character_id": "rowan",
+      "lynx_id": "lynx_rowan",
+      "lynx_name": "Cinder",
+      "hp": 44,
+      "ap": 10
+    },
+    {
+      "unit_id": "p_mira",
+      "character_id": "mira",
+      "lynx_id": "lynx_mira",
+      "lynx_name": "Dew",
+      "hp": 32,
+      "ap": 16
+    }
+  ],
+  "active_slots": [
+    "p_rowan",
+    "p_mira",
+    null,
+    null
+  ],
+  "inventory": {
+    "tonic": 3,
+    "salts": 1
+  },
+  "strength_overrides": {}
+}
