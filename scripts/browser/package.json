@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "smoke": "node exploration.mjs && node smoke.mjs",
-    "smoke:road": "node exploration.mjs --road"
+    "smoke:road": "node exploration.mjs --road",
+    "smoke:lynx": "node lynx.mjs"
   },
   "devDependencies": {
     "playwright": "1.66.1",

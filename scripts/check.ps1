@@ -26,7 +26,16 @@ if ($importExit -ne 0) { exit $importExit }
 if ($importLines -match '^(SCRIPT )?ERROR:') { exit 1 }
 
 if ($Mode -eq 'Test') {
-    foreach ($suite in 'tests/run.gd', 'tests/battle/domain/run.gd', 'tests/battle/ui/run.gd') {
+    $suites = @(
+        'tests/run.gd'
+        'tests/battle/domain/run.gd'
+        'tests/battle/ui/run.gd'
+        'tests/lynx/domain/run.gd'
+        'tests/battle/lynx_domain/run.gd'
+        'tests/lynx/ui/run.gd'
+        'tests/lynx/integration/run.gd'
+    )
+    foreach ($suite in $suites) {
         $log = Join-Path $build (($suite -replace '/', '-') + '.log')
         $ErrorActionPreference = 'Continue'
         $testOutput = & $godot --headless --path $root --script "res://$suite" 2>&1
