@@ -44,20 +44,16 @@ func _ready() -> void:
 		var button := Style.button(SCENARIOS[id])
 		button.name = id.capitalize().replace(" ", "")
 		button.add_theme_font_size_override("font_size", 12)
-		button.custom_minimum_size.x = 124 if id != "last_stand" else 89
+		button.custom_minimum_size.x = {"patrol": 124, "formation": 149, "last_stand": 89}[id]
 		button.custom_minimum_size.y = 29
 		button.focus_mode = Control.FOCUS_NONE
-		button.pressed.connect(_start_for_demo.bind(id))
+		button.pressed.connect(start.bind(id))
 		toolbar.add_child(button)
 	var initial := "patrol"
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--scenario=") and arg.get_slice("=", 1) in SCENARIOS:
 			initial = arg.get_slice("=", 1)
 	start(initial)
-
-
-func _start_for_demo(id: String) -> void:
-	start(id)
 
 
 func start(id: String, attempt := 1) -> void:

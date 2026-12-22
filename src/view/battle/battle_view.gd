@@ -41,7 +41,6 @@ var _menu_title: Label
 var _selection_title: Label
 var _description: Label
 var _notice: Label
-var _footer: Label
 var _options_scroll: ScrollContainer
 var _options: VBoxContainer
 var _back: Button
@@ -129,7 +128,7 @@ func _ready() -> void:
 	_log.add_theme_constant_override("line_separation", 4)
 	Style.place(_log, transcript, Rect2(13, 39, 301, 123))
 
-	_footer = _label_at(canvas, "Arrows / Tab   Navigate     Enter   Confirm     Esc   Back",
+	_label_at(canvas, "Arrows / Tab   Navigate     Enter   Confirm     Esc   Back",
 		12, Style.MUTED, Rect2(21, 672, 394, 20))
 	_notice = _label_at(canvas, "", 13, Style.AMBER, Rect2(425, 666, 675, 26))
 	_build_result(canvas)
@@ -274,7 +273,6 @@ func _show_group(previous_id := "") -> void:
 		var button := _choice(text, _choose_option.bind(option))
 		button.name = "Option_" + str(option["option_id"]).validate_node_name()
 		button.disabled = not option["enabled"]
-		button.tooltip_text = text
 		if not button.disabled and (focus == null or option["option_id"] == previous_id):
 			focus = button
 	if focus != null:
@@ -335,6 +333,7 @@ func _set_selection(title: String, description: String, show_back: bool) -> void
 func _choice(text: String, callback: Callable) -> Button:
 	var button := Style.button(text)
 	button.custom_minimum_size.y = 30
+	button.tooltip_text = text
 	button.pressed.connect(callback)
 	_options.add_child(button)
 	return button

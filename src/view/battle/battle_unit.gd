@@ -126,9 +126,9 @@ func _draw() -> void:
 	var companion := "Lynx " + str(unit["lynx_name"]) if unit["lynx_name"] != null else ""
 	if state != "" and companion != "":
 		draw_string(Style.FONT, Vector2(7, 203), companion, HORIZONTAL_ALIGNMENT_LEFT,
-			size.x - 46, 11, Style.MUTED)
-		draw_string(Style.FONT, Vector2(size.x - 40, 203), state, HORIZONTAL_ALIGNMENT_RIGHT,
-			33, 11, state_tint)
+			size.x - 48, 11, Style.MUTED)
+		draw_string(Style.FONT, Vector2(size.x - 41, 203), state, HORIZONTAL_ALIGNMENT_RIGHT,
+			34, 10 if unit["guarding"] else 11, state_tint)
 	else:
 		_draw_text(companion + state, 203, 11, state_tint)
 	_draw_gauge(221, "HP", unit["hp"], unit["max_hp"], accent)
