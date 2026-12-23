@@ -18,7 +18,27 @@ func _init(snapshots: Snapshot, directory: String = ROOT) -> void:
 func load_slot(slot: String, live_encounter_number: int = 0, to_town: bool = false) -> Dictionary:
 	if slot not in SLOTS:
 		return {"status": "invalid_slot"}
-	var selected := _select(_read(_root.path_join(slot + ".json")), _read(_root.path_join(slot + ".bak.json")))
+	var primary := _read(_root.path_join(slot + ".json"))
+	var backup := _read(_root.path_join(slot + ".bak.json"))
+	return _restore(_select(primary, backup), live_encounter_number, to_town)
+
+
+## A browser slot supplies both UTF-8 JSON texts together. Null denotes a missing generation.
+func load_slot_text(primary: Variant, backup: Variant, live_encounter_number: int, to_town: bool) -> Dictionary:
+	return _restore(_select(_read_text(primary), _read_text(backup)), live_encounter_number, to_town)
+
+
+## Prepare the replacement pair without publishing it. The browser commits it atomically.
+func prepare_slot_text(captured: Dictionary, primary_text: Variant, backup_text: Variant) -> Dictionary:
+	var checked := _check_capture(captured)
+	if checked["status"] != "ok":
+		return checked
+	var primary := _read_text(primary_text)
+	var backup := _read_text(backup_text)
+	return _prepare_write(checked["snapshot"], primary, backup)
+
+
+func _restore(selected: Dictionary, live_encounter_number: int, to_town: bool) -> Dictionary:
 	if selected["status"] not in ["ok", "recovered"]:
 		return selected
 	var snapshot: Dictionary = selected["snapshot"]
@@ -36,9 +56,7 @@ func load_slot(slot: String, live_encounter_number: int = 0, to_town: bool = fal
 func write_slot(slot: String, captured: Dictionary) -> Dictionary:
 	if slot not in SLOTS:
 		return {"status": "invalid_slot"}
-	var snapshot := captured.duplicate(true)
-	snapshot["generation"] = 1
-	var checked := _snapshots.validate_file(snapshot)
+	var checked := _check_capture(captured)
 	if checked["status"] != "ok":
 		return checked
 
@@ -46,21 +64,16 @@ func write_slot(slot: String, captured: Dictionary) -> Dictionary:
 	var backup_path := _root.path_join(slot + ".bak.json")
 	var primary := _read(primary_path)
 	var backup := _read(backup_path)
-	var previous := _select(primary, backup)
-	if previous["status"] not in ["ok", "recovered", "empty"]:
-		return previous
-	var generation: int = previous.get("snapshot", {}).get("generation", 0) + 1
-	if generation > Snapshot.MAX_COUNTER:
-		return {"status": "save_unavailable", "reason": "generation_exhausted"}
-	snapshot = checked["snapshot"]
-	snapshot["generation"] = generation
+	var prepared := _prepare_write(checked["snapshot"], primary, backup)
+	if prepared["status"] != "ready":
+		return prepared
 	if not DirAccess.dir_exists_absolute(_root):
 		var mkdir_error := DirAccess.make_dir_recursive_absolute(_root)
 		if mkdir_error != OK:
 			return _unavailable("create_directory", mkdir_error)
 
 	var stage := primary_path + ".stage"
-	var err := _write_stage(stage, JSON.stringify(snapshot))
+	var err := _write_stage(stage, prepared["primary"])
 	if err != OK:
 		return _unavailable("stage_primary", err)
 
@@ -78,7 +91,30 @@ func write_slot(slot: String, captured: Dictionary) -> Dictionary:
 	if err != OK:
 		DirAccess.remove_absolute(stage)
 		return _unavailable("publish_primary", err)
-	return {"status": "staged" if OS.has_feature("web") else "saved", "generation": generation}
+	return {"status": "staged" if OS.has_feature("web") else "saved", "generation": prepared["generation"]}
+
+
+func _check_capture(captured: Dictionary) -> Dictionary:
+	var snapshot := captured.duplicate(true)
+	snapshot["generation"] = 1
+	return _snapshots.validate_file(snapshot)
+
+
+static func _prepare_write(snapshot: Dictionary, primary: Dictionary, backup: Dictionary) -> Dictionary:
+	var previous := _select(primary, backup)
+	if previous["status"] not in ["ok", "recovered", "empty"]:
+		return previous
+	var generation: int = previous.get("snapshot", {}).get("generation", 0) + 1
+	if generation > Snapshot.MAX_COUNTER:
+		return {"status": "save_unavailable", "reason": "generation_exhausted"}
+	snapshot["generation"] = generation
+	var source := JSON.stringify(snapshot)
+	if source.to_utf8_buffer().size() > MAX_SLOT_BYTES:
+		return _unavailable("stage_primary", ERR_FILE_CANT_WRITE)
+	return {
+		"status": "ready", "generation": generation, "primary": source,
+		"backup": primary.get("text", backup.get("text")),
+	}
 
 
 func _read(path: String) -> Dictionary:
@@ -95,7 +131,20 @@ func _read(path: String) -> Dictionary:
 	var bytes := file.get_buffer(length)
 	if bytes.size() != length:
 		return _unavailable("read", file.get_error())
-	var source := bytes.get_string_from_utf8()
+	return _decode(bytes.get_string_from_utf8())
+
+
+func _read_text(source: Variant) -> Dictionary:
+	if source == null:
+		return {"status": "empty", "reason": "missing"}
+	if not source is String:
+		return {"status": "corrupt", "reason": "json"}
+	if source.to_utf8_buffer().size() > MAX_SLOT_BYTES:
+		return {"status": "corrupt", "reason": "file_too_large"}
+	return _decode(source)
+
+
+func _decode(source: String) -> Dictionary:
 	var json := JSON.new()
 	if json.parse(source) != OK:
 		return {"status": "corrupt", "reason": "json"}
