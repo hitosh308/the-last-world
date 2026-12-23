@@ -68,7 +68,7 @@ npm --prefix scripts/browser run smoke:design
 | --- | --- |
 | ![007C の広場](screenshots/ashford-007c.png) | ![007E の広場](screenshots/ashford-007e.png) |
 
-専用のブラウザ検証は `build/browser-smoke/proto-007e/` に画像を出力する。
+[通常会話の表示](screenshots/mara-1120.png)も確認できる。専用のブラウザ検証は `build/browser-smoke/proto-007e/` に画像を出力する。
 
 ## 使用資料
 

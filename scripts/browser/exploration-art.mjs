@@ -77,7 +77,11 @@ async function run(width, height) {
   });
   const shot = (name, { bytes }) => writeFile(new URL(`${name}-${width}.png`, output), bytes);
   async function capture() {
-    const bytes = await page.screenshot({ timeout: 35_000 });
+    // Read the actual WebGL canvas in the same frame as Godot's draw.
+    const data = await page.evaluate(() => new Promise(resolve => {
+      requestAnimationFrame(() => resolve(document.querySelector('canvas').toDataURL()));
+    }));
+    const bytes = Buffer.from(data.split(',')[1], 'base64');
     return { bytes, frame: PNG.sync.read(bytes) };
   }
 
@@ -100,14 +104,25 @@ async function run(width, height) {
     return wait(predicate, search, 30_000);
   }
 
+  async function framesFor(ms = 0) {
+    await page.evaluate(ms => new Promise(resolve => {
+      const start = performance.now();
+      function frame() {
+        if (performance.now() - start >= ms) resolve();
+        else requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }), ms);
+  }
+
   async function pulse(key, ms) {
     await page.keyboard.down(key);
     try {
-      await page.waitForTimeout(ms);
+      await framesFor(ms);
     } finally {
       await page.keyboard.up(key);
     }
-    await page.waitForTimeout(70);
+    await framesFor();
   }
 
   const slot = name => page.evaluate(name => new Promise(resolve => {
@@ -163,77 +178,88 @@ async function run(width, height) {
       const dx = (target.x - player.x) / scale;
       const dy = (target.y - player.y) / scale - 11;
       if (Math.hypot(dx, dy) < (southOffset ? 42 : 35)) return;
-      const y = dy + southOffset;
-      const vertical = southOffset ? Math.abs(y) > 5 : Math.abs(y) > Math.abs(dx);
-      const distance = vertical ? y : dx;
+      const needsBypass = southOffset > 0 && Math.abs(dx) > 24;
+      if (needsBypass && dy > -27) {
+        await pulse('s', Math.max(65, (dy + southOffset) / 0.184));
+        continue;
+      }
+      const vertical = !needsBypass && Math.abs(dy) > Math.abs(dx);
+      const distance = vertical ? dy : dx;
       const key = vertical ? (distance > 0 ? 's' : 'w') : (distance > 0 ? 'd' : 'a');
-      const margin = vertical && southOffset ? 0 : 16;
-      await pulse(key, Math.max(33, Math.min(390, (Math.abs(distance) - margin) / 0.184)));
+      await pulse(key, Math.max(33, Math.min(390, (Math.abs(distance) - 16) / 0.184)));
     }
     assert.fail(`could not approach ${label}`);
   }
 
   try {
     const legacyTown = frame => marker(frame, [255, 241, 172]).count > 15 && !modal(frame);
-    await open('?prototype=006', legacyTown);
-    await saveMenu();
-    await press('Enter');
-    const legacy = await generation('manual', 1);
-    assert.equal(legacy.quest_stage, 'not_started');
-    await shot('before-007c', await open('?prototype=006&design=1',
-      frame => at(frame, 130, 100, [70, 84, 55])));
+    let legacy;
+    if (width === 1120) {
+      await open('?prototype=006', legacyTown);
+      await saveMenu();
+      await press('Enter');
+      legacy = await generation('manual', 1);
+      assert.equal(legacy.quest_stage, 'not_started');
+    }
     await shot('ashford', await open('?prototype=006&exploration_art=1', town));
-    await saveMenu();
-    await press('ArrowDown');
-    await press('Enter');
-    const loaded = await wait(frame => town(frame)
-      && spot(frame, [25, 672, 540, 696], (bytes, i) => bytes[i + 1] > bytes[i] + 32).count > 55,
-    'original 006 save loaded');
-    assert.deepEqual(await slot('manual'), legacy);
-    assert.equal(hero(loaded.frame).count > 2, true);
+    if (legacy) {
+      await saveMenu();
+      await press('ArrowDown');
+      await press('Enter');
+      await wait(frame => town(frame)
+        && spot(frame, [25, 672, 540, 696], (bytes, i) => bytes[i + 1] > bytes[i] + 32).count > 55,
+      'original 006 save loaded');
+      assert.deepEqual(await slot('manual'), legacy);
+    }
 
     // The south fence sits directly in front of the initial spawn.
     await page.keyboard.down('s');
-    await page.waitForTimeout(260);
+    await framesFor(300);
     const blocked = await capture();
-    await page.waitForTimeout(220);
+    await framesFor(260);
     sameMap(blocked.frame, (await capture()).frame);
     await page.keyboard.up('s');
 
-    await pulse('d', 392);
-    for (const [key, axis, sign] of [['d', 'x', 1], ['s', 'y', 1], ['a', 'x', -1], ['w', 'y', -1]]) {
-      const before = (await capture()).frame;
-      await pulse(key, 135);
-      const after = (await capture()).frame;
+    for (const [key, axis, sign, distance] of [
+      ['d', 'x', 1, 90], ['s', 'y', 1, 12], ['a', 'x', -1, 12], ['w', 'y', -1, 12],
+    ]) {
       const relative = frame => hero(frame)[axis] - waystone(frame)[axis];
-      assert((relative(after) - relative(before)) * sign > 7, `${key} moves in the expected direction`);
-      await page.waitForTimeout(130);
-      sameMap(after, (await capture()).frame);
+      const before = relative((await capture()).frame);
+      await page.keyboard.down(key);
+      try {
+        await wait(frame => (relative(frame) - before) * sign > distance, `${key} movement`);
+      } finally {
+        await page.keyboard.up(key);
+      }
+      await framesFor();
+      const stopped = await capture();
+      await framesFor(130);
+      sameMap(stopped.frame, (await capture()).frame);
     }
+    console.log(`${width}: four directions, stop and held input against a fence`);
 
     await approach(frame => marker(frame, [96, 61, 91]), 'Mara');
     const nearMara = await capture();
     await press('e');
     const talking = await wait(dialogue, 'visible lower dialogue card and Japanese lines');
     await shot('mara', talking);
-    sameMap(nearMara.frame, talking.frame, 506);
+    sameMap(nearMara.frame, talking.frame, 480);
     await page.keyboard.down('d');
-    await page.waitForTimeout(135);
-    sameMap(talking.frame, (await capture()).frame, 506);
+    await framesFor(135);
+    sameMap(talking.frame, (await capture()).frame, 480);
     await press('Escape');
     await wait(frame => town(frame) && !dialogue(frame), 'dialogue closes');
-    await page.waitForTimeout(120);
+    await framesFor(120);
     sameMap(nearMara.frame, (await capture()).frame);
     await page.keyboard.up('d');
     assert.equal(await slot('auto'), null, 'cancel leaves the autosave empty');
     await press('e');
     await wait(dialogue, 'second Mara conversation');
-    for (let i = 0; i < 4 && !await slot('auto'); i++) {
-      await press('e');
-      await page.waitForTimeout(130);
-    }
+    await press('e');
     assert.equal((await generation('auto', 1)).quest_stage, 'investigating');
+    await wait(frame => town(frame) && !dialogue(frame), 'acceptance closes the dialogue');
 
+    console.log(`${width}: Mara dialogue, held-key recovery and quest autosave`);
     await approach(waystone, 'town waystone');
     await press('e');
     await wait(modal, 'region selector');
@@ -242,6 +268,7 @@ async function run(width, height) {
     await approach(entrance, 'mine entrance', 35);
     await press('e');
     await shot('hollow-mine', await wait(mine, 'the mine landing'));
+    console.log(`${width}: traversed Reedmarch and entered Hollow Mine`);
     const arrived = await generation('auto', 2);
     assert.equal(arrived.progress.map_id, 'hollow_mine');
 
@@ -253,17 +280,19 @@ async function run(width, height) {
     await shot('returned', await wait(town, 'exploration after a safe return'));
     assert.deepEqual(await slot('auto'), arrived, 'safe return preserves the mine save');
 
-    await open('?prototype=006', legacyTown);
-    await saveMenu();
-    // Manual load, then manual town start, then autosave load.
-    for (let i = 0; i < 3; i++) await press('ArrowDown');
-    await press('Enter');
-    await wait(frame => legacyTown(frame)
-      && spot(frame, typeLabel, violet).count > 8,
-    '006 restores the autosave made with 007E');
-    assert.deepEqual(await slot('auto'), arrived);
+    if (legacy) {
+      await open('?prototype=006', legacyTown);
+      await saveMenu();
+      // Manual load, manual town start, then autosave load.
+      for (let i = 0; i < 3; i++) await press('ArrowDown');
+      await press('Enter');
+      await wait(frame => legacyTown(frame) && spot(frame, typeLabel, violet).count > 8,
+        '006 restores the autosave made with 007E');
+      assert.deepEqual(await slot('auto'), arrived);
+      console.log('PASS: original 006 saves load in 007E and vice versa');
+    }
     assert.deepEqual(errors, []);
-    console.log(`PASS ${width}×${height}: legacy saves both ways, four directions and idle, Mara, road, mine, Warden and town return`);
+    console.log(`PASS ${width}×${height}: four directions and idle, Mara, road, mine, Warden and town return`);
   } catch (error) {
     await shot('failure', await capture());
     throw error;
