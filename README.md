@@ -137,3 +137,4 @@ PROTO-001 を単体で試すには、Godot に `--path . res://scenes/prototype.
 - [PROTO-003 の承認済み戦闘契約と検証計画](docs/battle/proto-003a/README.md)
 - [PROTO-002 の設計・検証範囲・スクリーンショット](docs/proto-002.md)
 - [PROTO-001 の設計と検証範囲](docs/proto-001.md)
+- [PROTO-007D の日本語戦闘画面と試遊手順](docs/art/proto-007d/README.md)

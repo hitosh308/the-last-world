@@ -23,6 +23,8 @@ const EXIT_ERRORS := {
 
 var allow_town_return := false
 var battle_fx_enabled := false
+var design_enabled := false
+var in_mine := false
 
 var _session: RefCounted
 var _connection_error: Dictionary
@@ -56,6 +58,11 @@ func bind_session(session: RefCounted) -> Variant:
 
 func _supports_extension(extension: Variant) -> bool:
 	return extension is Dictionary and extension.get("version") == 1
+
+
+func _enter_tree() -> void:
+	$View.design_enabled = design_enabled
+	$View.in_mine = in_mine
 
 
 func _ready() -> void:
@@ -137,7 +144,7 @@ func _accept_reply(reply: Dictionary) -> void:
 	else:
 		var error: Dictionary = reply["error"]
 		_view.show_notice(STEP_ERRORS.get(error["code"], "The battle command could not be completed."))
-	_frames = Playback.frames(_snapshot, after, events, battle_fx_enabled, _submitted_option_id)
+	_frames = Playback.frames(_snapshot, after, events, battle_fx_enabled, _submitted_option_id, design_enabled)
 	# A player submit can be acknowledged before the resolve advance emits its events.
 	if after["phase"] != "resolve" or not reply["ok"]:
 		_submitted_option_id = ""

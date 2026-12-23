@@ -1,0 +1,50 @@
+extends RefCounted
+
+const FONT := preload("res://assets/battle/design/NotoSansJP-Combat.ttf")
+
+const NAMES := {
+	"Rowan": "ローワン", "Mira": "ミラ", "Lena": "レナ", "Toma": "トマ", "Sera": "セラ",
+	"Nilo": "ニロ", "Cinder": "シンダー", "Dew": "デュー", "Flint": "フリント",
+	"Gate Warden": "坑道の番人", "Mire Fox": "沼地の狐", "Reed Wisp": "葦原の鬼火",
+	"Shale Bat": "頁岩コウモリ", "Shale Bats": "頁岩コウモリの群れ", "Cave Wisp": "坑道の鬼火",
+}
+
+const UI := {
+	"Battle": "戦闘", "TURN ORDER": "行動順", "Commands": "コマンド", "Battle log": "戦闘ログ",
+	"Attack": "攻撃", "Arts": "アーツ", "Guard": "防御", "Items": "アイテム",
+	"Swap": "交代", "Escape": "逃走", "Link Arts": "リンクアーツ",
+	"Not enough link gauge": "ゲージ不足", "Sync too low": "シンクロ不足",
+	"Not enough AP": "AP不足", "Out of stock": "在庫なし", "No valid target": "対象なし",
+	"No reserve": "控えなし", "Forbidden": "逃走不可", "Unavailable": "使用不可",
+	"No learned arts": "未習得", "No options": "候補なし",
+	"Back   Esc": "戻る［Esc］", "Choose a command": "コマンドを選択",
+	"Choose an action for the highlighted combatant.": "行動中の味方のコマンドを選んでください。",
+	"Choose a reserve": "交代する味方", "Choose a target": "対象を選択", "Confirm": "決定",
+	"FIXED ENCOUNTER": "固定戦", "FIELD ENCOUNTER": "通常戦", "Preparing": "戦闘準備中",
+	"Arrows / Tab   Navigate     Enter   Confirm     Esc   Back": "矢印キー・Tab で移動　Enter で決定　Esc で戻る",
+	"Waiting for session": "戦闘準備中", "Resolving action": "行動を再生中",
+	"Battle unavailable": "戦闘を開始できません", "Encounter complete": "戦闘終了",
+	"Battle paused": "戦闘を中断しました",
+	"Victory": "勝利", "Defeat": "敗北", "Escaped": "逃走",
+	"The encounter is clear.": "敵を倒した。", "The party can no longer fight.": "一行は戦闘を続けられない。",
+	"The party broke away.": "戦闘から離脱した。",
+	"Return to exploration": "探索へ戻る", "Retry battle": "再戦",
+	"Load checkpoint": "チェックポイントから再開",
+	"Party status": "味方の状態", "Character EXP": "獲得経験値",
+	"Processing result…": "戦闘結果を処理中…", "Result accepted.": "戦闘結果を確定しました。",
+	"The command could not be submitted.": "コマンドを送信できませんでした。",
+	"The turn changed. Choose a command again.": "手番が変わりました。コマンドを選び直してください。",
+	"The command is no longer available.": "このコマンドは利用できなくなりました。",
+	"That command is unavailable.": "このコマンドは使用できません。",
+	"The target is no longer available.": "対象を選べなくなりました。",
+	"The battle cannot advance from its current state.": "現在の状態では戦闘を進められません。",
+	"The battle command could not be completed.": "コマンドを実行できませんでした。",
+	"Unsupported Lynx battle extension.": "このリンクスの戦闘データには対応していません。",
+	"Unsupported Lynx battle result extension.": "このリンクスの戦闘結果データには対応していません。",
+	"That result action is unavailable.": "この操作は選べません。",
+	"The battle could not be prepared. You can retry.": "戦闘を準備できませんでした。再戦を選び直せます。",
+	"No checkpoint could be loaded. Choose an action again.": "読み込めるチェックポイントがありません。",
+	"The checkpoint destination could not be restored. Choose an action again.": "チェックポイントの再開地点を復元できませんでした。",
+	"The result could not be applied. You can try returning again.": "戦闘結果を反映できませんでした。もう一度帰還を選べます。",
+	"The result could not be processed. Choose an action again.": "戦闘結果を処理できませんでした。操作を選び直してください。",
+}

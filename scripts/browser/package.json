@@ -7,7 +7,8 @@
     "smoke:lynx": "node lynx.mjs",
     "smoke:equipment": "node lynx.mjs --equipment",
     "smoke:story": "node story.mjs",
-    "smoke:design": "node design.mjs"
+    "smoke:design": "node design.mjs",
+    "smoke:battle-design": "node battle-design.mjs"
   },
   "devDependencies": {
     "playwright": "1.66.1",
