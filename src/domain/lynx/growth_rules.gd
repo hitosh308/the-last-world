@@ -2,6 +2,7 @@ extends RefCounted
 
 const Values := preload("res://src/data/lynx/value_reader.gd")
 const Battle := preload("res://src/data/battle/battle_validation.gd")
+const Loadout := preload("res://src/domain/equipment/loadout.gd")
 const MAX_AMOUNT := Values.MAX_AMOUNT
 
 
@@ -31,7 +32,8 @@ static func job_id(instance: Dictionary, growth: Dictionary) -> String:
 	return growth["species"][instance["species_id"]]["base_job_id"]
 
 
-static func member_facts(unit_id: String, state: Dictionary, growth: Dictionary, battle: Dictionary) -> Dictionary:
+static func member_facts(unit_id: String, state: Dictionary, growth: Dictionary, battle: Dictionary,
+		equipment_slots: Variant = null) -> Dictionary:
 	var member: Dictionary = state["members"][unit_id]
 	var definition: Dictionary = growth["characters"][member["character_id"]]
 	var base: Dictionary = battle["characters"][member["character_id"]]
@@ -53,6 +55,10 @@ static func member_facts(unit_id: String, state: Dictionary, growth: Dictionary,
 		if value == null:
 			return {}
 		stats[stat] = value
+
+	if state["version"] == 2:
+		var slots: Dictionary = member["equipment_slots"] if equipment_slots == null else equipment_slots
+		stats = Loadout.apply(stats, slots, state["equipment_instances"], growth["equipment"], job)
 
 	var strength: int = base["strength"] + 2 * level_index + index
 	if strength > MAX_AMOUNT:

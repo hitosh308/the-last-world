@@ -2,13 +2,14 @@ extends "res://src/data/lynx/value_reader.gd"
 
 const Profiles := preload("res://src/domain/lynx/growth_profiles.gd")
 const Rules := preload("res://src/domain/lynx/growth_rules.gd")
+const Loot := preload("res://src/domain/equipment/loot.gd")
 const RESULT_FIELDS := ["battle_id", "attempt", "outcome", "party_vitals", "inventory", "rewards", "available_actions", "lynx"]
 const LYNX_FIELDS := ["version", "link_gauge_by_unit", "learning_per_owned", "sync_per_pair", "experienced_unit_ids"]
 const RECIPIENT_FIELDS := ["revision", "owned_ids", "linked_pairs", "native_art_ids_by_unit"]
 
 
 static func prepare(state: Dictionary, growth: Dictionary, battle: Dictionary, start: Variant,
-		context: Variant, recipients: Variant, result: Variant) -> Dictionary:
+		context: Variant, recipients: Variant, result: Variant, loot_context: Variant) -> Dictionary:
 	var reader := new("result_apply_failed")
 	var expected := Profiles.build(state, growth, battle)
 	if (not reader._validate_snapshot(state, battle, start, context, recipients, expected)
@@ -18,13 +19,42 @@ static func prepare(state: Dictionary, growth: Dictionary, battle: Dictionary, s
 	reader._apply_vitals(updated, result)
 	if result["outcome"] == "victory" and not reader._apply_rewards(updated, growth, recipients, result):
 		return {"state": null, "error": reader.problem}
+	var drops := {}
+	if result["outcome"] == "victory" and loot_context != null:
+		drops = reader._prepare_equipment(state, growth, battle, start, loot_context)
+		if reader.problem != null:
+			return {"state": null, "error": reader.problem}
+		updated["equipment_instances"].merge(drops.duplicate(true))
 	if not Rules.cap_vitals(updated, growth, battle, reader):
 		return {"state": null, "error": reader.problem}
 	if updated != state:
 		if not reader.integer(state["revision"] + 1, "revision"):
 			return {"state": null, "error": reader.problem}
 		updated["revision"] += 1
-	return {"state": updated, "error": null}
+	var prepared := {"state": updated, "error": null}
+	if state["version"] == 2:
+		prepared["equipment_drops"] = drops
+	return prepared
+
+
+func _prepare_equipment(state: Dictionary, growth: Dictionary, battle: Dictionary, start: Dictionary,
+		loot_context: Variant) -> Dictionary:
+	if state["version"] != 2:
+		fail("loot_context", "Equipment rewards need a version 2 growth state.")
+		return {}
+	if (not fields(loot_context, ["map_id", "loot_seed"], "loot_context")
+			or not id(loot_context["map_id"], "loot_context.map_id")
+			or not integer(loot_context["loot_seed"], "loot_context.loot_seed", 0, Loot.MAX_SEED)):
+		return {}
+	var slots: Array = battle["formations"][start["formation_id"]]["enemy_slots"]
+	var enemy_ids := slots.map(func(slot: Dictionary) -> String: return slot["enemy_id"])
+	var drops := Loot.generate(growth["equipment"], start["battle_id"], loot_context["map_id"],
+		enemy_ids, int(loot_context["loot_seed"]))
+	for instance_id in drops:
+		if state["equipment_instances"].has(instance_id):
+			fail("equipment_instances." + instance_id, "This encounter's equipment is already owned.")
+			return {}
+	return drops
 
 
 func _validate_snapshot(state: Dictionary, battle: Dictionary, start: Variant,

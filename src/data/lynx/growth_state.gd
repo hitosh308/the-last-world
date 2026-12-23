@@ -2,6 +2,9 @@ extends "res://src/data/lynx/value_reader.gd"
 
 const Catalog := preload("res://src/data/lynx/growth_catalog.gd")
 const Rules := preload("res://src/domain/lynx/growth_rules.gd")
+const EquipmentCatalog := preload("res://src/data/equipment/equipment_catalog.gd")
+const EquipmentState := preload("res://src/data/equipment/equipment_state.gd")
+const Loadout := preload("res://src/domain/equipment/loadout.gd")
 const STATE_FIELDS := ["version", "revision", "members", "roster", "active_slots",
 	"owned_lynxes", "links", "sync", "inventory", "materials"]
 const MEMBER_FIELDS := ["character_id", "exp", "hp", "ap", "link_gauge", "equipment_ids",
@@ -11,14 +14,32 @@ const PARTY_MEMBER_FIELDS := ["unit_id", "character_id", "lynx_id", "lynx_name",
 
 
 ## Normalize all definitions and the saved value before domain operations use them.
-static func checked_inputs(value: Variant, growth: Variant, battle: Variant) -> Dictionary:
+static func checked_inputs(value: Variant, growth: Variant, battle: Variant, upgrade: bool = false) -> Dictionary:
 	var definitions := checked_catalogs(growth, battle)
 	if definitions["error"] != null:
 		return definitions
+	if upgrade or (value is Dictionary and value.get("version") == 2):
+		var jobs: Dictionary = definitions["growth"]["jobs"]
+		var enemies: Dictionary = definitions["battle"]["enemies"]
+		var equipment := (EquipmentCatalog.validate(growth["equipment"], jobs, enemies)
+			if growth.has("equipment") else EquipmentCatalog.load_catalog(jobs, enemies))
+		if equipment["error"] != null:
+			return {"error": equipment["error"]}
+		definitions["growth"]["equipment"] = equipment["catalog"]
 	var checked := validate(value, definitions["growth"], definitions["battle"])
 	definitions["state"] = checked["state"]
 	definitions["error"] = checked["error"]
 	return definitions
+
+
+## Preserve all legacy progression fields when opting a validated checkpoint into PROTO-005.
+static func add_equipment(state: Dictionary) -> void:
+	if state["version"] == 2:
+		return
+	state["version"] = 2
+	state["equipment_instances"] = {}
+	for member: Dictionary in state["members"].values():
+		member["equipment_slots"] = Loadout.empty_slots()
 
 
 static func checked_catalogs(growth: Variant, battle: Variant) -> Dictionary:
@@ -105,7 +126,14 @@ func _initial_state(party: Variant, initial: Variant, growth: Dictionary, battle
 
 
 func _state(state: Variant, growth: Dictionary, battle: Dictionary) -> bool:
-	if (not fields(state, STATE_FIELDS, "state") or not version(state["version"], "state.version")
+	if not fields(state, STATE_FIELDS, "state"):
+		return false
+	var state_version: Variant = state["version"]
+	var v2: bool = state_version == 2
+	# An old snapshot carrying only a changed version is still an unsupported layout.
+	if (not v2 or not state.has("equipment_instances")) and not version(state_version, "state.version"):
+		return false
+	if (not integer(state_version, "state.version", 1, 2)
 			or not integer(state["revision"], "revision")
 			or not fields(state["members"], [], "members") or not ids(state["members"].keys(), "members")
 			or not ids(state["roster"], "roster", state["members"])
@@ -115,8 +143,8 @@ func _state(state: Variant, growth: Dictionary, battle: Dictionary) -> bool:
 			or not counts(state["inventory"], battle["items"], "inventory")
 			or not counts(state["materials"], growth["materials"], "materials")):
 		return false
-	keep(state, STATE_FIELDS)
-	state["version"] = 1
+	keep(state, STATE_FIELDS + ["equipment_instances"] if v2 else STATE_FIELDS)
+	state["version"] = int(state_version)
 	state["revision"] = int(state["revision"])
 	normalize_counts(state["inventory"])
 	normalize_counts(state["materials"])
@@ -128,11 +156,23 @@ func _state(state: Variant, growth: Dictionary, battle: Dictionary) -> bool:
 				or not counts(state["sync"][unit_id], state["owned_lynxes"], path, 0, growth["sync_max"])):
 			return false
 		normalize_counts(state["sync"][unit_id])
+	var equipment_reader := EquipmentState.new(code)
+	var occupied := {}
+	if v2 and not equipment_reader.normalize_instances(state["equipment_instances"], growth["equipment"]):
+		problem = equipment_reader.problem
+		return false
 	for unit_id in state["members"]:
 		var member: Variant = state["members"][unit_id]
 		var path: String = "members." + unit_id
-		if not _member(member, growth, path):
+		if not _member(member, growth, path, v2):
 			return false
+		if v2:
+			var slots: Variant = equipment_reader.normalize_slots(member["equipment_slots"],
+				state["equipment_instances"], growth["equipment"], occupied, path + ".equipment_slots")
+			if slots == null:
+				problem = equipment_reader.problem
+				return false
+			member["equipment_slots"] = slots
 		var facts := Rules.member_facts(unit_id, state, growth, battle)
 		if facts.is_empty():
 			return fail(path, "Derived stats or strength exceed the supported integer range.")
@@ -189,9 +229,10 @@ func _instances(instances: Dictionary, growth: Dictionary) -> bool:
 	return true
 
 
-func _member(member: Variant, growth: Dictionary, path: String) -> bool:
+func _member(member: Variant, growth: Dictionary, path: String, v2: bool) -> bool:
 	var protocols: Dictionary = growth["protocols"]
-	if (not fields(member, MEMBER_FIELDS, path)
+	var keys := MEMBER_FIELDS + ["equipment_slots"] if v2 else MEMBER_FIELDS
+	if (not fields(member, keys, path)
 			or not known_id(member["character_id"], growth["characters"], path + ".character_id")
 			or not integer(member["exp"], path + ".exp")
 			or not integer(member["link_gauge"], path + ".link_gauge", 0, growth["link_gauge_max"])
@@ -206,7 +247,7 @@ func _member(member: Variant, growth: Dictionary, path: String) -> bool:
 		var progress: int = int(wins.get(art_id, 0))
 		if progress > threshold or (progress == threshold) != (art_id in member["learned_art_ids"]):
 			return fail(path + ".protocol_wins." + art_id, "Protocol progress and learned arts disagree.")
-	keep(member, MEMBER_FIELDS)
+	keep(member, keys)
 	member["exp"] = int(member["exp"])
 	member["link_gauge"] = int(member["link_gauge"])
 	normalize_counts(wins)

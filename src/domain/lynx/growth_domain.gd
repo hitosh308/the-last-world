@@ -18,6 +18,15 @@ static func validate_state(state: Variant, growth_catalog: Variant, battle_catal
 	return {"state": checked.get("state"), "error": checked["error"]}
 
 
+## Upgrade a saved growth state after initialize_from_v1, or restore an existing v2 state.
+static func upgrade_to_v2(state: Variant, growth_catalog: Variant, battle_catalog: Variant) -> Dictionary:
+	var checked := State.checked_inputs(state, growth_catalog, battle_catalog, true)
+	if checked["error"] != null:
+		return {"state": null, "error": checked["error"]}
+	State.add_equipment(checked["state"])
+	return {"state": checked["state"], "error": null}
+
+
 static func build_profiles(state: Variant, growth_catalog: Variant, battle_catalog: Variant) -> Dictionary:
 	var checked := State.checked_inputs(state, growth_catalog, battle_catalog)
 	if checked["error"] != null:
@@ -44,10 +53,13 @@ static func prepare_growth_change(state: Variant, growth_catalog: Variant, battl
 	return Edits.prepare(checked["state"], checked["growth"], checked["battle"], view, command)
 
 
-## E owns battle and attempt identity, return authorization, and atomic application of this candidate.
+## The caller owns battle and attempt identity, return authorization, and atomic application.
+## Pass the frozen encounter's {map_id, loot_seed} to include v2 equipment awards in the candidate.
 static func prepare_battle_return(state: Variant, growth_catalog: Variant, battle_catalog: Variant,
-		start: Variant, context: Variant, recipients: Variant, result: Variant) -> Dictionary:
+		start: Variant, context: Variant, recipients: Variant, result: Variant,
+		loot_context: Variant = null) -> Dictionary:
 	var checked := State.checked_inputs(state, growth_catalog, battle_catalog)
 	if checked["error"] != null:
 		return {"state": null, "error": checked["error"]}
-	return BattleReturn.prepare(checked["state"], checked["growth"], checked["battle"], start, context, recipients, result)
+	return BattleReturn.prepare(checked["state"], checked["growth"], checked["battle"], start, context, recipients,
+		result, loot_context)
