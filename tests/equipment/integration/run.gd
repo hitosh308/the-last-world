@@ -4,6 +4,7 @@ const Exploration := preload("res://scenes/exploration.tscn")
 const Driver := preload("res://tests/battle/integration/battle_driver.gd")
 const Loot := preload("res://src/domain/equipment/loot.gd")
 const ROWAN := "p_rowan"
+const MIRA := "p_mira"
 const COAT := "starter_reed_coat"
 const BLADE := "starter_reed_blade"
 const REEDMARCH_DROP := "encounter-1:equipment:map:reedmarch"
@@ -21,8 +22,12 @@ func _run() -> void:
 	_mount("004", true)
 	_check("004 retains its v1 GrowthView and ignores the demo flag",
 		_game._growth["version"] == 1 and not _game._demo_enabled)
+	_check("004 retains the original fox and Warden attack stats",
+		_game._catalog["enemies"]["fox"]["stats"]["physical_attack"] == 16
+		and _game._catalog["enemies"]["warden"]["stats"]["physical_attack"] == 20)
 	_game.free()
 	await _demo_route()
+	await _trial_recovery()
 	await _retry_and_restore()
 	print("EQUIPMENT INTEGRATION: %d passed, %d failed, %d total" % [_checks - _failures, _failures, _checks])
 	quit(0 if _failures == 0 else 1)
@@ -124,6 +129,48 @@ func _demo_route() -> void:
 		_check("escape carries the loadout and gives no equipment or loot notice",
 			_game._growth["equipment_instances"] == owned and _equipped_armor() == REEDMARCH_DROP
 			and _game._hud._equipment_notice.text.is_empty())
+	_game.free()
+
+
+func _trial_recovery() -> void:
+	_mount("005", false)
+	_check("005 lowers the fox and Warden attack stats without changing their HP",
+		_game._catalog["enemies"]["fox"]["stats"]["physical_attack"] == 11
+		and _game._catalog["enemies"]["warden"]["stats"]["physical_attack"] == 14
+		and _game._catalog["enemies"]["warden"]["stats"]["max_hp"] == 64)
+	var members: Dictionary = _game._growth["members"]
+	members[ROWAN]["hp"] = 24
+	members[ROWAN]["ap"] = 2
+	members[MIRA]["hp"] = 0
+	members[MIRA]["ap"] = 1
+	_game._travel("reedmarch", "road")
+	_game._begin_battle("random", "mire_fox")
+	var fight: RefCounted = _game._battle
+	if not _check("a wounded 005 party can win a fox encounter with attacks",
+			fight != null and _fight(fight, "attack") == "victory"):
+		_game.free()
+		return
+	var result: Dictionary = fight.session.get_result()
+	_check("the combat result still shows spent AP and a knocked-out ally",
+		result["party_vitals"][ROWAN]["ap"] == 2 and result["party_vitals"][MIRA]["hp"] == 0)
+	fight.scene._view.exit_selected.emit("return")
+	await process_frame
+	var profiles: Dictionary = _game.growth_domain.build_profiles(
+		_game._growth, _game._growth_catalog, _game._catalog)["context"]["party_by_unit"]
+	var restored := true
+	for unit_id in _game._growth["members"]:
+		var stats: Dictionary = profiles[unit_id]["stats"]
+		var member: Dictionary = _game._growth["members"][unit_id]
+		restored = restored and member["hp"] == stats["max_hp"] and member["ap"] == stats["max_ap"]
+	_check("005 victory return refills all HP and AP, including the knocked-out ally, in one revision",
+		restored and _game._growth["revision"] == 1)
+	_game._growth["members"][ROWAN]["ap"] = 2
+	_game._begin_battle("random", "mire_fox")
+	var fleeing: RefCounted = _game._battle
+	if _check("the 005 party can still escape the fox", fleeing != null and _fight(fleeing, "escape") == "escaped"):
+		fleeing.scene._view.exit_selected.emit("return")
+		await process_frame
+		_check("escape return does not refill spent AP", _game._growth["members"][ROWAN]["ap"] == 2)
 	_game.free()
 
 

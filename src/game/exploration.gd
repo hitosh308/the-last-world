@@ -10,6 +10,7 @@ const LynxParty := preload("res://src/game/battle_integration/lynx_party.gd")
 const GrowthPort := preload("res://src/game/battle_integration/growth_port.gd")
 const GrowthScene := preload("res://scenes/lynx/growth.tscn")
 const INTERACT_RADIUS := 46.0
+const EQUIPMENT_TRIAL_ENEMY_OFFENSE := 0.7
 const LEGACY_SCENE := "res://scenes/prototype.tscn"
 const MOVE_ACTIONS := [&"move_left", &"move_right", &"move_up", &"move_down"]
 
@@ -79,6 +80,11 @@ func _ready() -> void:
 	var startup_error: Variant = loaded["error"]
 	if startup_error == null:
 		_catalog = loaded["catalog"]
+		if _equipment_enabled:
+			for enemy: Dictionary in _catalog["enemies"].values():
+				var stats: Dictionary = enemy["stats"]
+				for stat in ["physical_attack", "art_power"]:
+					stats[stat] = roundi(stats[stat] * EQUIPMENT_TRIAL_ENEMY_OFFENSE)
 		var v1_party := Party.initial(_catalog)
 		if _lynx_enabled:
 			startup_error = _initialize_growth(v1_party)
@@ -454,7 +460,7 @@ func _prepare_exit(action: String, result: Dictionary) -> Dictionary:
 			if _lynx_enabled:
 				var prepared: Dictionary = growth_domain.prepare_battle_return(_growth, _growth_catalog,
 					_battle.catalog, _battle.start, _battle.lynx["context"], _battle.lynx["recipients"], result,
-					_battle.loot_context if _equipment_enabled else null)
+					_battle.loot_context if _equipment_enabled else null, _equipment_enabled)
 				if prepared["error"] != null:
 					return {"error": "result_apply_failed", "message": prepared["error"]["message"]}
 				return {"growth": prepared["state"], "equipment_drops": prepared.get("equipment_drops", {})}
