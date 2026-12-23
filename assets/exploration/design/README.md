@@ -22,3 +22,13 @@ pyftsubset NotoSansJP-Regular.ttf --text-file=build/exploration-font-text.txt \
     --unicodes='U+0020-007E' --name-IDs='*' \
     --output-file=assets/exploration/design/NotoSansJP-Exploration.ttf
 ```
+
+## PROTO-007E
+
+007E の追加素材は既存の試作探索素材をもとに制作したオリジナルの PNG。
+
+| PNG | 内容 |
+| --- | --- |
+| `cobbles.png` | 32 × 32 px の石畳を横に 4 種 |
+| `light.png` | 64 × 64 px の光の透過マスク。色と強さは地域の描画側で指定 |
+| `player_walk.png` | 32 × 32 px の 5 列 × 4 行。上から下向き・左向き・右向き・上向き。各行の先頭は待機、続く 4 枚は歩行。全コマで足元はセル内 `(16, 26)` |

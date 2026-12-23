@@ -11,6 +11,7 @@ const GrowthPort := preload("res://src/game/battle_integration/growth_port.gd")
 const Trial := preload("res://src/game/proto_006.gd")
 const Story := preload("res://src/domain/story/mine_investigation.gd")
 const TextJA := preload("res://src/data/exploration_text_ja.gd")
+const PlayerArt := preload("res://src/view/exploration_player.gd")
 const Ashford := preload("res://src/view/ashford_design.gd")
 const StoryText := preload("res://src/data/story/mine_investigation_text.gd")
 const SlotStore := preload("res://src/data/save/slot_store.gd")
@@ -36,6 +37,7 @@ var growth_domain: Script = preload("res://src/domain/lynx/growth_domain.gd")
 @onready var _ground := $Board/Viewport/World/Ground
 @onready var _solids: StaticBody2D = $Board/Viewport/World/Solids
 @onready var _player: CharacterBody2D = $Board/Viewport/World/Player
+@onready var _player_art: PlayerArt = $Board/Viewport/World/Player/Sprite
 @onready var _camera: Camera2D = $Board/Viewport/World/Player/Camera
 @onready var _hud := $UI/HUD
 @onready var _growth_button: Button = $UI/HUD/Growth
@@ -56,6 +58,7 @@ var _equipment_enabled := false
 var _demo_enabled := false
 var _battle_fx_enabled := false
 var _design_enabled := false
+var _exploration_art_enabled := false
 var _growth: Dictionary
 var _growth_catalog: Dictionary
 var _lynx_rules: Dictionary
@@ -82,9 +85,10 @@ func _ready() -> void:
 	_equipment_enabled = prototype in ["005", "006"]
 	_lynx_enabled = _equipment_enabled or prototype == "004"
 	_demo_enabled = prototype == "005" and _requested_demo()
-	_design_enabled = prototype == "006" and _requested_design()
+	_exploration_art_enabled = prototype == "006" and _requested_exploration_art()
+	_design_enabled = _exploration_art_enabled or (prototype == "006" and _requested_design())
 	if _design_enabled:
-		_hud.enable_design()
+		_hud.enable_design(_exploration_art_enabled)
 	_battle_fx_enabled = prototype == "006" and _requested_battle_fx()
 	var result := Data.load_world()
 	if result.has("error"):
@@ -179,6 +183,12 @@ func _requested_design() -> bool:
 	return "--design" in OS.get_cmdline_user_args()
 
 
+func _requested_exploration_art() -> bool:
+	if OS.has_feature("web"):
+		return str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('exploration_art') ?? ''")) == "1"
+	return "--exploration-art" in OS.get_cmdline_user_args()
+
+
 func _requested_battle_fx() -> bool:
 	if OS.has_feature("web"):
 		return str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('battle_fx') ?? ''")) == "1"
@@ -248,20 +258,27 @@ func _submit_growth(port: GrowthPort, command: Dictionary) -> Dictionary:
 
 
 func _physics_process(_delta: float) -> void:
-	if _mode != Mode.EXPLORE or _save_busy:
-		return
-	if _await_release:
-		_await_release = _movement_held()
+	var exploring := _mode == Mode.EXPLORE and not _save_busy
+	if not exploring or _await_release:
+		if _exploration_art_enabled:
+			_player_art.rest()
+		if exploring:
+			_await_release = _movement_held()
 		return
 	var direction := Input.get_vector(MOVE_ACTIONS[0], MOVE_ACTIONS[1], MOVE_ACTIONS[2], MOVE_ACTIONS[3])
 	if direction == Vector2.ZERO:
 		_player.velocity = Vector2.ZERO
+		if _exploration_art_enabled:
+			_player_art.rest()
 		return
 	var before := _player.position
 	_player.velocity = direction * float(_world["movement_speed"])
 	_player.move_and_slide()
+	var displacement := _player.position - before
+	if _exploration_art_enabled:
+		_player_art.show_motion(direction, displacement)
 	_refresh_position()
-	var encounter := _meter.advance(before.distance_to(_player.position))
+	var encounter := _meter.advance(displacement.length())
 	if not encounter.is_empty():
 		_begin_battle("random", encounter)
 
@@ -334,8 +351,11 @@ func _travel(map_id: String, spawn_id: String) -> void:
 func _load_region(spawn_id: String) -> void:
 	_map = _world["maps"][_state.map_id]
 	_ground.use_ashford_art = _design_enabled and _state.map_id == "ashford"
-	var sprite: Sprite2D = _player.get_node("Sprite")
-	sprite.texture = Ashford.ACTORS if _ground.use_ashford_art else _ground.ACTORS
+	_ground.art_region = _state.map_id if _exploration_art_enabled else ""
+	if _exploration_art_enabled:
+		_player_art.enable_walk()
+	else:
+		_player_art.texture = Ashford.ACTORS if _ground.use_ashford_art else _ground.ACTORS
 	_replace_colliders()
 	_refresh_map_events()
 	var rows: Array = _map["layout"]
@@ -679,6 +699,8 @@ func _show_equipment_drops(drops: Dictionary) -> void:
 
 
 func _place_player(position: Vector2) -> void:
+	if _exploration_art_enabled:
+		_player_art.rest()
 	_player.position = position
 	_player.velocity = Vector2.ZERO
 	_camera.reset_smoothing()
@@ -709,6 +731,8 @@ func _cell_center(cell: Array) -> Vector2:
 
 
 func _hide_exploration_actions() -> void:
+	if _exploration_art_enabled:
+		_player_art.rest()
 	_growth_button.hide()
 	_hud.show_save_controls(false)
 
