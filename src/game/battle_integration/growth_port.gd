@@ -14,6 +14,11 @@ func get_view() -> Dictionary:
 	return {} if host == null else host._growth_view(self)
 
 
+func is_design_enabled() -> bool:
+	var host: Node = _host.get_ref()
+	return host != null and host.get("_design_enabled") == true
+
+
 func submit(command: Dictionary) -> Dictionary:
 	var host: Node = _host.get_ref()
 	if host == null:

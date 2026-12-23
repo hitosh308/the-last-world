@@ -9,7 +9,7 @@ signal close_selected
 
 const Style := preload("res://src/view/battle/battle_style.gd")
 const EquipmentView := preload("res://src/view/lynx/equipment_view.gd")
-const TABS := ["Overview", "Link & evolve", "Inheritance", "Formation"]
+const TextJA := preload("res://src/view/lynx/growth_text_ja.gd")
 const EQUIPMENT_TAB := 4
 const REASONS := {
 	"not_learned": "Not learned",
@@ -31,6 +31,7 @@ const STATS := {
 	"art_power": "Art power", "art_resistance": "Art resistance", "speed": "Speed",
 }
 
+var design_enabled := false
 var _data: Dictionary
 var _member_id: Variant
 var _lynx_id: Variant
@@ -47,6 +48,8 @@ var _modal: ConfirmationDialog
 
 func _ready() -> void:
 	theme = Style.theme()
+	if design_enabled:
+		theme.default_font = TextJA.FONT
 	var background := ColorRect.new()
 	background.color = Style.BG
 	add_child(background)
@@ -59,22 +62,22 @@ func _ready() -> void:
 	canvas.offset_top = -352
 	canvas.offset_bottom = 352
 
-	Style.place(Style.label("Growth & Formation", 34), canvas, Rect2(22, 21, 660, 50))
+	Style.place(Style.label(_text("Growth & Formation"), 34), canvas, Rect2(22, 21, 660, 50))
 	_mode = Style.label("", 14, Style.MINT)
 	Style.place(_mode, canvas, Rect2(24, 74, 780, 26))
-	var close := Style.button("Close")
+	var close := Style.button(_text("Close"))
 	close.pressed.connect(close_selected.emit)
 	Style.place(close, canvas, Rect2(974, 32, 126, 36))
 
-	_members = _column(canvas, Rect2(20, 113, 241, 258), "Party")
-	_lynxes = _column(canvas, Rect2(20, 383, 241, 254), "Owned Lynxes")
+	_members = _column(canvas, Rect2(20, 113, 241, 258), _text("Party"))
+	_lynxes = _column(canvas, Rect2(20, 383, 241, 254), _text("Owned Lynxes"))
 	var right := _panel(canvas, Rect2(274, 113, 826, 524))
 	_tabs = HBoxContainer.new()
 	_tabs.add_theme_constant_override("separation", 8)
 	Style.place(_tabs, right, Rect2(14, 13, 798, 38))
-	var labels := TABS + ["Equipment"]
+	var labels := ["Overview", "Link & evolve", "Inheritance", "Formation", "Equipment"]
 	for index in labels.size():
-		var button := Style.button(labels[index])
+		var button := Style.button(_text(labels[index]))
 		button.name = "Tab%d" % index
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		button.toggle_mode = true
@@ -83,18 +86,22 @@ func _ready() -> void:
 	_details = _scroll(right, Rect2(15, 66, 796, 443))
 	_equipment = EquipmentView.new()
 	_equipment.name = "EquipmentView"
+	_equipment.design_enabled = design_enabled
 	_equipment.equipment_selected.connect(equipment_selected.emit)
 	Style.place(_equipment, right, Rect2(15, 66, 796, 443))
 	_notice = Style.label("", 15, Style.AMBER)
 	_notice.name = "Notice"
 	Style.place(_notice, canvas, Rect2(23, 642, 1074, 30))
-	Style.place(Style.label("Arrows / Tab   Navigate     Enter   Confirm     Esc   Cancel confirmation",
+	Style.place(Style.label(_text("Arrows / Tab   Navigate     Enter   Confirm     Esc   Cancel confirmation"),
 		12, Style.MUTED), canvas, Rect2(23, 674, 1050, 22))
 
 	_modal = ConfirmationDialog.new()
 	_modal.name = "ConfirmChange"
-	_modal.title = "Confirm change"
-	_modal.ok_button_text = "Confirm"
+	_modal.title = _text("Confirm change")
+	_modal.ok_button_text = _text("Confirm")
+	if design_enabled:
+		_modal.cancel_button_text = "取消"
+		_modal.theme = theme
 	_modal.min_size = Vector2i(390, 140)
 	_modal.confirmed.connect(confirmed.emit)
 	_modal.canceled.connect(confirmation_cancelled.emit)
@@ -115,7 +122,7 @@ func render(value: Dictionary, notice: String) -> void:
 	scroll.visible = not show_equipment
 	_equipment.visible = show_equipment
 	_notice.text = notice
-	_mode.text = "Waiting for growth data"
+	_mode.text = _text("Waiting for growth data")
 	for area: VBoxContainer in [_members, _lynxes, _details]:
 		for child in area.get_children():
 			area.remove_child(child)
@@ -127,19 +134,19 @@ func render(value: Dictionary, notice: String) -> void:
 		tab.set_pressed_no_signal(index == _tab)
 	if value.is_empty():
 		return
-	_mode.text = "Formation editing available" if value["editable"] else "Read only  ·  Formation editing locked"
+	_mode.text = _text("Formation editing available") if value["editable"] else _text("Read only  ·  Formation editing locked")
 	_member_id = _selected_id(value["members"], "unit_id", _member_id)
 	_lynx_id = _selected_id(value["lynxes"], "lynx_instance_id", _lynx_id)
 	for member: Dictionary in value["members"]:
 		var id: String = member["unit_id"]
 		var slot: int = value["slots"].find(id)
-		var placement := "Reserve" if slot < 0 else "Slot %d" % (slot + 1)
-		_picker(_members, "Member_" + id, "%s  ·  %s" % [member["name"], placement],
+		var placement := _text("Reserve") if slot < 0 else _text("Slot %d") % (slot + 1)
+		_picker(_members, "Member_" + id, "%s  ·  %s" % [_member_name(id), placement],
 			id == _member_id, _select_member.bind(id))
 	for lynx: Dictionary in value["lynxes"]:
 		var id: String = lynx["lynx_instance_id"]
-		var pairing := "Unlinked" if lynx["linked_unit_id"] == null else _member_name(lynx["linked_unit_id"])
-		_picker(_lynxes, "Lynx_" + id, "%s  ·  %s" % [lynx["species_name"], pairing],
+		var pairing := _text("Unlinked") if lynx["linked_unit_id"] == null else _member_name(lynx["linked_unit_id"])
+		_picker(_lynxes, "Lynx_" + id, "%s  ·  %s" % [_lynx_name(lynx), pairing],
 			id == _lynx_id, _select_lynx.bind(id))
 	var member := _find(value["members"], "unit_id", _member_id)
 	match _tab:
@@ -186,24 +193,24 @@ func _select_lynx(id: String) -> void:
 
 func _overview(member: Dictionary) -> void:
 	if not member.is_empty():
-		_heading(member["name"])
+		_heading(_member_name(member["unit_id"]))
 		var stats: Dictionary = member["stats"]
-		_line("Level %d   ·   EXP %s" % [member["level"], _progress(member["exp"], member["next_level_exp"])])
+		_line(_text("Level %d   ·   EXP %s") % [member["level"], _progress(member["exp"], member["next_level_exp"])])
 		_line("HP %d/%d     AP %d/%d" % [member["hp"], stats["max_hp"], member["ap"], stats["max_ap"]])
-		_line("Job  ·  %s" % _optional(member["job_name"]))
-		_line("Link gauge %d/%d     Pair sync %s     Inheritance capacity %d/%d" % [
+		_line(_text("Job  ·  %s") % _optional(member["job_name"]))
+		_line(_text("Link gauge %d/%d     Pair sync %s     Inheritance capacity %d/%d") % [
 			member["link_gauge"], member["link_gauge_max"], _optional(member["sync"]),
 			member["capacity_used"], member["capacity_max"]], Style.BLUE)
 		var stats_line := PackedStringArray()
 		for stat: String in STATS:
-			stats_line.append("%s %d" % [STATS[stat], stats[stat]])
+			stats_line.append("%s %d" % [TextJA.STATS[stat] if design_enabled else STATS[stat], stats[stat]])
 		_line("     ".join(stats_line))
 		if _data["version"] == 1:
-			_heading("Equipment")
+			_heading(_text("Equipment"))
 			if member["equipment"].is_empty():
-				_line("No equipment configured.", Style.MUTED)
+				_line(_text("No equipment configured."), Style.MUTED)
 			for item: Dictionary in member["equipment"]:
-				var state := "Compatible" if item["enabled"] else "Kept in settings  ·  " + _reason(item["reason"])
+				var state := _text("Compatible") if item["enabled"] else _text("Kept in settings  ·  ") + _reason(item["reason"])
 				_line("%s  ·  %s" % [item["label"], state], Style.MINT if item["enabled"] else Style.AMBER)
 	_lynx_summary()
 
@@ -212,38 +219,41 @@ func _lynx_summary() -> void:
 	var lynx := _find(_data["lynxes"], "lynx_instance_id", _lynx_id)
 	if lynx.is_empty():
 		return
-	_heading("%s  ·  Stage %d" % [lynx["species_name"], lynx["stage"]])
+	_heading(_text("%s  ·  Stage %d") % [_lynx_name(lynx), lynx["stage"]])
 	var owner: Variant = lynx["linked_unit_id"]
-	var pairing := "Unlinked" if owner == null else "Linked to " + _member_name(owner)
-	_line("%s  ·  %s" % [pairing, lynx["lynx_instance_id"]])
+	var pairing := _text("Unlinked") if owner == null else _text("Linked to ") + _member_name(owner)
+	_line(pairing if design_enabled else "%s  ·  %s" % [pairing, lynx["lynx_instance_id"]])
 	var member := _find(_data["members"], "unit_id", owner)
 	if not member.is_empty():
-		_line("Job %s   ·   Pair sync %s" % [_optional(member["job_name"]), _optional(member["sync"])])
-	_line("Learning data %s   ·   Evolution %s" % [
-		_progress(lynx["learning"], lynx["next_stage_learning"]), _optional(lynx["evolution_id"])],
+		_line(_text("Job %s   ·   Pair sync %s") % [_optional(member["job_name"]), _optional(member["sync"])])
+	var evolution: Variant = lynx["evolution_id"]
+	if design_enabled and evolution != null:
+		evolution = TextJA.EVOLUTIONS.get(evolution, "進化済み")
+	_line(_text("Learning data %s   ·   Evolution %s") % [
+		_progress(lynx["learning"], lynx["next_stage_learning"]), _optional(evolution)],
 		Style.MUTED)
 
 
 func _links(member: Dictionary) -> void:
 	_lynx_summary()
-	_heading("Link choices" if member.is_empty() else "Link choices for " + member["name"])
+	_heading(_text("Link choices") if member.is_empty() else _text("Link choices for ") + _member_name(_member_id))
 	_show_choices(["change_link", "swap_link"], "unit_id", _member_id)
-	_heading("Evolution candidates")
+	_heading(_text("Evolution candidates"))
 	_show_choices(["evolve"], "lynx_instance_id", _lynx_id)
 
 
 func _formation() -> void:
-	_heading("Active slots")
+	_heading(_text("Active slots"))
 	for index in _data["slots"].size():
 		var id: Variant = _data["slots"][index]
-		_line("Slot %d  ·  %s" % [index + 1, "Empty" if id == null else _member_name(id)])
-	_heading("Reserves")
+		_line(_text("Slot %d  ·  %s") % [index + 1, _text("Empty") if id == null else _member_name(id)])
+	_heading(_text("Reserves"))
 	var names := PackedStringArray()
 	for member: Dictionary in _data["members"]:
 		if member["unit_id"] not in _data["slots"]:
-			names.append(member["name"])
-	_line("None" if names.is_empty() else ", ".join(names))
-	_heading("Formation changes")
+			names.append(_member_name(member["unit_id"]))
+	_line(_text("None") if names.is_empty() else ", ".join(names))
+	_heading(_text("Formation changes"))
 	_show_choices(["set_slot", "clear_slot"])
 
 
@@ -253,11 +263,11 @@ func _show_choices(kinds: Array, key := "", subject: Variant = null) -> void:
 		if choice["kind"] not in kinds or (key != "" and choice[key] != subject):
 			continue
 		found = true
-		var parts := PackedStringArray([choice["label"]])
-		if choice["kind"] == "swap_link" and choice["other_unit_id"] != null:
-			parts.append("Exchange with " + _member_name(choice["other_unit_id"]))
-		if choice["slot_index"] != null:
-			parts.append("Slot %d" % (choice["slot_index"] + 1))
+		var parts := PackedStringArray([_choice_caption(choice)])
+		if not design_enabled and choice["kind"] == "swap_link" and choice["other_unit_id"] != null:
+			parts.append(_text("Exchange with ") + _member_name(choice["other_unit_id"]))
+		if not design_enabled and choice["slot_index"] != null:
+			parts.append(_text("Slot %d") % (choice["slot_index"] + 1))
 		var materials := _materials(choice)
 		if not materials.is_empty():
 			parts.append(materials)
@@ -266,24 +276,43 @@ func _show_choices(kinds: Array, key := "", subject: Variant = null) -> void:
 		_button(_details, "Choice_" + choice["option_id"], "  ·  ".join(parts),
 			choice_selected.emit.bind(choice), not _data["editable"] or not choice["enabled"])
 	if not found:
-		_line("No choices available.", Style.MUTED)
+		_line(_text("No choices available."), Style.MUTED)
+
+
+func _choice_caption(choice: Dictionary) -> String:
+	if design_enabled:
+		match choice["kind"]:
+			"change_link":
+				var lynx := _find(_data["lynxes"], "lynx_instance_id", choice["lynx_instance_id"])
+				return "%sとリンクする" % _lynx_name(lynx)
+			"swap_link":
+				var lynx := _find(_data["lynxes"], "lynx_instance_id", choice["lynx_instance_id"])
+				return "%sと交換（%s）" % [_member_name(choice["other_unit_id"]), _lynx_name(lynx)]
+			"evolve":
+				return "%sに進化" % TextJA.EVOLUTIONS.get(choice["evolution_id"], choice["label"])
+			"set_slot":
+				return "出場枠 %dに%sを編成" % [choice["slot_index"] + 1, _member_name(choice["unit_id"])]
+			"clear_slot":
+				return "出場枠 %dを空ける" % (choice["slot_index"] + 1)
+	return choice["label"]
 
 
 func _inheritance(member: Dictionary) -> void:
 	if member.is_empty():
 		return
-	_heading("%s  ·  Inheritance capacity %d/%d" % [member["name"], member["capacity_used"], member["capacity_max"]])
+	_heading(_text("%s  ·  Inheritance capacity %d/%d") % [
+		_member_name(member["unit_id"]), member["capacity_used"], member["capacity_max"]])
 	var wanted := []
 	for art: Dictionary in member["arts"]:
 		if art["configured"]:
 			wanted.append(art["art_id"])
-	_heading("Configured arts in priority order")
+	_heading(_text("Configured arts in priority order"))
 	if wanted.is_empty():
-		_line("No inheritance settings.", Style.MUTED)
+		_line(_text("No inheritance settings."), Style.MUTED)
 	for art: Dictionary in member["arts"]:
 		if art["configured"]:
 			_art_row(member["unit_id"], art, wanted)
-	_heading("Other arts & learning progress")
+	_heading(_text("Other arts & learning progress"))
 	for art: Dictionary in member["arts"]:
 		if not art["configured"]:
 			_art_row(member["unit_id"], art, wanted)
@@ -291,15 +320,17 @@ func _inheritance(member: Dictionary) -> void:
 
 func _art_row(unit_id: String, art: Dictionary, wanted: Array) -> void:
 	var id: String = art["art_id"]
-	var summary := PackedStringArray([art["label"], art["origin"].capitalize()])
+	var origin: String = art["origin"]
+	var summary := PackedStringArray([art["label"],
+		TextJA.ART_ORIGINS.get(origin, "—") if design_enabled else origin.capitalize()])
 	if art["learned"]:
-		summary.append("Learned")
+		summary.append(_text("Learned"))
 	if art["progress"] != null and art["required"] != null:
-		summary.append("Progress %d/%d" % [art["progress"], art["required"]])
+		summary.append(_text("Progress %d/%d") % [art["progress"], art["required"]])
 	if art["capacity_cost"] != null:
-		summary.append("Capacity %d" % art["capacity_cost"])
+		summary.append(_text("Capacity %d") % art["capacity_cost"])
 	if art["configured"]:
-		summary.append("Active" if art["enabled"] else "Kept in settings")
+		summary.append(_text("Active") if art["enabled"] else _text("Kept in settings"))
 	if art["reason"] != null:
 		summary.append(_reason(art["reason"]))
 	var row := HBoxContainer.new()
@@ -315,7 +346,7 @@ func _art_row(unit_id: String, art: Dictionary, wanted: Array) -> void:
 	var index := wanted.find(id)
 	if index == -1:
 		if art["learned"] and art["capacity_cost"] != null and art["reason"] != "not_inheritable":
-			_art_action(row, "Add_" + id, "Inherit", inheritance_selected.emit.bind(unit_id, wanted + [id]), locked)
+			_art_action(row, "Add_" + id, _text("Inherit"), inheritance_selected.emit.bind(unit_id, wanted + [id]), locked)
 		return
 	for delta: int in [-1, 1]:
 		var dest := index + delta
@@ -324,11 +355,11 @@ func _art_row(unit_id: String, art: Dictionary, wanted: Array) -> void:
 		if not boundary:
 			reordered[index] = wanted[dest]
 			reordered[dest] = id
-		_art_action(row, ("Earlier_" if delta < 0 else "Later_") + id, "Earlier" if delta < 0 else "Later",
+		_art_action(row, ("Earlier_" if delta < 0 else "Later_") + id, _text("Earlier") if delta < 0 else _text("Later"),
 			inheritance_selected.emit.bind(unit_id, reordered), locked or boundary)
 	var removed := wanted.duplicate()
 	removed.erase(id)
-	_art_action(row, "Remove_" + id, "Remove", inheritance_selected.emit.bind(unit_id, removed), locked)
+	_art_action(row, "Remove_" + id, _text("Remove"), inheritance_selected.emit.bind(unit_id, removed), locked)
 
 
 func _art_action(row: HBoxContainer, id: String, text: String, callback: Callable, locked: bool) -> void:
@@ -337,9 +368,9 @@ func _art_action(row: HBoxContainer, id: String, text: String, callback: Callabl
 
 
 func show_confirmation(choice: Dictionary) -> void:
-	var question: String = choice["label"]
+	var question := _choice_caption(choice)
 	if choice["kind"] == "swap_link":
-		question += "\nExchange links between %s and %s?" % [
+		question += _text("\nExchange links between %s and %s?") % [
 			_member_name(choice["unit_id"]), _member_name(choice["other_unit_id"])]
 	else:
 		question += "\n" + _materials(choice)
@@ -355,12 +386,23 @@ func hide_confirmation() -> void:
 func _materials(choice: Dictionary) -> String:
 	var materials := PackedStringArray()
 	for id: String in choice["material_cost"]:
-		materials.append("%s ×%d" % [id, choice["material_cost"][id]])
-	return "" if materials.is_empty() else "Materials  " + ", ".join(materials)
+		var material_name: String = TextJA.MATERIALS.get(id, "進化素材") if design_enabled else id
+		materials.append("%s ×%d" % [material_name, choice["material_cost"][id]])
+	return "" if materials.is_empty() else _text("Materials  ") + ", ".join(materials)
 
 
 func _member_name(id: Variant) -> String:
-	return _find(_data["members"], "unit_id", id).get("name", str(id))
+	var member_name: String = _find(_data["members"], "unit_id", id).get("name", "—" if design_enabled else str(id))
+	return TextJA.name_of(member_name) if design_enabled else member_name
+
+
+func _lynx_name(lynx: Dictionary) -> String:
+	var label: String = lynx.get("species_name", "—")
+	if not design_enabled:
+		return label
+	var matching: Array = _data["lynxes"].filter(func(row: Dictionary) -> bool: return row["species_name"] == label)
+	var species_name := TextJA.name_of(label)
+	return "%s %d" % [species_name, matching.find(lynx) + 1] if matching.size() > 1 else species_name
 
 
 func _selected_id(rows: Array, key: String, previous: Variant) -> Variant:
@@ -377,7 +419,13 @@ func _find(rows: Array, key: String, id: Variant) -> Dictionary:
 
 
 func _reason(code: Variant) -> String:
+	if design_enabled:
+		return TextJA.REASONS.get(code, "利用不可")
 	return REASONS.get(code, str(code)) if code != null else "Unavailable"
+
+
+func _text(english: String) -> String:
+	return TextJA.UI[english] if design_enabled else english
 
 
 func _optional(value: Variant) -> String:

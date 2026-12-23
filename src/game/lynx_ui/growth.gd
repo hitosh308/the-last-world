@@ -3,6 +3,7 @@ extends Control
 signal close_requested
 
 const EquipmentView := preload("res://src/view/lynx/equipment_view.gd")
+const TextJA := preload("res://src/view/lynx/growth_text_ja.gd")
 const ERRORS := {
 	"stale_view": "This growth session changed. Review the refreshed choices.",
 	"stale_revision": "The formation changed. Review the refreshed choices.",
@@ -26,6 +27,8 @@ var _submitting := false
 func bind_growth_port(port: RefCounted) -> void:
 	assert(not is_node_ready(), "Bind the growth port before adding the scene to the tree.")
 	_port = port
+	# Older growth ports and mocks do not provide a display mode.
+	$View.design_enabled = port != null and port.has_method("is_design_enabled") and port.call("is_design_enabled")
 
 
 func _ready() -> void:
@@ -102,13 +105,15 @@ func _cancel_confirmation() -> void:
 func _submit(command: Dictionary) -> void:
 	_submitting = true
 	var reply: Dictionary = _port.call("submit", command)
-	var notice := "Change applied."
+	var notice := _text("Change applied.")
 	if not reply["ok"]:
 		var error: Dictionary = reply["error"]
 		notice = ERRORS.get(error["code"],
 			EquipmentView.REASONS.get(error["code"], error.get("message", error["code"])))
+		if _view.design_enabled:
+			notice = TextJA.REASONS.get(error["code"], "変更を反映できませんでした。")
 		if command["action"] == "set_equipment" and error["code"] == "stale_revision":
-			notice = "Equipment data changed. Review the refreshed choices."
+			notice = _text("Equipment data changed. Review the refreshed choices.")
 	_show(reply["view"], notice)
 	_submitting = false
 
@@ -116,7 +121,8 @@ func _submit(command: Dictionary) -> void:
 func _show(value: Dictionary, notice: String) -> void:
 	if value.get("version") not in [1, 2]:
 		_shown = {}
-		_view.render({}, "Unsupported growth view version.")
+		var message := notice if _view.design_enabled and not notice.is_empty() else _text("Unsupported growth view version.")
+		_view.render({}, message)
 		return
 	_shown = value
 	_view.render(_shown, notice)
@@ -125,3 +131,7 @@ func _show(value: Dictionary, notice: String) -> void:
 func _close() -> void:
 	if not _submitting and _pending_confirmation.is_empty():
 		close_requested.emit()
+
+
+func _text(english: String) -> String:
+	return TextJA.UI[english] if _view.design_enabled else english
