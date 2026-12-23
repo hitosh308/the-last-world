@@ -63,7 +63,7 @@ function outcome(frame) {
 const battle = (frame) => Boolean(outcome(frame)) || isBattle(frame);
 const ready = (frame) => battle(frame) && !outcome(frame)
   && [[24, 43, 53], [38, 66, 76]].some((color) => at(frame, 45, 526, color));
-const gauge = (frame, x, color, y = 436) => spot(frame, color, box(x, y, x + 100, y + 1), 4).count;
+const gauge = (frame, x, color, y = 420) => spot(frame, color, box(x, y, x + 100, y + 1), 4).count;
 const saveShot = (name, shot) => writeFile(new URL(`${name}.png`, output), shot.bytes);
 
 async function settle() {
@@ -90,11 +90,11 @@ async function fight(strategy, expected) {
       await click(95, 566);
     } else {
       const fox = strategy === 'warden' && gauge(frame, 970, 'red') > 0;
-      const rowan = spot(frame, 'mint', box(54, 366, 123, 370), 4).count > 20;
+      const rowan = spot(frame, 'mint', box(54, 361, 123, 362), 4).count > 20;
       const rowanHp = gauge(frame, 40, 'mint');
       const miraHp = gauge(frame, 166, 'mint');
       const mend = strategy === 'warden' && !rowan && rowanHp > 0 && rowanHp < 55
-        && gauge(frame, 166, 'blue', 452) > 21;
+        && gauge(frame, 166, 'blue', 436) > 21;
       const heal = strategy === 'warden' && !fox && Math.min(rowanHp || 100, miraHp || 100) < 36;
       if (mend) {
         await chooseBattle(285, 535, [0, 0]);
@@ -118,10 +118,15 @@ async function fight(strategy, expected) {
 
 async function chooseBattle(x, y, rows) {
   await click(x, y);
+  let previous;
   for (const row of rows) {
-    await wait((frame) => spot(frame, 'mint', box(436, 518, 751, 614), 4).count > 45, 'battle options');
+    const options = await wait((frame) => {
+      if (spot(frame, 'mint', box(436, 518, 751, 614), 4).count <= 45) return false;
+      return !previous || matchingPixels(frame, box(437, 492, 730, 516),
+        (pixels, index) => Math.abs(pixels[index] - previous.frame.data[index]) > 30).count > 35;
+    }, 'battle options');
     await click(486, 535 + 32 * row);
-    await page.waitForTimeout(100);
+    previous = options;
   }
 }
 
@@ -363,11 +368,15 @@ try {
   await seekReedmarchBattle();
   await winRandom('09-training');
   await page.keyboard.press('g');
-  await wait(growth, 'growth screen after training');
+  const overview = await wait(growth, 'growth screen after training');
   await click(1004, 147);
-  await wait((frame) => at(frame, 665, 602, [20, 35, 43]), 'equipment screen');
+  await wait((frame) => growth(frame) && matchingPixels(frame, box(290, 184, 1080, 304),
+    (pixels, index) => Math.abs(pixels[index] - overview.frame.data[index]) > 30).count > 4500,
+  'equipment screen');
   await click(475, 230);
   await click(418, 355);
+  await wait((frame) => spot(frame, 'mint', box(541, 321, 872, 360), 4).count > 60,
+    'blade comparison');
   await click(778, 603);
   await page.mouse.move(1108, 692);
   await saveShot('10-equipped-blade', await wait((frame) => growth(frame)
@@ -384,7 +393,8 @@ try {
   const defeated = await generation('auto', 3);
   assert.equal(defeated.quest_stage, 'defeated');
   assert(defeated.growth.members.p_rowan.exp > safe.growth.members.p_rowan.exp);
-  assert.equal(defeated.growth.members.p_rowan.equipment_slots.weapon, 'starter_reed_blade');
+  const blade = defeated.growth.members.p_rowan.equipment_slots.weapon;
+  assert.equal(defeated.growth.equipment_instances[blade]?.definition_id, 'reed_blade');
   assert.equal(Object.values(defeated.growth.equipment_instances).filter(({ definition_id }) => definition_id === 'warden_maul').length, 1);
   assert.equal(spot((await capture(page)).frame, 'seal').count, 0, 'boss trigger disappears on victory return');
 
