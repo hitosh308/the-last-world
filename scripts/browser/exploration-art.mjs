@@ -181,8 +181,10 @@ async function run(width, height) {
       const dy = (target.y - player.y) / scale - 11;
       if (Math.hypot(dx, dy) < (southOffset ? 42 : 35)) return;
       const needsBypass = southOffset > 0 && Math.abs(dx) > 24;
-      if (needsBypass && dy > -27) {
-        await pulse('s', Math.max(65, (dy + southOffset) / 0.184));
+      if (needsBypass && (dy > -27 || dy < -54)) {
+        // Follow the lower road even when one Web frame moved farther south than intended.
+        const correction = dy + southOffset;
+        await pulse(correction > 0 ? 's' : 'w', Math.max(65, Math.min(180, Math.abs(correction) / 0.184)));
         continue;
       }
       const vertical = !needsBypass && Math.abs(dy) > Math.abs(dx);
