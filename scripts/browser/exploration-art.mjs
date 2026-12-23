@@ -148,7 +148,8 @@ async function run(width, height) {
 
   async function fight(result, guard) {
     for (let turn = 0; turn < 35; turn++) {
-      const sample = await wait(frame => ready(frame) || result(frame), 'battle command or result', 30_000);
+      // The software renderer may need several real frames for enemy playback.
+      const sample = await wait(frame => ready(frame) || result(frame), 'battle command or result', 120_000);
       if (result(sample.frame)) return sample;
       await click(472, guard ? 568 : 523);
       if (!guard) {
@@ -157,7 +158,8 @@ async function run(width, height) {
         await click(653, 534);
       }
       await page.mouse.move(...project(page.viewportSize(), 1110, 697));
-      await wait(frame => !ready(frame), 'command submitted');
+      await wait(frame => !ready(frame), 'command submitted', 45_000);
+      await page.waitForTimeout(800);
     }
     assert.fail('battle exceeded the turn budget');
   }
