@@ -5,20 +5,20 @@ PROTO-003D は PROTO-002 の見下ろし型探索と、サイドビューのコ�
 ## Windows 11 で起動する
 
 1. Godot を持っていない場合は [Godot 4.8-stable 公式リリース](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable) の `Godot_v4.8-stable_win64.exe.zip` を取得し、通常版とコンソール版を同じフォルダーに展開します。配布物の SHA-512 は [scripts/godot-4.8.sha512](scripts/godot-4.8.sha512) に記録しています。
-2. PowerShell で以下を実行します。取得済みのリポジトリでは `git fetch origin` と `git switch feature/proto-005d` で作業ブランチに切り替えます。`$godotDir` は手元の展開先に合わせます。
+2. PowerShell で以下を実行します。取得済みのリポジトリでは `git fetch origin` と `git switch feature/proto-006d` で作業ブランチに切り替えます。`$godotDir` は手元の展開先に合わせます。
 
    ```powershell
-   git clone --branch feature/proto-005d https://github.com/hitosh308/the-last-world.git
+   git clone --branch feature/proto-006d https://github.com/hitosh308/the-last-world.git
    Set-Location the-last-world
    $godotDir = 'C:\tools\Godot\4.8'
    $env:GODOT_BIN = Join-Path $godotDir 'Godot_v4.8-stable_win64_console.exe'
    $env:GODOT_EDITOR = Join-Path $godotDir 'Godot_v4.8-stable_win64.exe'
    & $env:GODOT_BIN --version
    .\scripts\check.ps1
-   & $env:GODOT_BIN --path . -- --prototype=005 --demo
+   & $env:GODOT_BIN --path . -- --prototype=006
    ```
 
-   バージョンは `4.8.stable.official.6b1d9928d` です。検証スクリプトはインポート後に既存3,622件、005Bの143件、005Cの30件、005Dの27件を実行します。通常の005は `-- --prototype=005`、004は `-- --prototype=004`、001は `-- --prototype=001` で起動します。引数なしで従来の探索とv1戦闘を試遊できます。
+   バージョンは `4.8.stable.official.6b1d9928d` です。検証スクリプトはインポート後に4,078件を実行します。通常の005は `-- --prototype=005`、004は `-- --prototype=004`、001は `-- --prototype=001` で起動します。引数なしで従来の探索とv1戦闘を試遊できます。
 
 PowerShell の実行ポリシーで止まる場合は、`powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\check.ps1` で、この実行に限ってポリシーを指定できます。
 

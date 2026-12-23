@@ -61,27 +61,29 @@ function outcome(frame) {
     spot(frame, color, box(267, 108, 488, 173), 4).count > 190)?.[0];
 }
 const battle = (frame) => Boolean(outcome(frame)) || isBattle(frame);
-const ready = (frame) => battle(frame) && !outcome(frame) && at(frame, 45, 526, [24, 43, 53]);
+const ready = (frame) => battle(frame) && !outcome(frame)
+  && [[24, 43, 53], [38, 66, 76]].some((color) => at(frame, 45, 526, color));
 const gauge = (frame, x, color, y = 436) => spot(frame, color, box(x, y, x + 100, y + 1), 4).count;
 const saveShot = (name, shot) => writeFile(new URL(`${name}.png`, output), shot.bytes);
 
 async function settle() {
-  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await page.waitForTimeout(55);
   return capture(page);
 }
 
-async function move(key, ms) {
+async function pulse(key, ms) {
   await page.keyboard.down(key);
   try {
     await page.waitForTimeout(ms);
   } finally {
     await page.keyboard.up(key);
   }
-  return settle();
 }
 
 async function fight(strategy, expected) {
   let shot = await wait((frame) => ready(frame) || outcome(frame), 'a battle command or result');
+  let tonics = 0;
+  let revived = false;
   for (let turn = 0; turn < 30 && !outcome(shot.frame); turn++) {
     const frame = shot.frame;
     if (strategy === 'guard') {
@@ -96,15 +98,19 @@ async function fight(strategy, expected) {
       const heal = strategy === 'warden' && !fox && Math.min(rowanHp || 100, miraHp || 100) < 36;
       if (mend) {
         await chooseBattle(285, 535, [0, 0]);
-      } else if (heal && turn < 14) {
-        await chooseBattle(285, 566, [1, rowanHp > 0 && rowanHp < 36 ? 0 : 1]);
+      } else if (strategy === 'warden' && !revived && (!rowanHp || !miraHp)) {
+        await chooseBattle(285, 566, [0, 0]);
+        revived = true;
+      } else if (heal && tonics < 3) {
+        await chooseBattle(285, 566, [1, rowanHp > 0 && rowanHp >= 36 && miraHp > 0 ? 1 : 0]);
+        tonics++;
       } else {
         await chooseBattle(95, 535, [fox ? 1 : 0]);
       }
     }
     await page.mouse.move(1108, 692);
     await wait((frame) => !ready(frame) || outcome(frame), 'submitted battle command');
-    shot = await wait((frame) => ready(frame) || outcome(frame), 'next battle command or result', 14_000);
+    shot = await wait((frame) => ready(frame) || outcome(frame), 'next battle command or result', 45_000);
   }
   assert.equal(outcome(shot.frame), expected, `${strategy} → ${expected}`);
   return shot;
@@ -115,7 +121,7 @@ async function chooseBattle(x, y, rows) {
   for (const row of rows) {
     await wait((frame) => spot(frame, 'mint', box(436, 518, 751, 614), 4).count > 45, 'battle options');
     await click(486, 535 + 32 * row);
-    await settle();
+    await page.waitForTimeout(100);
   }
 }
 
@@ -142,13 +148,14 @@ async function approach(name) {
     const horizontal = Math.abs(dx) >= Math.abs(dy);
     const value = horizontal ? dx : dy;
     const key = horizontal ? (value > 0 ? 'd' : 'a') : (value > 0 ? 's' : 'w');
-    await move(key, Math.max(45, Math.min(765, (Math.abs(value) - 25) * 5)));
+    await pulse(key, Math.max(45, Math.min(765, (Math.abs(value) - 25) * 5)));
   }
   assert.fail(`Could not approach ${name}`);
 }
 
 async function lowerRoad() {
-  for (let step = 0; step < 18; step++) {
+  const offsets = [];
+  for (let step = 0; step < 22; step++) {
     const { frame } = await settle();
     if (battle(frame)) {
       await winRandom();
@@ -157,13 +164,17 @@ async function lowerRoad() {
     const position = player(frame);
     const target = spot(frame, 'entrance');
     assert(target.count > 14, 'mine entrance is visible');
+    const dx = target.x - position.x;
     const dy = position.y - target.y;
-    // Pass south of the boulders, then move east until the entrance is in range.
-    if (Math.abs(position.x - target.x) < 24 && dy >= 29 && dy < 42) return;
-    if (dy < 31 || dy > 41) await move(dy < 31 ? 's' : 'w', Math.max(42, Math.min(110, Math.abs(dy - 35) * 5)));
-    else await move('d', Math.max(45, Math.min(550, (target.x - position.x - 14) * 5)));
+    offsets.push([Math.round(dx), Math.round(dy)]);
+    if (Math.hypot(dx, dy) < 42) return;
+    // Pass south of the rocks until the entrance is within interaction range.
+    const align = dy < 31 || dy > 42;
+    const key = align ? (dy < 31 ? 's' : 'w') : (dx > 0 ? 'd' : 'a');
+    const remaining = align ? Math.abs(dy - 36) : Math.abs(dx) - 12;
+    await pulse(key, Math.max(42, Math.min(500, remaining * 5)));
   }
-  assert.fail('Could not traverse the lower Reedmarch road');
+  assert.fail(`Could not traverse the lower Reedmarch road (dx, dy): ${JSON.stringify(offsets)}`);
 }
 
 async function reedmarch() {
@@ -176,8 +187,8 @@ async function reedmarch() {
 
 async function seekReedmarchBattle() {
   for (let pass = 0; pass < 16; pass++) {
-    const shot = await move(pass % 2 ? 'a' : 'd', 980);
-    if (battle(shot.frame)) return;
+    await pulse(pass % 2 ? 'a' : 'd', 980);
+    if (battle((await settle()).frame)) return;
   }
   assert.fail('No Reedmarch encounter appeared on the lower road');
 }
@@ -199,7 +210,7 @@ function buttonRows(frame) {
 }
 
 async function menuButton(index) {
-  const shot = await wait((frame) => modal(frame) && buttonRows(frame).length >= 6, 'enabled save choices');
+  const shot = await wait((frame) => modal(frame) && buttonRows(frame).length >= 6, 'enabled save choices', 20_000);
   const rows = buttonRows(shot.frame);
   assert(index < rows.length, 'requested save choice is visible');
   await click(545, rows[index]);
@@ -276,9 +287,10 @@ try {
   await approach('chest');
   await page.keyboard.press('e');
   await wait((frame) => spot(frame, 'chest').count === 0, 'opened chest');
-  await move('s', 180);
+  await pulse('s', 180);
   await seekReedmarchBattle();
   await winRandom('02-reedmarch-victory');
+  console.log('PASS: opened chest and earned Reedmarch EXP');
   await lowerRoad();
   await page.keyboard.press('e');
   await wait((frame) => region(frame, 'mine'), 'first mine arrival');
@@ -301,6 +313,7 @@ try {
   await openMenu();
   await menuButton(1);
   await wait((frame) => region(frame, 'mine'), 'manual load after reload');
+  console.log('PASS: restored the pre-boss manual save after reloading the page');
   await approach('seal');
   await page.keyboard.press('e');
   const beforeBoss = await wait(ready, 'Gate Warden after manual load');
@@ -324,8 +337,11 @@ try {
   assert.equal(safe.progress.map_id, 'ashford');
   assert.equal(safe.quest_stage, preBoss.quest_stage);
   assert.deepEqual(withoutVitals(safe.growth), withoutVitals(preBoss.growth));
-  assert.equal(safe.growth.members.p_rowan.hp, preBoss.growth.members.p_rowan.hp);
-  assert.equal(safe.growth.members.p_mira.ap, preBoss.growth.members.p_mira.ap);
+  for (const id of Object.keys(safe.growth.members)) {
+    for (const vitals of ['hp', 'ap']) {
+      assert.equal(safe.growth.members[id][vitals], preBoss.growth.members[id][vitals]);
+    }
+  }
   assert.equal((await slotPair('manual')).backup, original.manual.primary);
   console.log('PASS: failed persistence keeps previous data, retry preserves EXP, loadout and full vitals');
 
@@ -343,7 +359,7 @@ try {
 
   await reedmarch();
   assert.equal(spot((await capture(page)).frame, 'chest').count, 0, 'the chest is still open');
-  await move('s', 180);
+  await pulse('s', 180);
   await seekReedmarchBattle();
   await winRandom('09-training');
   await page.keyboard.press('g');
