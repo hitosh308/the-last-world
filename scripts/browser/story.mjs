@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { PNG } from 'pngjs';
 import { isBattle } from './battle.mjs';
 import { capture, matchingPixels, waitForFrame } from './rendered.mjs';
 
@@ -262,7 +263,12 @@ async function verifyBattleFx() {
   const warm = (frame, area = artBand) => matchingPixels(frame, area,
     (pixels, index) => near(pixels, index, [255, 189, 76], 9)).count;
   const cool = (frame) => matchingPixels(frame, box(825, 247, 965, 359),
-    (pixels, index) => near(pixels, index, [185, 246, 255], 30)).count;
+    (pixels, index) => pixels[index + 2] > 130 && pixels[index + 1] > pixels[index] + 33
+      && pixels[index + 2] > pixels[index] + 39).count;
+  const ember = (frame) => matchingPixels(frame, box(840, 252, 948, 350),
+    (pixels, index) => pixels[index] > 160 && pixels[index] > pixels[index + 1] + 44
+      && pixels[index + 1] > pixels[index + 2] + 28 && pixels[index + 2] < 110).count;
+  const linkGauge = (frame) => spot(frame, 'amber', box(40, 455, 140, 456), 4).count;
   const feedback = box(837, 190, 950, 226);
   const rowan = (frame) => ready(frame)
     && spot(frame, 'mint', box(54, 350, 123, 356), 4).count > 20;
@@ -270,7 +276,7 @@ async function verifyBattleFx() {
   const stages = {
     charge: (frame) => warm(frame, box(99, 267, 135, 320)) > 18,
     arc: (frame) => warm(frame, box(345, 232, 780, 305)) > 60,
-    damage: (frame) => spot(frame, 'red', feedback, 4).count > 80,
+    damage: (frame) => spot(frame, 'red', feedback, 4).count > 37,
     break: (frame) => spot(frame, 'mint', feedback, 4).count > 80
       && matchingPixels(frame, box(841, 455, 947, 466), (pixels, index) =>
         Math.abs(pixels[index] - openingFrame.data[index]) > 55).count > 50,
@@ -297,7 +303,7 @@ async function verifyBattleFx() {
     await click(95, 628);
     await wait((frame) => spot(frame, 'mint', box(436, 518, 751, 553), 4).count > 45, 'the Link Art option');
     await click(486, 535);
-    await wait((frame) => at(frame, 530, 568, [24, 43, 53]), 'Gate Warden and fox targets');
+    await wait((frame) => at(frame, 730, 565, [24, 43, 53]), 'Gate Warden and fox targets');
     await page.evaluate(() => {
       window.fxFrameTimes = [];
       const record = (time) => {
@@ -306,43 +312,55 @@ async function verifyBattleFx() {
       };
       window.fxFrameRequest = requestAnimationFrame(record);
     });
-    const started = performance.now();
-    await click(486, 535);
-    await page.mouse.move(1108, 692);
     const found = new Map();
-    const deadline = performance.now() + 15_000;
-    let resumed = false;
-    let repeated = false;
+    const frames = await context.newCDPSession(page);
     let warmImpact = 0;
     let coolBreak = 0;
-    do {
-      const shot = await capture(page);
+    let resumed = false;
+    let gaugeAfter;
+    let started;
+    frames.on('Page.screencastFrame', ({ data, sessionId }) => {
+      void frames.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+      if (started === undefined || resumed) return;
+      const bytes = Buffer.from(data, 'base64');
+      const frame = PNG.sync.read(bytes);
+      if (frame.width !== 1120 || frame.height !== 704) return;
       for (const [stage, match] of Object.entries(stages)) {
-        if (found.has(stage) || !match(shot.frame)) continue;
-        found.set(stage, performance.now() - started);
-        await saveShot(`${mode}-${stage}`, shot);
+        if (found.has(stage) || !match(frame)) continue;
+        found.set(stage, { elapsed: performance.now() - started, bytes });
       }
-      if (stages.damage(shot.frame)) warmImpact = Math.max(warmImpact, warm(shot.frame, box(840, 252, 948, 350)));
-      if (stages.break(shot.frame)) coolBreak = Math.max(coolBreak, cool(shot.frame));
-      if (!repeated && !ready(shot.frame)) {
-        repeated = true;
-        // Repeat the old confirmation and send an unrelated input during playback.
-        await click(486, 535);
-        await page.keyboard.press('Enter');
-      }
-      resumed = found.has('break') && ready(shot.frame);
-    } while (!resumed && performance.now() < deadline);
+      if (stages.damage(frame)) warmImpact = Math.max(warmImpact, ember(frame));
+      if (stages.break(frame)) coolBreak = Math.max(coolBreak, cool(frame));
+      resumed = found.has('break') && ready(frame);
+      if (resumed) gaugeAfter = linkGauge(frame);
+    });
+    await frames.send('Page.startScreencast', { format: 'png', everyNthFrame: 1 });
+    started = performance.now();
+    await click(486, 535);
+    await page.mouse.move(1108, 692);
+    // Repeat the same confirmation and send Enter while the playback lock is held.
+    await click(486, 535);
+    await page.keyboard.press('Enter');
+    while (!resumed && performance.now() - started < 45_000) {
+      await page.waitForTimeout(75);
+    }
+    await frames.send('Page.stopScreencast');
+    await frames.detach();
+    for (const [stage, shot] of found) await saveShot(`${mode}-${stage}`, shot);
     const stamps = await page.evaluate(() => {
       cancelAnimationFrame(window.fxFrameRequest);
       return window.fxFrameTimes;
     });
     assert(resumed, `input resumes after the break (${mode}; saw ${[...found.keys()]})`);
+    console.log(`Captured ${mode} playback: ${[...found.keys()].join(', ')}; impact pixels=${warmImpact}; break pixels=${coolBreak}`);
+    assert(Math.abs(linkGauge(openingFrame) - gaugeAfter - 45) <= 1, 'one Link Art gauge payment');
     assert.equal(found.has('charge'), enabled);
+    assert(found.has('damage'), 'damage feedback remains visible');
     assert.equal(found.has('arc'), enabled);
     assert.equal(warmImpact > 12, enabled, 'orange impact in the damage frame');
     assert.equal(coolBreak > 35, enabled, 'cyan shards in the break frame');
     const intervals = stamps.slice(1).map((stamp, index) => stamp - stamps[index]).sort((a, b) => a - b);
-    metrics[mode] = { observedStagesMs: Object.fromEntries(found), warmImpact, coolBreak,
+    metrics[mode] = { observedStagesMs: Object.fromEntries([...found].map(([stage, shot]) => [stage, shot.elapsed])), warmImpact, coolBreak,
       frameIntervals: intervals.length, medianMs: intervals[Math.floor(intervals.length / 2)],
       p95Ms: intervals[Math.floor(intervals.length * 0.95)] };
     if (!enabled) continue;

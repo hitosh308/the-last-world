@@ -47,3 +47,25 @@ BROWSER_EXECUTABLE=/usr/bin/chromium npm --prefix scripts/browser run smoke:stor
 追加の Godot 検証では隔離した試遊データを使い、同じ戦闘・戦利品シードと同じコマンドで Gate Warden の敗北、再戦、勝利、報酬受け取りを比較する。比較対象に各入力時のHP/AP・ゲージ・行動順・最終リザルト・帰還後の育成／装備を含める。
 
 Chromium 検証では追加の Godot 検証が出力した坑道の手動枠（Rowan の Sync 30、Link gauge 52）をテスト専用のブラウザプロファイルへ読み込む。実際の Web ビルドを操作して、Ashford の保存メニューから Hollow Mine へロードし、Lantern seal から戦う。
+
+## 描画比較
+
+Linux の Xorg 仮想画面、Mesa llvmpipe、GL Compatibility、1120 × 704 pxで撮影した。戦闘シード、戦利品シード、開始時の育成・装備、コマンドをそろえた。行動順、両陣営のHP/APとゲージ、着弾時のダメージ表示を両条件で読み取れた。
+
+| 区間 | 演出なし | 演出あり |
+| --- | --- | --- |
+| 溜め | [画像](comparison/off-charge.png) | [画像](comparison/on-charge.png) |
+| 飛翔 | — | [画像](comparison/on-arc.png) |
+| 着弾 | ![演出なしの着弾](comparison/off-impact.png) | ![演出ありの着弾](comparison/on-impact.png) |
+| 法則ブレイク | ![演出なしの法則ブレイク](comparison/off-law_break.png) | ![演出ありの法則ブレイク](comparison/on-law_break.png) |
+
+各区間で Godot の描画完了後に Canvas の描画コール数とプリミティブ数を取得し、それぞれの最大値を比較した。概算のGPU時間や実機性能はこの測定の対象外。
+
+| 区間 | 描画コールなし／あり | プリミティブなし／あり |
+| --- | ---: | ---: |
+| 溜め | 102 / 116 | 7,951 / 9,291 |
+| 飛翔 | — / 105 | — / 8,467 |
+| 着弾 | 102 / 105 | 7,977 / 8,467 |
+| 法則ブレイク | 102 / 122 | 7,995 / 8,153 |
+
+戦闘画面全体の最大差は破砕中の20描画コール増。サンプルで使った既存区間のタイマーは両条件で一致し、飛翔で0.28秒増えた。
