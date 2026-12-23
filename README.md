@@ -5,24 +5,36 @@ PROTO-003D は PROTO-002 の見下ろし型探索と、サイドビューのコ�
 ## Windows 11 で起動する
 
 1. Godot を持っていない場合は [Godot 4.8-stable 公式リリース](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable) の `Godot_v4.8-stable_win64.exe.zip` を取得し、通常版とコンソール版を同じフォルダーに展開します。配布物の SHA-512 は [scripts/godot-4.8.sha512](scripts/godot-4.8.sha512) に記録しています。
-2. PowerShell で以下を実行します。取得済みのリポジトリでは `git fetch origin` と `git switch feature/proto-004e` で作業ブランチに切り替えます。`$godotDir` は手元の展開先に合わせます。
+2. PowerShell で以下を実行します。取得済みのリポジトリでは `git fetch origin` と `git switch feature/proto-005d` で作業ブランチに切り替えます。`$godotDir` は手元の展開先に合わせます。
 
    ```powershell
-   git clone --branch feature/proto-004e https://github.com/hitosh308/the-last-world.git
+   git clone --branch feature/proto-005d https://github.com/hitosh308/the-last-world.git
    Set-Location the-last-world
    $godotDir = 'C:\tools\Godot\4.8'
    $env:GODOT_BIN = Join-Path $godotDir 'Godot_v4.8-stable_win64_console.exe'
    $env:GODOT_EDITOR = Join-Path $godotDir 'Godot_v4.8-stable_win64.exe'
    & $env:GODOT_BIN --version
    .\scripts\check.ps1
-   & $env:GODOT_BIN --path . -- --prototype=004
+   & $env:GODOT_BIN --path . -- --prototype=005 --demo
    ```
 
-   バージョンは `4.8.stable.official.6b1d9928d` です。検証スクリプトはインポート後に PROTO-001〜003 の回帰2,411件と、004Bの育成、004Cの拡張戦闘、004DのUI、004Eの探索統合を実行します。従来の探索・v1戦闘で起動するには `& $env:GODOT_BIN --path .` を実行します。
+   バージョンは `4.8.stable.official.6b1d9928d` です。検証スクリプトはインポート後に既存3,622件、005Bの143件、005Cの30件、005Dの27件を実行します。通常の005は `-- --prototype=005`、004は `-- --prototype=004`、001は `-- --prototype=001` で起動します。引数なしで従来の探索とv1戦闘を試遊できます。
 
 PowerShell の実行ポリシーで止まる場合は、`powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\check.ps1` で、この実行に限ってポリシーを指定できます。
 
 ## 操作と試遊ルート
+
+### PROTO-005の装備デモ
+
+1. `-- --prototype=005 --demo` または Web の `?prototype=005&demo=1` で起動します。Ashford の東の緑の道標で `E` を押し、**Reedmarch** を選びます。街道を一段南に下り、東に進むと狐に遭遇します。
+2. **Attack** で狐を倒し、**Return to exploration** を選びます。HUD に **Equipment acquired** と **葦織りの上着** が表示されます。デモの初戦は `encounter-1`、戦闘シード17、戦利品シード9です。
+3. `G` を押して **Equipment** の **Armor** を開き、所持品から `encounter-1:equipment:map:reedmarch` を選びます。同名の初期装備は守備+1、新しい個体は守備+3です。比較に **Physical defense** の **(+2)** が表示されます。**Equip selected item** で装備し、**Close** で探索に戻って歩くと、次の戦闘の開始能力に反映されます。
+4. 武器を試すには、**Equipment → Weapon** で Rowan に **葦原の剣** を装備し、**Link & evolve** で Mira とリンクを交換します。Dew とリンクすると武器枠に **Inactive** が表示され、Cinder に戻すと効果が復帰します。
+5. Reedmarch の道標で **Hollow Mine** を選び、**Lantern seal** から Gate Warden に挑みます。狐を先に倒し、必要に応じて Mend やアイテムで回復しながら番人を攻撃します。勝利帰還で固有装備 **番人の大槌** を取得できます。
+
+005では装備と育成報酬を勝利帰還時に確定します。敗北後の再戦では同じ遭遇の戦利品条件を使い、チェックポイント復元では探索・育成と一緒に装備の所持品と装備枠が開始時点に戻ります。
+
+### PROTO-004と共通の探索操作
 
 PROTO-004を選んだ場合は探索中の **Lynxes [G]** から育成・編成画面を開きます。**Link & evolve** でリンク交換と進化、**Inheritance** で習得済みアーツの継承、**Formation** で出場枠を操作できます。**Close** で探索に戻ります。勝利帰還後に育成画面を開くと、人物EXP、所持個体の学習データ、ペアのシンクロ、リンクゲージ、習得進捗を確認できます。逃走帰還ではHP/AP、在庫、リンクゲージを引き継ぎます。
 
@@ -65,7 +77,7 @@ Web プリセットは Compatibility のシングルスレッド版です。試�
 py -3 -m http.server 8765 --bind 127.0.0.1 --directory build/web
 ```
 
-Chromium または Chrome で試遊プロファイルを開きます。必要に応じて画面をクリックしてから操作します。 [従来の探索とv1戦闘](http://127.0.0.1:8765/) · [PROTO-004](http://127.0.0.1:8765/?prototype=004)
+Chromium または Chrome で試遊プロファイルを開きます。必要に応じて画面をクリックしてから操作します。 [従来の探索とv1戦闘](http://127.0.0.1:8765/) · [PROTO-004](http://127.0.0.1:8765/?prototype=004) · [PROTO-005](http://127.0.0.1:8765/?prototype=005) · [PROTO-005 装備デモ](http://127.0.0.1:8765/?prototype=005&demo=1)
 
 ### Linux
 
@@ -84,15 +96,19 @@ HTTP サーバーの実行中に、別端末から以下を実行します。ブ
 npm --prefix scripts/browser ci
 # 既設 Chromium を使う例
 BROWSER_EXECUTABLE=/usr/bin/chromium npm --prefix scripts/browser run smoke
+BROWSER_EXECUTABLE=/usr/bin/chromium npm --prefix scripts/browser run smoke:equipment
 # Playwright 管理の Chromium を使う場合
 (cd scripts/browser && npx playwright install chromium)
 npm --prefix scripts/browser run smoke
 npm --prefix scripts/browser run smoke:lynx
+npm --prefix scripts/browser run smoke:equipment
 ```
 
 `PROTO_WEB_URL` でテストの URL を変更できます。スクリーンショットは `build/browser-smoke/` に保存されます。GitHub Actions の Linux ジョブは Web 出力とブラウザ検証結果を `proto-002-web` アーティファクトに保存します。Windows ジョブでは、Windows PowerShell で同じ自動テストを実行します。Chromium では実際の Web 版で通常・固定遭遇、戦闘結果、HP/AP の引き継ぎ、敗北からの再戦と復元、既存探索と PROTO-001 を検証します。 `smoke:lynx` は `?prototype=004` を開き、育成・編成、通常戦からの成長とゲージ継続、逃走、固定戦の異界場、敗北・再戦・復元を確認します。スクリーンショットは `build/browser-smoke/proto-004/` に保存されます。既設ブラウザで実行するときはこのコマンドにも `BROWSER_EXECUTABLE` を設定します。
 
 Reedmarch の宝箱から坑道までを連続検証するときは、同じ Web ビルドに対して `npm --prefix scripts/browser run smoke:road` を実行します。位置合わせの各補正量をログに出し、画面を `build/browser-smoke/reedmarch/` に保存します。
+
+`smoke:equipment` は `?prototype=005&demo=1` を開き、同梱の装備カタログを使う実際の Web 版で、狐戦から勝利帰還、HUD の取得表示、装備比較と確定、次の遭遇までを確認します。スクリーンショットは `build/browser-smoke/proto-005/` に保存されます。
 
 PROTO-001 を単体で試すには、Godot に `--path . res://scenes/prototype.tscn` を渡すか、[Web の PROTO-001](http://127.0.0.1:8765/?prototype=001) を開きます。
 

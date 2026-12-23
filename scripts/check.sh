@@ -32,6 +32,9 @@ if [[ "$mode" == test ]]; then
         tests/battle/lynx_domain/run.gd
         tests/lynx/ui/run.gd
         tests/lynx/integration/run.gd
+        tests/equipment/domain/run.gd
+        tests/equipment/ui/run.gd
+        tests/equipment/integration/run.gd
     )
     for suite in "${suites[@]}"; do
         log="$root/build/${suite//\//-}.log"

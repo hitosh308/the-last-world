@@ -18,6 +18,7 @@ enum Mode { LOADING, EXPLORE, DIALOGUE, WORLD, BATTLE, GROWTH }
 # Optional injection before the scene enters the tree.
 var encounter_roll: Callable
 var prototype_override := ""
+var demo_override := false
 var lynx_session_factory: Callable
 var battle_scene_factory: Callable
 var growth_domain: Script = preload("res://src/domain/lynx/growth_domain.gd")
@@ -41,6 +42,8 @@ var _dialogue_index := 0
 var _catalog: Dictionary
 var _party: Dictionary
 var _lynx_enabled := false
+var _equipment_enabled := false
+var _demo_enabled := false
 var _growth: Dictionary
 var _growth_catalog: Dictionary
 var _lynx_rules: Dictionary
@@ -50,6 +53,7 @@ var _view_number := 0
 var _checkpoint: Dictionary
 var _applied_attempts := {}
 var _battle_seeds := RandomNumberGenerator.new()
+var _loot_seeds := RandomNumberGenerator.new()
 var _battle_number := 0
 var _battle: BattleAttempt
 var _exit_busy := false
@@ -60,7 +64,9 @@ func _ready() -> void:
 	if prototype == "001":
 		get_tree().change_scene_to_file.call_deferred(LEGACY_SCENE)
 		return
-	_lynx_enabled = prototype == "004"
+	_equipment_enabled = prototype == "005"
+	_lynx_enabled = _equipment_enabled or prototype == "004"
+	_demo_enabled = _equipment_enabled and _requested_demo()
 	var result := Data.load_world()
 	if result.has("error"):
 		_hud.show_error(result["error"])
@@ -91,7 +97,10 @@ func _ready() -> void:
 	_hud.back_pressed.connect(_cancel_modal)
 	_growth_button.pressed.connect(_open_growth)
 	if _lynx_enabled:
-		$UI/HUD/Prototype.text = "PROTO-004   /   EXPLORATION"
+		$UI/HUD/Prototype.text = "PROTO-%s   /   EXPLORATION%s" % [
+			prototype, "   ·   DEMO" if _demo_enabled else ""]
+	if _equipment_enabled:
+		_growth_button.text = "Growth  [G]"
 	_load_region(_world["start_spawn"])
 	if _lynx_enabled and startup_error != null:
 		_mode = Mode.LOADING
@@ -105,11 +114,22 @@ func _requested_prototype() -> String:
 		return prototype_override
 	if OS.has_feature("web"):
 		return str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('prototype') ?? ''"))
-	return "004" if "--prototype=004" in OS.get_cmdline_user_args() else ""
+	for arg in OS.get_cmdline_user_args():
+		if arg in ["--prototype=001", "--prototype=004", "--prototype=005"]:
+			return arg.get_slice("=", 1)
+	return ""
+
+
+func _requested_demo() -> bool:
+	if demo_override:
+		return true
+	if OS.has_feature("web"):
+		return str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('demo') ?? ''")) == "1"
+	return "--demo" in OS.get_cmdline_user_args()
 
 
 func _initialize_growth(v1_party: Dictionary) -> Variant:
-	var loaded := LynxParty.load_trial(v1_party, _catalog, growth_domain)
+	var loaded := LynxParty.load_trial(v1_party, _catalog, growth_domain, _equipment_enabled, _demo_enabled)
 	if loaded["error"] == null:
 		_growth = loaded["state"]
 		_growth_catalog = loaded["growth"]
@@ -253,7 +273,7 @@ func _load_region(spawn_id: String) -> void:
 	_camera.limit_right = rows[0].length() * Data.TILE_SIZE
 	_camera.limit_bottom = rows.size() * Data.TILE_SIZE
 	_place_player(_cell_center(_map["spawns"][spawn_id]))
-	_meter.reset(_map["random"], float(_world["entry_grace"]))
+	_reset_encounters(float(_world["entry_grace"]))
 	_hud.show_map(_map)
 	_resume_exploration()
 
@@ -345,12 +365,20 @@ func _begin_battle(kind: String, encounter_id: String) -> void:
 		extension = {"context": setup["context"], "recipients": setup["recipients"], "rules": _lynx_rules}
 	else:
 		data = Party.battle_start(_party, formation, battle_id)
-	var seed_state := _battle_seeds.state
-	var prepared := BattleAttempt.prepare(data, _catalog, _battle_seeds.randi(), extension,
-		lynx_session_factory, battle_scene_factory)
+	var battle_rng_state := _battle_seeds.state
+	var loot_rng_state := _loot_seeds.state
+	var demo_fox: bool = _demo_enabled and _battle_number == 1 \
+		and encounter["map_id"] == "reedmarch" and formation == "reedmarch_fox"
+	var seed := 17 if demo_fox else _battle_seeds.randi()
+	var loot_context := {}
+	if _equipment_enabled:
+		loot_context = {"map_id": encounter["map_id"], "loot_seed": 9 if demo_fox else _loot_seeds.randi()}
+	var prepared := BattleAttempt.prepare(data, _catalog, seed, extension,
+		lynx_session_factory, battle_scene_factory, loot_context)
 	if prepared["error"] != null:
 		if _lynx_enabled:
-			_battle_seeds.state = seed_state
+			_battle_seeds.state = battle_rng_state
+			_loot_seeds.state = loot_rng_state
 		_cancel_battle_start(prepared["error"]["message"])
 		return
 	_show_battle(prepared["attempt"])
@@ -425,10 +453,11 @@ func _prepare_exit(action: String, result: Dictionary) -> Dictionary:
 				return {"error": "result_apply_failed"}
 			if _lynx_enabled:
 				var prepared: Dictionary = growth_domain.prepare_battle_return(_growth, _growth_catalog,
-					_battle.catalog, _battle.start, _battle.lynx["context"], _battle.lynx["recipients"], result)
+					_battle.catalog, _battle.start, _battle.lynx["context"], _battle.lynx["recipients"], result,
+					_battle.loot_context if _equipment_enabled else null)
 				if prepared["error"] != null:
 					return {"error": "result_apply_failed", "message": prepared["error"]["message"]}
-				return {"growth": prepared["state"]}
+				return {"growth": prepared["state"], "equipment_drops": prepared.get("equipment_drops", {})}
 			var party := Party.apply_result(_party, _catalog, result)
 			return {"error": "result_apply_failed"} if party.is_empty() else {"party": party}
 		"retry":
@@ -436,7 +465,7 @@ func _prepare_exit(action: String, result: Dictionary) -> Dictionary:
 			data["attempt"] += 1
 			var catalog := _battle.catalog if _lynx_enabled else _catalog
 			var prepared := BattleAttempt.prepare(data, catalog, _battle.seed, _battle.lynx,
-				lynx_session_factory, battle_scene_factory)
+				lynx_session_factory, battle_scene_factory, _battle.loot_context)
 			if prepared["error"] != null:
 				return {"error": "retry_failed", "message": prepared["error"]["message"]}
 			return {"attempt": prepared["attempt"]}
@@ -482,6 +511,8 @@ func _complete_exit(action: String, transition: Dictionary) -> void:
 			_show_battle(transition["attempt"])
 		"return":
 			_return_to_exploration(transition["return"])
+			if _equipment_enabled:
+				_show_equipment_drops(transition["equipment_drops"])
 		"load_checkpoint":
 			_load_region(transition["spawn"])
 			_hud.show_notice("Checkpoint restored.")
@@ -490,8 +521,23 @@ func _complete_exit(action: String, transition: Dictionary) -> void:
 
 func _return_to_exploration(location: Dictionary) -> void:
 	_place_player(location["position"])
-	_meter.reset(_map["random"], float(_world["return_grace"]))
+	_reset_encounters(float(_world["return_grace"]))
 	_resume_exploration()
+
+
+func _reset_encounters(grace: float) -> void:
+	var table: Dictionary = _map["random"]
+	if _demo_enabled and _battle_number == 0 and _state.map_id == "reedmarch":
+		table = table.merged({"chance": 1.0, "ids": ["mire_fox"]}, true)
+	_meter.reset(table, grace)
+
+
+func _show_equipment_drops(drops: Dictionary) -> void:
+	var definitions: Dictionary = _growth_catalog["equipment"]["definitions"]
+	var labels := PackedStringArray()
+	for item: Dictionary in drops.values():
+		labels.append(definitions[item["definition_id"]]["label"])
+	_hud.show_equipment_notice(labels)
 
 
 func _place_player(position: Vector2) -> void:

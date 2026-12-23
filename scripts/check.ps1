@@ -34,6 +34,9 @@ if ($Mode -eq 'Test') {
         'tests/battle/lynx_domain/run.gd'
         'tests/lynx/ui/run.gd'
         'tests/lynx/integration/run.gd'
+        'tests/equipment/domain/run.gd'
+        'tests/equipment/ui/run.gd'
+        'tests/equipment/integration/run.gd'
     )
     foreach ($suite in $suites) {
         $log = Join-Path $build (($suite -replace '/', '-') + '.log')

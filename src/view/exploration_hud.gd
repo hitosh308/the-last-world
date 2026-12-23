@@ -14,6 +14,7 @@ const ACCENTS := {"town": Color("#8fd5b3"), "field": Color("#d3cc84"), "dungeon"
 @onready var _position: Label = $Region/Position
 @onready var _prompt: Label = $Region/Prompt
 @onready var _notice: Label = $Region/Notice
+@onready var _equipment_notice: Label = $Region/EquipmentNotice
 @onready var _modal: Control = $Overlay
 @onready var _modal_tag: Label = $Overlay/Center/Card/Margin/Content/Tag
 @onready var _modal_title: Label = $Overlay/Center/Card/Margin/Content/Title
@@ -40,7 +41,14 @@ func show_interaction(label: String) -> void:
 
 
 func show_notice(message: String) -> void:
+	_equipment_notice.text = ""
 	_notice.text = message
+
+
+func show_equipment_notice(labels: PackedStringArray) -> void:
+	show_notice("")
+	if not labels.is_empty():
+		_equipment_notice.text = "Equipment acquired\n" + "\n".join(labels)
 
 
 func show_dialogue(speaker: String, line: String, last: bool) -> void:
