@@ -35,6 +35,10 @@ if [[ "$mode" == test ]]; then
         tests/equipment/domain/run.gd
         tests/equipment/ui/run.gd
         tests/equipment/integration/run.gd
+        tests/save/spike/run.gd
+        tests/save/runtime/run.gd
+        tests/story/run.gd
+        tests/story/integration/run.gd
     )
     for suite in "${suites[@]}"; do
         log="$root/build/${suite//\//-}.log"
@@ -47,7 +51,8 @@ else
     mkdir -p -- "$root/build/web"
     "$godot" --headless --path "$root" --export-release Web "$root/build/web/index.html"
     cp -- "$root/assets/fonts/OFL-NotoSansJP.txt" "$root/build/web/"
-    for artifact in index.html index.js index.pck index.wasm; do
+    cp -- "$root/assets/save/indexed_db.js" "$root/build/web/"
+    for artifact in index.html index.js index.pck index.wasm indexed_db.js; do
         test -s "$root/build/web/$artifact"
     done
 fi

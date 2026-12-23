@@ -19,7 +19,7 @@ const REASONS := {
 }
 const EXIT_LABELS := {
 	"return": "Return to exploration", "retry": "Retry battle",
-	"load_checkpoint": "Load checkpoint",
+	"load_checkpoint": "Load checkpoint", "return_to_town": "街へ戻る",
 }
 const RESULTS := {
 	"victory": ["Victory", "The encounter is clear.", Style.MINT],

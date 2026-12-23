@@ -210,6 +210,31 @@ offset_right = 568.0
 offset_bottom = 64.0
 text = "Lynxes  [G]"
 
+[node name="SaveMenu" type="Button" parent="UI/HUD"]
+visible = false
+offset_left = 585.0
+offset_top = 11.0
+offset_right = 718.0
+offset_bottom = 46.0
+text = "Save / Load"
+
+[node name="TownReturn" type="Button" parent="UI/HUD"]
+visible = false
+offset_left = 728.0
+offset_top = 11.0
+offset_right = 852.0
+offset_bottom = 46.0
+theme_override_fonts/font = ExtResource("5_loot_font")
+text = "街へ戻る"
+
+[node name="SaveStatus" type="Label" parent="UI/HUD"]
+z_index = 1
+offset_left = 25.0
+offset_top = 669.0
+offset_right = 1096.0
+offset_bottom = 697.0
+theme_override_font_sizes/font_size = 15
+
 [node name="Region" type="Panel" parent="UI/HUD"]
 offset_left = 872.0
 offset_top = 88.0

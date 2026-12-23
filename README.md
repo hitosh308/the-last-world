@@ -5,24 +5,37 @@ PROTO-003D は PROTO-002 の見下ろし型探索と、サイドビューのコ�
 ## Windows 11 で起動する
 
 1. Godot を持っていない場合は [Godot 4.8-stable 公式リリース](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable) の `Godot_v4.8-stable_win64.exe.zip` を取得し、通常版とコンソール版を同じフォルダーに展開します。配布物の SHA-512 は [scripts/godot-4.8.sha512](scripts/godot-4.8.sha512) に記録しています。
-2. PowerShell で以下を実行します。取得済みのリポジトリでは `git fetch origin` と `git switch feature/proto-005d` で作業ブランチに切り替えます。`$godotDir` は手元の展開先に合わせます。
+2. PowerShell で以下を実行します。取得済みのリポジトリでは `git fetch origin` と `git switch feature/proto-006d` で作業ブランチに切り替えます。`$godotDir` は手元の展開先に合わせます。
 
    ```powershell
-   git clone --branch feature/proto-005d https://github.com/hitosh308/the-last-world.git
+   git clone --branch feature/proto-006d https://github.com/hitosh308/the-last-world.git
    Set-Location the-last-world
    $godotDir = 'C:\tools\Godot\4.8'
    $env:GODOT_BIN = Join-Path $godotDir 'Godot_v4.8-stable_win64_console.exe'
    $env:GODOT_EDITOR = Join-Path $godotDir 'Godot_v4.8-stable_win64.exe'
    & $env:GODOT_BIN --version
    .\scripts\check.ps1
-   & $env:GODOT_BIN --path . -- --prototype=005 --demo
+   & $env:GODOT_BIN --path . -- --prototype=006
    ```
 
-   バージョンは `4.8.stable.official.6b1d9928d` です。検証スクリプトはインポート後に既存3,622件、005Bの143件、005Cの30件、005Dの27件を実行します。通常の005は `-- --prototype=005`、004は `-- --prototype=004`、001は `-- --prototype=001` で起動します。引数なしで従来の探索とv1戦闘を試遊できます。
+   バージョンは `4.8.stable.official.6b1d9928d` です。検証スクリプトはインポート後に4,078件を実行します。通常の005は `-- --prototype=005`、004は `-- --prototype=004`、001は `-- --prototype=001` で起動します。引数なしで従来の探索とv1戦闘を試遊できます。
 
 PowerShell の実行ポリシーで止まる場合は、`powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\check.ps1` で、この実行に限ってポリシーを指定できます。
 
 ## 操作と試遊ルート
+
+### PROTO-006の坑道調査
+
+Windows PowerShell で `& $env:GODOT_BIN --path . -- --prototype=006` を実行するか、Web の [`?prototype=006`](http://127.0.0.1:8765/?prototype=006) を開きます。Godot は `4.8.stable.official.6b1d9928d` を使います。
+
+1. Ashford の Mara に `E` で話し、**Accept request** を選びます。東の道標から Reedmarch へ移動し、宝箱の東で街道を一段南に寄って **Mine entrance** を調べます。
+2. Hollow Mine で東の **Lantern seal** に近づき、**Save / Load → Save to manual slot** を選びます。保存完了の表示を確認して終了し、同じ枠から通常ロードすると坑道の着地点に戻ります。
+3. **Lantern seal** から Gate Warden に挑み、敗北画面の **街へ戻る** で Ashford に帰還します。所持品・装備・EXP・依頼進行を引き継ぎ、全員が全快します。**Retry battle** で同じ戦闘に再挑戦でき、**Load checkpoint** で現在のプレイで最後に保存またはロードに成功したチェックポイントへ戻れます。
+4. Reedmarch で通常戦に勝って育成し、`G` → **Equipment** で Rowan の武器に **葦原の剣** を装備します。Gate Warden 戦では同行する狐を先に倒し、通常攻撃と回復で番人を倒せます。**Return to exploration** で勝利報酬を確定し、Ashford の Mara に **Report victory** を選びます。
+
+自動枠には受注、初回入坑、固定戦の勝利帰還、報告を保存します。**Save / Load** の **街から再開** は選んだ枠から全快して Ashford に到着します。探索中の **街へ戻る** は現在の確定状態を使います。どちらも保存枠を読み取り専用で扱います。保存できなかった場合はメニューの **Retry manual save** または **Retry autosave** から確定済みの状態を再試行できます。
+
+Linux は `./scripts/check.sh`、Windows は `.\scripts\check.ps1` で既存4,038件と006Dの40件を検証します。Web の実出力を HTTP で配信した状態で `npm --prefix scripts/browser run smoke:story` を実行すると、Chromiumの同一オリジン・永続プロファイルでページ再読み込みとタブ再作成を含む試遊を検証できます。画像は `build/browser-smoke/proto-006/` に保存されます。
 
 ### PROTO-005の装備デモ
 

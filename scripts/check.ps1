@@ -37,6 +37,10 @@ if ($Mode -eq 'Test') {
         'tests/equipment/domain/run.gd'
         'tests/equipment/ui/run.gd'
         'tests/equipment/integration/run.gd'
+        'tests/save/spike/run.gd'
+        'tests/save/runtime/run.gd'
+        'tests/story/run.gd'
+        'tests/story/integration/run.gd'
     )
     foreach ($suite in $suites) {
         $log = Join-Path $build (($suite -replace '/', '-') + '.log')
@@ -57,7 +61,8 @@ New-Item -ItemType Directory -Force -Path $web | Out-Null
 & $godot --headless --path $root --export-release Web (Join-Path $web 'index.html')
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Copy-Item -LiteralPath (Join-Path $root 'assets/fonts/OFL-NotoSansJP.txt') -Destination $web
-foreach ($artifact in 'index.html', 'index.js', 'index.pck', 'index.wasm') {
+Copy-Item -LiteralPath (Join-Path $root 'assets/save/indexed_db.js') -Destination $web
+foreach ($artifact in 'index.html', 'index.js', 'index.pck', 'index.wasm', 'indexed_db.js') {
     if ((Get-Item -LiteralPath (Join-Path $web $artifact)).Length -eq 0) {
         throw "Web artifact is empty: $artifact"
     }
