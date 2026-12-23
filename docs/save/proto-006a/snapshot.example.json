@@ -1,0 +1,112 @@
+{
+  "encounter_number": 34,
+  "format_version": 1,
+  "generation": 2,
+  "growth": {
+    "active_slots": [
+      "p_rowan",
+      "p_mira",
+      null,
+      null
+    ],
+    "equipment_instances": {
+      "starter_reed_blade": {
+        "affixes": [],
+        "definition_id": "reed_blade"
+      },
+      "starter_reed_coat": {
+        "affixes": [],
+        "definition_id": "reed_coat"
+      }
+    },
+    "inventory": {
+      "salts": 1,
+      "tonic": 3
+    },
+    "links": {
+      "p_mira": "lynx_mira",
+      "p_rowan": "lynx_rowan"
+    },
+    "materials": {
+      "warden_core": 1
+    },
+    "members": {
+      "p_mira": {
+        "ap": 0,
+        "character_id": "mira",
+        "equipment_ids": [],
+        "equipment_slots": {
+          "accessory_1": null,
+          "accessory_2": null,
+          "armor": null,
+          "weapon": null
+        },
+        "exp": 0,
+        "hp": 0,
+        "inherited_art_ids": [],
+        "learned_art_ids": [],
+        "link_gauge": 0,
+        "protocol_wins": {}
+      },
+      "p_rowan": {
+        "ap": 1,
+        "character_id": "rowan",
+        "equipment_ids": [],
+        "equipment_slots": {
+          "accessory_1": null,
+          "accessory_2": null,
+          "armor": "starter_reed_coat",
+          "weapon": "starter_reed_blade"
+        },
+        "exp": 80,
+        "hp": 2,
+        "inherited_art_ids": [],
+        "learned_art_ids": [],
+        "link_gauge": 0,
+        "protocol_wins": {}
+      }
+    },
+    "owned_lynxes": {
+      "lynx_cinder_spare": {
+        "evolution_id": null,
+        "learning": 0,
+        "species_id": "cinder"
+      },
+      "lynx_flint": {
+        "evolution_id": null,
+        "learning": 0,
+        "species_id": "flint"
+      },
+      "lynx_mira": {
+        "evolution_id": null,
+        "learning": 0,
+        "species_id": "dew"
+      },
+      "lynx_rowan": {
+        "evolution_id": null,
+        "learning": 4,
+        "species_id": "cinder"
+      }
+    },
+    "revision": 0,
+    "roster": [
+      "p_rowan",
+      "p_mira"
+    ],
+    "sync": {},
+    "version": 2
+  },
+  "progress": {
+    "map_id": "hollow_mine",
+    "opened": {
+      "roadside_chest": true
+    },
+    "unlocked": {
+      "ashford": true,
+      "hollow_mine": true,
+      "reedmarch": true
+    }
+  },
+  "quest_stage": "defeated",
+  "spawn_id": "landing"
+}
