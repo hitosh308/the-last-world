@@ -41,6 +41,7 @@ if ($Mode -eq 'Test') {
         'tests/save/runtime/run.gd'
         'tests/story/run.gd'
         'tests/story/integration/run.gd'
+        'tests/design/run.gd'
     )
     foreach ($suite in $suites) {
         $log = Join-Path $build (($suite -replace '/', '-') + '.log')

@@ -39,6 +39,7 @@ if [[ "$mode" == test ]]; then
         tests/save/runtime/run.gd
         tests/story/run.gd
         tests/story/integration/run.gd
+        tests/design/run.gd
     )
     for suite in "${suites[@]}"; do
         log="$root/build/${suite//\//-}.log"

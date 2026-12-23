@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://src/game/exploration.gd" id="1_game"]
 [ext_resource type="Script" path="res://src/game/battle_integration/exploration_ground.gd" id="2_map"]
@@ -93,6 +93,18 @@ Button/styles/hover = SubResource("Style_hover")
 Button/styles/normal = SubResource("Style_button")
 Button/styles/pressed = SubResource("Style_pressed")
 Label/colors/font_color = Color(0.88, 0.92, 0.88, 1)
+
+[sub_resource type="StyleBoxFlat" id="Style_dialogue"]
+bg_color = Color(0.048, 0.087, 0.115, 0.97)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55, 0.48, 0.34, 1)
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
 
 [sub_resource type="StyleBoxFlat" id="Style_board"]
 bg_color = Color(0.13, 0.22, 0.23, 1)
@@ -368,6 +380,44 @@ autowrap_mode = 3
 [node name="Choices" type="VBoxContainer" parent="UI/HUD/Overlay/Center/Card/Margin/Content"]
 layout_mode = 2
 theme_override_constants/separation = 6
+
+[node name="Dialogue" type="PanelContainer" parent="UI/HUD"]
+visible = false
+offset_left = 42.0
+offset_top = 480.0
+offset_right = 838.0
+offset_bottom = 648.0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("Style_dialogue")
+
+[node name="Content" type="VBoxContainer" parent="UI/HUD/Dialogue"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Speaker" type="Label" parent="UI/HUD/Dialogue/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.79, 0.53, 1)
+theme_override_font_sizes/font_size = 18
+
+[node name="Line" type="Label" parent="UI/HUD/Dialogue/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 19
+autowrap_mode = 3
+
+[node name="Actions" type="HBoxContainer" parent="UI/HUD/Dialogue/Content"]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 8
+
+[node name="Advance" type="Button" parent="UI/HUD/Dialogue/Content/Actions"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+
+[node name="Close" type="Button" parent="UI/HUD/Dialogue/Content/Actions"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+text = "[Esc] 閉じる"
 
 [node name="BattleLayer" type="CanvasLayer" parent="."]
 layer = 2

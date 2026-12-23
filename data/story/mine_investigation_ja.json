@@ -1,0 +1,22 @@
+{
+  "not_started": {
+    "objective": "広場でマラと話す。",
+    "mara_lines": ["古い坑道で何かが動いているの。\n中を調べてくれない？"]
+  },
+  "investigating": {
+    "objective": "リードマーシュから\n虚ろの坑道へ向かう。",
+    "mara_lines": ["東の道標からリードマーシュへ渡って。街道を進むと古い坑道の入口が見つかるわ。"]
+  },
+  "investigating_after_entry": {
+    "objective": "虚ろの坑道で門番を倒す。",
+    "mara_lines": ["坑道の奥にランタンの封印があるはずよ。"]
+  },
+  "defeated": {
+    "objective": "アッシュフォードのマラに報告する。",
+    "mara_lines": ["門番を倒したのね？ これで鉱夫たちも安心して帰れるわ。"]
+  },
+  "complete": {
+    "objective": "虚ろの坑道の調査が完了した。",
+    "mara_lines": ["最後まで見届けてくれて、ありがとう。"]
+  }
+}

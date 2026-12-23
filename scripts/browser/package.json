@@ -6,7 +6,8 @@
     "smoke:road": "node exploration.mjs --road",
     "smoke:lynx": "node lynx.mjs",
     "smoke:equipment": "node lynx.mjs --equipment",
-    "smoke:story": "node story.mjs"
+    "smoke:story": "node story.mjs",
+    "smoke:design": "node design.mjs"
   },
   "devDependencies": {
     "playwright": "1.66.1",
