@@ -1,10 +1,12 @@
 extends Node2D
 
+const Ashford := preload("res://src/view/ashford_design.gd")
 const Data := preload("res://src/data/exploration_loader.gd")
 const ACTORS := preload("res://assets/exploration/actors.png")
 const EVENT_SPRITES := {"npc": 1, "chest": 2, "world": 4, "exit": 5, "fixed": 6}
 const HALF_TILE := Vector2(16, 16)
 
+var use_ashford_art := false
 var _map: Dictionary
 var _atlas: Texture2D
 var _opened := {}
@@ -33,14 +35,20 @@ func _draw() -> void:
 	if _map.is_empty():
 		return
 	var rows: Array = _map["layout"]
-	for y in rows.size():
-		for x in rows[y].length():
-			var tile: Dictionary = _map["tiles"][rows[y][x]]
-			_draw_tile(_atlas, Vector2(x, y) * Data.TILE_SIZE, int(tile["index"]))
+	if use_ashford_art:
+		Ashford.draw_ground(self, rows)
+	else:
+		for y in rows.size():
+			for x in rows[y].length():
+				var tile: Dictionary = _map["tiles"][rows[y][x]]
+				_draw_tile(_atlas, Vector2(x, y) * Data.TILE_SIZE, int(tile["index"]))
 	for event in _map["events"]:
 		var corner := Vector2(float(event["at"][0]), float(event["at"][1])) * Data.TILE_SIZE
 		if event["id"] == _nearby_id:
 			draw_arc(corner + HALF_TILE, 15.0, 0.0, TAU, 20, Color("#f4d89c"), 1.0, true)
+		if use_ashford_art:
+			Ashford.draw_cell(self, Ashford.ACTORS, corner, 1 if event["kind"] == "npc" else 2)
+			continue
 		var sprite: int = 3 if _opened.has(event["id"]) else EVENT_SPRITES[event["kind"]]
 		_draw_tile(ACTORS, corner, sprite)
 

@@ -10,6 +10,8 @@ const LynxParty := preload("res://src/game/battle_integration/lynx_party.gd")
 const GrowthPort := preload("res://src/game/battle_integration/growth_port.gd")
 const Trial := preload("res://src/game/proto_006.gd")
 const Story := preload("res://src/domain/story/mine_investigation.gd")
+const TextJA := preload("res://src/data/exploration_text_ja.gd")
+const Ashford := preload("res://src/view/ashford_design.gd")
 const StoryText := preload("res://src/data/story/mine_investigation_text.gd")
 const SlotStore := preload("res://src/data/save/slot_store.gd")
 const Snapshot := preload("res://src/data/save/snapshot.gd")
@@ -25,6 +27,7 @@ enum Mode { LOADING, EXPLORE, DIALOGUE, WORLD, BATTLE, GROWTH, SAVE_MENU }
 var encounter_roll: Callable
 var prototype_override := ""
 var demo_override := false
+var design_override := false
 var save_directory := SlotStore.ROOT
 var lynx_session_factory: Callable
 var battle_scene_factory: Callable
@@ -52,6 +55,7 @@ var _lynx_enabled := false
 var _equipment_enabled := false
 var _demo_enabled := false
 var _battle_fx_enabled := false
+var _design_enabled := false
 var _growth: Dictionary
 var _growth_catalog: Dictionary
 var _lynx_rules: Dictionary
@@ -78,6 +82,9 @@ func _ready() -> void:
 	_equipment_enabled = prototype in ["005", "006"]
 	_lynx_enabled = _equipment_enabled or prototype == "004"
 	_demo_enabled = prototype == "005" and _requested_demo()
+	_design_enabled = prototype == "006" and _requested_design()
+	if _design_enabled:
+		_hud.enable_design()
 	_battle_fx_enabled = prototype == "006" and _requested_battle_fx()
 	var result := Data.load_world()
 	if result.has("error"):
@@ -107,7 +114,7 @@ func _ready() -> void:
 	elif not _lynx_enabled:
 		push_warning(startup_error["message"])
 	if prototype == "006" and startup_error == null:
-		var loaded_text := StoryText.load_text()
+		var loaded_text := StoryText.load_text(TextJA.STORY_PATH if _design_enabled else StoryText.PATH)
 		if loaded_text.has("error"):
 			startup_error = {"message": loaded_text["error"]}
 		else:
@@ -134,6 +141,9 @@ func _ready() -> void:
 			prototype, "   ·   DEMO" if _demo_enabled else ""]
 	if _equipment_enabled:
 		_growth_button.text = "Growth  [G]"
+	if _design_enabled:
+		$UI/HUD/Prototype.text = "終焉の彼方"
+		_growth_button.text = "育成・装備 [G]"
 	_load_region(_world["start_spawn"])
 	if _lynx_enabled and startup_error != null:
 		_mode = Mode.LOADING
@@ -159,6 +169,14 @@ func _requested_demo() -> bool:
 	if OS.has_feature("web"):
 		return str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('demo') ?? ''")) == "1"
 	return "--demo" in OS.get_cmdline_user_args()
+
+
+func _requested_design() -> bool:
+	if design_override:
+		return true
+	if OS.has_feature("web"):
+		return str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('design') ?? ''")) == "1"
+	return "--design" in OS.get_cmdline_user_args()
 
 
 func _requested_battle_fx() -> bool:
@@ -275,6 +293,7 @@ func _interact() -> void:
 	match event["kind"]:
 		"npc":
 			_mode = Mode.DIALOGUE
+			_player.velocity = Vector2.ZERO
 			_hide_exploration_actions()
 			_dialogue = event
 			if _trial != null and event["id"] == "ashford_guide":
@@ -314,6 +333,9 @@ func _travel(map_id: String, spawn_id: String) -> void:
 
 func _load_region(spawn_id: String) -> void:
 	_map = _world["maps"][_state.map_id]
+	_ground.use_ashford_art = _design_enabled and _state.map_id == "ashford"
+	var sprite: Sprite2D = _player.get_node("Sprite")
+	sprite.texture = Ashford.ACTORS if _ground.use_ashford_art else _ground.ACTORS
 	_replace_colliders()
 	_refresh_map_events()
 	var rows: Array = _map["layout"]
@@ -321,7 +343,7 @@ func _load_region(spawn_id: String) -> void:
 	_camera.limit_bottom = rows.size() * Data.TILE_SIZE
 	_place_player(_cell_center(_map["spawns"][spawn_id]))
 	_reset_encounters(float(_world["entry_grace"]))
-	_hud.show_map(_map)
+	_hud.show_map(_map, _state.map_id)
 	_resume_exploration()
 
 
@@ -372,17 +394,27 @@ func _nearest_event() -> Dictionary:
 func _refresh_position() -> void:
 	var event := _nearest_event()
 	_ground.set_nearby(event.get("id", ""))
-	_hud.show_interaction(event.get("label", ""))
+	_hud.show_interaction(_event_label(event))
 	_hud.show_position(_player.position)
+
+
+func _event_label(event: Dictionary) -> String:
+	var fallback: String = event.get("label", "")
+	return TextJA.EVENTS.get(event.get("id"), fallback) if _design_enabled else fallback
 
 
 func _show_dialogue_line() -> void:
 	var lines: Array = _dialogue["lines"]
+	var action := _mara_event()
 	var label := "Close"
-	match _mara_event():
-		"accept": label = "Accept request"
-		"report": label = "Report victory"
-	_hud.show_dialogue(_dialogue["label"], lines[_dialogue_index], _dialogue_index == lines.size() - 1, label)
+	if _design_enabled:
+		label = TextJA.ACTIONS.get(action, "閉じる")
+	else:
+		match action:
+			"accept": label = "Accept request"
+			"report": label = "Report victory"
+	_hud.show_dialogue(_event_label(_dialogue), lines[_dialogue_index],
+		_dialogue_index == lines.size() - 1, label, not action.is_empty())
 
 
 func _advance_modal() -> void:

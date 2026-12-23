@@ -37,6 +37,10 @@ Windows PowerShell で `& $env:GODOT_BIN --path . -- --prototype=006` を実行�
 
 Linux は `./scripts/check.sh`、Windows は `.\scripts\check.ps1` で既存4,038件と006Dの40件を検証します。Web の実出力を HTTP で配信した状態で `npm --prefix scripts/browser run smoke:story` を実行すると、Chromiumの同一オリジン・永続プロファイルでページ再読み込みとタブ再作成を含む試遊を検証できます。画像は `build/browser-smoke/proto-006/` に保存されます。
 
+### PROTO-007Cの街と会話
+
+ネイティブは `-- --prototype=006 --design`、Web は [`?prototype=006&design=1`](http://127.0.0.1:8765/?prototype=006&design=1) で、アッシュフォードのドット絵と日本語の探索・会話表示を試遊できます。比較画像と操作は [PROTO-007Cの試遊手順](docs/art/proto-007c/README.md) を参照してください。
+
 ### PROTO-007Bの戦闘演出
 
 Gate Warden 戦の演出を試すには、ネイティブで `-- --prototype=006 --battle-fx`、Web で [`?prototype=006&battle_fx=1`](http://127.0.0.1:8765/?prototype=006&battle_fx=1) を指定します。炎の弧と法則ブレイクを出す操作、比較画像、追加検証は [PROTO-007Bの試遊手順](docs/art/proto-007b/README.md) を参照してください。
