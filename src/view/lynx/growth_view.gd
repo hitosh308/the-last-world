@@ -2,12 +2,15 @@ extends Control
 
 signal choice_selected(choice: Dictionary)
 signal inheritance_selected(unit_id: String, art_ids: Array)
+signal equipment_selected(unit_id: String, slot_id: String, instance_id: Variant)
 signal confirmed
 signal confirmation_cancelled
 signal close_selected
 
 const Style := preload("res://src/view/battle/battle_style.gd")
+const EquipmentView := preload("res://src/view/lynx/equipment_view.gd")
 const TABS := ["Overview", "Link & evolve", "Inheritance", "Formation"]
+const EQUIPMENT_TAB := 4
 const REASONS := {
 	"not_learned": "Not learned",
 	"not_inheritable": "Cannot be inherited",
@@ -37,6 +40,7 @@ var _mode: Label
 var _members: VBoxContainer
 var _lynxes: VBoxContainer
 var _details: VBoxContainer
+var _equipment: EquipmentView
 var _tabs: HBoxContainer
 var _modal: ConfirmationDialog
 
@@ -68,14 +72,19 @@ func _ready() -> void:
 	_tabs = HBoxContainer.new()
 	_tabs.add_theme_constant_override("separation", 8)
 	Style.place(_tabs, right, Rect2(14, 13, 798, 38))
-	for index in TABS.size():
-		var button := Style.button(TABS[index])
+	var labels := TABS + ["Equipment"]
+	for index in labels.size():
+		var button := Style.button(labels[index])
 		button.name = "Tab%d" % index
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		button.toggle_mode = true
 		button.pressed.connect(_select_tab.bind(index))
 		_tabs.add_child(button)
 	_details = _scroll(right, Rect2(15, 66, 796, 443))
+	_equipment = EquipmentView.new()
+	_equipment.name = "EquipmentView"
+	_equipment.equipment_selected.connect(equipment_selected.emit)
+	Style.place(_equipment, right, Rect2(15, 66, 796, 443))
 	_notice = Style.label("", 15, Style.AMBER)
 	_notice.name = "Notice"
 	Style.place(_notice, canvas, Rect2(23, 642, 1074, 30))
@@ -99,14 +108,21 @@ func render(value: Dictionary, notice: String) -> void:
 	var scroll := _details.get_parent() as ScrollContainer
 	var offset := scroll.scroll_vertical
 	_data = value
+	var has_equipment: bool = value.get("version") == 2
+	if not has_equipment and _tab == EQUIPMENT_TAB:
+		_tab = 0
+	var show_equipment := has_equipment and _tab == EQUIPMENT_TAB
+	scroll.visible = not show_equipment
+	_equipment.visible = show_equipment
 	_notice.text = notice
 	_mode.text = "Waiting for growth data"
 	for area: VBoxContainer in [_members, _lynxes, _details]:
 		for child in area.get_children():
 			area.remove_child(child)
 			child.queue_free()
-	for index in TABS.size():
+	for index in _tabs.get_child_count():
 		var tab: Button = _tabs.get_child(index)
+		tab.visible = index != EQUIPMENT_TAB or has_equipment
 		tab.disabled = value.is_empty()
 		tab.set_pressed_no_signal(index == _tab)
 	if value.is_empty():
@@ -131,12 +147,18 @@ func render(value: Dictionary, notice: String) -> void:
 		1: _links(member)
 		2: _inheritance(member)
 		3: _formation()
+		EQUIPMENT_TAB: _equipment.render(member, value["equipment"]["members"], value["editable"])
 	var restored := get_node_or_null(previous) as Button if not previous.is_empty() else null
-	if restored != null and not restored.disabled:
+	if restored != null and restored.is_visible_in_tree() and not restored.disabled:
 		restored.grab_focus()
-	elif focus == null or not is_instance_valid(focus) or not focus.is_inside_tree():
+	elif focus == null or not is_instance_valid(focus) or not focus.is_inside_tree() \
+			or not focus.is_visible_in_tree() or (focus is Button and focus.disabled):
 		_tabs.get_child(_tab).grab_focus()
 	scroll.set_deferred("scroll_vertical", offset)
+
+
+func cancel_equipment_preview() -> bool:
+	return _equipment.is_visible_in_tree() and _equipment.cancel_preview()
 
 
 func _select_tab(index: int) -> void:
@@ -176,12 +198,13 @@ func _overview(member: Dictionary) -> void:
 		for stat: String in STATS:
 			stats_line.append("%s %d" % [STATS[stat], stats[stat]])
 		_line("     ".join(stats_line))
-		_heading("Equipment")
-		if member["equipment"].is_empty():
-			_line("No equipment configured.", Style.MUTED)
-		for item: Dictionary in member["equipment"]:
-			var state := "Compatible" if item["enabled"] else "Kept in settings  ·  " + _reason(item["reason"])
-			_line("%s  ·  %s" % [item["label"], state], Style.MINT if item["enabled"] else Style.AMBER)
+		if _data["version"] == 1:
+			_heading("Equipment")
+			if member["equipment"].is_empty():
+				_line("No equipment configured.", Style.MUTED)
+			for item: Dictionary in member["equipment"]:
+				var state := "Compatible" if item["enabled"] else "Kept in settings  ·  " + _reason(item["reason"])
+				_line("%s  ·  %s" % [item["label"], state], Style.MINT if item["enabled"] else Style.AMBER)
 	_lynx_summary()
 
 
