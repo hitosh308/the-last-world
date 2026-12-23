@@ -21,6 +21,8 @@ const EXIT_ERRORS := {
 	"result_apply_failed": "The result could not be applied. You can try returning again.",
 }
 
+var allow_town_return := false
+
 var _session: RefCounted
 var _connection_error: Dictionary
 var _snapshot: Dictionary
@@ -179,6 +181,10 @@ func _settle() -> void:
 				_result = {}
 				_view.show_notice("Unsupported Lynx battle result extension.")
 				return
+			if allow_town_return and _result["outcome"] == "defeat":
+				# The scene offers safe return without modifying the session result.
+				_result = _result.duplicate(true)
+				_result["available_actions"].append("return_to_town")
 			_view.show_result(_result)
 		_:
 			if _stop_after_reply:

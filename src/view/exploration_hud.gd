@@ -3,10 +3,19 @@ extends Control
 signal destination_selected(map_id: String, spawn_id: String)
 signal primary_pressed
 signal back_pressed
+signal save_menu_pressed
+signal town_pressed
+signal save_selected(slot: String, retry: bool)
+signal load_selected(slot: String, to_town: bool)
+
+const JAPANESE_FONT := preload("res://assets/battle/NotoSansJP-Battle.ttf")
 
 const KINDS := {"town": "SAFE REGION", "field": "FIELD", "dungeon": "DUNGEON"}
 const ACCENTS := {"town": Color("#8fd5b3"), "field": Color("#d3cc84"), "dungeon": Color("#bcb2ef")}
 
+@onready var _save_menu: Button = $SaveMenu
+@onready var _town: Button = $TownReturn
+@onready var _save_status: Label = $SaveStatus
 @onready var _region_type: Label = $Region/Type
 @onready var _region_name: Label = $Region/Name
 @onready var _description: Label = $Region/Description
@@ -20,6 +29,11 @@ const ACCENTS := {"town": Color("#8fd5b3"), "field": Color("#d3cc84"), "dungeon"
 @onready var _modal_title: Label = $Overlay/Center/Card/Margin/Content/Title
 @onready var _modal_body: Label = $Overlay/Center/Card/Margin/Content/Body
 @onready var _choices: VBoxContainer = $Overlay/Center/Card/Margin/Content/Choices
+
+
+func _ready() -> void:
+	_save_menu.pressed.connect(save_menu_pressed.emit)
+	_town.pressed.connect(town_pressed.emit)
 
 
 func show_map(map: Dictionary) -> void:
@@ -51,9 +65,9 @@ func show_equipment_notice(labels: PackedStringArray) -> void:
 		_equipment_notice.text = "Equipment acquired\n" + "\n".join(labels)
 
 
-func show_dialogue(speaker: String, line: String, last: bool) -> void:
+func show_dialogue(speaker: String, line: String, last: bool, last_action: String = "Close") -> void:
 	_open("DIALOGUE", Color("#e59ce6"), speaker, line)
-	var button := _add_button("Close" if last else "Continue", primary_pressed.emit)
+	var button := _add_button(last_action if last else "Continue", primary_pressed.emit)
 	button.grab_focus()
 
 
@@ -116,3 +130,51 @@ func _add_button(title: String, callback: Callable) -> Button:
 	button.pressed.connect(callback)
 	_choices.add_child(button)
 	return button
+
+
+func show_objective(objective: String) -> void:
+	$Region/ObjectiveHeading.text = "MINE INVESTIGATION"
+	_objective.text = objective
+
+
+func show_save_controls(visible_in_exploration: bool) -> void:
+	_save_menu.visible = visible_in_exploration
+	_town.visible = visible_in_exploration
+
+
+func show_save_menu(pending: Dictionary) -> void:
+	_open("SAVE / LOAD", Color("#61e1be"), "Save and resume",
+		"Manual and autosave slots each keep one backup.")
+	_add_button("Save to manual slot", save_selected.emit.bind("manual", false)).grab_focus()
+	if pending.has("manual"):
+		_add_button("Retry manual save", save_selected.emit.bind("manual", true))
+	if pending.has("auto"):
+		_add_button("Retry autosave", save_selected.emit.bind("auto", true))
+	for slot: String in ["manual", "auto"]:
+		var name_in_menu := "Manual" if slot == "manual" else "Autosave"
+		_add_button("Load  ·  " + name_in_menu, load_selected.emit.bind(slot, false))
+		var from_town := _add_button("街から再開  ·  " + name_in_menu, load_selected.emit.bind(slot, true))
+		from_town.add_theme_font_override("font", JAPANESE_FONT)
+	_add_button("Back", back_pressed.emit)
+
+
+func show_save_progress(label: String) -> void:
+	_save_status.modulate = Color("#d3cc84")
+	_save_status.text = "%s in progress…" % label
+	for button: Button in _choices.get_children():
+		button.disabled = true
+
+
+func show_save_result(label: String, result: Dictionary) -> void:
+	var message: String
+	match result["status"]:
+		"saved": message = "Saved (generation %d)" % result["generation"]
+		"ok": message = "Loaded (generation %d)" % result["generation"]
+		"recovered": message = "Recovered backup (generation %d, %s)" % [
+			result["generation"], result["recovery_reason"]]
+		"empty": message = "Empty slot"
+		"corrupt": message = "Corrupt save (%s)" % result.get("reason", "invalid data")
+		"unsupported_version": message = "Unsupported save version %s" % result.get("version", "")
+		_: message = "Save storage unavailable (%s)" % result.get("reason", "I/O error")
+	_save_status.text = "%s  ·  %s" % [label, message]
+	_save_status.modulate = Color("#8fd5b3") if result["status"] in ["saved", "ok"] else Color("#f0c48a")

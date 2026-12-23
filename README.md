@@ -24,6 +24,19 @@ PowerShell の実行ポリシーで止まる場合は、`powershell.exe -NoProfi
 
 ## 操作と試遊ルート
 
+### PROTO-006の坑道調査
+
+Windows PowerShell で `& $env:GODOT_BIN --path . -- --prototype=006` を実行するか、Web の [`?prototype=006`](http://127.0.0.1:8765/?prototype=006) を開きます。Godot は `4.8.stable.official.6b1d9928d` を使います。
+
+1. Ashford の Mara に `E` で話し、**Accept request** を選びます。東の道標から Reedmarch へ移動し、宝箱の東で街道を一段南に寄って **Mine entrance** を調べます。
+2. Hollow Mine で東の **Lantern seal** に近づき、**Save / Load → Save to manual slot** を選びます。保存完了の表示を確認して終了し、同じ枠から通常ロードすると坑道の着地点に戻ります。
+3. **Lantern seal** から Gate Warden に挑み、敗北画面の **街へ戻る** で Ashford に帰還します。所持品・装備・EXP・依頼進行を引き継ぎ、全員が全快します。**Retry battle** で同じ戦闘に再挑戦でき、**Load checkpoint** で現在のプレイで最後に保存またはロードに成功したチェックポイントへ戻れます。
+4. Reedmarch で通常戦に勝って育成し、`G` → **Equipment** で Rowan の武器に **葦原の剣** を装備します。Gate Warden 戦では同行する狐を先に倒し、通常攻撃と回復で番人を倒せます。**Return to exploration** で勝利報酬を確定し、Ashford の Mara に **Report victory** を選びます。
+
+自動枠には受注、初回入坑、固定戦の勝利帰還、報告を保存します。**Save / Load** の **街から再開** は選んだ枠から全快して Ashford に到着します。探索中の **街へ戻る** は現在の確定状態を使います。どちらも保存枠を読み取り専用で扱います。保存できなかった場合はメニューの **Retry manual save** または **Retry autosave** から確定済みの状態を再試行できます。
+
+Linux は `./scripts/check.sh`、Windows は `.\scripts\check.ps1` で既存4,038件と006Dの40件を検証します。Web の実出力を HTTP で配信した状態で `npm --prefix scripts/browser run smoke:story` を実行すると、Chromiumの同一オリジン・永続プロファイルでページ再読み込みとタブ再作成を含む試遊を検証できます。画像は `build/browser-smoke/proto-006/` に保存されます。
+
 ### PROTO-005の装備デモ
 
 1. `-- --prototype=005 --demo` または Web の `?prototype=005&demo=1` で起動します。Ashford の東の緑の道標で `E` を押し、**Reedmarch** を選びます。街道を一段南に下り、東に進むと狐に遭遇します。

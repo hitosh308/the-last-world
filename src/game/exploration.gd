@@ -8,18 +8,24 @@ const Party := preload("res://src/game/battle_integration/party.gd")
 const BattleAttempt := preload("res://src/game/battle_integration/battle_attempt.gd")
 const LynxParty := preload("res://src/game/battle_integration/lynx_party.gd")
 const GrowthPort := preload("res://src/game/battle_integration/growth_port.gd")
+const Trial := preload("res://src/game/proto_006.gd")
+const Story := preload("res://src/domain/story/mine_investigation.gd")
+const StoryText := preload("res://src/data/story/mine_investigation_text.gd")
+const SlotStore := preload("res://src/data/save/slot_store.gd")
+const Snapshot := preload("res://src/data/save/snapshot.gd")
 const GrowthScene := preload("res://scenes/lynx/growth.tscn")
 const INTERACT_RADIUS := 46.0
 const EQUIPMENT_TRIAL_ENEMY_OFFENSE := 0.7
 const LEGACY_SCENE := "res://scenes/prototype.tscn"
 const MOVE_ACTIONS := [&"move_left", &"move_right", &"move_up", &"move_down"]
 
-enum Mode { LOADING, EXPLORE, DIALOGUE, WORLD, BATTLE, GROWTH }
+enum Mode { LOADING, EXPLORE, DIALOGUE, WORLD, BATTLE, GROWTH, SAVE_MENU }
 
 # Optional injection before the scene enters the tree.
 var encounter_roll: Callable
 var prototype_override := ""
 var demo_override := false
+var save_directory := SlotStore.ROOT
 var lynx_session_factory: Callable
 var battle_scene_factory: Callable
 var growth_domain: Script = preload("res://src/domain/lynx/growth_domain.gd")
@@ -58,6 +64,9 @@ var _loot_seeds := RandomNumberGenerator.new()
 var _battle_number := 0
 var _battle: BattleAttempt
 var _exit_busy := false
+var _trial: Trial
+var _save_busy := false
+var _active_events: Array
 
 
 func _ready() -> void:
@@ -65,15 +74,18 @@ func _ready() -> void:
 	if prototype == "001":
 		get_tree().change_scene_to_file.call_deferred(LEGACY_SCENE)
 		return
-	_equipment_enabled = prototype == "005"
+	_equipment_enabled = prototype in ["005", "006"]
 	_lynx_enabled = _equipment_enabled or prototype == "004"
-	_demo_enabled = _equipment_enabled and _requested_demo()
+	_demo_enabled = prototype == "005" and _requested_demo()
 	var result := Data.load_world()
 	if result.has("error"):
 		_hud.show_error(result["error"])
 		push_error(result["error"])
 		return
 	_world = result["data"]
+	if prototype == "006":
+		# 006 unlocks the mine when the entrance and arrival are confirmed together.
+		_world["maps"]["reedmarch"]["unlock_on_visit"].erase(Story.MINE)
 	_state = State.new(_world)
 	_meter = EncounterMeter.new(encounter_roll)
 	var loaded := Catalog.load_catalog()
@@ -92,7 +104,20 @@ func _ready() -> void:
 			_party = v1_party
 	elif not _lynx_enabled:
 		push_warning(startup_error["message"])
-	if not _party.is_empty() or not _growth.is_empty():
+	if prototype == "006" and startup_error == null:
+		var loaded_text := StoryText.load_text()
+		if loaded_text.has("error"):
+			startup_error = {"message": loaded_text["error"]}
+		else:
+			_trial = Trial.new(_world, _growth_catalog, _catalog, save_directory)
+			_trial.text = loaded_text["data"]
+			_trial.commit(_state, _growth, _battle_number)
+			_trial.checkpoint = _trial.committed
+			_hud.save_menu_pressed.connect(_open_save_menu)
+			_hud.town_pressed.connect(_return_to_town)
+			_hud.save_selected.connect(_save_slot)
+			_hud.load_selected.connect(_load_slot)
+	if _trial == null and (not _party.is_empty() or not _growth.is_empty()):
 		_checkpoint = {"progress": _state.progress(), "spawn": _world["start_spawn"]}
 		if _lynx_enabled:
 			_checkpoint["growth"] = _growth.duplicate(true)
@@ -121,7 +146,7 @@ func _requested_prototype() -> String:
 	if OS.has_feature("web"):
 		return str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('prototype') ?? ''"))
 	for arg in OS.get_cmdline_user_args():
-		if arg in ["--prototype=001", "--prototype=004", "--prototype=005"]:
+		if arg in ["--prototype=001", "--prototype=004", "--prototype=005", "--prototype=006"]:
 			return arg.get_slice("=", 1)
 	return ""
 
@@ -144,7 +169,7 @@ func _initialize_growth(v1_party: Dictionary) -> Variant:
 
 
 func _open_growth() -> void:
-	if _mode != Mode.EXPLORE or not _lynx_enabled or _growth.is_empty():
+	if _mode != Mode.EXPLORE or _save_busy or not _lynx_enabled or _growth.is_empty():
 		return
 	_view_number += 1
 	_growth_port = GrowthPort.new(self, "growth-%d-%d" % [get_instance_id(), _view_number])
@@ -188,6 +213,7 @@ func _submit_growth(port: GrowthPort, command: Dictionary) -> Dictionary:
 		if error == null:
 			if _mode == Mode.GROWTH and port == _growth_port and _growth["revision"] == view["revision"]:
 				_growth = prepared["state"]
+				_commit_exploration()
 				view = _growth_view(port)
 			else:
 				error = {"code": "stale_view", "message": "This growth screen has changed.", "path": "view_id"}
@@ -196,7 +222,7 @@ func _submit_growth(port: GrowthPort, command: Dictionary) -> Dictionary:
 
 
 func _physics_process(_delta: float) -> void:
-	if _mode != Mode.EXPLORE:
+	if _mode != Mode.EXPLORE or _save_busy:
 		return
 	if _await_release:
 		_await_release = _movement_held()
@@ -215,7 +241,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _mode in [Mode.BATTLE, Mode.GROWTH, Mode.LOADING] or event.is_echo():
+	if _save_busy or _mode in [Mode.BATTLE, Mode.GROWTH, Mode.LOADING] or event.is_echo():
 		return
 	if _lynx_enabled and _mode == Mode.EXPLORE and event is InputEventKey \
 			and event.physical_keycode == KEY_G and event.pressed:
@@ -227,13 +253,13 @@ func _input(event: InputEvent) -> void:
 			_interact()
 		else:
 			_advance_modal()
-	elif event.is_action_pressed("explore_cancel") and _mode in [Mode.WORLD, Mode.DIALOGUE]:
+	elif event.is_action_pressed("explore_cancel") and _mode in [Mode.WORLD, Mode.DIALOGUE, Mode.SAVE_MENU]:
 		get_viewport().set_input_as_handled()
 		_cancel_modal()
 
 
 func _interact() -> void:
-	if _mode != Mode.EXPLORE:
+	if _mode != Mode.EXPLORE or _save_busy:
 		return
 	var event := _nearest_event()
 	if event.is_empty():
@@ -241,40 +267,47 @@ func _interact() -> void:
 	match event["kind"]:
 		"npc":
 			_mode = Mode.DIALOGUE
-			_growth_button.hide()
+			_hide_exploration_actions()
 			_dialogue = event
+			if _trial != null and event["id"] == "ashford_guide":
+				var lines := StoryText.for_progress(_trial.text, _trial.stage, _state.progress())
+				_dialogue = event.merged({"lines": lines["mara_lines"]}, true)
 			_dialogue_index = 0
 			_show_dialogue_line()
 		"chest":
 			if _state.open_chest(event["id"]):
+				_commit_exploration()
 				_ground.show_open_chest(event["id"])
 				_hud.show_notice("Found  ·  %s" % event["item"])
 			else:
 				_hud.show_notice("The chest is empty.")
 		"world":
 			_mode = Mode.WORLD
-			_growth_button.hide()
+			_hide_exploration_actions()
 			_hud.show_destinations(_state.map_id, _world["destinations"], _world["maps"], _state.is_unlocked)
 		"exit":
-			_travel(event["map"], event["spawn"])
+			if _trial != null and event["id"] == "mine_entrance" and not _state.is_unlocked(Story.MINE):
+				_enter_mine(event)
+			else:
+				_travel(event["map"], event["spawn"])
 		"fixed":
 			_begin_battle("fixed", event["encounter"])
 
 
 func _travel(map_id: String, spawn_id: String) -> void:
-	if _mode not in [Mode.EXPLORE, Mode.WORLD]:
+	if _save_busy or _mode not in [Mode.EXPLORE, Mode.WORLD]:
 		return
 	if not _state.visit(map_id, spawn_id):
 		_hud.show_notice("That region is unavailable.")
 		return
+	_commit_exploration()
 	_load_region(spawn_id)
 
 
 func _load_region(spawn_id: String) -> void:
 	_map = _world["maps"][_state.map_id]
 	_replace_colliders()
-	_ground.show_map(_map)
-	_ground.restore_opened_chests(_state.progress()["opened"])
+	_refresh_map_events()
 	var rows: Array = _map["layout"]
 	_camera.limit_right = rows[0].length() * Data.TILE_SIZE
 	_camera.limit_bottom = rows.size() * Data.TILE_SIZE
@@ -282,6 +315,15 @@ func _load_region(spawn_id: String) -> void:
 	_reset_encounters(float(_world["entry_grace"]))
 	_hud.show_map(_map)
 	_resume_exploration()
+
+
+func _refresh_map_events() -> void:
+	_active_events = _map["events"]
+	if _trial != null and not Story.can_spawn_gate_warden(_trial.stage, _state.progress()):
+		_active_events = _active_events.filter(func(event: Dictionary) -> bool:
+			return event.get("encounter") != Story.WARDEN)
+	_ground.show_map(_map.merged({"events": _active_events}, true))
+	_ground.restore_opened_chests(_state.progress()["opened"])
 
 
 func _replace_colliders() -> void:
@@ -311,7 +353,7 @@ func _replace_colliders() -> void:
 func _nearest_event() -> Dictionary:
 	var nearest := {}
 	var best := INTERACT_RADIUS * INTERACT_RADIUS
-	for event in _map["events"]:
+	for event in _active_events:
 		var squared_distance := _player.position.distance_squared_to(_cell_center(event["at"]))
 		if squared_distance < best:
 			nearest = event
@@ -328,7 +370,11 @@ func _refresh_position() -> void:
 
 func _show_dialogue_line() -> void:
 	var lines: Array = _dialogue["lines"]
-	_hud.show_dialogue(_dialogue["label"], lines[_dialogue_index], _dialogue_index == lines.size() - 1)
+	var label := "Close"
+	match _mara_event():
+		"accept": label = "Accept request"
+		"report": label = "Report victory"
+	_hud.show_dialogue(_dialogue["label"], lines[_dialogue_index], _dialogue_index == lines.size() - 1, label)
 
 
 func _advance_modal() -> void:
@@ -336,19 +382,30 @@ func _advance_modal() -> void:
 		Mode.DIALOGUE:
 			_dialogue_index += 1
 			if _dialogue_index == _dialogue["lines"].size():
+				var event := _mara_event()
 				_resume_exploration()
+				if not event.is_empty():
+					var quest := Story.transition(_trial.stage,
+						{"kind": event, "event_id": _dialogue["id"]}, _state.progress())
+					_commit_quest(quest)
 			else:
 				_show_dialogue_line()
 
 
 func _cancel_modal() -> void:
-	if _mode in [Mode.DIALOGUE, Mode.WORLD]:
+	if not _save_busy and _mode in [Mode.DIALOGUE, Mode.WORLD, Mode.SAVE_MENU]:
 		_resume_exploration()
 
 
 func _begin_battle(kind: String, encounter_id: String) -> void:
-	if _mode != Mode.EXPLORE:
+	if _mode != Mode.EXPLORE or _save_busy:
 		return
+	if _trial != null:
+		if encounter_id == Story.WARDEN and not Story.can_spawn_gate_warden(_trial.stage, _state.progress()):
+			return
+		if _battle_number >= Snapshot.MAX_COUNTER:
+			_hud.show_notice("No more encounter numbers are available.")
+			return
 	var encounter := _state.begin_battle(kind, encounter_id, _player.position)
 	if encounter.is_empty():
 		return
@@ -398,6 +455,8 @@ func _cancel_battle_start(message: String) -> void:
 
 func _show_battle(attempt: BattleAttempt) -> void:
 	_battle = attempt
+	if _trial != null:
+		_battle.scene.allow_town_return = true
 	_battle.scene.exit_requested.connect(_exit_battle.bind(_battle.scene))
 	_hud.hide()
 	_battle_layer.add_child(_battle.scene)
@@ -422,8 +481,9 @@ func _exit_battle(request: Dictionary, source: Control) -> void:
 
 	_exit_busy = true
 	_battle.last_exit_request = number
-	var transition := _prepare_exit(action, result) if action in result["available_actions"] else {
-		"error": "invalid_exit_action"}
+	var allowed: bool = action in result["available_actions"] \
+		or (_trial != null and action == "return_to_town" and result.get("outcome") == "defeat")
+	var transition := _prepare_exit(action, result) if allowed else {"error": "invalid_exit_action"}
 	var code: String = transition.get("error", "")
 	if code.is_empty():
 		match action:
@@ -431,9 +491,12 @@ func _exit_battle(request: Dictionary, source: Control) -> void:
 				_commit_party(transition)
 				transition["return"] = _state.finish_battle()
 				_applied_attempts[request["battle_id"]] = request["attempt"]
+				if transition.has("quest"):
+					_trial.stage = transition["quest"]["quest_stage"]
 			"load_checkpoint":
-				_state = transition["state"]
-				_commit_party(transition)
+				if _trial == null:
+					_state = transition["state"]
+					_commit_party(transition)
 	var reply := {"battle_id": request["battle_id"], "attempt": request["attempt"],
 		"request_id": number, "action": action, "ok": code.is_empty(), "error": null}
 	if not code.is_empty():
@@ -455,15 +518,25 @@ func _commit_party(transition: Dictionary) -> void:
 func _prepare_exit(action: String, result: Dictionary) -> Dictionary:
 	match action:
 		"return":
-			if not _valid_return(_state.pending_battle()):
+			var location := _state.pending_battle()
+			if not _valid_return(location):
 				return {"error": "result_apply_failed"}
+			var quest := {}
+			if _trial != null and location["encounter_id"] == Story.WARDEN:
+				quest = Story.transition(_trial.stage, {"kind": "battle_return",
+					"encounter_id": location["encounter_id"], "outcome": result.get("outcome")}, _state.progress())
+				if not quest["changed"]:
+					return {"error": "result_apply_failed"}
 			if _lynx_enabled:
 				var prepared: Dictionary = growth_domain.prepare_battle_return(_growth, _growth_catalog,
 					_battle.catalog, _battle.start, _battle.lynx["context"], _battle.lynx["recipients"], result,
 					_battle.loot_context if _equipment_enabled else null, _equipment_enabled)
 				if prepared["error"] != null:
 					return {"error": "result_apply_failed", "message": prepared["error"]["message"]}
-				return {"growth": prepared["state"], "equipment_drops": prepared.get("equipment_drops", {})}
+				var applied := {"growth": prepared["state"], "equipment_drops": prepared.get("equipment_drops", {})}
+				if not quest.is_empty():
+					applied["quest"] = quest
+				return applied
 			var party := Party.apply_result(_party, _catalog, result)
 			return {"error": "result_apply_failed"} if party.is_empty() else {"party": party}
 		"retry":
@@ -475,7 +548,11 @@ func _prepare_exit(action: String, result: Dictionary) -> Dictionary:
 			if prepared["error"] != null:
 				return {"error": "retry_failed", "message": prepared["error"]["message"]}
 			return {"attempt": prepared["attempt"]}
+		"return_to_town":
+			return _restore_transition(_trial.return_to_town(_battle_number))
 		"load_checkpoint":
+			if _trial != null:
+				return _restore_transition(_trial.restore_checkpoint(_battle_number))
 			if _checkpoint.is_empty():
 				return {"error": "checkpoint_unavailable"}
 			var spawn: Variant = _checkpoint.get("spawn")
@@ -516,12 +593,22 @@ func _complete_exit(action: String, transition: Dictionary) -> void:
 		"retry":
 			_show_battle(transition["attempt"])
 		"return":
+			if transition.has("quest"):
+				_refresh_map_events()
 			_return_to_exploration(transition["return"])
 			if _equipment_enabled:
 				_show_equipment_drops(transition["equipment_drops"])
+			_commit_exploration(transition.has("quest"))
 		"load_checkpoint":
-			_load_region(transition["spawn"])
+			if _trial != null:
+				_trial.pending_saves.clear()
+				_apply_restore(transition["candidate"])
+			else:
+				_load_region(transition["spawn"])
 			_hud.show_notice("Checkpoint restored.")
+		"return_to_town":
+			_apply_restore(transition["candidate"])
+			_hud.show_notice("Party fully restored in Ashford.")
 	_exit_busy = false
 
 
@@ -559,6 +646,9 @@ func _resume_exploration() -> void:
 	_hud.dismiss()
 	_hud.show()
 	_growth_button.visible = _lynx_enabled and not _growth.is_empty()
+	if _trial != null:
+		_hud.show_save_controls(not _save_busy)
+		_show_objective()
 	_refresh_position()
 
 
@@ -571,3 +661,119 @@ func _movement_held() -> bool:
 
 func _cell_center(cell: Array) -> Vector2:
 	return (Vector2(float(cell[0]), float(cell[1])) + Vector2(0.5, 0.5)) * Data.TILE_SIZE
+
+
+func _hide_exploration_actions() -> void:
+	_growth_button.hide()
+	_hud.show_save_controls(false)
+
+
+func _mara_event() -> String:
+	if _trial == null or _dialogue["id"] != "ashford_guide":
+		return ""
+	match _trial.stage:
+		Story.NOT_STARTED: return "accept"
+		Story.DEFEATED: return "report"
+	return ""
+
+
+func _enter_mine(event: Dictionary) -> void:
+	var quest := Story.transition(_trial.stage,
+		{"kind": "enter_mine", "event_id": event["id"]}, _state.progress())
+	if not quest["changed"]:
+		_hud.show_notice("Speak to Mara before entering the mine.")
+		return
+	var arrival: Dictionary = quest["arrival"]
+	var arrived := State.restore(_world, arrival["progress"], arrival["spawn_id"]) as State
+	if arrived != null:
+		_state = arrived
+		_load_region(arrival["spawn_id"])
+		_commit_quest(quest)
+
+
+func _commit_quest(quest: Dictionary) -> void:
+	if quest["changed"]:
+		_trial.stage = quest["quest_stage"]
+		_show_objective()
+		_commit_exploration(quest["autosave_requested"])
+
+
+func _show_objective() -> void:
+	var current := StoryText.for_progress(_trial.text, _trial.stage, _state.progress())
+	_hud.show_objective(current["objective"])
+
+
+func _commit_exploration(autosave: bool = false) -> void:
+	if _trial == null:
+		return
+	var captured := _trial.commit(_state, _growth, _battle_number)
+	if captured["status"] != "ok":
+		_hud.show_save_result("Progress", captured)
+	elif autosave:
+		_save_slot("auto", false, true)
+
+
+func _open_save_menu() -> void:
+	if _mode != Mode.EXPLORE or _save_busy:
+		return
+	_mode = Mode.SAVE_MENU
+	_player.velocity = Vector2.ZERO
+	_hide_exploration_actions()
+	_hud.show_save_menu(_trial.pending_saves)
+
+
+func _save_slot(slot: String, retry: bool, autosave: bool = false) -> void:
+	if _save_busy or (_mode != Mode.EXPLORE if autosave else _mode != Mode.SAVE_MENU):
+		return
+	_save_busy = true
+	var label := "Autosave" if slot == "auto" else "Manual save"
+	_hud.show_save_progress(label)
+	var written := await _trial.save(slot, retry)
+	_save_busy = false
+	_hud.show_save_result(label, written)
+	if _mode == Mode.SAVE_MENU:
+		_hud.show_save_menu(_trial.pending_saves)
+	else:
+		_await_release = true
+
+
+func _load_slot(slot: String, to_town: bool) -> void:
+	if _mode != Mode.SAVE_MENU or _save_busy:
+		return
+	_save_busy = true
+	var label := "Manual load" if slot == "manual" else "Autosave load"
+	_hud.show_save_progress(label)
+	var loaded := await _trial.load_slot(slot, _battle_number, to_town)
+	_save_busy = false
+	if loaded["status"] in ["ok", "recovered"]:
+		_apply_restore(loaded["candidate"])
+	_hud.show_save_result(label, loaded)
+	if _mode == Mode.SAVE_MENU:
+		_hud.show_save_menu(_trial.pending_saves)
+
+
+func _return_to_town() -> void:
+	if _mode != Mode.EXPLORE or _save_busy:
+		return
+	var restored := _trial.return_to_town(_battle_number)
+	if restored["status"] == "ok":
+		_apply_restore(restored["candidate"])
+		_hud.show_notice("Party fully restored in Ashford.")
+	else:
+		_hud.show_save_result("Town return", restored)
+
+
+func _restore_transition(restored: Dictionary) -> Dictionary:
+	if restored["status"] != "ok":
+		return {"error": "checkpoint_restore_failed"}
+	return restored
+
+
+func _apply_restore(candidate: Dictionary) -> void:
+	_state = candidate["state"]
+	_growth = candidate["growth"]
+	_trial.stage = candidate["quest_stage"]
+	_battle_number = candidate["encounter_number"]
+	_load_region(candidate["spawn_id"])
+	_await_release = candidate["await_movement_release"]
+	_commit_exploration()
