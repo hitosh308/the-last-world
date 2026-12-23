@@ -19,16 +19,25 @@ func _run() -> void:
 	var enabled := await _route(true)
 	_check(not baseline.is_empty() and baseline == enabled,
 		"same seeds and commands produce identical per-turn snapshots, defeat, victory and committed rewards")
+	print("PROTO-007B integration: %d checks, %d failures" % [_checks, _failures])
+	if "--verify-battle-design" in OS.get_cmdline_user_args():
+		var baseline_checks := _checks
+		var baseline_failures := _failures
+		var designed := await _route(true, true)
+		_check(not designed.is_empty() and designed == enabled,
+			"the Japanese stage preserves turn snapshots, outcomes and committed rewards")
+		print("PROTO-007D integration: %d checks, %d failures" % [
+			_checks - baseline_checks, _failures - baseline_failures])
 	for name in DirAccess.get_files_at(_directory):
 		DirAccess.remove_absolute(_directory.path_join(name))
 	DirAccess.remove_absolute(_directory)
-	print("PROTO-007B integration: %d checks, %d failures" % [_checks, _failures])
 	quit(0 if _failures == 0 else 1)
 
 
-func _route(effects: bool) -> Dictionary:
+func _route(effects: bool, design := false) -> Dictionary:
 	var game := Exploration.instantiate()
 	game.save_directory = _directory
+	game.design_override = design
 	root.add_child(game)
 	if not _check(game._trial != null and game._battle_fx_enabled,
 			"native entry enables effects (run with -- --prototype=006 --battle-fx)"):
@@ -38,38 +47,60 @@ func _route(effects: bool) -> Dictionary:
 	game._battle_seeds.seed = 64
 	game._loot_seeds.seed = 203
 	_interact_at(game, "ashford_guide")
-	for button: Button in game._hud._choices.get_children():
-		if button.text == "Accept request":
-			button.pressed.emit()
-			break
-	game._advance_modal()
+	if design:
+		while game._mode == game.Mode.DIALOGUE:
+			game._advance_modal()
+	else:
+		for button: Button in game._hud._choices.get_children():
+			if button.text == "Accept request":
+				button.pressed.emit()
+				break
+		game._advance_modal()
 	game._travel("reedmarch", "road")
+	if design:
+		await _save_fixture(game, "proto-007d-road")
 	_interact_at(game, "mine_entrance")
 	# Reproduce a trained pairing in the isolated test party.
 	game._growth["members"][ROWAN]["link_gauge"] = 52
 	game._growth["members"][ROWAN]["equipment_slots"]["weapon"] = "starter_reed_blade"
 	game._growth["sync"][ROWAN] = {"lynx_rowan": 30}
-	if effects:
-		game._commit_exploration()
-		var saved: Dictionary = await game._trial.save("manual")
-		var fixture := FileAccess.open("res://build/proto-007b-preboss.json", FileAccess.WRITE)
-		if not _check(saved["status"] == "saved" and fixture != null,
-				"write a validated pre-boss save for the browser test"):
+	if effects and not design:
+		if not await _save_fixture(game, "proto-007b-preboss"):
 			game.free()
 			return {}
-		fixture.store_string(FileAccess.get_file_as_string(_directory.path_join("manual.json")))
-		fixture.close()
 	_interact_at(game, "warden_seal")
 	var first: RefCounted = game._battle
 	if not _check(first != null and first.start["formation_id"] == "mine_warden", "real Lantern seal starts Gate Warden"):
 		game.free()
 		return {}
 	_check(first.scene.battle_fx_enabled == effects, "Gate Warden honors the playback flag")
+	if design:
+		var view: Control = first.scene._view
+		_check(view.design_enabled and view.in_mine, "exploration forwards the stage and mine context")
+		var missing := ""
+		for path in ["battle_stage.gd", "battle_text_ja.gd", "battle_view.gd", "battle_playback.gd",
+				"battle_unit.gd", "battle_field.gd"]:
+			for character in FileAccess.get_file_as_string("res://src/view/battle/" + path):
+				if (character.unicode_at(0) > 127
+						and not view.theme.default_font.has_char(character.unicode_at(0))
+						and character not in missing):
+					missing += character
+		_check(missing.is_empty(), "combat font covers all display strings (%s)" % missing)
+		await process_frame
+		var commands: GridContainer = view._command_grid
+		var last: Button = view._command_buttons["link_art"]
+		_check(Rect2(Vector2.ZERO, commands.get_parent().size).encloses(
+			Rect2(commands.position + last.position, last.size)), "all seven commands fit their panel")
 	var defeated := await _fight(first, effects, false)
 	if defeated.is_empty():
 		game.free()
 		return {}
 	_check(defeated["result"]["outcome"] == "defeat", "Cinder Arc followed by Guard reaches defeat")
+	if design:
+		var actions: HBoxContainer = first.scene._view._result_actions
+		_check(actions.get_node("Retry").text == "再戦"
+			and actions.get_node("LoadCheckpoint").text == "チェックポイントから再開"
+			and actions.get_node("ReturnToTown").text == "街へ戻る", "defeat actions are Japanese")
 	var old: WeakRef = weakref(first.scene)
 	first.scene._view.exit_selected.emit("retry")
 	await process_frame
@@ -84,6 +115,10 @@ func _route(effects: bool) -> Dictionary:
 		game.free()
 		return {}
 	_check(won["result"]["outcome"] == "victory", "the second attempt reaches victory")
+	if design:
+		var view: Control = retry.scene._view
+		_check(view.design_enabled and view._result_actions.get_node("Return").text == "探索へ戻る",
+			"retry preserves design mode and victory offers Japanese return")
 	old = weakref(retry.scene)
 	retry.scene._view.exit_selected.emit("return")
 	await process_frame
@@ -94,6 +129,17 @@ func _route(effects: bool) -> Dictionary:
 		"exploration receives the Warden reward")
 	game.free()
 	return {"defeat": defeated, "victory": won, "growth": growth}
+
+
+func _save_fixture(game: Node, name: String) -> bool:
+	game._commit_exploration()
+	var saved: Dictionary = await game._trial.save("manual")
+	var fixture := FileAccess.open("res://build/" + name + ".json", FileAccess.WRITE)
+	if not _check(saved["status"] == "saved" and fixture != null, "write validated isolated fixture " + name):
+		return false
+	fixture.store_string(FileAccess.get_file_as_string(_directory.path_join("manual.json")))
+	fixture.close()
+	return true
 
 
 func _fight(attempt: RefCounted, effects: bool, win: bool) -> Dictionary:
@@ -131,6 +177,10 @@ func _cast_arc(attempt: RefCounted, request: Dictionary, effects: bool) -> bool:
 	var gauge: int = attempt.session.get_snapshot()["lynx"]["party"][ROWAN]["link_gauge"]
 	view._command_buttons["link_art"].pressed.emit()
 	view._options.get_node("Option_link_art_cinder_arc").pressed.emit()
+	if view.design_enabled:
+		_check(view._options.get_node("Target_e1").text.begins_with("坑道の番人")
+			and view._options.get_node("Target_e2").text.begins_with("沼地の狐"),
+			"the actual selectable targets are localized")
 	view._options.get_node("Target_e1").pressed.emit()
 	var seen: Array[String] = []
 	var locked := true
@@ -146,6 +196,9 @@ func _cast_arc(attempt: RefCounted, request: Dictionary, effects: bool) -> bool:
 		locked = locked and view._request.is_empty() and before == attempt.session.get_snapshot()
 		await process_frame
 	var state: Dictionary = attempt.session.get_snapshot()
+	if view.design_enabled:
+		_check("炎の弧" in view._log.text and "法則ブレイク" in view._log.text
+			and "ダメージ" in view._log.text, "playback logs the art, break and actual damage in Japanese")
 	_check(locked, "repeated inputs during playback do not mutate the session")
 	_check(state["lynx"]["party"][ROWAN]["link_gauge"] == gauge - 45,
 		"Cinder Arc is charged once")

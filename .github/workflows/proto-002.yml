@@ -1,4 +1,4 @@
-name: PROTO-002 through PROTO-007C
+name: PROTO-002 through PROTO-007D
 
 on:
   push:
@@ -28,10 +28,10 @@ jobs:
         run: ./scripts/install-godot-linux.sh
       - name: Import and run tests
         run: ./scripts/check.sh
-      - name: PROTO-007B battle effects regression
+      - name: PROTO-007B and PROTO-007D battle regressions
         run: |
           set -o pipefail
-          "$GODOT_BIN" --headless --path . --script res://tests/battle/fx/run.gd -- --prototype=006 --battle-fx 2>&1 | tee build/tests-proto-007b.log
+          "$GODOT_BIN" --headless --path . --script res://tests/battle/fx/run.gd -- --prototype=006 --battle-fx --verify-battle-design 2>&1 | tee build/tests-battle-design.log
       - name: Export Web release
         run: ./scripts/check.sh web
       - name: Install browser test dependencies
@@ -84,6 +84,14 @@ jobs:
           curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 'http://127.0.0.1:8765/?prototype=006&design=1' -o /dev/null
           set -o pipefail
           npm --prefix scripts/browser run smoke:design 2>&1 | tee build/browser-design.log
+      - name: PROTO-007D Japanese battle layout and effects in Chromium
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory build/web > build/http-battle-design.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 'http://127.0.0.1:8765/?prototype=006&design=1&battle_fx=1' -o /dev/null
+          set -o pipefail
+          npm --prefix scripts/browser run smoke:battle-design 2>&1 | tee build/browser-battle-design.log
       - name: Upload Web build and verification output
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

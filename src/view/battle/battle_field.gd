@@ -2,12 +2,16 @@ extends Control
 
 signal target_pressed(unit_id: String)
 
+const BattleText := preload("res://src/view/battle/battle_text_ja.gd")
+const StageUnit := preload("res://src/view/battle/battle_stage_unit.gd")
 const Style := preload("res://src/view/battle/battle_style.gd")
 const Unit := preload("res://src/view/battle/battle_unit.gd")
 const BattleFx := preload("res://src/view/battle/battle_fx.gd")
 const BACKDROP := preload("res://assets/battle/relay.png")
 const PAGE_SIZE := 4
 
+var design_enabled := false
+var in_mine := false
 var shown: Dictionary
 var _party_cards: Array[Control] = []
 var _enemy_cards: Array[Control] = []
@@ -31,21 +35,24 @@ func _ready() -> void:
 	var groups := [{"cards": _party_cards, "start": 12}, {"cards": _enemy_cards, "start": 564}]
 	for group: Dictionary in groups:
 		for index in PAGE_SIZE:
-			var card := Unit.new()
+			var card: Control = StageUnit.new() if design_enabled else Unit.new()
+			card.design_enabled = design_enabled
 			card.name = ("Party" if group["start"] == 12 else "Enemy") + str(index + 1)
 			Style.place(card, self, Rect2(group["start"] + index * 126, 60, 116, 270))
 			card.target_pressed.connect(target_pressed.emit)
 			group["cards"].append(card)
-	Style.place(Style.label("PARTY", 13, Style.MINT), self, Rect2(15, 11, 140, 23))
+	if not design_enabled:
+		Style.place(Style.label("PARTY", 13, Style.MINT), self, Rect2(15, 11, 140, 23))
 	_reserve_toggle = Style.button("")
 	_reserve_toggle.name = "Reserves"
 	_reserve_toggle.custom_minimum_size.y = 26
-	Style.place(_reserve_toggle, self, Rect2(170, 11, 192, 26))
+	Style.place(_reserve_toggle, self, Rect2(187, 472, 179, 26) if design_enabled else Rect2(170, 11, 192, 26))
 	_reserve_toggle.pressed.connect(_toggle_reserves)
-	Style.place(Style.label("HOSTILES", 13, Style.CORAL), self, Rect2(566, 11, 140, 23))
+	if not design_enabled:
+		Style.place(Style.label("HOSTILES", 13, Style.CORAL), self, Rect2(566, 11, 140, 23))
 	_page_label = Style.label("", 12, Style.MUTED)
 	_page_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Style.place(_page_label, self, Rect2(943, 11, 65, 27))
+	Style.place(_page_label, self, Rect2(967, 124, 65, 27) if design_enabled else Rect2(943, 11, 65, 27))
 	_prev = Style.button("‹")
 	_next = Style.button("›")
 	for button in [_prev, _next]:
@@ -54,10 +61,10 @@ func _ready() -> void:
 		button.custom_minimum_size.y = 26
 	_prev.name = "PreviousEnemies"
 	_next.name = "NextEnemies"
-	_prev.tooltip_text = "Previous enemies"
-	_next.tooltip_text = "Next enemies"
-	Style.place(_prev, self, Rect2(911, 11, 32, 26))
-	Style.place(_next, self, Rect2(1008, 11, 32, 26))
+	_prev.tooltip_text = "前の敵一覧" if design_enabled else "Previous enemies"
+	_next.tooltip_text = "次の敵一覧" if design_enabled else "Next enemies"
+	Style.place(_prev, self, Rect2(935, 124, 32, 26) if design_enabled else Rect2(911, 11, 32, 26))
+	Style.place(_next, self, Rect2(1032, 124, 32, 26) if design_enabled else Rect2(1008, 11, 32, 26))
 	_prev.pressed.connect(_flip.bind(-1))
 	_next.pressed.connect(_flip.bind(1))
 
@@ -121,23 +128,25 @@ func _visible_card(id: String) -> Control:
 
 
 func display_name(id: String) -> String:
-	return unit_name(shown, id)
+	return unit_name(shown, id, design_enabled)
 
 
-static func unit_name(snapshot: Dictionary, id: String) -> String:
+static func unit_name(snapshot: Dictionary, id: String, japanese := false) -> String:
 	var unit: Dictionary = snapshot["units"][id]
 	var title: String = unit["name"]
+	var name_text: String = BattleText.NAMES.get(title, title) if japanese else title
 	if unit["side"] == "enemy":
 		var order: Array = snapshot["enemy_order"]
 		for other: String in order:
 			if other != id and snapshot["units"][other]["name"] == title:
-				return "%s %d" % [title, order.find(id) + 1]
-	return title
+				return "%s %d" % [name_text, order.find(id) + 1]
+	return name_text
 
 
 func set_navigation_enabled(enabled: bool) -> void:
 	_navigation_enabled = enabled
-	_draw_cards()
+	if not shown.is_empty():
+		_draw_cards()
 
 
 func _toggle_reserves() -> void:
@@ -172,21 +181,38 @@ func _draw_cards() -> void:
 		_reserve_page = mini(_reserve_page, pages - 1)
 		var first := _reserve_page * PAGE_SIZE
 		party_ids = reserves.slice(first, first + PAGE_SIZE)
-		_reserve_toggle.text = "Show active party"
+		_reserve_toggle.text = "出場中の味方" if design_enabled else "Show active party"
 		if _reserve_page < pages - 1:
-			_reserve_toggle.text = "Next reserves (%d / %d)" % [_reserve_page + 1, pages]
+			_reserve_toggle.text = ("次の控え (%d/%d)" if design_enabled else "Next reserves (%d / %d)") % [_reserve_page + 1, pages]
 	else:
-		_reserve_toggle.text = "Show reserves (%d)" % reserves.size()
+		_reserve_toggle.text = ("控えを見る (%d)" if design_enabled else "Show reserves (%d)") % reserves.size()
+	if design_enabled:
+		party_ids = party_ids.filter(func(id: Variant) -> bool: return id != null)
 	var visible_count := mini(PAGE_SIZE, order.size() - _enemy_page * PAGE_SIZE)
 	for index in PAGE_SIZE:
 		var party_id: Variant = party_ids[index] if index < party_ids.size() else null
-		_party_cards[index].visible = not showing_reserves or index < party_ids.size()
-		_update_card(_party_cards[index], party_id, true, index)
+		_party_cards[index].visible = (not showing_reserves and not design_enabled) or index < party_ids.size()
+		if _party_cards[index].visible:
+			if design_enabled:
+				_layout_stage_card(_party_cards[index], index, party_ids.size(), true)
+			_update_card(_party_cards[index], party_id, true, index)
 		var enemy_card := _enemy_cards[index]
 		enemy_card.visible = index < visible_count
 		if enemy_card.visible:
-			enemy_card.position.x = 564 + (PAGE_SIZE - visible_count + index) * 126
+			if design_enabled:
+				_layout_stage_card(enemy_card, index, visible_count, false)
+			else:
+				enemy_card.position.x = 564 + (PAGE_SIZE - visible_count + index) * 126
 			_update_card(enemy_card, order[_enemy_page * PAGE_SIZE + index], false, index)
+
+	queue_redraw()
+
+
+func _layout_stage_card(card: Control, index: int, count: int, party: bool) -> void:
+	var stride := minf(184.0, 480.0 / count)
+	var left := (253.0 if party else 812.0) - stride * count / 2.0
+	card.position = Vector2(left + stride * index, 233)
+	card.size = Vector2(stride, 192)
 
 
 func _update_card(card: Control, id: Variant, is_party: bool, index: int) -> void:
@@ -202,7 +228,8 @@ func _update_card(card: Control, id: Variant, is_party: bool, index: int) -> voi
 	else:
 		var field_id: Variant = lynx.get("field_id_by_enemy", {}).get(id)
 		extension = lynx.get("fields", {}).get(field_id, {})
-	card.position.y = 60 if shown.has("lynx") else 76
+	if not design_enabled:
+		card.position.y = 60 if shown.has("lynx") else 76
 	card.show_unit("" if id == null else id, info, label_text, is_party, id != null and id == _actor,
 		id in _targets, _choose_targets and id in _targets, art_index, extension)
 	var has_effect: bool = id != null and id == _effect.get("id")

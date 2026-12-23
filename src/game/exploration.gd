@@ -495,6 +495,9 @@ func _cancel_battle_start(message: String) -> void:
 
 func _show_battle(attempt: BattleAttempt) -> void:
 	_battle = attempt
+	if _design_enabled:
+		_battle.scene.design_enabled = true
+		_battle.scene.in_mine = _state.map_id == "hollow_mine"
 	if _trial != null:
 		_battle.scene.allow_town_return = true
 	if _battle_fx_enabled and attempt.start["formation_id"] == "mine_warden":

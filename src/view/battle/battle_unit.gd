@@ -2,10 +2,12 @@ extends Control
 
 signal target_pressed(unit_id: String)
 
+const BattleText := preload("res://src/view/battle/battle_text_ja.gd")
 const Style := preload("res://src/view/battle/battle_style.gd")
 const ATLAS := preload("res://assets/battle/combatants.png")
 const LYNX := preload("res://assets/battle/lynx.png")
 
+var design_enabled := false
 var unit_id := ""
 var unit: Dictionary
 var extension: Dictionary
@@ -49,14 +51,17 @@ func show_unit(id: String, info: Dictionary, display_name: String, is_party: boo
 	_hit_area.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	tooltip_text = ""
 	if not info.is_empty():
-		var pairing := "" if info["lynx_name"] == null else "  /  Lynx " + str(info["lynx_name"])
+		var lynx_name: Variant = info["lynx_name"]
+		var pairing := "" if lynx_name == null else "  /  Lynx " + str(lynx_name)
+		if design_enabled and lynx_name != null:
+			pairing = "  /  " + str(BattleText.NAMES.get(lynx_name, lynx_name))
 		tooltip_text = "%s%s\nHP %d/%d   AP %d/%d" % [
 			display_name, pairing, info["hp"], info["max_hp"], info["ap"], info["max_ap"]]
 		if party and not extension.is_empty():
-			tooltip_text += "\nLink gauge %d/%d   Sync %d" % [
+			tooltip_text += ("\nリンク %d/%d   シンクロ %d" if design_enabled else "\nLink gauge %d/%d   Sync %d") % [
 				extension["link_gauge"], extension["link_gauge_max"], extension["sync"]]
 		elif not extension.is_empty():
-			tooltip_text += "\nOtherworld field %d/%d  ·  %s" % [
+			tooltip_text += ("\n異界場 %d/%d  ·  %s" if design_enabled else "\nOtherworld field %d/%d  ·  %s") % [
 				extension["current"], extension["maximum"], _field_status()]
 	_hit_area.tooltip_text = tooltip_text
 	queue_redraw()
@@ -152,6 +157,9 @@ func _draw() -> void:
 
 
 func _field_status() -> String:
+	if design_enabled:
+		return ("法則ブレイク・残り%dラウンド" % extension["break_rounds_remaining"]
+			if extension["state"] == "broken" else "異界場展開中")
 	if extension["state"] == "broken":
 		return "Law Break  ·  %dR left" % extension["break_rounds_remaining"]
 	return "Field active"
