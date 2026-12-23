@@ -1,0 +1,22 @@
+{
+  "not_started": {
+    "objective": "Speak to Mara in Ashford.",
+    "mara_lines": ["Something is moving in the old mine. Will you investigate?"]
+  },
+  "investigating": {
+    "objective": "Enter Hollow Mine from Reedmarch.",
+    "mara_lines": ["Follow the Reedmarch road east to the mine entrance."]
+  },
+  "investigating_after_entry": {
+    "objective": "Defeat the Gate Warden in Hollow Mine.",
+    "mara_lines": ["Look for the lantern seal inside the mine."]
+  },
+  "defeated": {
+    "objective": "Report to Mara in Ashford.",
+    "mara_lines": ["The Gate Warden is down? Then the miners can go home safely."]
+  },
+  "complete": {
+    "objective": "Hollow Mine investigation complete.",
+    "mara_lines": ["Thanks for seeing this through."]
+  }
+}
