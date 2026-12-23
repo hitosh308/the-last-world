@@ -3,7 +3,7 @@ extends "res://src/data/lynx/value_reader.gd"
 const PATH := "res://data/equipment/catalog.json"
 const MODIFIER_STATS := ["physical_attack", "physical_defense", "art_power", "art_resistance", "speed"]
 const TYPES := ["weapon", "armor", "accessory"]
-const RARITIES := ["common", "uncommon", "rare"]
+const RARITIES := ["common", "uncommon", "rare", "epic", "legendary"]
 const DROP_SCALE := 100
 const AFFIX_LIMIT := 0x3fffffff
 

@@ -66,7 +66,7 @@
     "haste": {"label": "迅速", "stat": "speed", "min": 1, "max": 3}
   },
   "map_drops": {
-    "reedmarch": {"reed_blade": 20, "reed_coat": 20, "reed_charm": 35},
+    "reedmarch": {"reed_blade": 20, "reed_coat": 45, "reed_charm": 35},
     "hollow_mine": {"shale_vest": 30, "reed_charm": 15, "wisp_bead": 30}
   },
   "enemy_drops": {

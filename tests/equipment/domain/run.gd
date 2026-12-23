@@ -49,6 +49,7 @@ func _run() -> void:
 		quit(1)
 		return
 	_equipment = equipment["catalog"]
+	_rarities()
 
 	var old: Dictionary = initial["state"]
 	old["members"][ROWAN]["equipment_ids"] = ["heat_band"]
@@ -77,6 +78,7 @@ func _run() -> void:
 	_restore()
 	_loot()
 	_battle_return()
+	_reedmarch_victory()
 	print("PROTO-005B equipment: %d checks, %d failures" % [_checks, _failures])
 	quit(0 if _failures == 0 else 1)
 
@@ -99,6 +101,20 @@ func _ok(reply: Dictionary, label: String) -> bool:
 
 func _instance(definition_id: String, affix_id: String, value: int) -> Dictionary:
 	return {"definition_id": definition_id, "affixes": [{"id": affix_id, "value": value}]}
+
+
+func _rarities() -> void:
+	var catalog := _equipment.duplicate(true)
+	for rarity in ["epic", "legendary"]:
+		catalog["definitions"]["reed_coat"]["rarity"] = rarity
+		var checked := EquipmentCatalog.validate(catalog, _growth["jobs"], _battle["enemies"])
+		if _ok(checked, "catalog accepts " + rarity):
+			_equal(checked["catalog"]["definitions"]["reed_coat"]["rarity"], rarity, "catalog preserves " + rarity)
+	catalog["definitions"]["reed_coat"]["rarity"] = "unknown"
+	var rejected := EquipmentCatalog.validate(catalog, _growth["jobs"], _battle["enemies"])
+	_check(rejected["catalog"] == null and rejected["error"] != null
+		and rejected["error"]["code"] == "invalid_catalog"
+		and rejected["error"]["path"] == "definitions.reed_coat.rarity", "catalog rejects an unknown rarity")
 
 
 func _slots(view: Dictionary, unit: String = ROWAN) -> Array:
@@ -373,3 +389,43 @@ func _battle_return() -> void:
 		var no_drop := _prepare(escape, escaped["result"], {"map_id": "reedmarch", "loot_seed": LOOT_SEED})
 		_equal(no_drop.get("equipment_drops"), {}, "escaping gives no equipment")
 		_equal(no_drop["state"]["equipment_instances"], _state["equipment_instances"], "escape preserves owned equipment")
+
+
+func _reedmarch_victory() -> void:
+	var total_weight := 0
+	for weight: int in _equipment["map_drops"]["reedmarch"].values():
+		total_weight += weight
+	_equal(total_weight, EquipmentCatalog.DROP_SCALE, "Reedmarch's common table always awards one item")
+
+	var state := _state.duplicate(true)
+	var starter_id := "starter_reed_coat"
+	state["equipment_instances"] = {starter_id: _instance("reed_coat", "guard", 1)}
+	state["members"][ROWAN]["equipment_slots"] = {"weapon": null, "armor": starter_id,
+		"accessory_1": null, "accessory_2": null}
+	state["members"][MIRA]["equipment_slots"] = {"weapon": null, "armor": null,
+		"accessory_1": null, "accessory_2": null}
+	var setup := LynxParty.prepare_start(state, _growth, _battle, Domain, "reedmarch_fox", "encounter-1")
+	if not _ok(setup, "prepare the Reedmarch encounter with a starter coat"):
+		return
+	var played := _finish(setup["start"], setup["context"], 17, "attack")
+	if not _check(played.get("result", {}).get("outcome") == "victory", "Reedmarch fox battle reaches victory"):
+		return
+	var frozen := {"map_id": "reedmarch", "loot_seed": 9}
+	var prepared := _prepare(setup, played["result"], frozen, state)
+	if not _ok(prepared, "prepare Reedmarch victory loot"):
+		return
+	var drops: Dictionary = prepared["equipment_drops"]
+	var drop_id := "encounter-1:equipment:map:reedmarch"
+	_equal(drops.keys(), [drop_id], "seed 9 gives exactly one map drop and no fox drop")
+	_equal(drops.get(drop_id), _instance("reed_coat", "guard", 3), "seed 9 gives the same coat with guard +3")
+	var built := Domain.build_growth_view(prepared["state"], _growth, _battle, "reedmarch-demo", true)
+	if not _ok(built, "build the post-victory equipment comparison"):
+		return
+	var view: Dictionary = built["view"]
+	var armor: Dictionary = _slots(view)[1]
+	var candidates: Array = armor["candidates"].filter(
+		func(row: Dictionary) -> bool: return row["instance_id"] == drop_id)
+	if _check(candidates.size() == 1, "the new coat is offered alongside the equipped starter"):
+		var before: int = view["members"][0]["stats"]["physical_defense"]
+		_equal(candidates[0]["stat_changes"], [{"stat": "physical_defense", "before": before, "after": before + 2}],
+			"comparing the coats shows the difference between guard +1 and guard +3")
