@@ -124,12 +124,14 @@ static func inheritance(member: Dictionary, job: Dictionary, native: Array, capa
 
 
 ## A change is committed as a whole by the caller. This helper only edits its detached candidate.
-static func cap_vitals(state: Dictionary, growth: Dictionary, battle: Dictionary, reader: Values) -> bool:
+static func cap_vitals(state: Dictionary, growth: Dictionary, battle: Dictionary, reader: Values,
+		replenish: bool = false) -> bool:
 	for unit_id in state["members"]:
 		var facts := member_facts(unit_id, state, growth, battle)
 		if facts.is_empty():
 			return reader.fail("members." + unit_id, "Derived stats or strength exceed the supported integer range.")
 		var member: Dictionary = state["members"][unit_id]
-		member["hp"] = mini(member["hp"], facts["stats"]["max_hp"])
-		member["ap"] = mini(member["ap"], facts["stats"]["max_ap"])
+		var stats: Dictionary = facts["stats"]
+		member["hp"] = stats["max_hp"] if replenish else mini(member["hp"], stats["max_hp"])
+		member["ap"] = stats["max_ap"] if replenish else mini(member["ap"], stats["max_ap"])
 	return true

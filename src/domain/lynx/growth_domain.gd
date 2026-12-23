@@ -57,9 +57,9 @@ static func prepare_growth_change(state: Variant, growth_catalog: Variant, battl
 ## Pass the frozen encounter's {map_id, loot_seed} to include v2 equipment awards in the candidate.
 static func prepare_battle_return(state: Variant, growth_catalog: Variant, battle_catalog: Variant,
 		start: Variant, context: Variant, recipients: Variant, result: Variant,
-		loot_context: Variant = null) -> Dictionary:
+		loot_context: Variant = null, recover_on_victory: bool = false) -> Dictionary:
 	var checked := State.checked_inputs(state, growth_catalog, battle_catalog)
 	if checked["error"] != null:
 		return {"state": null, "error": checked["error"]}
 	return BattleReturn.prepare(checked["state"], checked["growth"], checked["battle"], start, context, recipients,
-		result, loot_context)
+		result, loot_context, recover_on_victory)

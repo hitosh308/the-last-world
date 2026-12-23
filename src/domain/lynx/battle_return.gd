@@ -9,7 +9,8 @@ const RECIPIENT_FIELDS := ["revision", "owned_ids", "linked_pairs", "native_art_
 
 
 static func prepare(state: Dictionary, growth: Dictionary, battle: Dictionary, start: Variant,
-		context: Variant, recipients: Variant, result: Variant, loot_context: Variant) -> Dictionary:
+		context: Variant, recipients: Variant, result: Variant, loot_context: Variant,
+		recover_on_victory: bool) -> Dictionary:
 	var reader := new("result_apply_failed")
 	var expected := Profiles.build(state, growth, battle)
 	if (not reader._validate_snapshot(state, battle, start, context, recipients, expected)
@@ -25,7 +26,8 @@ static func prepare(state: Dictionary, growth: Dictionary, battle: Dictionary, s
 		if reader.problem != null:
 			return {"state": null, "error": reader.problem}
 		updated["equipment_instances"].merge(drops.duplicate(true))
-	if not Rules.cap_vitals(updated, growth, battle, reader):
+	var replenish: bool = recover_on_victory and result["outcome"] == "victory"
+	if not Rules.cap_vitals(updated, growth, battle, reader, replenish):
 		return {"state": null, "error": reader.problem}
 	if updated != state:
 		if not reader.integer(state["revision"] + 1, "revision"):
