@@ -48,7 +48,7 @@ func _ready() -> void:
 	_close.pressed.connect(back_pressed.emit)
 
 
-func enable_design() -> void:
+func enable_design(exploration_art := false) -> void:
 	_design = true
 	theme = theme.duplicate()
 	theme.default_font = DESIGN_FONT
@@ -59,6 +59,17 @@ func enable_design() -> void:
 	_town.offset_right = 867
 	$Controls.text = "矢印キー / WASD 移動     E 話す・調べる     Esc 戻る"
 	$Region/Name.add_theme_font_size_override("font_size", 21)
+	if exploration_art:
+		var card := _dialogue_card.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+		card.bg_color = Color("#171d23fa")
+		card.border_color = Color("#9c8050")
+		card.corner_radius_top_left = 4
+		card.corner_radius_top_right = 4
+		card.corner_radius_bottom_left = 4
+		card.corner_radius_bottom_right = 4
+		_dialogue_card.add_theme_stylebox_override("panel", card)
+		_dialogue_card.offset_top = 510
+		_dialogue_card.offset_bottom = 648
 
 
 func show_map(map: Dictionary, id: String = "") -> void:
