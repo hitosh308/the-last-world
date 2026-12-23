@@ -4,6 +4,7 @@ signal target_pressed(unit_id: String)
 
 const Style := preload("res://src/view/battle/battle_style.gd")
 const Unit := preload("res://src/view/battle/battle_unit.gd")
+const BattleFx := preload("res://src/view/battle/battle_fx.gd")
 const BACKDROP := preload("res://assets/battle/relay.png")
 const PAGE_SIZE := 4
 
@@ -22,6 +23,7 @@ var _navigation_enabled := true
 var _page_label: Label
 var _prev: Button
 var _next: Button
+var _fx: BattleFx
 
 
 func _ready() -> void:
@@ -61,7 +63,7 @@ func _ready() -> void:
 
 
 func show_state(snapshot: Dictionary, targets: Array = [], choose_targets := false,
-		effect: Dictionary = {}) -> void:
+		effect: Dictionary = {}, fx: Dictionary = {}) -> void:
 	var order: Array = snapshot["enemy_order"]
 	for id: Variant in snapshot["active_slots"] + snapshot["reserve_ids"]:
 		if id != null and not _party_art.has(id):
@@ -74,12 +76,48 @@ func show_state(snapshot: Dictionary, targets: Array = [], choose_targets := fal
 		var index := order.find(subject)
 		if index >= 0:
 			_enemy_page = floori(float(index) / PAGE_SIZE)
+	if not fx.is_empty():
+		if fx["kind"] in ["charge", "arc"]:
+			_reserve_page = -1
+		var index := order.find(fx["target"])
+		if index >= 0:
+			_enemy_page = floori(float(index) / PAGE_SIZE)
 	shown = snapshot
 	_actor = next_actor
 	_targets = targets
 	_choose_targets = choose_targets
 	_effect = effect
 	_draw_cards()
+	_play_fx(fx)
+
+
+func _play_fx(fx: Dictionary) -> void:
+	if _fx != null:
+		_fx.clear()
+	if fx.is_empty():
+		return
+	var target := _visible_card(fx["target"])
+	var source := _visible_card(fx["source"])
+	if target == null or (fx["kind"] == "arc" and source == null):
+		return
+	if _fx == null:
+		_fx = BattleFx.new()
+		_fx.name = "BattleFx"
+		add_child(_fx)
+	# Aim through the sprite band, between floating feedback and unit gauges.
+	var end := target.position + Vector2(target.size.x * 0.5, 104)
+	var start := end if source == null else source.position + Vector2(source.size.x * 0.5 + 25, 104)
+	if fx["kind"] == "charge":
+		end.x += 25
+	_fx.play(fx["kind"], start, end, fx["duration"])
+
+
+func _visible_card(id: String) -> Control:
+	if not id.is_empty():
+		for card in _party_cards + _enemy_cards:
+			if card.visible and card.unit_id == id:
+				return card
+	return null
 
 
 func display_name(id: String) -> String:

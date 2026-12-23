@@ -154,7 +154,7 @@ func _label_at(parent: Node, text: String, font_size: int, tint: Color, rect: Re
 	return node
 
 
-func show_snapshot(value: Dictionary, effect: Dictionary = {}) -> void:
+func show_snapshot(value: Dictionary, effect: Dictionary = {}, fx: Dictionary = {}) -> void:
 	snapshot = value
 	var expanded := value.has("lynx")
 	if expanded != _command_buttons["link_art"].visible:
@@ -172,7 +172,7 @@ func show_snapshot(value: Dictionary, effect: Dictionary = {}) -> void:
 		_add_turn(id, false)
 	if _order.get_child_count() == 0:
 		_order.add_child(Style.label("—", 13, Style.MUTED))
-	field.show_state(snapshot, [], false, effect)
+	field.show_state(snapshot, [], false, effect, fx)
 
 
 func _add_turn(id: String, acting: bool) -> void:

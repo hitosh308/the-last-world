@@ -51,6 +51,7 @@ var _party: Dictionary
 var _lynx_enabled := false
 var _equipment_enabled := false
 var _demo_enabled := false
+var _battle_fx_enabled := false
 var _growth: Dictionary
 var _growth_catalog: Dictionary
 var _lynx_rules: Dictionary
@@ -77,6 +78,7 @@ func _ready() -> void:
 	_equipment_enabled = prototype in ["005", "006"]
 	_lynx_enabled = _equipment_enabled or prototype == "004"
 	_demo_enabled = prototype == "005" and _requested_demo()
+	_battle_fx_enabled = prototype == "006" and _requested_battle_fx()
 	var result := Data.load_world()
 	if result.has("error"):
 		_hud.show_error(result["error"])
@@ -157,6 +159,12 @@ func _requested_demo() -> bool:
 	if OS.has_feature("web"):
 		return str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('demo') ?? ''")) == "1"
 	return "--demo" in OS.get_cmdline_user_args()
+
+
+func _requested_battle_fx() -> bool:
+	if OS.has_feature("web"):
+		return str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('battle_fx') ?? ''")) == "1"
+	return "--battle-fx" in OS.get_cmdline_user_args()
 
 
 func _initialize_growth(v1_party: Dictionary) -> Variant:
@@ -457,6 +465,8 @@ func _show_battle(attempt: BattleAttempt) -> void:
 	_battle = attempt
 	if _trial != null:
 		_battle.scene.allow_town_return = true
+	if _battle_fx_enabled and attempt.start["formation_id"] == "mine_warden":
+		_battle.scene.battle_fx_enabled = true
 	_battle.scene.exit_requested.connect(_exit_battle.bind(_battle.scene))
 	_hud.hide()
 	_battle_layer.add_child(_battle.scene)

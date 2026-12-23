@@ -37,6 +37,10 @@ Windows PowerShell で `& $env:GODOT_BIN --path . -- --prototype=006` を実行�
 
 Linux は `./scripts/check.sh`、Windows は `.\scripts\check.ps1` で既存4,038件と006Dの40件を検証します。Web の実出力を HTTP で配信した状態で `npm --prefix scripts/browser run smoke:story` を実行すると、Chromiumの同一オリジン・永続プロファイルでページ再読み込みとタブ再作成を含む試遊を検証できます。画像は `build/browser-smoke/proto-006/` に保存されます。
 
+### PROTO-007Bの戦闘演出
+
+Gate Warden 戦の演出を試すには、ネイティブで `-- --prototype=006 --battle-fx`、Web で [`?prototype=006&battle_fx=1`](http://127.0.0.1:8765/?prototype=006&battle_fx=1) を指定します。炎の弧と法則ブレイクを出す操作、比較画像、追加検証は [PROTO-007Bの試遊手順](docs/art/proto-007b/README.md) を参照してください。
+
 ### PROTO-005の装備デモ
 
 1. `-- --prototype=005 --demo` または Web の `?prototype=005&demo=1` で起動します。Ashford の東の緑の道標で `E` を押し、**Reedmarch** を選びます。街道を一段南に下り、東に進むと狐に遭遇します。

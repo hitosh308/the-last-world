@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { PNG } from 'pngjs';
 import { isBattle } from './battle.mjs';
 import { capture, matchingPixels, waitForFrame } from './rendered.mjs';
 
 const url = new URL(process.env.PROTO_WEB_URL ?? 'http://127.0.0.1:8765/');
 url.searchParams.set('prototype', '006');
-const output = new URL('../../build/browser-smoke/proto-006/', import.meta.url);
+const battleFx = process.argv.includes('--battle-fx');
+const output = new URL(`../../build/browser-smoke/${battleFx ? 'proto-007b' : 'proto-006'}/`, import.meta.url);
 await mkdir(output, { recursive: true });
 const profile = await mkdtemp(new URL('profile-', output).pathname);
 const context = await chromium.launchPersistentContext(profile, {
@@ -246,42 +248,138 @@ async function failNextCommit() {
   });
 }
 
-try {
-  watch(page);
-  await boot();
-  await approach('mara');
-  await page.keyboard.press('e');
-  await saveShot('01-mara-request', await wait(modal, 'Mara request text'));
-  await page.keyboard.press('e');
-  assert.equal((await generation('auto', 1)).quest_stage, 'investigating');
-  console.log('PASS: exported story text and Mara acceptance autosave');
+async function verifyBattleFx() {
+  // Import the real game save produced by the isolated Godot integration test.
+  const expected = await slotPair('manual');
+  const primary = await readFile(new URL('../../build/proto-007b-preboss.json', import.meta.url), 'utf8');
+  const replacement = { ...expected, primary };
+  const fixture = await page.evaluate(({ expected, replacement }) => new Promise((resolve) => {
+    window.theLastWorldSave.request('commit', 'manual', JSON.stringify(expected),
+      JSON.stringify(replacement), (json) => resolve(JSON.parse(json)));
+  }), { expected, replacement });
+  assert.equal(fixture.status, 'ok', 'seeded the same trained pairing for both runs');
 
-  await reedmarch();
-  await approach('chest');
-  await page.keyboard.press('e');
-  await wait((frame) => spot(frame, 'chest').count === 0, 'opened chest');
-  await pulse('s', 180);
-  await seekReedmarchBattle();
-  await winRandom('02-reedmarch-victory');
-  console.log('PASS: opened chest and earned Reedmarch EXP');
-  await lowerRoad();
-  await page.keyboard.press('e');
-  await wait((frame) => region(frame, 'mine'), 'first mine arrival');
-  const firstMine = await generation('auto', 2);
-  assert.equal(firstMine.progress.map_id, 'hollow_mine');
-  assert.equal(firstMine.progress.unlocked.hollow_mine, true);
-  assert.equal(firstMine.progress.opened.roadside_chest, true);
-  assert(firstMine.growth.members.p_rowan.exp > 0);
-  await approach('seal');
-  await openMenu();
-  await menuButton(0);
-  const preBoss = await generation('manual', 1);
-  assert.deepEqual(preBoss.growth, firstMine.growth);
-  await menuButton(5);
-  const original = await slots();
-  await saveShot('03-boss-ready-saved', await wait((frame) => region(frame, 'mine'), 'saved mine exploration'));
+  const artBand = box(35, 232, 1065, 350);
+  const warm = (frame, area = artBand) => matchingPixels(frame, area,
+    (pixels, index) => near(pixels, index, [255, 189, 76], 9)).count;
+  const cool = (frame) => matchingPixels(frame, box(825, 247, 965, 359),
+    (pixels, index) => pixels[index + 2] > 130 && pixels[index + 1] > pixels[index] + 33
+      && pixels[index + 2] > pixels[index] + 39).count;
+  const ember = (frame) => matchingPixels(frame, box(840, 252, 948, 350),
+    (pixels, index) => pixels[index] > 160 && pixels[index] > pixels[index + 1] + 44
+      && pixels[index + 1] > pixels[index + 2] + 28 && pixels[index + 2] < 110).count;
+  const linkGauge = (frame) => spot(frame, 'amber', box(40, 455, 140, 456), 4).count;
+  const feedback = box(837, 190, 950, 226);
+  const rowan = (frame) => ready(frame)
+    && spot(frame, 'mint', box(54, 350, 123, 356), 4).count > 20;
+  let openingFrame;
+  const stages = {
+    charge: (frame) => warm(frame, box(99, 267, 135, 320)) > 18,
+    arc: (frame) => warm(frame, box(345, 232, 780, 305)) > 60,
+    damage: (frame) => spot(frame, 'red', feedback, 4).count > 37,
+    break: (frame) => spot(frame, 'mint', feedback, 4).count > 80
+      && matchingPixels(frame, box(841, 455, 947, 466), (pixels, index) =>
+        Math.abs(pixels[index] - openingFrame.data[index]) > 55).count > 50,
+  };
+  const metrics = {};
+  for (const enabled of [false, true]) {
+    const mode = enabled ? 'on' : 'off';
+    if (enabled) url.searchParams.set('battle_fx', '1');
+    else url.searchParams.delete('battle_fx');
+    if (enabled) await boot();
+    await openMenu();
+    await menuButton(1);
+    await wait((frame) => region(frame, 'mine'), 'the same pre-boss save');
+    await approach('seal');
+    await page.keyboard.press('e');
+    let command = await wait(ready, 'the Gate Warden command menu', 30_000);
+    for (let turn = 0; !rowan(command.frame) && turn < 2; turn++) {
+      await click(95, 566);
+      await wait((frame) => !ready(frame), 'Guard submitted');
+      command = await wait(ready, 'Rowan’s command menu', 20_000);
+    }
+    assert(rowan(command.frame), 'Rowan can cast the Link Art');
+    openingFrame = command.frame;
+    await click(95, 628);
+    await wait((frame) => spot(frame, 'mint', box(436, 518, 751, 553), 4).count > 45, 'the Link Art option');
+    await click(486, 535);
+    await wait((frame) => at(frame, 730, 565, [24, 43, 53]), 'Gate Warden and fox targets');
+    await page.evaluate(() => {
+      window.fxFrameTimes = [];
+      const record = (time) => {
+        window.fxFrameTimes.push(time);
+        window.fxFrameRequest = requestAnimationFrame(record);
+      };
+      window.fxFrameRequest = requestAnimationFrame(record);
+    });
+    const found = new Map();
+    const frames = await context.newCDPSession(page);
+    let warmImpact = 0;
+    let coolBreak = 0;
+    let resumed = false;
+    let gaugeAfter;
+    let started;
+    frames.on('Page.screencastFrame', ({ data, sessionId }) => {
+      void frames.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+      if (started === undefined || resumed) return;
+      const bytes = Buffer.from(data, 'base64');
+      const frame = PNG.sync.read(bytes);
+      if (frame.width !== 1120 || frame.height !== 704) return;
+      for (const [stage, match] of Object.entries(stages)) {
+        if (found.has(stage) || !match(frame)) continue;
+        found.set(stage, { elapsed: performance.now() - started, bytes });
+      }
+      if (stages.damage(frame)) warmImpact = Math.max(warmImpact, ember(frame));
+      if (stages.break(frame)) coolBreak = Math.max(coolBreak, cool(frame));
+      resumed = found.has('break') && ready(frame);
+      if (resumed) gaugeAfter = linkGauge(frame);
+    });
+    await frames.send('Page.startScreencast', { format: 'png', everyNthFrame: 1 });
+    started = performance.now();
+    await click(486, 535);
+    await page.mouse.move(1108, 692);
+    // Repeat the same confirmation and send Enter while the playback lock is held.
+    await click(486, 535);
+    await page.keyboard.press('Enter');
+    while (!resumed && performance.now() - started < 45_000) {
+      await page.waitForTimeout(75);
+    }
+    await frames.send('Page.stopScreencast');
+    await frames.detach();
+    for (const [stage, shot] of found) await saveShot(`${mode}-${stage}`, shot);
+    const stamps = await page.evaluate(() => {
+      cancelAnimationFrame(window.fxFrameRequest);
+      return window.fxFrameTimes;
+    });
+    assert(resumed, `input resumes after the break (${mode}; saw ${[...found.keys()]})`);
+    console.log(`Captured ${mode} playback: ${[...found.keys()].join(', ')}; impact pixels=${warmImpact}; break pixels=${coolBreak}`);
+    assert(Math.abs(linkGauge(openingFrame) - gaugeAfter - 45) <= 1, 'one Link Art gauge payment');
+    assert.equal(found.has('charge'), enabled);
+    assert(found.has('damage'), 'damage feedback remains visible');
+    assert.equal(found.has('arc'), enabled);
+    assert.equal(warmImpact > 12, enabled, 'orange impact in the damage frame');
+    assert.equal(coolBreak > 35, enabled, 'cyan shards in the break frame');
+    const intervals = stamps.slice(1).map((stamp, index) => stamp - stamps[index]).sort((a, b) => a - b);
+    metrics[mode] = { observedStagesMs: Object.fromEntries([...found].map(([stage, shot]) => [stage, shot.elapsed])), warmImpact, coolBreak,
+      frameIntervals: intervals.length, medianMs: intervals[Math.floor(intervals.length / 2)],
+      p95Ms: intervals[Math.floor(intervals.length * 0.95)] };
+    if (!enabled) continue;
+    await fight('guard', 'defeat');
+    await click(370, 566);
+    const retry = await wait(ready, 'fresh commands after Retry battle', 30_000);
+    assert.equal(warm(retry.frame), 0);
+    assert.equal(cool(retry.frame), 0);
+    await saveShot('on-retry', retry);
+    await fight('guard', 'defeat');
+    await click(742, 566);
+    await saveShot('on-return', await wait((frame) => region(frame, 'town'), 'exploration after safe return'));
+  }
+  await writeFile(new URL('measurements.json', output), JSON.stringify(metrics, null, 2) + '\n');
+  console.log('PASS: both Web entry points, real Cinder Arc, separate Law Break, input recovery, retry and exploration');
+  console.log(JSON.stringify(metrics));
+}
 
-  await boot(true);
+async function verifyPersistence(preBoss, original) {  await boot(true);
   assert.deepEqual(await slots(), original, 'page reload sees both persisted slots');
   await openMenu();
   await menuButton(1);
@@ -347,6 +445,53 @@ try {
   await saveShot('09-backup-recovered', recovered);
   console.log('PASS: the damaged manual primary restores from its own backup without changing either slot');
 
+}
+
+async function storyRoute() {
+  await boot();
+  await approach('mara');
+  await page.keyboard.press('e');
+  await saveShot('01-mara-request', await wait(modal, 'Mara request text'));
+  await page.keyboard.press('e');
+  assert.equal((await generation('auto', 1)).quest_stage, 'investigating');
+  console.log('PASS: exported story text and Mara acceptance autosave');
+
+  await reedmarch();
+  await approach('chest');
+  await page.keyboard.press('e');
+  await wait((frame) => spot(frame, 'chest').count === 0, 'opened chest');
+  await pulse('s', 180);
+  await seekReedmarchBattle();
+  await winRandom('02-reedmarch-victory');
+  console.log('PASS: opened chest and earned Reedmarch EXP');
+  await lowerRoad();
+  await page.keyboard.press('e');
+  await wait((frame) => region(frame, 'mine'), 'first mine arrival');
+  const firstMine = await generation('auto', 2);
+  assert.equal(firstMine.progress.map_id, 'hollow_mine');
+  assert.equal(firstMine.progress.unlocked.hollow_mine, true);
+  assert.equal(firstMine.progress.opened.roadside_chest, true);
+  assert(firstMine.growth.members.p_rowan.exp > 0);
+  await approach('seal');
+  await openMenu();
+  await menuButton(0);
+  const preBoss = await generation('manual', 1);
+  assert.deepEqual(preBoss.growth, firstMine.growth);
+  await menuButton(5);
+  const original = await slots();
+  await saveShot('03-boss-ready-saved', await wait((frame) => region(frame, 'mine'), 'saved mine exploration'));
+
+  await verifyPersistence(preBoss, original);
+}
+
+try {
+  watch(page);
+  if (battleFx) {
+    await boot();
+    await verifyBattleFx();
+  } else {
+    await storyRoute();
+  }
   assert.deepEqual(errors, [], 'no browser runtime or console errors');
 } catch (error) {
   await page.screenshot({ path: new URL('failure.png', output).pathname, timeout: 10_000 }).catch(() => {});
