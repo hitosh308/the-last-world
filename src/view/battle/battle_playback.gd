@@ -6,7 +6,8 @@ const Field := preload("res://src/view/battle/battle_field.gd")
 const OUTCOMES := {"victory": "Victory", "defeat": "Defeat", "escaped": "Escaped"}
 
 
-static func frames(before: Dictionary, after: Dictionary, events: Array) -> Array[Dictionary]:
+static func frames(before: Dictionary, after: Dictionary, events: Array,
+		battle_fx := false, option_id := "") -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var display := before.duplicate(true)
 	display["round"] = after["round"]
@@ -30,7 +31,7 @@ static func frames(before: Dictionary, after: Dictionary, events: Array) -> Arra
 				display["turn_order"] = after["turn_order"]
 				result.append(_frame(display, "%s takes the turn." % Field.unit_name(display, actor), 0.17))
 			"action_resolved":
-				_action_frames(result, display, after, actor, data)
+				_action_frames(result, display, after, actor, data, battle_fx and option_id == "link_art/cinder_arc")
 			"reinforcements":
 				display["actor_id"] = null
 				display["turn_order"] = after["turn_order"]
@@ -43,7 +44,10 @@ static func frames(before: Dictionary, after: Dictionary, events: Array) -> Arra
 					_effect(data["active_slots"][0], "Reinforced", Style.MINT, "heal")))
 			"link_gauge_changed", "field_changed", "law_break_started", "law_break_ended", "lynx_support_triggered":
 				if display.has("lynx"):
-					result.append(_lynx_frame(display, after, event))
+					var frame := _lynx_frame(display, after, event)
+					if battle_fx and event["type"] == "law_break_started":
+						_add_fx(frame, "law_break", data["target_id"])
+					result.append(frame)
 			"battle_ended":
 				result.append(_frame(after, "%s." % OUTCOMES[data["outcome"]], 0.36))
 	return result
@@ -87,7 +91,7 @@ static func _lynx_frame(display: Dictionary, after: Dictionary, event: Dictionar
 
 
 static func _action_frames(result: Array[Dictionary], display: Dictionary, after: Dictionary,
-		actor: String, action: Dictionary) -> void:
+		actor: String, action: Dictionary, cinder_arc: bool) -> void:
 	var actor_info: Dictionary = display["units"][actor]
 	var actor_name := Field.unit_name(display, actor)
 	actor_info["ap"] = action["actor_ap_before"]
@@ -97,7 +101,11 @@ static func _action_frames(result: Array[Dictionary], display: Dictionary, after
 		log += "  ·  Link Art"
 	if action["item_spent"] > 0:
 		log += "  ·  ×%d used" % action["item_spent"]
-	result.append(_frame(display, log, 0.22, _effect(actor, label, Style.TEXT, "cast")))
+	var cast := _frame(display, log, 0.22, _effect(actor, label, Style.TEXT, "cast"))
+	cinder_arc = cinder_arc and action["kind"] == "link_art" and not action["targets"].is_empty()
+	if cinder_arc:
+		_add_fx(cast, "charge", actor)
+	result.append(cast)
 	actor_info["ap"] = action["actor_ap_after_cost"]
 	if action["ap_spent"] > 0:
 		var payment := "AP −%d" % action["ap_spent"]
@@ -106,6 +114,10 @@ static func _action_frames(result: Array[Dictionary], display: Dictionary, after
 
 	for target: Dictionary in action["targets"]:
 		var id: String = target["target_id"]
+		if cinder_arc:
+			var travel := _frame(display, "", 0.28)
+			_add_fx(travel, "arc", id, actor)
+			result.append(travel)
 		var unit: Dictionary = display["units"][id]
 		var before_hp: int = target["hp_before"]
 		var after_hp: int = target["hp_after"]
@@ -116,7 +128,10 @@ static func _action_frames(result: Array[Dictionary], display: Dictionary, after
 			unit["guarding"] = false
 		var reaction := _target_feedback(target)
 		var message := "%s  %s" % [Field.unit_name(display, id), reaction[0]]
-		result.append(_frame(display, message, 0.52, _effect(id, reaction[0], reaction[1], reaction[2])))
+		var impact := _frame(display, message, 0.52, _effect(id, reaction[0], reaction[1], reaction[2]))
+		if cinder_arc and target["hit"]:
+			_add_fx(impact, "impact", id)
+		result.append(impact)
 		if before_hp > 0 and after_hp == 0:
 			result.append(_frame(display, "%s is down." % Field.unit_name(display, id),
 				0.50, _effect(id, "KO", Style.CORAL)))
@@ -157,6 +172,10 @@ static func _target_feedback(target: Dictionary) -> Array:
 
 static func _frame(snapshot: Dictionary, message: String, delay: float, effect: Dictionary = {}) -> Dictionary:
 	return {"snapshot": snapshot.duplicate(true), "message": message, "delay": delay, "effect": effect}
+
+
+static func _add_fx(frame: Dictionary, kind: String, target: String, source := "") -> void:
+	frame["fx"] = {"kind": kind, "target": target, "source": source, "duration": frame["delay"]}
 
 
 static func _effect(id: String, text: String, color: Color, motion := "") -> Dictionary:

@@ -22,6 +22,7 @@ const EXIT_ERRORS := {
 }
 
 var allow_town_return := false
+var battle_fx_enabled := false
 
 var _session: RefCounted
 var _connection_error: Dictionary
@@ -34,6 +35,7 @@ var _exit_number := 0
 var _exit_pending: Dictionary
 var _exit_succeeded := false
 var _stop_after_reply := false
+var _submitted_option_id := ""
 
 @onready var _view := $View
 @onready var _timer: Timer = $PlaybackTimer
@@ -91,6 +93,7 @@ func _submit(request_id: String, option_id: String, target_id: Variant) -> void:
 			return
 		_lock()
 		_stop_after_reply = false
+		_submitted_option_id = option_id
 		_accept_reply(_session.call("submit", {
 			"battle_id": _snapshot["battle_id"], "attempt": _snapshot["attempt"],
 			"request_id": request_id, "actor_id": request["actor_id"], "option_id": option_id,
@@ -113,6 +116,7 @@ func _accept_reply(reply: Dictionary) -> void:
 		after = _session.call("get_snapshot")
 		if not _same_attempt(after) or after["revision"] <= _snapshot["revision"]:
 			_stop_after_reply = true
+			_submitted_option_id = ""
 			_view.show_notice(STEP_ERRORS["stale_request"])
 			_settle()
 			return
@@ -133,7 +137,10 @@ func _accept_reply(reply: Dictionary) -> void:
 	else:
 		var error: Dictionary = reply["error"]
 		_view.show_notice(STEP_ERRORS.get(error["code"], "The battle command could not be completed."))
-	_frames = Playback.frames(_snapshot, after, events)
+	_frames = Playback.frames(_snapshot, after, events, battle_fx_enabled, _submitted_option_id)
+	# A player submit can be acknowledged before the resolve advance emits its events.
+	if after["phase"] != "resolve" or not reply["ok"]:
+		_submitted_option_id = ""
 	_snapshot = after
 	if _frames.is_empty() and reply["ok"] and _snapshot["phase"] in AUTO_PHASES:
 		# Let the accepted snapshot be visible before another session call.
@@ -151,8 +158,9 @@ func _same_attempt(snapshot: Dictionary) -> bool:
 func _play_next() -> void:
 	if not _frames.is_empty():
 		var frame: Dictionary = _frames.pop_front()
-		_view.show_snapshot(frame["snapshot"], frame["effect"])
-		_view.add_log(frame["message"])
+		_view.show_snapshot(frame["snapshot"], frame["effect"], frame.get("fx", {}))
+		if not frame["message"].is_empty():
+			_view.add_log(frame["message"])
 		_timer.start(frame["delay"])
 	elif _playing and _snapshot["phase"] in AUTO_PHASES and not _stop_after_reply:
 		_view.show_snapshot(_snapshot)
