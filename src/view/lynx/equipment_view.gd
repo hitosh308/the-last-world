@@ -3,6 +3,7 @@ extends Control
 signal equipment_selected(unit_id: String, slot_id: String, instance_id: Variant)
 
 const Style := preload("res://src/view/battle/battle_style.gd")
+const TextJA := preload("res://src/view/lynx/growth_text_ja.gd")
 const SLOT_NAMES := {
 	"weapon": "Weapon", "armor": "Armor",
 	"accessory_1": "Accessory 1", "accessory_2": "Accessory 2",
@@ -21,8 +22,10 @@ const REASONS := {
 	"incompatible_equipment": "Incompatible with this job",
 }
 
+var design_enabled := false
 var _unit_id := ""
 var _slots: Array = []
+var _item_numbers: Dictionary
 var _slot_id := ""
 var _editable := false
 var _candidate_index := -1
@@ -42,13 +45,13 @@ func _ready() -> void:
 	_slot_buttons.add_theme_constant_override("v_separation", 5)
 	Style.place(_slot_buttons, self, Rect2(0, 34, 796, 73))
 
-	Style.place(Style.label("Shared inventory", 16, Style.MINT), self, Rect2(0, 119, 230, 26))
+	Style.place(Style.label(_text("Shared inventory"), 16, Style.MINT), self, Rect2(0, 119, 230, 26))
 	_candidates = _scroll(Rect2(0, 151, 237, 248))
 	_comparison = _scroll(Rect2(251, 119, 545, 280))
 	var comparison_scroll := _comparison.get_parent() as ScrollContainer
 	comparison_scroll.get_v_scroll_bar().focus_mode = FOCUS_ALL
 
-	_apply = Style.button("Equip selected item")
+	_apply = Style.button(_text("Equip selected item"))
 	_apply.name = "ApplyEquipment"
 	_apply.disabled = true
 	_apply.pressed.connect(_apply_selection)
@@ -62,18 +65,24 @@ func render(member: Dictionary, equipment: Dictionary, editable: bool) -> void:
 	_unit_id = unit_id
 	_editable = editable
 	_slots = equipment.get(_unit_id, {}).get("slots", [])
-	_title.text = "%s  ·  Equipment" % member["name"] if not member.is_empty() else "Equipment"
+	if design_enabled:
+		_number_matching_items()
+	var member_name: String = member.get("name", "")
+	if design_enabled:
+		member_name = TextJA.name_of(member_name)
+	_title.text = _text("%s  ·  Equipment") % member_name if not member.is_empty() else _text("Equipment")
 	if _selected_slot().is_empty():
 		_slot_id = _slots[0]["slot_id"] if not _slots.is_empty() else ""
 	_clear(_slot_buttons)
 	for slot: Dictionary in _slots:
 		var id: String = slot["slot_id"]
 		var item: Variant = slot["current"]
-		var caption := "%s  ·  %s" % [SLOT_NAMES[id], _item_name(item, "Empty")]
+		var slot_name: String = TextJA.SLOTS[id] if design_enabled else SLOT_NAMES[id]
+		var caption := "%s  ·  %s" % [slot_name, _item_name(item)]
 		if item != null and not item["enabled"]:
-			caption += "  ·  Inactive"
+			caption += _text("  ·  Inactive")
 		if not slot["enabled"]:
-			caption += "  ·  Locked"
+			caption += _text("  ·  Locked")
 		var button := _picker(_slot_buttons, "Slot_" + id, caption, _select_slot.bind(id))
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		button.set_pressed_no_signal(id == _slot_id)
@@ -113,8 +122,8 @@ func _render_candidates() -> void:
 		for candidate: Dictionary in slot["candidates"]:
 			var index := _candidates.get_child_count()
 			var item: Variant = candidate["item"]
-			var text := _item_name(item, "Unequip")
-			if item != null:
+			var text := _item_name(item, _text("Unequip"))
+			if item != null and not design_enabled:
 				text += "\n" + candidate["instance_id"]
 			if not candidate["enabled"]:
 				text += "\n" + _reason(candidate["reason"])
@@ -126,7 +135,7 @@ func _render_candidates() -> void:
 				button.add_theme_color_override("font_focus_color", Style.AMBER)
 		(_candidates.get_parent() as ScrollContainer).scroll_vertical = 0
 	if _candidates.get_child_count() == 0:
-		_line(_candidates, "No choices available.", Style.MUTED)
+		_line(_candidates, _text("No choices available."), Style.MUTED)
 	_render_comparison()
 
 
@@ -141,17 +150,17 @@ func _render_comparison() -> void:
 	_clear(_comparison)
 	(_comparison.get_parent() as ScrollContainer).scroll_vertical = 0
 	_apply.disabled = true
-	_apply.text = "Equip selected item"
+	_apply.text = _text("Equip selected item")
 	var slot := _selected_slot()
 	if slot.is_empty():
-		_line(_comparison, "No equipment slots available.", Style.MUTED)
+		_line(_comparison, _text("No equipment slots available."), Style.MUTED)
 		return
 	if not slot["enabled"] or not _editable:
 		_line(_comparison, _reason(slot["reason"] if not slot["enabled"] else "battle_active"), Style.AMBER)
 
 	if _candidate_index < 0:
-		_line(_comparison, "Select a candidate to compare.", Style.MUTED)
-		_item_column(_comparison, "Current", slot["current"])
+		_line(_comparison, _text("Select a candidate to compare."), Style.MUTED)
+		_item_column(_comparison, _text("Current"), slot["current"])
 		return
 
 	var candidate: Dictionary = slot["candidates"][_candidate_index]
@@ -161,16 +170,16 @@ func _render_comparison() -> void:
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 16)
 	_comparison.add_child(columns)
-	_item_column(columns, "Current", slot["current"])
-	_item_column(columns, "After change", candidate["item"])
-	_apply.text = "Unequip item" if candidate["instance_id"] == null else "Equip selected item"
+	_item_column(columns, _text("Current"), slot["current"])
+	_item_column(columns, _text("After change"), candidate["item"])
+	_apply.text = _text("Unequip item") if candidate["instance_id"] == null else _text("Equip selected item")
 	_apply.disabled = not (_editable and slot["enabled"] and candidate["enabled"])
 
 
 func _stat_changes(changes: Array) -> void:
-	_line(_comparison, "Stat changes", Style.MINT)
+	_line(_comparison, _text("Stat changes"), Style.MINT)
 	if changes.is_empty():
-		_line(_comparison, "No stat changes listed.", Style.MUTED)
+		_line(_comparison, _text("No stat changes listed."), Style.MUTED)
 		return
 	var row := HFlowContainer.new()
 	row.add_theme_constant_override("h_separation", 16)
@@ -191,22 +200,24 @@ func _item_column(parent: Container, title: String, item: Variant) -> void:
 	column.add_theme_constant_override("separation", 2)
 	parent.add_child(column)
 	_line(column, title, Style.MINT)
-	_line(column, _item_name(item, "Empty"))
+	_line(column, _item_name(item))
 	if item == null:
 		return
-	_line(column, "%s  ·  %s" % [item["rarity"], item["instance_id"]], Style.MUTED)
+	var rarity: String = TextJA.RARITIES.get(item["rarity"].to_lower(), "—") if design_enabled \
+		else "%s  ·  %s" % [item["rarity"], item["instance_id"]]
+	_line(column, rarity, Style.MUTED)
 	if not item["enabled"]:
-		_line(column, "Effects inactive", Style.AMBER)
+		_line(column, _text("Effects inactive"), Style.AMBER)
 		_line(column, _reason(item["reason"]), Style.AMBER)
-	_line(column, "Base modifiers", Style.BLUE)
+	_line(column, _text("Base modifiers"), Style.BLUE)
 	var modifiers: Dictionary = item["base_modifiers"]
 	if modifiers.is_empty():
-		_line(column, "None", Style.MUTED)
+		_line(column, _text("None"), Style.MUTED)
 	for stat: String in modifiers:
 		_line(column, "%s  %+d" % [_stat_name(stat), modifiers[stat]])
-	_line(column, "Affixes", Style.BLUE)
+	_line(column, _text("Affixes"), Style.BLUE)
 	if item["affixes"].is_empty():
-		_line(column, "None", Style.MUTED)
+		_line(column, _text("None"), Style.MUTED)
 	for affix: Dictionary in item["affixes"]:
 		_line(column, "%s  ·  %s  %+d" % [affix["label"], _stat_name(affix["stat"]), affix["value"]])
 
@@ -221,16 +232,49 @@ func _apply_selection() -> void:
 	equipment_selected.emit(_unit_id, _slot_id, candidate["instance_id"])
 
 
-func _item_name(item: Variant, empty: String) -> String:
-	return empty if item == null else item["label"]
+func _number_matching_items() -> void:
+	_item_numbers.clear()
+	var ids_by_name := {}
+	for slot: Dictionary in _slots:
+		var items: Array = [slot["current"]]
+		for candidate: Dictionary in slot["candidates"]:
+			items.append(candidate["item"])
+		for item: Variant in items:
+			if item == null:
+				continue
+			var ids: Dictionary = ids_by_name.get_or_add(item["label"], {})
+			ids[item["instance_id"]] = true
+	for group: Dictionary in ids_by_name.values():
+		if group.size() == 1:
+			continue
+		var ids := group.keys()
+		ids.sort()
+		for index in ids.size():
+			_item_numbers[ids[index]] = index + 1
+
+
+func _item_name(item: Variant, empty := "") -> String:
+	if item == null:
+		return empty if not empty.is_empty() else ("未装備" if design_enabled else "Empty")
+	if design_enabled and _item_numbers.has(item["instance_id"]):
+		return "%s %d" % [item["label"], _item_numbers[item["instance_id"]]]
+	return item["label"]
 
 
 func _reason(code: Variant) -> String:
+	if design_enabled:
+		return TextJA.REASONS.get(code, "利用不可")
 	return REASONS.get(code, str(code)) if code != null else "Unavailable"
 
 
 func _stat_name(stat: String) -> String:
+	if design_enabled:
+		return TextJA.STATS.get(stat, "—")
 	return STAT_NAMES.get(stat, stat.capitalize())
+
+
+func _text(english: String) -> String:
+	return TextJA.UI[english] if design_enabled else english
 
 
 func _picker(parent: Node, id: String, text: String, callback: Callable) -> Button:
