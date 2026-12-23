@@ -264,6 +264,20 @@ async function run(width, height) {
     await wait(frame => town(frame) && !dialogue(frame), 'acceptance closes the dialogue');
 
     console.log(`${width}: Mara dialogue, held-key recovery and quest autosave`);
+
+    const beforeGrowth = await capture();
+    const growthScreen = frame => at(frame, 10, 100, [11, 23, 29])
+      && spot(frame, [22, 22, 230, 71], ink).count > 100;
+    await press('g');
+    await shot('growth-on-exploration-art', await wait(growthScreen, 'growth UI from 007E exploration'));
+    await click(1005, 144);
+    await shot('equipment-on-exploration-art', await wait(frame => growthScreen(frame)
+      && at(frame, 1020, 135, [48, 85, 79])
+      && spot(frame, [290, 255, 640, 304], ink).count > 80, 'equipment entries'));
+    await click(1030, 50);
+    const afterGrowth = await wait(town, 'return to the same Ashford exploration screen');
+    sameMap(beforeGrowth.frame, afterGrowth.frame);
+    console.log(`${width}: growth and equipment opened in 007E exploration, then exploration resumed`);
     await approach(waystone, 'town waystone');
     await press('e');
     await wait(modal, 'region selector');

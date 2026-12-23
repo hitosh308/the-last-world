@@ -1,0 +1,53 @@
+name: PROTO-007E and PROTO-007F integration verification
+
+on:
+  push:
+    branches: [verify/proto-007ef]
+
+permissions:
+  contents: read
+
+jobs:
+  integration-web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Configure Godot paths
+        run: |
+          printf '%s\n' \
+            "GODOT_TOOLCHAIN_DIR=$RUNNER_TEMP/godot-4.8" \
+            "XDG_DATA_HOME=$RUNNER_TEMP/godot-data" \
+            "GODOT_BIN=$RUNNER_TEMP/godot-4.8/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Install verified Godot and Web templates
+        run: ./scripts/install-godot-linux.sh
+      - name: Build Web and produce the validated growth fixture
+        run: |
+          set -euo pipefail
+          ./scripts/check.sh web
+          "$GODOT_BIN" --headless --path . --script res://tests/lynx/design/run.gd -- --prototype=006 --exploration-art --battle-fx | tee build/tests-growth-integration.log
+      - name: Install Chromium
+        run: |
+          npm --prefix scripts/browser ci
+          cd scripts/browser
+          npx playwright install --with-deps chromium
+      - name: Validate growth and equipment and follow the integrated exploration route
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory build/web > build/http-proto-007ef.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8765/ -o /dev/null
+          node scripts/browser/growth-design.mjs | tee build/browser-growth-integration.log
+          node scripts/browser/exploration-art.mjs 1120 | tee build/browser-exploration-integration.log
+      - name: Upload integration evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: proto-007ef-integration
+          path: |
+            build/browser-smoke/
+            build/*integration.log
+            build/http-proto-007ef.log
