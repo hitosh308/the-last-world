@@ -4,7 +4,8 @@
   "scripts": {
     "smoke": "node exploration.mjs && node smoke.mjs",
     "smoke:road": "node exploration.mjs --road",
-    "smoke:lynx": "node lynx.mjs"
+    "smoke:lynx": "node lynx.mjs",
+    "smoke:equipment": "node lynx.mjs --equipment"
   },
   "devDependencies": {
     "playwright": "1.66.1",

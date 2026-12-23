@@ -4,10 +4,13 @@ import { isBattle } from './battle.mjs';
 import { capture, launch, matchingPixels, waitForFrame } from './rendered.mjs';
 
 const url = new URL(process.env.PROTO_WEB_URL ?? 'http://127.0.0.1:8765/');
-url.searchParams.set('prototype', '004');
+const equipment = process.argv.includes('--equipment');
+const profile = equipment ? '005' : '004';
+url.searchParams.set('prototype', profile);
+if (equipment) url.searchParams.set('demo', '1');
 const output = process.env.PROTO_BROWSER_OUTPUT
   ? new URL(process.env.PROTO_BROWSER_OUTPUT.replace(/\/?$/, '/'), 'file:///')
-  : new URL('../../build/browser-smoke/proto-004/', import.meta.url);
+  : new URL(`../../build/browser-smoke/proto-${profile}/`, import.meta.url);
 
 const box = (left, top, right, bottom) => ({ left, top, right, bottom });
 const board = box(24, 88, 856, 664);
@@ -16,7 +19,7 @@ const colors = {
   chest: [242, 165, 66], prompt: [250, 212, 145], modal: [20, 31, 39],
   town: [126, 196, 157], field: [186, 188, 116], dungeon: [165, 164, 210],
   panel: [17, 31, 40], light: [233, 238, 231], mint: [167, 226, 206],
-  amber: [240, 196, 138], coral: [255, 166, 142],
+  amber: [240, 196, 138], coral: [255, 166, 142], loot: [145, 219, 186],
 };
 
 const near = (data, index, rgb, tolerance = 4) =>
@@ -107,7 +110,7 @@ async function openWorldMap() {
 async function startReedmarch() {
   packLoaded = false;
   const response = await page.goto(url.href);
-  assert(response?.ok(), 'The 004 Web entry is served');
+  assert(response?.ok(), `The ${profile} Web entry is served`);
   await page.locator('canvas').waitFor({ state: 'visible' });
   const ashford = await wait((frame) => inRegion(frame, 'town'), 'the Ashford spawn', 25_000);
   assert(packLoaded, 'Godot loads the trial data pack');
@@ -122,9 +125,10 @@ async function startReedmarch() {
 async function seekRandom() {
   // Use the parallel east/west lane south of the road's obstacles.
   const initial = await capture(page);
-  const lane = player(initial.frame).y;
-  if (spot(initial.frame, 'chest').count > 14 && lane - spot(initial.frame, 'chest').y < 22) {
-    await releaseAfter('s', () => wait((frame) => isBattle(frame) || player(frame).y - lane >= 25, 'the lower lane'));
+  const chest = spot(initial.frame, 'chest');
+  if (chest.count > 14 && player(initial.frame).y - chest.y < 22) {
+    // Let go before taking a screenshot so a slow frame cannot keep walking south.
+    await releaseAfter('s', () => page.waitForTimeout(180));
   }
   for (let pass = 0; pass < 12; pass++) {
     const current = await capture(page);
@@ -161,7 +165,7 @@ async function fight(action, result) {
   return shot;
 }
 
-try {
+async function lynxRoute() {
   await startReedmarch();
   await page.keyboard.press('g');
   const overview = await wait(growthOpen, 'the real growth screen');
@@ -235,8 +239,57 @@ try {
   assert(Math.hypot(player(ashford.frame).x - player(restored.frame).x,
     player(ashford.frame).y - player(restored.frame).y) < 2, 'Restore returns to the original spawn');
   await save('11-checkpoint', restored);
-  assert.deepEqual(errors, [], 'Chromium reports no JavaScript or console errors');
   console.log('PASS: 004 fixed encounter, boss field, defeat, retry and checkpoint');
+}
+
+async function equipmentRoute() {
+  await startReedmarch();
+  await seekRandom();
+  await save('01-first-fox', await wait(ready, 'the demo fox encounter'));
+  await save('02-victory', await fight('attack', 'victory'));
+  await click(408, 566);
+  const lootNotice = box(886, 527, 1080, 610);
+  const returned = await wait((frame) => inRegion(frame, 'field')
+    && spot(frame, 'loot', lootNotice, 5).count > 115, 'the equipment reward in the exploration HUD');
+  await save('03-loot-notice', returned);
+
+  await page.keyboard.press('g');
+  const growth = await wait(growthOpen, 'growth after the fox victory');
+  await click(1004, 147);
+  const equipmentPanel = box(290, 184, 1080, 304);
+  await wait((frame) => growthOpen(frame) && changed(growth.frame, frame, equipmentPanel) > 4500, 'the Equipment tab');
+  await click(865, 230);
+  const coatCandidate = box(290, 368, 527, 414);
+  const armor = await wait((frame) => spot(frame, 'light', coatCandidate, 4).count > 65,
+    'owned armor candidates including the new coat');
+  await save('04-armor-candidates', armor);
+
+  // The v2 view lists Unequip first, then the newly acquired coat.
+  await click(418, 390);
+  const statChanges = box(541, 321, 872, 360);
+  const comparison = await wait((frame) => spot(frame, 'mint', statChanges, 4).count > 60,
+    'the positive stat change for the new coat');
+  await save('05-coat-comparison', comparison);
+
+  await click(778, 603);
+  await page.mouse.move(1108, 692);
+  const current = box(541, 325, 825, 421);
+  const equipped = await wait((frame) => growthOpen(frame)
+    && changed(comparison.frame, frame, current) > 250
+    && spot(frame, 'amber', box(23, 642, 280, 672), 4).count > 50, 'the applied equipment change');
+  await save('06-equipped-coat', equipped);
+
+  await click(1020, 51);
+  await wait((frame) => inRegion(frame, 'field'), 'exploration after equipping');
+  await seekRandom();
+  await save('07-next-battle', await wait(ready, 'the next battle with the changed loadout'));
+  console.log('PASS: 005 demo fox victory, returned loot, armor comparison, equip, and next encounter');
+}
+
+try {
+  if (equipment) await equipmentRoute();
+  else await lynxRoute();
+  assert.deepEqual(errors, [], 'Chromium reports no JavaScript or console errors');
 } catch (error) {
   await page.screenshot({ path: new URL('failure.png', output).pathname, timeout: 10_000 }).catch(() => {});
   if (errors.length) console.error(errors);

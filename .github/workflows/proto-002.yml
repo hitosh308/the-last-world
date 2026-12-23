@@ -1,4 +1,4 @@
-name: PROTO-002 / PROTO-003D / PROTO-004E
+name: PROTO-002 through PROTO-005D
 
 on:
   push:
@@ -44,6 +44,7 @@ jobs:
           curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8765/ -o /dev/null
           npm --prefix scripts/browser run smoke
       - name: PROTO-004E exploration and Lynx battles in Chromium
+        id: lynx-browser
         if: success() || steps.v1-browser.outcome == 'failure'
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 --directory build/web > build/http-lynx.log 2>&1 &
@@ -51,6 +52,14 @@ jobs:
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 'http://127.0.0.1:8765/?prototype=004' -o /dev/null
           npm --prefix scripts/browser run smoke:lynx
+      - name: PROTO-005D loot and equipment in Chromium
+        if: success() || steps.v1-browser.outcome == 'failure' || steps.lynx-browser.outcome == 'failure'
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory build/web > build/http-equipment.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 'http://127.0.0.1:8765/?prototype=005&demo=1' -o /dev/null
+          npm --prefix scripts/browser run smoke:equipment
       - name: Upload Web build and verification output
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

@@ -9,12 +9,13 @@ var session: RefCounted
 var scene: Control
 var catalog: Dictionary
 var lynx: Dictionary
+var loot_context: Dictionary
 var last_exit_request := 0
 
 
 static func prepare(data: Dictionary, catalog_data: Dictionary, battle_seed: int,
 		extension: Dictionary = {}, create_lynx: Callable = Callable(),
-		make_scene: Callable = Callable()) -> Dictionary:
+		make_scene: Callable = Callable(), encounter_loot: Dictionary = {}) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = battle_seed
 	var roll := func(_tag: String) -> float:
@@ -39,6 +40,7 @@ static func prepare(data: Dictionary, catalog_data: Dictionary, battle_seed: int
 	attempt.seed = battle_seed
 	attempt.session = created["session"]
 	attempt.scene = node
+	attempt.loot_context = encounter_loot.duplicate(true)
 	if not extension.is_empty():
 		attempt.catalog = catalog_data.duplicate(true)
 	attempt.lynx = extension.duplicate(true)

@@ -1,9 +1,10 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://src/game/exploration.gd" id="1_game"]
 [ext_resource type="Script" path="res://src/game/battle_integration/exploration_ground.gd" id="2_map"]
 [ext_resource type="Script" path="res://src/view/exploration_hud.gd" id="3_hud"]
 [ext_resource type="Texture2D" path="res://assets/exploration/actors.png" id="4_actors"]
+[ext_resource type="FontFile" path="res://assets/battle/NotoSansJP-Battle.ttf" id="5_loot_font"]
 
 [sub_resource type="CircleShape2D" id="Circle_player"]
 radius = 10.0
@@ -276,6 +277,16 @@ offset_top = 438.0
 offset_right = 208.0
 offset_bottom = 516.0
 theme_override_colors/font_color = Color(0.57, 0.86, 0.73, 1)
+autowrap_mode = 3
+
+[node name="EquipmentNotice" type="Label" parent="UI/HUD/Region"]
+offset_left = 16.0
+offset_top = 438.0
+offset_right = 208.0
+offset_bottom = 531.0
+theme_override_colors/font_color = Color(0.57, 0.86, 0.73, 1)
+theme_override_fonts/font = ExtResource("5_loot_font")
+theme_override_font_sizes/font_size = 15
 autowrap_mode = 3
 
 [node name="Position" type="Label" parent="UI/HUD/Region"]

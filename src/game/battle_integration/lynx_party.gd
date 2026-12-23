@@ -1,11 +1,13 @@
 extends RefCounted
 
 const GrowthCatalog := preload("res://src/data/lynx/growth_catalog.gd")
+const EquipmentCatalog := preload("res://src/data/equipment/equipment_catalog.gd")
 const BattleRules := preload("res://src/data/battle/lynx_battle_data.gd")
 const Party := preload("res://src/game/battle_integration/party.gd")
 
 
-static func load_trial(party: Dictionary, catalog: Dictionary, domain: Script) -> Dictionary:
+static func load_trial(party: Dictionary, catalog: Dictionary, domain: Script,
+		with_equipment: bool = false, demo: bool = false) -> Dictionary:
 	var growth := GrowthCatalog.load_catalog(catalog)
 	if growth["error"] != null:
 		return {"error": growth["error"]}
@@ -20,7 +22,27 @@ static func load_trial(party: Dictionary, catalog: Dictionary, domain: Script) -
 		if definitions[key] != rules["rules"][key]:
 			return {"error": BattleRules.error("invalid_catalog", "Growth and battle limits differ.", key)}
 	var initialized: Dictionary = domain.initialize_from_v1(party, initial["initial"], definitions, catalog)
+	if initialized["error"] == null and with_equipment:
+		var equipment := EquipmentCatalog.load_catalog(definitions["jobs"], catalog["enemies"])
+		if equipment["error"] != null:
+			return {"error": equipment["error"]}
+		definitions["equipment"] = equipment["catalog"]
+		initialized = _initialize_equipment(initialized["state"], definitions, catalog, domain, demo)
 	return {"state": initialized["state"], "growth": definitions, "rules": rules["rules"], "error": initialized["error"]}
+
+
+static func _initialize_equipment(state: Dictionary, growth: Dictionary, catalog: Dictionary,
+		domain: Script, demo: bool) -> Dictionary:
+	var upgraded: Dictionary = domain.upgrade_to_v2(state, growth, catalog)
+	if upgraded["error"] != null:
+		return upgraded
+	var equipped: Dictionary = upgraded["state"]
+	equipped["equipment_instances"] = {
+		"starter_reed_coat": {"definition_id": "reed_coat", "affixes": [{"id": "guard", "value": 1}] if demo else []},
+		"starter_reed_blade": {"definition_id": "reed_blade", "affixes": []},
+	}
+	equipped["members"]["p_rowan"]["equipment_slots"]["armor"] = "starter_reed_coat"
+	return domain.validate_state(equipped, growth, catalog)
 
 
 static func prepare_start(state: Dictionary, growth: Dictionary, catalog: Dictionary,
