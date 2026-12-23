@@ -2,6 +2,7 @@ extends Control
 
 signal close_requested
 
+const EquipmentView := preload("res://src/view/lynx/equipment_view.gd")
 const ERRORS := {
 	"stale_view": "This growth session changed. Review the refreshed choices.",
 	"stale_revision": "The formation changed. Review the refreshed choices.",
@@ -30,6 +31,7 @@ func bind_growth_port(port: RefCounted) -> void:
 func _ready() -> void:
 	_view.choice_selected.connect(_choose)
 	_view.inheritance_selected.connect(_inherit)
+	_view.equipment_selected.connect(_equip)
 	_view.confirmed.connect(_confirm_choice)
 	_view.confirmation_cancelled.connect(_cancel_confirmation)
 	_view.close_selected.connect(_close)
@@ -48,6 +50,8 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_cancel") and not _pending_confirmation.is_empty():
 		get_viewport().set_input_as_handled()
 		_cancel_confirmation()
+	elif event.is_action_pressed("ui_cancel") and _view.cancel_equipment_preview():
+		get_viewport().set_input_as_handled()
 
 
 func _choose(choice: Dictionary) -> void:
@@ -64,6 +68,13 @@ func _choose(choice: Dictionary) -> void:
 func _inherit(unit_id: String, art_ids: Array) -> void:
 	if _can_submit():
 		_submit(_command("set_inherited", null, unit_id, art_ids))
+
+
+func _equip(unit_id: String, slot_id: String, instance_id: Variant) -> void:
+	if _can_submit() and _shown["version"] == 2:
+		_submit({"view_id": _shown["view_id"], "revision": _shown["revision"],
+			"action": "set_equipment", "unit_id": unit_id, "slot_id": slot_id,
+			"instance_id": instance_id})
 
 
 func _can_submit() -> bool:
@@ -94,13 +105,16 @@ func _submit(command: Dictionary) -> void:
 	var notice := "Change applied."
 	if not reply["ok"]:
 		var error: Dictionary = reply["error"]
-		notice = ERRORS.get(error["code"], error.get("message", error["code"]))
+		notice = ERRORS.get(error["code"],
+			EquipmentView.REASONS.get(error["code"], error.get("message", error["code"])))
+		if command["action"] == "set_equipment" and error["code"] == "stale_revision":
+			notice = "Equipment data changed. Review the refreshed choices."
 	_show(reply["view"], notice)
 	_submitting = false
 
 
 func _show(value: Dictionary, notice: String) -> void:
-	if value.get("version") != 1:
+	if value.get("version") not in [1, 2]:
 		_shown = {}
 		_view.render({}, "Unsupported growth view version.")
 		return
