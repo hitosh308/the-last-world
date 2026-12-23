@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "definitions": {
+    "reed_blade": {
+      "label": "葦原の剣",
+      "type": "weapon",
+      "rarity": "common",
+      "base_modifiers": {"physical_attack": 4},
+      "job_ids": ["vanguard", "flare_guard", "sentinel"],
+      "affix_ids": ["force", "haste"]
+    },
+    "wisp_staff": {
+      "label": "鬼火の杖",
+      "type": "weapon",
+      "rarity": "uncommon",
+      "base_modifiers": {"art_power": 4},
+      "job_ids": ["mender", "flare_sage"],
+      "affix_ids": ["focus", "ward"]
+    },
+    "warden_maul": {
+      "label": "番人の大槌",
+      "type": "weapon",
+      "rarity": "rare",
+      "base_modifiers": {"physical_attack": 6, "speed": -1},
+      "job_ids": ["sentinel", "flare_guard"],
+      "affix_ids": ["force", "guard"]
+    },
+    "reed_coat": {
+      "label": "葦織りの上着",
+      "type": "armor",
+      "rarity": "common",
+      "base_modifiers": {"physical_defense": 2},
+      "job_ids": [],
+      "affix_ids": ["guard", "ward"]
+    },
+    "shale_vest": {
+      "label": "頁岩の胴衣",
+      "type": "armor",
+      "rarity": "uncommon",
+      "base_modifiers": {"physical_defense": 3, "art_resistance": 1},
+      "job_ids": [],
+      "affix_ids": ["guard", "ward"]
+    },
+    "reed_charm": {
+      "label": "葦のお守り",
+      "type": "accessory",
+      "rarity": "common",
+      "base_modifiers": {"speed": 1},
+      "job_ids": [],
+      "affix_ids": ["haste", "ward"]
+    },
+    "wisp_bead": {
+      "label": "鬼火の珠",
+      "type": "accessory",
+      "rarity": "uncommon",
+      "base_modifiers": {"art_resistance": 2},
+      "job_ids": [],
+      "affix_ids": ["focus", "ward"]
+    }
+  },
+  "affixes": {
+    "force": {"label": "剛力", "stat": "physical_attack", "min": 1, "max": 3},
+    "guard": {"label": "守備", "stat": "physical_defense", "min": 1, "max": 3},
+    "focus": {"label": "集中", "stat": "art_power", "min": 1, "max": 3},
+    "ward": {"label": "抗術", "stat": "art_resistance", "min": 1, "max": 3},
+    "haste": {"label": "迅速", "stat": "speed", "min": 1, "max": 3}
+  },
+  "map_drops": {
+    "reedmarch": {"reed_blade": 20, "reed_coat": 20, "reed_charm": 35},
+    "hollow_mine": {"shale_vest": 30, "reed_charm": 15, "wisp_bead": 30}
+  },
+  "enemy_drops": {
+    "fox": {"reed_charm": 30},
+    "reed_wisp": {"wisp_staff": 50},
+    "shale_bat": {"shale_vest": 60},
+    "cave_wisp": {"wisp_bead": 50},
+    "warden": {"warden_maul": 100}
+  }
+}

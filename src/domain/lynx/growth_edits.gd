@@ -1,7 +1,11 @@
 extends "res://src/data/lynx/value_reader.gd"
 
 const Rules := preload("res://src/domain/lynx/growth_rules.gd")
-const COMMAND_FIELDS := ["view_id", "revision", "action", "option_id", "unit_id", "inherited_art_ids"]
+const EquipmentView := preload("res://src/domain/lynx/equipment_view.gd")
+const Loadout := preload("res://src/domain/equipment/loadout.gd")
+const COMMAND_FIELDS := ["view_id", "revision", "action"]
+const LEGACY_FIELDS := ["option_id", "unit_id", "inherited_art_ids"]
+const EQUIPMENT_FIELDS := ["unit_id", "slot_id", "instance_id"]
 
 
 static func evaluate_equipment(equipment_ids: Variant, job_id: Variant, growth: Variant) -> Dictionary:
@@ -79,14 +83,14 @@ static func build_view(state: Dictionary, growth: Dictionary, battle: Dictionary
 			"learning": instance["learning"], "stage": index, "next_stage_learning": next_learning,
 			"linked_unit_id": owners.get(instance_id), "evolution_id": instance["evolution_id"],
 		})
-	return {
-		"view": {
-			"version": 1, "view_id": view_id, "revision": state["revision"], "editable": editable,
-			"members": members, "lynxes": lynxes, "slots": state["active_slots"].duplicate(),
-			"choices": _choices(state, growth, battle, editable),
-		},
-		"error": null,
+	var view := {
+		"version": state["version"], "view_id": view_id, "revision": state["revision"], "editable": editable,
+		"members": members, "lynxes": lynxes, "slots": state["active_slots"].duplicate(),
+		"choices": _choices(state, growth, battle, editable),
 	}
+	if state["version"] == 2:
+		view["equipment"] = EquipmentView.build(state, growth, battle, editable)
+	return {"view": view, "error": null}
 
 
 static func _member_view(unit_id: String, state: Dictionary, growth: Dictionary, battle: Dictionary) -> Dictionary:
@@ -107,7 +111,7 @@ static func _member_view(unit_id: String, state: Dictionary, growth: Dictionary,
 		"link_gauge": member["link_gauge"], "link_gauge_max": growth["link_gauge_max"],
 		"capacity_used": inherited["used"], "capacity_max": facts["capacity"],
 		"arts": _art_views(member, job, native, inherited, growth, battle["arts"], facts["capacity"]),
-		"equipment": _equipment(member["equipment_ids"], job_id, growth),
+		"equipment": [] if state["version"] == 2 else _equipment(member["equipment_ids"], job_id, growth),
 	}
 
 
@@ -228,10 +232,13 @@ static func prepare(state: Dictionary, growth: Dictionary, battle: Dictionary, v
 	if not reader._check_edit(state, view, command):
 		return {"state": null, "error": reader.problem}
 	var changed := false
-	if command["action"] == "set_inherited":
-		changed = reader._set_inherited(state, command, growth)
-	else:
-		changed = reader._choose(state, command["option_id"], growth, battle)
+	match command["action"]:
+		"set_inherited":
+			changed = reader._set_inherited(state, command, growth)
+		"set_equipment":
+			changed = reader._set_equipment(state, command, growth)
+		"choose":
+			changed = reader._choose(state, command["option_id"], growth, battle)
 	if reader.problem == null and changed:
 		if (reader.integer(state["revision"] + 1, "revision")
 				and Rules.cap_vitals(state, growth, battle, reader)):
@@ -241,19 +248,31 @@ static func prepare(state: Dictionary, growth: Dictionary, battle: Dictionary, v
 
 func _check_edit(state: Dictionary, view: Variant, command: Variant) -> bool:
 	if (not fields(view, ["version", "view_id", "revision", "editable"], "view")
-			or not version(view["version"], "view.version")
+			or not integer(view["version"], "view.version", 1, 2)
 			or not id(view["view_id"], "view.view_id") or not integer(view["revision"], "view.revision")
 			or not fields(command, COMMAND_FIELDS, "command") or not id(command["view_id"], "command.view_id")
 			or not integer(command["revision"], "command.revision")):
 		return false
 	if not view["editable"] is bool:
 		return fail("view.editable", "Expected an editability flag.")
-	if view["view_id"] != command["view_id"] or view["revision"] != command["revision"] or view["revision"] != state["revision"]:
+	if view["version"] != state["version"] or view["view_id"] != command["view_id"]:
 		code = "stale_view"
 		return fail("view", "The command does not address the current growth view.")
+	if view["revision"] != command["revision"] or view["revision"] != state["revision"]:
+		if state["version"] == 1:
+			code = "stale_view"
+			return fail("view", "The command does not address the current growth view.")
+		code = "stale_revision"
+		return fail("command.revision", "The growth state has changed.")
 	if not view["editable"]:
 		code = "battle_active"
 		return fail("view.editable", "Growth edits are locked.")
+	if command["action"] == "set_equipment":
+		if state["version"] != 2:
+			return fail("command.action", "Equipment edits need a version 2 growth view.")
+		return fields(command, EQUIPMENT_FIELDS, "command")
+	if not fields(command, LEGACY_FIELDS, "command"):
+		return false
 	match command["action"]:
 		"choose":
 			if (not id(command["option_id"], "command.option_id") or command["unit_id"] != null
@@ -264,6 +283,29 @@ func _check_edit(state: Dictionary, view: Variant, command: Variant) -> bool:
 				return fail("command", "Set inherited expects a unit ID with no option.")
 		_:
 			return fail("command.action", "Unknown growth action.")
+	return true
+
+
+func _set_equipment(state: Dictionary, command: Dictionary, growth: Dictionary) -> bool:
+	var unit_id: Variant = command["unit_id"]
+	var slot_id: Variant = command["slot_id"]
+	if not Battle.is_id(unit_id) or not state["members"].has(unit_id):
+		return fail("command.unit_id", "Unknown party member.")
+	if not slot_id is String or not Loadout.SLOTS.has(slot_id):
+		code = "invalid_equipment_slot"
+		return fail("command.slot_id", "Unknown equipment slot.")
+	var slots: Dictionary = state["members"][unit_id]["equipment_slots"]
+	var instance_id: Variant = command["instance_id"]
+	if slots[slot_id] == instance_id:
+		return false
+	var lynx_id: Variant = state["links"].get(unit_id)
+	var job: Variant = null if lynx_id == null else Rules.job_id(state["owned_lynxes"][lynx_id], growth)
+	var reason: Variant = Loadout.equip_reason(slot_id, instance_id, state["equipment_instances"],
+		growth["equipment"], Loadout.equipped_ids(state["members"]), job)
+	if reason != null:
+		code = reason
+		return fail("command.instance_id", "Equipment cannot be placed in this slot: %s." % reason)
+	slots[slot_id] = instance_id
 	return true
 
 
