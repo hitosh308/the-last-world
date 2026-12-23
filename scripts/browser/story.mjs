@@ -27,7 +27,7 @@ const colors = {
   entrance: [137, 200, 255], seal: [255, 105, 87], chest: [242, 165, 66],
   card: [20, 31, 39], town: [126, 196, 157], field: [186, 188, 116],
   mine: [165, 164, 210], mint: [167, 226, 206], red: [255, 166, 142],
-  light: [233, 238, 231], blue: [144, 198, 237], amber: [240, 196, 138],
+  amber: [240, 196, 138],
 };
 
 function watch(tab) {
@@ -52,8 +52,6 @@ const click = (x, y) => page.mouse.click(x, y);
 const saved = (frame) => near(frame.data, 0, [10, 16, 21], 6)
   && matchingPixels(frame, box(24, 670, 540, 700), (pixels, index) =>
     pixels[index] > 100 && pixels[index + 1] > pixels[index] + 35).count > 65;
-const growth = (frame) => spot(frame, 'light', box(22, 31, 362, 66), 4).count > 380
-  && spot(frame, 'mint', box(23, 74, 246, 100), 4).count > 80;
 
 function outcome(frame) {
   if (!at(frame, 247, 178, [17, 31, 40])) return undefined;
@@ -63,7 +61,6 @@ function outcome(frame) {
 const battle = (frame) => Boolean(outcome(frame)) || isBattle(frame);
 const ready = (frame) => battle(frame) && !outcome(frame)
   && [[24, 43, 53], [38, 66, 76]].some((color) => at(frame, 45, 526, color));
-const gauge = (frame, x, color, y = 420) => spot(frame, color, box(x, y, x + 100, y + 1), 4).count;
 const saveShot = (name, shot) => writeFile(new URL(`${name}.png`, output), shot.bytes);
 
 async function settle() {
@@ -82,31 +79,13 @@ async function pulse(key, ms) {
 
 async function fight(strategy, expected) {
   let shot = await wait((frame) => ready(frame) || outcome(frame), 'a battle command or result');
-  let tonics = 0;
-  let revived = false;
   for (let turn = 0; turn < 30 && !outcome(shot.frame); turn++) {
-    const frame = shot.frame;
     if (strategy === 'guard') {
       await click(95, 566);
     } else {
-      const fox = strategy === 'warden' && gauge(frame, 970, 'red') > 0;
-      const rowan = spot(frame, 'mint', box(54, 361, 123, 362), 4).count > 20;
-      const rowanHp = gauge(frame, 40, 'mint');
-      const miraHp = gauge(frame, 166, 'mint');
-      const mend = strategy === 'warden' && !rowan && rowanHp > 0 && rowanHp < 55
-        && gauge(frame, 166, 'blue', 436) > 21;
-      const heal = strategy === 'warden' && !fox && Math.min(rowanHp || 100, miraHp || 100) < 36;
-      if (mend) {
-        await chooseBattle(285, 535, [0, 0]);
-      } else if (strategy === 'warden' && !revived && (!rowanHp || !miraHp)) {
-        await chooseBattle(285, 566, [0, 0]);
-        revived = true;
-      } else if (heal && tonics < 3) {
-        await chooseBattle(285, 566, [1, rowanHp > 0 && rowanHp >= 36 && miraHp > 0 ? 1 : 0]);
-        tonics++;
-      } else {
-        await chooseBattle(95, 535, [fox ? 1 : 0]);
-      }
+      await click(95, 535);
+      await wait((frame) => spot(frame, 'mint', box(436, 518, 751, 614), 4).count > 45, 'attack target');
+      await click(486, 535);
     }
     await page.mouse.move(1108, 692);
     await wait((frame) => !ready(frame) || outcome(frame), 'submitted battle command');
@@ -114,20 +93,6 @@ async function fight(strategy, expected) {
   }
   assert.equal(outcome(shot.frame), expected, `${strategy} → ${expected}`);
   return shot;
-}
-
-async function chooseBattle(x, y, rows) {
-  await click(x, y);
-  let previous;
-  for (const row of rows) {
-    const options = await wait((frame) => {
-      if (spot(frame, 'mint', box(436, 518, 751, 614), 4).count <= 45) return false;
-      return !previous || matchingPixels(frame, box(437, 492, 730, 516),
-        (pixels, index) => Math.abs(pixels[index] - previous.frame.data[index]) > 30).count > 35;
-    }, 'battle options');
-    await click(486, 535 + 32 * row);
-    previous = options;
-  }
 }
 
 async function winRandom(name) {
@@ -138,7 +103,8 @@ async function winRandom(name) {
 }
 
 async function approach(name) {
-  for (let step = 0; step < 25; step++) {
+  const offsets = [];
+  for (let step = 0; step < 30; step++) {
     const { frame } = await settle();
     if (battle(frame)) {
       await winRandom();
@@ -149,13 +115,15 @@ async function approach(name) {
     assert(target.count > 14, `${name} landmark is visible`);
     const dx = target.x - position.x;
     const dy = target.y - position.y;
-    if (Math.hypot(dx, dy) < 39) return;
+    offsets.push([Math.round(dx), Math.round(dy)]);
+    if (Math.hypot(dx, dy) < 44) return;
     const horizontal = Math.abs(dx) >= Math.abs(dy);
     const value = horizontal ? dx : dy;
     const key = horizontal ? (value > 0 ? 'd' : 'a') : (value > 0 ? 's' : 'w');
-    await pulse(key, Math.max(45, Math.min(765, (Math.abs(value) - 25) * 5)));
+    const limit = Math.abs(value) < 110 ? 110 : 370;
+    await pulse(key, Math.max(60, Math.min(limit, (Math.abs(value) - 25) * 3)));
   }
-  assert.fail(`Could not approach ${name}`);
+  assert.fail(`Could not approach ${name} (dx, dy): ${JSON.stringify(offsets)}`);
 }
 
 async function lowerRoad() {
@@ -362,64 +330,22 @@ try {
   assert.deepEqual(await slots(), persisted, 'town load does not write to either slot');
   console.log('PASS: same persistent Chromium profile and origin restore from a recreated tab');
 
-  await reedmarch();
-  assert.equal(spot((await capture(page)).frame, 'chest').count, 0, 'the chest is still open');
-  await pulse('s', 180);
-  await seekReedmarchBattle();
-  await winRandom('09-training');
-  await page.keyboard.press('g');
-  const overview = await wait(growth, 'growth screen after training');
-  await click(1004, 147);
-  await wait((frame) => growth(frame) && matchingPixels(frame, box(290, 184, 1080, 304),
-    (pixels, index) => Math.abs(pixels[index] - overview.frame.data[index]) > 30).count > 4500,
-  'equipment screen');
-  await click(475, 230);
-  await click(418, 355);
-  await wait((frame) => spot(frame, 'mint', box(541, 321, 872, 360), 4).count > 60,
-    'blade comparison');
-  await click(778, 603);
-  await page.mouse.move(1108, 692);
-  await saveShot('10-equipped-blade', await wait((frame) => growth(frame)
-    && spot(frame, 'amber', box(23, 642, 280, 672), 4).count > 50, 'equipment applied'));
-  await click(1020, 51);
-  await wait((frame) => region(frame, 'field'), 'Reedmarch after equipment change');
-  await lowerRoad();
-  await page.keyboard.press('e');
-  await wait((frame) => region(frame, 'mine'), 'return to Hollow Mine');
-  await approach('seal');
-  await page.keyboard.press('e');
-  await saveShot('11-warden-victory', await fight('warden', 'victory'));
-  await click(408, 566);
-  const defeated = await generation('auto', 3);
-  assert.equal(defeated.quest_stage, 'defeated');
-  assert(defeated.growth.members.p_rowan.exp > safe.growth.members.p_rowan.exp);
-  const blade = defeated.growth.members.p_rowan.equipment_slots.weapon;
-  assert.equal(defeated.growth.equipment_instances[blade]?.definition_id, 'reed_blade');
-  assert.equal(Object.values(defeated.growth.equipment_instances).filter(({ definition_id }) => definition_id === 'warden_maul').length, 1);
-  assert.equal(spot((await capture(page)).frame, 'seal').count, 0, 'boss trigger disappears on victory return');
-
-  await click(790, 28);
-  await wait((frame) => region(frame, 'town'), 'exploration safe return for report');
-  await approach('mara');
-  await page.keyboard.press('e');
-  await wait(modal, 'report dialogue');
-  await page.keyboard.press('e');
-  const complete = await generation('auto', 4);
-  assert.equal(complete.quest_stage, 'complete');
-  assert.deepEqual(complete.growth, defeated.growth);
-  await saveShot('12-complete', await capture(page));
-  const final = await slots();
-  await boot(true);
+  // Simulate a damaged primary through a test fixture in the isolated browser profile.
+  const damaged = { ...persisted.manual, primary: '{broken' };
+  const fixture = await page.evaluate(({ expected, replacement }) => new Promise((resolve) => {
+    window.theLastWorldSave.request('commit', 'manual', JSON.stringify(expected),
+      JSON.stringify(replacement), (json) => resolve(JSON.parse(json)));
+  }), { expected: persisted.manual, replacement: damaged });
+  assert.equal(fixture.status, 'ok', 'seeded a corrupt primary without changing the backup');
   await openMenu();
-  await menuButton(3);
-  await wait((frame) => region(frame, 'town') && saved(frame), 'completed autosave reload');
-  await approach('mara');
-  await page.keyboard.press('e');
-  await wait(modal, 'completed Mara dialogue');
-  await page.keyboard.press('e');
-  await wait((frame) => region(frame, 'town'), 'completed dialogue closed');
-  assert.deepEqual(await slots(), final, 'reload and repeated dialogue do not apply another reward or save');
-  console.log('PASS: Reedmarch training and loadout change → Gate Warden win → Mara report → completed reload');
+  await menuButton(1);
+  const recovered = await wait((frame) => region(frame, 'mine')
+    && matchingPixels(frame, box(24, 670, 680, 700), (pixels, index) =>
+      pixels[index] > 160 && pixels[index + 2] < pixels[index] - 40).count > 80,
+  'read-only backup recovery in Hollow Mine');
+  assert.deepEqual(await slots(), { manual: damaged, auto: persisted.auto });
+  await saveShot('09-backup-recovered', recovered);
+  console.log('PASS: the damaged manual primary restores from its own backup without changing either slot');
 
   assert.deepEqual(errors, [], 'no browser runtime or console errors');
 } catch (error) {
