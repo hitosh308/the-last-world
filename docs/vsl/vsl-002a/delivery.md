@@ -50,5 +50,5 @@
 
 - 着手時のリモート `main` と基準 CI の各ジョブを確認。 [基準 CI](https://github.com/hitosh308/the-last-world/actions/runs/51482225119)
 - 指定 SHA の隔離 worktree・隔離した Godot データ領域で既設 Godot 4.8.stable.official.6b1d9928d を使用。 `./scripts/check.sh` はインポートと15ランナーで4,020件成功、失敗0件。各ランナーの最終集計を使用した。 `./scripts/check.sh web` の Web release と必須の HTML・JS・PCK・Wasm・IndexedDB JS の出力を確認。
-- ローカルの Chromium 156 で実 Web 出力に対して既存 `smoke:story` を実行した。初回は受注の自動保存、宝箱、通常戦の EXP まで到達し、Reedmarch の通路を自動操作する `lowerRoad` のアサーションで停止。再実行では同じ箇所を通過し、坑道前の手動保存とページ再読込後のロードに成功した。 [既存ブラウザテスト](../../../scripts/browser/story.mjs#L132)
+- ローカルの Chromium 156 で実 Web 出力に対して既存 `smoke:story` を実行した。初回は受注の自動保存、宝箱、通常戦の EXP まで到達し、Reedmarch の通路を自動操作する `lowerRoad` のアサーションで停止。再実行は完走。入坑、固定戦前の手動保存、ページ再読込後のロード、敗北帰還時の両枠保全、IndexedDB 書込失敗からの再試行、タブ再作成後のロード、破損 primary からの読み取り専用バックアップ復元を確認した。 [既存ブラウザテスト](../../../scripts/browser/story.mjs#L132)
 - Windows実機、品質検証版専用起動、ネイティブ／Web の新規セーブ隔離、今回の新規イベント契約、約1時間の品質・実測は後続実装後の検証対象。
