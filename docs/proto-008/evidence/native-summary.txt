@@ -1,0 +1,23 @@
+基準コミット 8d4ae0d02cb1b05fdbed8a40e3f95f409f352436
+Godot 4.8.stable.official.6b1d9928d / Linux headless
+既存15ランナー 4,020件、専用3ランナー 145件、計4,165件。
+
+tests/run.gd  RESULT: 110 passed, 0 failed, 110 total
+tests/battle/domain/run.gd  Battle domain: 2212 checks, 0 failures
+tests/battle/ui/run.gd  BATTLE UI: 89 passed, 0 failed, 89 total
+tests/lynx/domain/run.gd  PROTO-004B: 579 checks, 0 failures
+tests/battle/lynx_domain/run.gd  Lynx battle domain: 425 checks, 0 failures
+tests/lynx/ui/run.gd  LYNX UI: 56 passed, 0 failed, 56 total
+tests/lynx/integration/run.gd  LYNX INTEGRATION: 69 passed, 0 failed, 69 total
+tests/equipment/domain/run.gd  PROTO-005B equipment: 143 checks, 0 failures
+tests/equipment/ui/run.gd  EQUIPMENT UI: 30 passed, 0 failed, 30 total
+tests/equipment/integration/run.gd  EQUIPMENT INTEGRATION: 34 passed, 0 failed, 34 total
+tests/save/spike/run.gd  PROTO-006A save spike: 91 checks, 0 failures
+tests/save/runtime/run.gd  PROTO-006B native save service: 37 checks, 0 failures
+tests/story/run.gd  PROTO-006C story: 81 checks, 0 failures
+tests/story/integration/run.gd  PROTO-006D integration: 40 checks, 0 failures
+tests/design/run.gd  PROTO-007C integration: 24 checks, 0 failures
+tests/battle/fx/run.gd  PROTO-007B integration: 42 checks, 0 failures
+tests/battle/fx/run.gd  PROTO-007D integration: 31 checks, 0 failures
+tests/exploration_art/run.gd  PROTO-007E exploration: 20 checks, 0 failures
+tests/lynx/design/run.gd  PROTO-007F: 52 passed, 0 failed, 52 total
