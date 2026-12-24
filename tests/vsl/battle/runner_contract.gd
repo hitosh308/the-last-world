@@ -45,11 +45,13 @@ func _run() -> void:
 	_runner_script = load(RUNNER_PATH)
 	var duo := Fixture.load_bundle("duo")
 	var losing := Fixture.load_bundle("initial", true)
-	_check(duo["error"] == null and losing["error"] == null, "Load the real battle catalogs")
+	var five := Fixture.load_bundle("five")
+	_check(duo["error"] == null and losing["error"] == null and five["error"] == null, "Load the real battle catalogs")
 	if _failed == 0:
 		_random_return(duo["bundle"], "victory")
 		_random_return(duo["bundle"], "escaped")
 		_fixed_continuation(duo["bundle"])
+		_fixed_continuation(five["bundle"], true)
 		_retry_and_restore(losing["bundle"])
 		_cancellation(duo["bundle"], false)
 		_cancellation(duo["bundle"], true)
@@ -87,13 +89,15 @@ func _random_return(bundle: Dictionary, outcome: String) -> void:
 	runner.shutdown()
 
 
-func _fixed_continuation(original: Dictionary) -> void:
-	var bundle := original.duplicate(true)
+func _fixed_continuation(original: Dictionary, reinforce := false) -> void:
+	var bundle := _reinforcement_bundle(original) if reinforce else original.duplicate(true)
 	bundle["tables"]["events"]["clear_lookout"]["steps"].insert(1, {"kind": "dialogue", "dialogue_id": "hello"})
 	Data.freeze(bundle)
 	var rig := _integration_rig(bundle)
 	var runner: RefCounted = rig["runner"]
 	var host: ObservedHost = rig["host"]
+	if reinforce:
+		_check(_commit_growth(host, _reinforcement_growth(host)), "Set the fixed battle's reinforcement formation")
 	_check(_enter_lookout(host), "Move to the fixed event's map")
 	var location := {"map_id": "lookout", "position_cell": [1.5, 1.5], "facing": "east"}
 	_check(host.move(location, host.map_entry_token())["error"] == null, "Approach the fixed event trigger")
@@ -106,7 +110,13 @@ func _fixed_continuation(original: Dictionary) -> void:
 		return
 
 	var battle: RefCounted = starts[0]["attempt"]["battle"]
-	_check(_play(battle.session, ["art/flash"], "attack").get("outcome") == "victory", "Real fixed battle reached victory")
+	var opening := ["guard"] if reinforce else ["art/flash"]
+	var result := _play(battle.session, opening, "art/flash" if reinforce else "attack")
+	_check(result.get("outcome") == "victory", "Real fixed battle reached victory")
+	if reinforce:
+		_check(result.get("party_vitals", {}).get("nagi", {}).get("hp") == 0
+			and battle.session.get_snapshot()["active_slots"] == ["sora", "mio", null, null],
+			"Both reserves entered the fixed battle after its front line was KO")
 	var scene := _mount_result(battle)
 	scene._request_exit("return")
 	var presentation: Mocks.Presentation = rig["presentation"]
@@ -127,6 +137,16 @@ func _fixed_continuation(original: Dictionary) -> void:
 		and live["completed_event_ids"].has("clear_lookout") and live["claimed_reward_ids"].has("fixed:lookout_guard")
 		and live["growth"]["members"]["nagi"]["exp"] == 20 and host.reservations == 1 and host.battle_acceptances == 1,
 		"EventRunner commits the retained battle, fixed ledger, event reward and arrival together once")
+	if reinforce:
+		var returned: Dictionary = live["growth"]
+		var loot_id: String = battle.start["battle_id"] + ":equipment:enemy:sentinel"
+		_check(returned["active_slots"] == [null, "sora", null, "ren"] and returned["roster"] == before["growth"]["roster"]
+			and returned["members"]["nagi"]["hp"] == 0 and returned["members"]["sora"]["ap"] == 2,
+			"Fixed event retries continue with the original promotion and battle vitals")
+		_check(returned["equipment_instances"].has(loot_id) and returned["equipment_instances"].has("old_coat")
+			and live["claimed_reward_ids"].has("lookout_reward")
+			and returned["members"]["sora"]["exp"] == result["rewards"]["character_exp"]["sora"]
+			and host.battle_acceptances == 1, "One fixed return grants the battle EXP and loot across a presentation retry")
 	runner.shutdown()
 
 

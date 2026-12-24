@@ -281,9 +281,14 @@ func _prepare_exit(action: Variant, result: Variant) -> Dictionary:
 			_extension["context"], _recipients, result, _loot, _recover_on_victory)
 		if candidate["error"] != null:
 			return {"error": _normalize_error(candidate["error"])}
-		if not Data.has_living_member(candidate["state"]):
-			return _error("result_apply_failed", "growth.active_slots", "No living member remains in the starting battle slots.")
-		_stage_exit(outcome, action, candidate["state"])
+		var growth: Dictionary = candidate["state"]
+		if not Data.has_living_member(growth):
+			if not _promote_reserve(growth):
+				return _error("result_apply_failed", "growth.active_slots", "No living reserve can replace a knocked-out front-line member.")
+			var checked := Growth.validate_state(growth, catalogs["growth"], catalogs["battle"])
+			if checked["error"] != null:
+				return {"error": _normalize_error(checked["error"])}
+		_stage_exit(outcome, action, growth)
 		return _transition(outcome, outcome).merged({"candidate": candidate})
 	if outcome == "defeat" and result["available_actions"] == ["retry", "load_checkpoint"]:
 		if action == "retry":
@@ -292,6 +297,23 @@ func _prepare_exit(action: Variant, result: Variant) -> Dictionary:
 			_stage_exit("restore_requested", action)
 			return _transition("restore_requested", "defeat")
 	return _error("invalid_exit_action", "action", "The outcome and exit action do not match.")
+
+
+# BD-BATTLE-RETURN-01: the caller has confirmed every occupied slot is knocked out.
+static func _promote_reserve(growth: Dictionary) -> bool:
+	var slots: Array = growth["active_slots"]
+	var ko_slot := -1
+	for index in range(slots.size()):
+		if slots[index] != null:
+			ko_slot = index
+			break
+	if ko_slot < 0:
+		return false
+	for unit: String in growth["roster"]:
+		if unit not in slots and growth["members"][unit]["hp"] > 0:
+			slots[ko_slot] = unit
+			return true
+	return false
 
 
 func _stage_exit(status: String, action: String, growth: Variant = null) -> void:

@@ -34,7 +34,9 @@ func _run() -> void:
 		_escape(duo["bundle"])
 		_fixed(duo["bundle"])
 		_fixed_escape(duo["bundle"])
-		_reinforcements(duo["bundle"])
+		_reinforcements(five["bundle"], "victory")
+		_reinforcements(five["bundle"], "escaped")
+		_reinforcements(five["bundle"], "victory", true)
 		_defeat(losing["bundle"])
 	await process_frame
 	print("VSL BATTLE: %d passed, %d failed, %d total" % [_passed, _failed, _passed + _failed])
@@ -262,6 +264,7 @@ func _victory(bundle: Dictionary) -> void:
 	var growth: Dictionary = transition["candidate"]["state"]
 	var drops: Dictionary = transition["candidate"]["equipment_drops"]
 	_check(host.snapshot()["growth"] == starting, "Return preparation has no live side effect")
+	_check(growth["active_slots"] == starting["active_slots"], "Living front-line members keep their existing slots")
 	_check(growth["inventory"]["salve"] == starting["inventory"]["salve"] - 1
 		and growth["members"]["ito"]["ap"] == result["party_vitals"]["ito"]["ap"]
 		and growth["members"]["nagi"]["hp"] == result["party_vitals"]["nagi"]["hp"]
@@ -482,41 +485,132 @@ func _fixed_escape(common: Dictionary) -> void:
 		_release(rig, run["request"])
 
 
-func _reinforcements(common: Dictionary) -> void:
-	var bundle := common.duplicate(true)
-	var battle: Dictionary = bundle["catalogs"]["battle"]
-	battle["formations"]["glade_wisp"]["enemy_slots"].resize(1)
-	battle["enemies"]["wisp"]["stats"]["physical_attack"] = 28
+func _reinforcements(common: Dictionary, outcome: String, recover := false) -> void:
+	var bundle := _reinforcement_bundle(common)
 	Data.freeze(bundle)
-	var rig := _rig(bundle)
+	var rig := _rig(bundle, recover)
 	var host: Host = rig["host"]
-	var growth: Dictionary = host.snapshot()["growth"]
-	growth["members"]["nagi"]["hp"] = 1
-	growth["active_slots"] = ["nagi", null, null, null]
-	_check(_commit_growth(host, growth), "Prepare one active member and one reserve")
+	var port: Port = rig["port"]
+	_check(_commit_growth(host, _reinforcement_growth(host)), "Prepare two occupied front slots, two empty slots and several reserves")
 	var run := _begin(rig)
 	if run.is_empty():
 		return
 	var attempt: RefCounted = run["attempt"]
-	var result := _play(attempt.session, ["guard"], "art/flash")
-	_check(result.get("outcome") == "victory" and result["party_vitals"]["nagi"]["hp"] == 0
-		and result["party_vitals"]["ito"]["hp"] > 0, "A reserve can win after all starting slots are KO")
-	_check(attempt.session.get_snapshot()["active_slots"] == ["ito", null, null, null]
-		and not result.has("active_slots"), "The winning session exposes the reinforcement separately from BattleResult")
+	var before: Dictionary = run["state"]
+	var growth: Dictionary = before["growth"]
+	var opening := ["guard", "item/salve"] if outcome == "escaped" else ["guard"]
+	var result := _play(attempt.session, opening, "escape" if outcome == "escaped" else "art/flash")
+	_check(result.get("outcome") == outcome and result["party_vitals"]["nagi"]["hp"] == 0
+		and result["party_vitals"]["ren"]["hp"] == 0 and result["party_vitals"]["ito"]["hp"] == 0
+		and result["party_vitals"]["sora"]["hp"] > 0 and result["party_vitals"]["mio"]["hp"] > 0,
+		"Real %s after the last starting front-line unit is KO and both living reserves reinforce" % outcome)
+	if result.get("outcome") != outcome:
+		_release(rig, run["request"])
+		return
+	_check(attempt.session.get_snapshot()["active_slots"] == ["sora", "mio", null, null]
+		and not result.has("active_slots"), "The session exposes temporary reinforcements separately from BattleResult")
+
 	var catalogs: Dictionary = bundle["catalogs"]
 	var party := Port.LynxParty.prepare_start(growth, catalogs["growth"], catalogs["battle"], Port.Growth,
 		attempt.start["formation_id"], attempt.start["battle_id"])
 	var raw := Port.Growth.prepare_battle_return(growth, catalogs["growth"], catalogs["battle"],
-		attempt.start, party["context"], party["recipients"], result, attempt.loot_context, false)
-	var candidate := host.snapshot()
-	candidate["growth"] = raw["state"]
-	_check(raw["error"] == null and candidate["growth"]["active_slots"] == ["nagi", null, null, null]
-		and State.validate(candidate, bundle)["error"]["path"] == "state.growth.active_slots",
-		"Growth return preserves the original slots and RunState rejects them without recovery")
-	_code(rig["port"].finish(_exit(attempt, "return", 1), attempt.scene), "result_apply_failed",
-		"Report a reserve victory that cannot preserve a living active slot in RunState")
-	_check(host.snapshot() == run["state"], "A return that violates the active-slot invariant leaves the run intact")
-	_release(rig, run["request"])
+		attempt.start, party["context"], party["recipients"], result, attempt.loot_context, recover)
+	_check(raw["error"] == null and raw["state"]["active_slots"] == growth["active_slots"],
+		"The existing GrowthDomain return retains the starting slots")
+	if not recover:
+		var unreinforced := State.validate(before.merged({"growth": raw["state"]}, true), bundle)
+		var invalid_slots: Variant = unreinforced["error"]
+		_check(invalid_slots != null and invalid_slots["path"] == "state.growth.active_slots",
+			"RunState still rejects a return with no living front-line member before reinforcement")
+
+	var exit := _exit(attempt, "return", 1)
+	var retry_commit := outcome == "victory" and not recover
+	if retry_commit:
+		var invalid := result.duplicate(true)
+		for id: String in growth["roster"]:
+			invalid["party_vitals"][id]["hp"] = 0
+		attempt.session.set("_result", invalid)
+		_code(port.finish(exit, attempt.scene), "result_apply_failed", "Reject an all-KO return despite a nominal victory")
+		_check(host.snapshot() == before, "The rejected all-KO return leaves the live run intact")
+		attempt.session.set("_result", result)
+		exit["request_id"] += 1
+
+	var transition := port.finish(exit, attempt.scene)
+	_check(transition["error"] == null and transition.get("status") == outcome, "Prepare reinforcement return: " + outcome)
+	if transition["error"] != null:
+		_release(rig, run["request"])
+		return
+	var returned: Dictionary = transition["candidate"]["state"]
+	var expected: Dictionary = raw["state"].duplicate(true)
+	if recover:
+		_check(returned["members"]["nagi"]["hp"] > 0 and returned["active_slots"] == growth["active_slots"],
+			"Victory recovery revives the existing front line before the reinforcement decision")
+	else:
+		expected["active_slots"] = [null, "sora", null, "ren"]
+		_check(returned["active_slots"] == expected["active_slots"],
+			"Skip the KO reserve, pick the first living reserve by roster order, and replace only the earliest KO slot")
+	_check(returned == expected and transition["candidate"]["equipment_drops"] == raw["equipment_drops"]
+		and returned["revision"] == growth["revision"] + 1,
+		"Reinforcement changes only formation and preserves GrowthDomain vitals, rewards, inventory, equipment and revision")
+	_check(host.snapshot() == before, "Leave the live run unchanged until the host commits the reinforced candidate")
+	if outcome == "escaped":
+		_check(result["rewards"]["character_exp"].is_empty() and returned["members"]["sora"]["exp"] == growth["members"]["sora"]["exp"]
+			and returned["equipment_instances"] == growth["equipment_instances"] and raw["equipment_drops"].is_empty(),
+			"Reinforced escape preserves equipment and grants no EXP or loot")
+
+	var candidate := before.merged({"growth": returned}, true)
+	var base_revision: int = transition["base_revision"]
+	var token: String = transition["run_token"]
+	if retry_commit:
+		var world: Mocks.World = rig["world"]
+		world.failure = Data.error("test_projection_failed", "test.world", "Fixture projection failure.")
+		var rejected := host.commit(base_revision, token, candidate)
+		_check(rejected["error"] != null and host.snapshot() == before
+			and port.complete_exit(exit, attempt.scene, rejected["error"])["error"] == null,
+			"A failed reinforced return commit preserves the live run and allows retry")
+		_code(port.finish(exit, attempt.scene), "stale_notification", "Reject replay of the failed commit's exit request")
+		world.failure = null
+		exit["request_id"] += 1
+		var retried := port.finish(exit, attempt.scene)
+		_check(retried.get("candidate") == transition["candidate"], "A fresh exit computes the same replacement, EXP and loot")
+
+	_check(host.commit(base_revision, token, candidate)["error"] == null
+		and port.complete_exit(exit, attempt.scene)["error"] == null
+		and host.snapshot()["growth"] == expected and host.snapshot()["revision"] == before["revision"] + 1,
+		"Commit the return and the formation together exactly once")
+	_code(port.finish(exit, attempt.scene), "stale_notification", "Reject replay after the reinforced return committed")
+	if retry_commit:
+		var saved_growth: Variant = JSON.parse_string(JSON.stringify(host.snapshot()["growth"]))
+		var decoded := Port.Growth.validate_state(saved_growth, catalogs["growth"], catalogs["battle"])
+		_check(decoded["error"] == null and decoded["state"] == expected,
+			"The reinforced formation round-trips in the existing growth v2 JSON format")
+		var next := _begin(rig)
+		if not next.is_empty():
+			var snapshot: Dictionary = next["attempt"].session.get_snapshot()
+			_check(snapshot["active_slots"] == expected["active_slots"] and "nagi" in snapshot["reserve_ids"],
+				"The next real battle uses the reinforced formation and the displaced KO unit is a reserve")
+			_release(rig, next["request"])
+
+
+static func _reinforcement_bundle(common: Dictionary) -> Dictionary:
+	var bundle := common.duplicate(true)
+	var battle: Dictionary = bundle["catalogs"]["battle"]
+	battle["formations"]["glade_wisp"]["enemy_slots"].resize(1)
+	battle["enemies"]["wisp"]["stats"]["physical_attack"] = 28
+	battle["enemies"]["sentinel"]["stats"]["physical_attack"] = 28
+	return bundle
+
+
+static func _reinforcement_growth(host: Host) -> Dictionary:
+	var growth: Dictionary = host.snapshot()["growth"]
+	growth["members"]["nagi"]["hp"] = 1
+	growth["members"]["ito"]["hp"] = 0
+	growth["members"]["sora"]["hp"] = 20
+	growth["members"]["ren"]["hp"] = 0
+	growth["equipment_instances"]["old_coat"] = {"definition_id": "trail_coat", "affixes": []}
+	growth["members"]["sora"]["equipment_slots"]["armor"] = "old_coat"
+	growth["active_slots"] = [null, "nagi", null, "ren"]
+	return growth
 
 
 func _enter_lookout(host: Host) -> bool:
