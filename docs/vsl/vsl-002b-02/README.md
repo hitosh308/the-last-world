@@ -21,7 +21,7 @@
 3. `controller.world_changed(frame)` を `WorldView.show_world`、`controller.position_changed(location, nearby_id)` を `WorldView.show_position` につなぎ、`controller.configure(host, runner, bundle, restored)` を呼ぶ。新規開始は `restored=false`、構成時点ですでにロード済みなら `true`。以後はホストの確定通知を監視する。ボタン割り当てを独自に行う場合は `automatic_input=false` にし、毎フレーム `tick(cardinal_direction, distance_cells, interaction_down)` を呼ぶ。
 4. `runner.start(trigger)` で発火選択、開始直前の再評価、ロック取得、契約の `run(event_id, base_revision, run_token)` と終端応答の検証を実行する。戻り値はそのフレームでの開始可否。 `runner.finished(reply)` はホストでの採否が確定した時点で発行する。NPC などの配置座標は `host.projection()`、プレイヤー位置は `host.snapshot().location` を参照する。
 5. `runner.step_failed(error)` に復旧操作を接続する。 `retry_step(replacement)` は失敗したステップから進める。演出の再試行では新しい `PresentationPort` インスタンスを渡す。 `cancel()` で候補を破棄する。コントローラーがシーンから外れると `shutdown()` が呼ばれる。コントローラーを使わない場合は同等の周期で `poll()` を呼び、破棄前に `shutdown()` を呼ぶ。
-6. `BattlePort.begin` の `attempt` には終了通知を送る画面を直接、または `{scene: screen}` として含める。 `exit_requested` があればランナーが購読する。独自の画面は `runner.battle_exit(request, screen)` へ通知を渡せる。 `BattlePort.finish` の正規結果から `result.outcome` またはポートが取り出した `outcome` と、勝利・逃走時の `{candidate: GrowthCandidate, error}` を返す。ランナーが `receive_exit_reply` を呼び、画面の結果に対応する。戦闘画面の表示・付け替え・終了時の破棄は `battle_started`、`finished` を購読するルートの責務。
+6. 実 BattlePort を渡すと、発番・ホストの `battle` 通知・画面への応答をポートが担当する。 `battle_started(request, attempt)` を購読するルートが `attempt.scene` を表示し、再戦時はポートが返す新しい画面を表示する。ランナーが `exit_requested` を購読し、独自の画面で明示的に通知する場合は `runner.battle_exit(request, screen)` を使う。固定勝利はイベント候補に記録してから、通常戦と固定戦の逃走・復旧は RunHost で確定してから `complete_exit` を呼ぶ。復旧コミットが失敗した場合は元の種類のロックを取り直し、同じ敗北画面から再試行できる。既存の共通 mock は従来の `begin/finish` で接続する。 [戦闘・パーティ接続](https://github.com/hitosh308/the-last-world/blob/b360139440a4efdc2af48b9083014911a64bcc02/docs/vsl/vsl-002b-03/README.md)
 7. `runner.save_finished(reply)` で保存結果を表示する。 `retry_autosave()` は書き込み失敗が確定している場合に同じ画像を再送し、結果が未確認なら再読込だけを要求する。照合で `retryable` が返った後の明示操作で、元の CAS 期待値と同じ画像を再送する。保存成功後の CAS 期待値は次回の確定前に `configure_autosave` で更新するか、アダプターの保存・照合応答の `expected` で更新する。
 
 ## 自動保存が未確認のとき
@@ -45,12 +45,12 @@
 - 遭遇確率は区間ごとの独立試行と同じ分布を使い、フレーム内で跨いだ区間をまとめて抽選する。基盤が許容する極小の正の区間でも処理時間が区間数に比例しない。既存試作の乱数の消費順とは一致しない。
 - 自動遷移の連鎖中は訪問済みのマップ／スポーンへの同じ連鎖からの再自動発火を抑制する。実移動または明示操作で連鎖を解除する。外部ロードおよび敗北復旧では、そのスポーンでの入場・接触発火を抑える。
 - チェックポイントの条件と着地点はイベントの作業コピーで評価する。自動保存には、コミットで採用した revision・位置・状態と遭遇の高水位を使用する。保存失敗後も進行を維持し、保存の再試行にイベントを使わない。
-- 敗北復旧では、同じ投影器に確定候補の準備を依頼してから所有権を移す。投影失敗は敗北画面へ返す。復旧の事前確認と実際のコミットの間で投影器が非決定的に失敗する場合は、進行を保持したまま失敗で終了する。排他的な復旧ハンドオフと前回成功画像の取得元は統合時に照合する。
+- 敗北復旧では、同じ投影器で事前確認してから復旧用の所有権に移す。事前確認の失敗は現在の所有権で応答する。移し替え後のコミット失敗では新しいトークンで敗北画面の通知を再登録する。前回成功画像の取得元は実セーブとの統合時に照合する。
 
 ### 共通契約への変更提案
 
 - 演出の同じステップを同一ポートで再試行し、初回の遅延通知が到着すると、現行の `run_token + step_index + source` は再試行の完了と区別できない。 `play` と `finished` に試行ごとの識別子を追加する案を VSL-002B-01／05 へ引き継ぐ。現行実装では再試行ごとに別インスタンスを要求する。
-- `BattlePort` の attempt の終了送信元と、`finish` の正規結果／GrowthCandidate の格納キーを VSL-002B-01／03 で明文化する。復旧 UI で再試行を維持する必要がある場合に備え、復旧候補の確定とロック所有移譲の一括操作も検討対象とする。
+- 実 BattlePort の発番・終了 API は PR #36 の契約を使用する。将来これらを共通インターフェースに追加するときは、既存 mock の互換経路とあわせて見直す。
 - VSL-002B-04 と確認済みの CAS 期待値および照合アダプターの接続を確認する。VSL-002B-06 が新規ランナーを CI に登録し、実ポート、実 Web の起動・入力、正式入稿前の PCK 同梱範囲を検証する。
 
 ## 検証コマンド
@@ -65,3 +65,5 @@
 ```
 
 技術検証シーンは矢印キーで移動、Enter で操作と演出完了、Esc で中断。戦闘 mock は V で勝利、E で逃走（許可された編成）、R で再戦、L で復旧。演出の失敗時に R で該当ステップを再試行する。起動用のデータと mock はテスト領域のリソースを使う。
+
+PR #36 の実ポートとの接続検証は、PR #35 のソースと PR #36 の担当ファイルを一時プロジェクトに展開し、`tests/vsl/battle/runner_contract.gd` を実行する。PR #35 のソースには接続修正が含まれるため、提案パッチの再適用は不要。 [一時プロジェクトの作成手順](https://github.com/hitosh308/the-last-world/blob/b360139440a4efdc2af48b9083014911a64bcc02/docs/vsl/vsl-002b-03/README.md#検証)

@@ -50,6 +50,7 @@ var _battle_callback := Callable()
 var _battle_notice := 0
 var _last_exit_id := 0
 var _handling_exit := false
+var _battle_completion := {}
 
 var _save_slot := ""
 var _save_expected: Variant
@@ -71,6 +72,8 @@ func _init(host: Host, bundle: Dictionary, party: Host.PartyService,
 	_battle = battle
 	_save = save
 	_set_presentation(presentation)
+	if _port_owns_battle_notices() and _battle.has_signal("interrupted"):
+		_battle.connect("interrupted", _battle_interrupted)
 	_host.operation_closed.connect(_on_operation_closed)
 	_host.committed.connect(_on_committed)
 	_entry_token = _host.map_entry_token()
@@ -143,7 +146,7 @@ func start(trigger: Dictionary) -> bool:
 
 
 func _run_selected(event_id: String) -> void:
-	_settle(await run(event_id, _revision(), _token()))
+	_settle_battle_or_event(await run(event_id, _revision(), _token()))
 
 
 ## start() provides the trigger and owns terminal publication. run() returns the contract reply.
@@ -181,7 +184,7 @@ func _run_random(encounter: Dictionary) -> void:
 		_complete("failed", issue)
 	if _terminal.is_empty():
 		await _terminal_ready
-	_settle(_terminal)
+	_settle_battle_or_event(_terminal)
 
 
 func _acquire(owner: String, state: Dictionary) -> bool:
@@ -367,7 +370,8 @@ func _prepare_battle(encounter: Dictionary) -> Variant:
 	if _battle == null:
 		return _error("missing_dependency", "battle", "A battle port is required.")
 	if _request.is_empty():
-		var allocation := _host.reserve_encounter(_revision(), _token())
+		var allocation: Dictionary = (_battle.call("reserve_encounter", _revision(), _token())
+			if _port_owns_battle_notices() else _host.reserve_encounter(_revision(), _token()))
 		if allocation["error"] != null:
 			return allocation["error"]
 		_battle_growth = _candidate["growth"].duplicate(true)
@@ -389,28 +393,45 @@ func _begin_attempt() -> Variant:
 		return null
 	if started.get("error") != null:
 		return started["error"]
-	var attempt: Variant = started.get("attempt")
+	return _activate_attempt(started.get("attempt"))
+
+
+func _activate_attempt(attempt: Variant) -> Variant:
 	var source: Variant = attempt.get("scene") if attempt is Dictionary else attempt
 	if not source is Object or not is_instance_valid(source):
 		return _error("invalid_battle_attempt", "battle.attempt", "The battle port must identify the exit sender.")
-	_battle_source = weakref(source)
 	_last_exit_id = 0
-	var expected := _expect_battle_exit()
-	if expected["error"] != null:
-		_battle_source = null
-		return expected["error"]
+	if not _port_owns_battle_notices():
+		var expected := _expect_battle_exit(source)
+		if expected["error"] != null:
+			return expected["error"]
+	_connect_battle_screen(source)
+	battle_started.emit(_request.duplicate(true), attempt)
+	return null
+
+
+func _connect_battle_screen(source: Object) -> void:
+	_battle_source = weakref(source)
 	if source.has_signal("exit_requested"):
 		_battle_callback = _battle_exit_signal.bind(_battle_source)
 		source.connect("exit_requested", _battle_callback)
 	_phase = "battle"
 	_deadline = Time.get_ticks_msec() + battle_timeout_ms
-	battle_started.emit(_request.duplicate(true), attempt)
-	return null
 
 
-func _expect_battle_exit() -> Dictionary:
+func _port_owns_battle_notices() -> bool:
+	return _battle != null and _battle.has_method("complete_exit")
+
+
+func _battle_interrupted(run_token: String) -> void:
+	if _phase == "battle" and _token() == run_token:
+		_complete("failed", _error("battle_source_lost", "battle", "The battle screen was removed."))
+
+
+# The shared mock has only begin/finish and still needs a host notice from the runner.
+func _expect_battle_exit(source: Object) -> Dictionary:
 	_battle_notice += 1
-	return _host.expect_notification(_revision(), _token(), "battle", _battle_notice, _battle_source.get_ref())
+	return _host.expect_notification(_revision(), _token(), "battle", _battle_notice, source)
 
 
 func _battle_exit_signal(request: Dictionary, sender: WeakRef) -> void:
@@ -426,9 +447,11 @@ func battle_exit(request: Dictionary, source: Object) -> Dictionary:
 			or not request_id is int or request_id <= _last_exit_id
 			or request.get("action") not in ["return", "retry", "load_checkpoint"]):
 		return {"error": _error("stale_battle_exit", "battle.exit", "Exit does not match the live attempt.")}
-	var accepted := _host.accept_notification(_revision(), _token(), "battle", _battle_notice, source)
-	if accepted["error"] != null:
-		return accepted
+	var port_manages_exit := _port_owns_battle_notices()
+	if not port_manages_exit:
+		var accepted := _host.accept_notification(_revision(), _token(), "battle", _battle_notice, source)
+		if accepted["error"] != null:
+			return accepted
 	_last_exit_id = request_id
 	_handling_exit = true
 	var token := _token()
@@ -437,6 +460,7 @@ func battle_exit(request: Dictionary, source: Object) -> Dictionary:
 		_handling_exit = false
 		return {"error": _error("stale_battle_exit", "battle.exit", "Battle ownership closed during result preparation.")}
 	var issue: Variant = response.get("error")
+	var prepared := issue == null
 	var action: String = request["action"]
 	var result: Variant = response.get("result")
 	var outcome: Variant = response.get("outcome")
@@ -445,35 +469,61 @@ func battle_exit(request: Dictionary, source: Object) -> Dictionary:
 			issue = _error("invalid_battle_result", "battle.result", "Result does not match the live attempt.")
 		else:
 			outcome = result.get("outcome")
+	if issue == null and port_manages_exit:
+		var status: Variant = {"return": outcome, "retry": "retry", "load_checkpoint": "restore_requested"}[action]
+		if (response.get("status") != status or response.get("run_token") != token
+				or response.get("base_revision") != _revision()
+				or not Data.integer(response.get("encounter_serial"), 1)):
+			issue = _error("invalid_battle_result", "battle.exit", "The transition does not match this operation.")
 	var next := {}
 	if issue == null:
 		match action:
 			"return":
 				next = (_origin if outcome == "escaped" else _candidate).duplicate(true)
 				issue = _apply_battle_return(next, outcome, response)
+				if issue == null and port_manages_exit:
+					next["encounter_serial"] = response["encounter_serial"]
 			"retry", "load_checkpoint":
 				if outcome != "defeat":
 					issue = _error("invalid_battle_result", "battle.outcome", "Only defeat may retry or restore.")
 				elif action == "load_checkpoint":
 					issue = _check_recovery()
 	_handling_exit = false
+	if _phase != "battle" or _operation.get("run_token") != token:
+		return {"error": _error("stale_battle_exit", "battle.exit", "Battle ownership closed during result validation.")}
+	var fixed_victory: bool = action == "return" and outcome == "victory" and _request["kind"] == "fixed"
 	if issue != null:
-		var expected := _expect_battle_exit()
-		_reply_exit(source, request, issue)
-		if expected["error"] != null and _operation.get("run_token") == token:
-			_complete("failed", expected["error"])
+		if port_manages_exit:
+			if prepared:
+				var exit_error: Variant = issue
+				if action != "retry":
+					exit_error = _battle.call("complete_exit", request, source, issue)["error"]
+				if exit_error != null and _operation.get("run_token") == token:
+					_complete("failed", exit_error)
+		else:
+			var expected := _expect_battle_exit(source)
+			_reply_exit(source, request, issue)
+			if expected["error"] != null and _operation.get("run_token") == token:
+				_complete("failed", expected["error"])
 		return {"error": issue}
+	if port_manages_exit and action != "retry" and not fixed_victory:
+		_battle_completion = {"source": source, "exit": request.duplicate(true)}
 	_phase = "resolving_battle"
 	_disconnect_battle()
-	_reply_exit(source, request, null)
+	if not port_manages_exit:
+		_reply_exit(source, request, null)
 	if _phase != "resolving_battle":
 		return {"error": null}
 	match action:
 		"retry":
 			_request["attempt"] += 1
-			var failure: Variant = _begin_attempt()
+			var failure: Variant = (_activate_attempt(response.get("attempt"))
+				if port_manages_exit else _begin_attempt())
 			if failure != null:
-				if _event.is_empty():
+				if port_manages_exit:
+					_battle.call("cancel", token)
+					_complete("failed", failure)
+				elif _event.is_empty():
 					_complete("failed", failure)
 				else:
 					_fail_step(failure)
@@ -481,6 +531,15 @@ func battle_exit(request: Dictionary, source: Object) -> Dictionary:
 			_complete("restore_requested")
 		"return":
 			_candidate = next
+			if port_manages_exit and fixed_victory:
+				var completed: Dictionary = _battle.call("complete_exit", request, source)
+				if completed["error"] != null:
+					_battle.call("cancel", token)
+				if _phase != "resolving_battle" or _operation.get("run_token") != token:
+					return completed
+				if completed["error"] != null:
+					_complete("failed", completed["error"])
+					return completed
 			if outcome == "escaped":
 				_complete("escaped")
 			elif _event.is_empty():
@@ -571,6 +630,8 @@ func shutdown() -> void:
 	if not _save_op.is_empty():
 		_close_save()
 	_set_presentation(null)
+	if _port_owns_battle_notices() and _battle.has_signal("interrupted"):
+		_battle.disconnect("interrupted", _battle_interrupted)
 	_host.operation_closed.disconnect(_on_operation_closed)
 	_host.committed.disconnect(_on_committed)
 
@@ -584,8 +645,11 @@ func _complete(status: String, issue: Variant = null) -> void:
 		_host.cancel_notification(_revision(), _token(), "presentation")
 		_presentation.cancel(_token())
 	if _battle_source != null:
-		_host.cancel_notification(_revision(), _token(), "battle")
 		_disconnect_battle()
+		if _port_owns_battle_notices():
+			_battle.call("cancel", _token())
+		else:
+			_host.cancel_notification(_revision(), _token(), "battle")
 	_deadline = 0
 	_terminal = {"status": status, "base_revision": _revision(), "run_token": _token(), "error": issue}
 	if status in ["completed", "escaped"]:
@@ -593,7 +657,15 @@ func _complete(status: String, issue: Variant = null) -> void:
 	_terminal_ready.emit()
 
 
-func _settle(reply: Dictionary) -> void:
+func _settle_battle_or_event(reply: Dictionary) -> void:
+	while _settle(reply):
+		if _terminal.is_empty():
+			await _terminal_ready
+		reply = _terminal
+
+
+# Return true only when recovery failed and the same defeat screen is again active.
+func _settle(reply: Dictionary) -> bool:
 	_settling = true
 	var status: String = reply["status"]
 	var accepted := _host.accept_event_reply(reply, self)
@@ -603,10 +675,24 @@ func _settle(reply: Dictionary) -> void:
 		if status == "completed" and _checkpoint_reached:
 			save_image = _prepare_save_image(reply["candidate"])
 		issue = _host.commit(_revision(), _token(), reply["candidate"], not _arrival_spawn.is_empty())["error"]
+	if issue != null and not _battle_completion.is_empty():
+		_acknowledge_terminal_battle(issue)
+		_battle.call("cancel", _token())
 	if issue != null or status not in ["completed", "escaped"]:
 		_host.release(_revision(), _token())
 	if issue == null and status == "restore_requested":
 		issue = _restore()
+		if issue != null and not _battle_completion.is_empty() and _resume_battle_after_recovery_failure(issue):
+			_settling = false
+			return true
+	if not _battle_completion.is_empty():
+		if issue == null:
+			var exit_error: Variant = _acknowledge_terminal_battle()
+			if exit_error != null:
+				_battle.call("cancel", _token())
+				push_warning("Battle screen acknowledgement failed after commit: " + str(exit_error))
+		else:
+			_battle.call("cancel", _token())
 	if issue != null:
 		reply = {"status": "failed", "base_revision": reply["base_revision"],
 			"run_token": reply["run_token"], "error": issue}
@@ -615,6 +701,41 @@ func _settle(reply: Dictionary) -> void:
 	if issue == null and not save_image.is_empty():
 		_capture_autosave(save_image)
 	finished.emit(reply.duplicate(true))
+	return false
+
+
+func _acknowledge_terminal_battle(issue: Variant = null) -> Variant:
+	var completion := _battle_completion
+	_battle_completion = {}
+	var source: Variant = completion["source"]
+	if not is_instance_valid(source):
+		return _error("battle_source_lost", "battle", "The battle screen was destroyed before acknowledgement.")
+	var reply: Dictionary = _battle.call("complete_exit", completion["exit"], source, issue)
+	return reply["error"]
+
+
+func _resume_battle_after_recovery_failure(issue: Dictionary) -> bool:
+	var source: Variant = _battle_completion["source"]
+	if not is_instance_valid(source) or _disposed:
+		return false
+	var owner := "battle" if _event.is_empty() else "event"
+	var op := _host.acquire(owner, _revision(), self)
+	if op["error"] != null:
+		return false
+	var expected := _host.expect_notification(op["base_revision"], op["run_token"], "event", 0, self)
+	if expected["error"] != null:
+		_host.release(op["base_revision"], op["run_token"])
+		return false
+	var reply: Dictionary = _battle.call("complete_exit", _battle_completion["exit"], source, issue, op["run_token"])
+	if reply["error"] != null:
+		_host.release(op["base_revision"], op["run_token"])
+		return false
+	_operation = op
+	_request["run_token"] = op["run_token"]
+	_battle_completion = {}
+	_terminal = {}
+	_connect_battle_screen(source)
+	return true
 
 
 func _restore() -> Variant:
@@ -639,6 +760,7 @@ func _clear_operation() -> void:
 	_candidate = {}
 	_request = {}
 	_battle_growth = {}
+	_battle_completion = {}
 	_terminal = {}
 	_phase = ""
 	_step_index = 0
