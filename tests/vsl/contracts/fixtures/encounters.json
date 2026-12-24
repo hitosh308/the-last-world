@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "wild_wisp",
+      "kind": "random",
+      "formation_id": "glade_wisp"
+    },
+    {
+      "id": "stone_guard",
+      "kind": "fixed",
+      "formation_id": "gate_sentinel",
+      "fixed_placement_id": "lookout_guard"
+    }
+  ]
+}

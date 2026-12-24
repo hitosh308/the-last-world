@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "wisp",
+      "battle_enemy_id": "wisp"
+    },
+    {
+      "id": "sentinel",
+      "battle_enemy_id": "sentinel"
+    }
+  ]
+}

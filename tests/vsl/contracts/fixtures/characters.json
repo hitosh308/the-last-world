@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "nagi",
+      "name": "ナギ",
+      "battle_character_id": "nagi",
+      "growth_character_id": "nagi",
+      "sprite_asset_id": "actor",
+      "portrait_asset_id": "portrait"
+    },
+    {
+      "id": "ito",
+      "name": "イト",
+      "battle_character_id": "ito",
+      "growth_character_id": "ito",
+      "sprite_asset_id": "actor",
+      "portrait_asset_id": "portrait"
+    }
+  ]
+}

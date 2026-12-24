@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "damage_defaults": {
+    "variance_min": 0.9,
+    "variance_max": 1.1,
+    "crit_enabled": true,
+    "crit_rate": 0.1,
+    "crit_multiplier": 1.5
+  },
+  "characters": {
+    "nagi": {
+      "name": "ナギ",
+      "stats": {
+        "max_hp": 44,
+        "max_ap": 10,
+        "physical_attack": 30,
+        "physical_defense": 15,
+        "art_power": 14,
+        "art_resistance": 10,
+        "speed": 18
+      },
+      "attack": {
+        "name": "攻撃",
+        "target": {
+          "side": "opponent",
+          "scope": "single",
+          "condition": "alive"
+        },
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1,
+          "hit_rate": 0.95,
+          "modifiers": {}
+        }
+      },
+      "art_ids": [],
+      "strength": 12
+    },
+    "ito": {
+      "name": "イト",
+      "stats": {
+        "max_hp": 32,
+        "max_ap": 16,
+        "physical_attack": 15,
+        "physical_defense": 10,
+        "art_power": 25,
+        "art_resistance": 14,
+        "speed": 12
+      },
+      "attack": {
+        "name": "攻撃",
+        "target": {
+          "side": "opponent",
+          "scope": "single",
+          "condition": "alive"
+        },
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1,
+          "hit_rate": 0.95,
+          "modifiers": {}
+        }
+      },
+      "art_ids": [],
+      "strength": 10
+    }
+  },
+  "enemies": {
+    "wisp": {
+      "name": "火の玉",
+      "stats": {
+        "max_hp": 24,
+        "max_ap": 0,
+        "physical_attack": 16,
+        "physical_defense": 20,
+        "art_power": 0,
+        "art_resistance": 8,
+        "speed": 10
+      },
+      "attack": {
+        "name": "攻撃",
+        "target": {
+          "side": "opponent",
+          "scope": "single",
+          "condition": "alive"
+        },
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1,
+          "hit_rate": 0.95,
+          "modifiers": {}
+        }
+      },
+      "strength": 8,
+      "exp": 8
+    },
+    "sentinel": {
+      "name": "石像",
+      "stats": {
+        "max_hp": 64,
+        "max_ap": 0,
+        "physical_attack": 20,
+        "physical_defense": 24,
+        "art_power": 0,
+        "art_resistance": 14,
+        "speed": 14
+      },
+      "attack": {
+        "name": "攻撃",
+        "target": {
+          "side": "opponent",
+          "scope": "single",
+          "condition": "alive"
+        },
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1,
+          "hit_rate": 0.95,
+          "modifiers": {}
+        }
+      },
+      "strength": 30,
+      "exp": 20
+    }
+  },
+  "arts": {},
+  "items": {
+    "salve": {
+      "name": "薬草",
+      "target": {
+        "side": "ally",
+        "scope": "single",
+        "condition": "alive"
+      },
+      "ap_cost": 0,
+      "effect": {
+        "kind": "heal",
+        "resource": "hp",
+        "mode": "fixed",
+        "amount": 12,
+        "stat": null
+      }
+    }
+  },
+  "formations": {
+    "glade_wisp": {
+      "kind": "random",
+      "encounter_id": "wild_wisp",
+      "name": "wild_wisp",
+      "escape_allowed": true,
+      "enemy_slots": [
+        {
+          "unit_id": "enemy_first",
+          "enemy_id": "wisp"
+        }
+      ]
+    },
+    "gate_sentinel": {
+      "kind": "fixed",
+      "encounter_id": "stone_guard",
+      "name": "stone_guard",
+      "escape_allowed": false,
+      "enemy_slots": [
+        {
+          "unit_id": "enemy_first",
+          "enemy_id": "sentinel"
+        }
+      ]
+    }
+  }
+}

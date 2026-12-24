@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "guide",
+      "name": "案内人",
+      "sprite_asset_id": "actor",
+      "character_id": "ito"
+    }
+  ]
+}
