@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "meet_guide",
+      "map_id": "glade",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "guide"
+      },
+      "priority": 0,
+      "conditions": [],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "hello"
+        },
+        {
+          "kind": "show_cg",
+          "asset_id": "memory",
+          "allow_cancel": true
+        },
+        {
+          "kind": "join",
+          "party_preset_id": "join_ito"
+        },
+        {
+          "kind": "set_flag",
+          "flag_id": "met_guide",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "leave_glade",
+      "map_id": "glade",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "gate"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "flag_is",
+          "flag_id": "met_guide",
+          "value": true
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "travel",
+          "map_id": "lookout",
+          "spawn_id": "arrival"
+        }
+      ]
+    },
+    {
+      "id": "clear_lookout",
+      "map_id": "lookout",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "guard"
+      },
+      "priority": 0,
+      "conditions": [],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "battle",
+          "encounter_id": "stone_guard",
+          "fixed_placement_id": "lookout_guard"
+        },
+        {
+          "kind": "play_effect",
+          "cue_id": "signal",
+          "target_placement_id": "guard"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "lookout",
+          "target_id": "guard_state",
+          "variant_id": "cleared"
+        },
+        {
+          "kind": "grant_reward",
+          "reward_id": "lookout_reward"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "goal"
+        },
+        {
+          "kind": "travel",
+          "map_id": "lookout",
+          "spawn_id": "goal"
+        },
+        {
+          "kind": "set_checkpoint",
+          "checkpoint_id": "goal"
+        }
+      ]
+    }
+  ]
+}
