@@ -1,0 +1,166 @@
+--- a/src/game/vsl/event_runner.gd
++++ b/src/game/vsl/event_runner.gd
+@@ -52,0 +53 @@
++var _battle_completion := {}
+@@ -72,0 +74,2 @@
++	if _port_owns_battle_notices():
++		_battle.connect("interrupted", _battle_interrupted)
+@@ -143 +146 @@
+-	_settle(await run(event_id, _revision(), _token()))
++	_settle_battle_or_event(await run(event_id, _revision(), _token()))
+@@ -181 +184 @@
+-	_settle(_terminal)
++	_settle_battle_or_event(_terminal)
+@@ -367 +370,2 @@
+-		var allocation := _host.reserve_encounter(_revision(), _token())
++		var allocation: Dictionary = (_battle.call("reserve_encounter", _revision(), _token())
++			if _port_owns_battle_notices() else _host.reserve_encounter(_revision(), _token()))
+@@ -389 +393,4 @@
+-	var attempt: Variant = started.get("attempt")
++	return _activate_attempt(started.get("attempt"))
++
++
++func _activate_attempt(attempt: Variant) -> Variant:
+@@ -395,4 +402,12 @@
+-	var expected := _expect_battle_exit()
+-	if expected["error"] != null:
+-		_battle_source = null
+-		return expected["error"]
++	if not _port_owns_battle_notices():
++		var expected := _expect_battle_exit()
++		if expected["error"] != null:
++			_battle_source = null
++			return expected["error"]
++	_connect_battle_screen(source)
++	battle_started.emit(_request.duplicate(true), attempt)
++	return null
++
++
++func _connect_battle_screen(source: Object) -> void:
++	_battle_source = weakref(source)
+@@ -404,2 +419,9 @@
+-	battle_started.emit(_request.duplicate(true), attempt)
+-	return null
++
++
++func _port_owns_battle_notices() -> bool:
++	return _battle != null and _battle.has_method("complete_exit")
++
++
++func _battle_interrupted(run_token: String) -> void:
++	if _phase == "battle" and _token() == run_token:
++		_complete("failed", _error("battle_source_lost", "battle", "The battle screen was removed."))
+@@ -426,3 +448,5 @@
+-	var accepted := _host.accept_notification(_revision(), _token(), "battle", _battle_notice, source)
+-	if accepted["error"] != null:
+-		return accepted
++	var port_manages_exit := _port_owns_battle_notices()
++	if not port_manages_exit:
++		var accepted := _host.accept_notification(_revision(), _token(), "battle", _battle_notice, source)
++		if accepted["error"] != null:
++			return accepted
+@@ -436,0 +461 @@
++	var prepared := issue == null
+@@ -456 +481 @@
+-	_handling_exit = false
++	var fixed_victory: bool = action == "return" and outcome == "victory" and _request["kind"] == "fixed"
+@@ -458,4 +483,9 @@
+-		var expected := _expect_battle_exit()
+-		_reply_exit(source, request, issue)
+-		if expected["error"] != null and _operation.get("run_token") == token:
+-			_complete("failed", expected["error"])
++		_handling_exit = false
++		if port_manages_exit:
++			if prepared and action != "retry":
++				_battle.call("complete_exit", request, source, issue)
++		else:
++			var expected := _expect_battle_exit()
++			_reply_exit(source, request, issue)
++			if expected["error"] != null and _operation.get("run_token") == token:
++				_complete("failed", expected["error"])
+@@ -462,0 +493,3 @@
++	if port_manages_exit and action != "retry" and not fixed_victory:
++		_battle_completion = {"source": source, "exit": request.duplicate(true)}
++	_handling_exit = false
+@@ -465 +498,2 @@
+-	_reply_exit(source, request, null)
++	if not port_manages_exit:
++		_reply_exit(source, request, null)
+@@ -471 +505,2 @@
+-			var failure: Variant = _begin_attempt()
++			var failure: Variant = (_activate_attempt(response.get("attempt"))
++				if port_manages_exit else _begin_attempt())
+@@ -480,0 +516,6 @@
++			if port_manages_exit and fixed_victory:
++				var completed: Dictionary = _battle.call("complete_exit", request, source)
++				if completed["error"] != null:
++					_battle.call("cancel", token)
++					_complete("failed", completed["error"])
++					return completed
+@@ -565,0 +607,2 @@
++	if _port_owns_battle_notices():
++		_battle.disconnect("interrupted", _battle_interrupted)
+@@ -579 +621,0 @@
+-		_host.cancel_notification(_revision(), _token(), "battle")
+@@ -580,0 +623,4 @@
++		if _port_owns_battle_notices():
++			_battle.call("cancel", _token())
++		else:
++			_host.cancel_notification(_revision(), _token(), "battle")
+@@ -588 +634,9 @@
+-func _settle(reply: Dictionary) -> void:
++func _settle_battle_or_event(reply: Dictionary) -> void:
++	while _settle(reply):
++		if _terminal.is_empty():
++			await _terminal_ready
++		reply = _terminal
++
++
++# Return true only when recovery failed and the same defeat screen is again active.
++func _settle(reply: Dictionary) -> bool:
+@@ -597,0 +652,3 @@
++	if issue != null and not _battle_completion.is_empty():
++		_acknowledge_terminal_battle(issue)
++		_battle.call("cancel", _token())
+@@ -601,0 +659,8 @@
++		if issue != null and not _battle_completion.is_empty() and _resume_battle_after_recovery_failure(issue):
++			_settling = false
++			return true
++	if not _battle_completion.is_empty():
++		if issue == null:
++			issue = _acknowledge_terminal_battle()
++		if issue != null:
++			_battle.call("cancel", _token())
+@@ -609,0 +675,30 @@
++	return false
++
++
++func _acknowledge_terminal_battle(issue: Variant = null) -> Variant:
++	var completion := _battle_completion
++	_battle_completion = {}
++	var reply: Dictionary = _battle.call("complete_exit", completion["exit"], completion["source"], issue)
++	return reply["error"]
++
++
++func _resume_battle_after_recovery_failure(issue: Dictionary) -> bool:
++	var owner := "battle" if _event.is_empty() else "event"
++	var op := _host.acquire(owner, _revision(), self)
++	if op["error"] != null:
++		return false
++	var expected := _host.expect_notification(op["base_revision"], op["run_token"], "event", 0, self)
++	if expected["error"] != null:
++		_host.release(op["base_revision"], op["run_token"])
++		return false
++	var source: Object = _battle_completion["source"]
++	var reply: Dictionary = _battle.call("complete_exit", _battle_completion["exit"], source, issue, op["run_token"])
++	if reply["error"] != null:
++		_host.release(op["base_revision"], op["run_token"])
++		return false
++	_operation = op
++	_request["run_token"] = op["run_token"]
++	_battle_completion = {}
++	_terminal = {}
++	_connect_battle_screen(source)
++	return true
+@@ -633,0 +729 @@
++	_battle_completion = {}

@@ -201,7 +201,7 @@ func _begin_validation(bundle: Dictionary) -> void:
 	_check(started["error"] == null, "Start a two-member random encounter")
 	if started["error"] != null:
 		return
-	var attempt: RefCounted = started["attempt"]
+	var attempt: RefCounted = started["attempt"]["battle"]
 	var scene: Control = attempt.scene
 	var snap: Dictionary = attempt.session.get_snapshot()
 	_check(snap["active_slots"] == ["nagi", "ito", null, null] and snap["lynx"]["version"] == 1
@@ -217,6 +217,13 @@ func _begin_validation(bundle: Dictionary) -> void:
 	_code(port.begin(next["request"].merged({"battle_id": request["battle_id"]}, true), growth, bundle),
 		"invalid_encounter_request", "A closed operation's reservation cannot be reused")
 	_release(rig, next["request"])
+	var live := host.snapshot()
+	var operation := host.acquire("battle", live["revision"])
+	var direct := host.reserve_encounter(operation["base_revision"], operation["run_token"])
+	var bypass := request.merged({"run_token": operation["run_token"], "battle_id": direct["battle_id"]}, true)
+	_code(port.begin(bypass, live["growth"], bundle), "owner_token_mismatch",
+		"An ID obtained by bypassing the port has no receipt for the current owner")
+	host.release(operation["base_revision"], operation["run_token"])
 
 
 func _victory(bundle: Dictionary) -> void:
@@ -380,7 +387,7 @@ func _fixed(bundle: Dictionary) -> void:
 	if started["error"] != null:
 		_release(rig, request)
 		return
-	var attempt: RefCounted = started["attempt"]
+	var attempt: RefCounted = started["attempt"]["battle"]
 	var scene: Control = attempt.scene
 	var snap := _next_command(attempt.session)
 	var escape: Dictionary = _option(snap, "escape")
@@ -460,12 +467,14 @@ func _fixed_escape(common: Dictionary) -> void:
 	_check(result.get("outcome") == "escaped", "A fixed formation can explicitly permit escape")
 	var exit := _exit(attempt, "return", 1)
 	var transition := port.finish(exit, scene)
-	_check(transition.get("status") == "escaped" and port.complete_exit(exit, scene)["error"] == null,
+	_check(transition.get("status") == "escaped" and transition["outcome"] == "escaped",
 		"Fixed escape returns a separate event candidate")
+	_code(port.complete_exit(exit, scene), "invalid_commit", "Fixed escape must commit before the screen is acknowledged")
 	if transition.get("status") == "escaped":
 		var state := host.snapshot()
 		state["growth"] = transition["candidate"]["state"]
 		_check(host.commit(transition["base_revision"], transition["run_token"], state)["error"] == null
+			and port.complete_exit(exit, scene)["error"] == null
 			and host.snapshot()["growth"]["inventory"]["salve"] == run["state"]["growth"]["inventory"]["salve"] - 1
 			and host.snapshot()["claimed_reward_ids"].is_empty() and host.snapshot()["completed_event_ids"].is_empty(),
 			"Commit fixed escape from the event's original copy without completing the event")
@@ -492,6 +501,18 @@ func _reinforcements(common: Dictionary) -> void:
 	var result := _play(attempt.session, ["guard"], "art/flash")
 	_check(result.get("outcome") == "victory" and result["party_vitals"]["nagi"]["hp"] == 0
 		and result["party_vitals"]["ito"]["hp"] > 0, "A reserve can win after all starting slots are KO")
+	_check(attempt.session.get_snapshot()["active_slots"] == ["ito", null, null, null]
+		and not result.has("active_slots"), "The winning session exposes the reinforcement separately from BattleResult")
+	var catalogs: Dictionary = bundle["catalogs"]
+	var party := Port.LynxParty.prepare_start(growth, catalogs["growth"], catalogs["battle"], Port.Growth,
+		attempt.start["formation_id"], attempt.start["battle_id"])
+	var raw := Port.Growth.prepare_battle_return(growth, catalogs["growth"], catalogs["battle"],
+		attempt.start, party["context"], party["recipients"], result, attempt.loot_context, false)
+	var candidate := host.snapshot()
+	candidate["growth"] = raw["state"]
+	_check(raw["error"] == null and candidate["growth"]["active_slots"] == ["nagi", null, null, null]
+		and State.validate(candidate, bundle)["error"]["path"] == "state.growth.active_slots",
+		"Growth return preserves the original slots and RunState rejects them without recovery")
 	_code(rig["port"].finish(_exit(attempt, "return", 1), attempt.scene), "result_apply_failed",
 		"Report a reserve victory that cannot preserve a living active slot in RunState")
 	_check(host.snapshot() == run["state"], "A return that violates the active-slot invariant leaves the run intact")
@@ -524,7 +545,7 @@ func _defeat(bundle: Dictionary) -> void:
 	if retried.get("status") != "retry":
 		_release(rig, run["request"])
 		return
-	var next: RefCounted = retried["attempt"]
+	var next: RefCounted = retried["attempt"]["battle"]
 	var scene: Control = next.scene
 	_check(next.start == battle.start.merged({"attempt": 2}, true)
 		and next.seed == battle.seed and next.loot_context == battle.loot_context and next.session != battle.session
@@ -538,8 +559,9 @@ func _defeat(bundle: Dictionary) -> void:
 	scene.set("_snapshot", next.session.get_snapshot())
 	root.add_child(scene)
 	var notices := []
-	port.exit_prepared.connect(func(transition: Dictionary, source: Control) -> void:
-		notices.append([transition, source]))
+	scene.exit_requested.connect(func(exit: Dictionary) -> void:
+		var transition := port.finish(exit, scene)
+		notices.append([transition.merged({"exit_request": exit}), scene]))
 	scene._request_exit("load_checkpoint")
 	_check(notices.size() == 1 and notices[0][0]["status"] == "restore_requested" and notices[0][1] == scene,
 		"Battle scene exit dispatch stages a checkpoint restore request")
@@ -615,7 +637,7 @@ func _begin(rig: Dictionary, kind := "random", seed_value := 420, loot_seed := 4
 	if started["error"] != null:
 		_release(rig, run["request"])
 		return {}
-	run["attempt"] = started["attempt"]
+	run["attempt"] = started["attempt"]["battle"]
 	return run
 
 

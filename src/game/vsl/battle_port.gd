@@ -11,8 +11,6 @@ const BattleAttempt := preload("res://src/game/battle_integration/battle_attempt
 const CHANNEL := "battle"
 const EXIT_FIELDS := ["battle_id", "attempt", "request_id", "action"]
 
-## The owner mounts retry scenes and handles return / recovery while the screen waits for a reply.
-signal exit_prepared(transition: Dictionary, source: Control)
 signal interrupted(run_token: String)
 
 var _host: Host
@@ -94,7 +92,7 @@ func begin(request: Dictionary, frozen_growth: Dictionary, bundle: Dictionary) -
 	_recipients = party["recipients"]
 	_loot = loot
 	_bind(attempt)
-	return prepared
+	return {"attempt": _attempt_view(attempt), "error": null}
 
 
 func finish(exit_request: Dictionary, source: Object) -> Dictionary:
@@ -125,7 +123,7 @@ func finish(exit_request: Dictionary, source: Object) -> Dictionary:
 	return transition
 
 
-## Acknowledge a staged return after the owner adopts it, or a restore after the host accepts it.
+## Acknowledge fixed victory after staging it. Terminal returns and restores require a host commit.
 ## If a restore failed after changing ownership, pass the replacement battle/event token.
 func complete_exit(exit_request: Dictionary, source: Control, error: Variant = null, resume_token := "") -> Dictionary:
 	if (_processing or not is_instance_valid(source) or source != _scene or source.is_queued_for_deletion()
@@ -138,15 +136,13 @@ func complete_exit(exit_request: Dictionary, source: Control, error: Variant = n
 		if (status == "restore_requested" and (live["revision"] <= _request["base_revision"]
 				or _host.map_entry_token() == _entry_token or not RunState.at_checkpoint(live, _bundle))):
 			return _error("invalid_restore", "battle.exit", "The host has not committed a restore.")
-		if status == "victory" or status == "escaped":
-			if _request["kind"] == "random" and (live["revision"] != _request["base_revision"] + 1
-					or live["encounter_serial"] < _encounter_serial
-					or live["growth"] != _pending_exit["growth"]):
-				return _error("invalid_commit", "battle.exit", "The host has not adopted this return candidate.")
-			if _request["kind"] == "fixed":
-				var access := _host.cancel_notification(_request["base_revision"], _request["run_token"], CHANNEL)
-				if access["error"] != null:
-					return access
+		if status == "victory" and _request["kind"] == "fixed":
+			var access := _host.cancel_notification(_request["base_revision"], _request["run_token"], CHANNEL)
+			if access["error"] != null:
+				return access
+		elif status in ["victory", "escaped"] and (live["revision"] != _request["base_revision"] + 1
+				or live["encounter_serial"] < _encounter_serial or live["growth"] != _pending_exit["growth"]):
+			return _error("invalid_commit", "battle.exit", "The host has not adopted this return candidate.")
 		_reply_screen(source, exit_request, null)
 		_clear_battle()
 		return {"error": null}
@@ -266,7 +262,6 @@ func _bind(attempt: BattleAttempt) -> void:
 	_scene = attempt.scene
 	_session = attempt.session
 	_last_exit_id = 0
-	_scene.exit_requested.connect(_on_exit_requested.bind(_scene))
 	_scene.tree_exiting.connect(_on_screen_closed.bind(_scene), CONNECT_ONE_SHOT)
 
 
@@ -289,13 +284,13 @@ func _prepare_exit(action: Variant, result: Variant) -> Dictionary:
 		if not Data.has_living_member(candidate["state"]):
 			return _error("result_apply_failed", "growth.active_slots", "No living member remains in the starting battle slots.")
 		_stage_exit(outcome, action, candidate["state"])
-		return _transition(outcome).merged({"candidate": candidate})
+		return _transition(outcome, outcome).merged({"candidate": candidate})
 	if outcome == "defeat" and result["available_actions"] == ["retry", "load_checkpoint"]:
 		if action == "retry":
 			return _retry()
 		if action == "load_checkpoint":
 			_stage_exit("restore_requested", action)
-			return _transition("restore_requested")
+			return _transition("restore_requested", "defeat")
 	return _error("invalid_exit_action", "action", "The outcome and exit action do not match.")
 
 
@@ -304,8 +299,8 @@ func _stage_exit(status: String, action: String, growth: Variant = null) -> void
 		"growth": growth.duplicate(true) if growth is Dictionary else null}
 
 
-func _transition(status: String) -> Dictionary:
-	return {"status": status, "run_token": _request["run_token"], "base_revision": _request["base_revision"],
+func _transition(status: String, outcome: String) -> Dictionary:
+	return {"status": status, "outcome": outcome, "run_token": _request["run_token"], "base_revision": _request["base_revision"],
 		"encounter_serial": _encounter_serial, "origin": _request["origin"].duplicate(true),
 		"fixed_placement_id": _request.get("fixed_placement_id"), "error": null}
 
@@ -330,7 +325,7 @@ func _retry() -> Dictionary:
 	_reply_screen(old, exit, null)
 	old.hide()
 	old.queue_free()
-	return _transition("retry").merged({"attempt": next})
+	return _transition("retry", "defeat").merged({"attempt": _attempt_view(next)})
 
 
 func _exit_identity(action: String) -> Dictionary:
@@ -344,13 +339,6 @@ func _reject_current(exit: Dictionary, source: Control, error: Dictionary) -> Di
 		error = expected["error"]
 	_reply_screen(source, exit, error)
 	return {"error": error}
-
-
-func _on_exit_requested(exit: Dictionary, source: Control) -> void:
-	var transition := finish(exit, source)
-	if transition["error"] == null:
-		transition["exit_request"] = exit.duplicate(true)
-		exit_prepared.emit(transition, source)
 
 
 func _on_operation_closed(token: String) -> void:
@@ -384,6 +372,11 @@ func _clear_battle() -> void:
 	if is_instance_valid(scene):
 		scene.hide()
 		scene.queue_free()
+
+
+# The caller displays the scene and forwards exit_requested to finish once.
+static func _attempt_view(attempt: BattleAttempt) -> Dictionary:
+	return {"scene": attempt.scene, "battle": attempt}
 
 
 static func _same_exit(left: Dictionary, right: Dictionary) -> bool:

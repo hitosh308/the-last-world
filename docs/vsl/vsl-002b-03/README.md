@@ -7,7 +7,7 @@
 | `src/game/vsl/battle_port.gd` | 発番の受け取り、開始要求・画面通知の照合、戦闘の準備、再戦、帰還候補と復旧要求 |
 | `src/game/vsl/party_service.gd` | 共通 PartyService、育成ビュー、RunHost による編集の確定 |
 | `src/domain/vsl/party_join.gd` | 初期 growth v2 と加入候補の構築・検証 |
-| `tests/vsl/battle/{run,fixture}.gd` | 独立テストと追加 fixture |
+| `tests/vsl/battle/{run,fixture,runner_contract}.gd` | 独立テスト、追加 fixture、PR #35 接続テスト |
 | 各 GDScript の `.gd.uid` | Godot のリソース識別子 |
 
 ## 初期化と探索からの接続
@@ -17,20 +17,20 @@ ContentLoader の読み取り専用 bundle を使い、各 RunHost に BattlePor
 1. `PartyService.new(host, bundle)` を作成し、`host.initialize(party)` で初期配置と growth を一括確定する。`prepare_initial(preset_id, bundle)` と `prepare_join(growth, preset_id, bundle)` は `{state,error}` を返す。イベントの加入ステップは作業コピーの `growth` を加入候補で置き換える。
 2. 通常戦は所有者 `battle`、固定戦は実行中の `event` の `base_revision` と `run_token` を使う。`battle.reserve_encounter(base_revision, run_token)` から `{battle_id, encounter_serial, error}` を受け取る。この呼び出しが RunHost に発番を委譲し、発番を所有トークンと対応づける。同じポートでは一つの操作で一戦を開始できる。
 3. 共通の BattleRequest を作る。初回の `attempt` は1。`origin` はライブの `location`。`battle_seed` と `loot_seed` は独立した整数入力で、後者は `0..4294967295`。通常戦は出発マップの遭遇表にあり、固定戦はそのマップのイベントの未勝利 battle ステップに対応する必要がある。固定戦は `fixed_placement_id` を指定する。通常戦はこのキーを省略する。
-4. `battle.begin(request, frozen_growth, bundle) → {attempt,error}` を呼ぶ。通常戦ではライブのコピー、固定戦ではイベントの作業コピーの growth を渡す。成功すると既存画面に BattleSession が bind 済み。呼び出し元が `attempt.scene` を戦闘レイヤーへ追加する。失敗時は診断を表示し、同じ操作で開始条件を修正するか、所有者がロックを解放する。
+4. `battle.begin(request, frozen_growth, bundle) → {attempt,error}` を呼ぶ。通常戦ではライブのコピー、固定戦ではイベントの作業コピーの growth を渡す。成功時の `attempt` は `{scene, battle}`。 `scene` は BattleSession を bind 済みの画面、`battle` は既存の BattleAttempt。呼び出し元が `attempt.scene` を戦闘レイヤーへ追加する。失敗時は診断を表示し、同じ操作で開始条件を修正するか、所有者がロックを解放する。
 
 `LynxParty.prepare_start` で編成・基礎能力・開始時のアーツと報酬対象を凍結し、`BattleAttempt.prepare` から `BattleSession.create_lynx` を呼ぶ。戦闘と戦利品の抽選はそれぞれの seed を使用する。 [共通戦闘契約](../vsl-002b/battle.md) · [既存 BattleSession の契約](../../battle/proto-003a/interface.md)
 
 ## 終了、確定、復旧
 
-既存画面の `exit_requested` は BattlePort が購読する。所有者は `battle.exit_prepared(transition, source)` を購読し、下表の処理を行う。画面を別の仕組みで駆動する場合は `finish(exit_request, source)` を直接呼び、その戻り値を処理できる。接続方式はどちらかを選ぶ。信号で受け取る `transition` には元の `exit_request` が含まれる。要求に対する失敗はポートから既存画面へ返す。
+EventRunner が画面の `exit_requested` を1回購読し、`battle_exit(request, source)` から `BattlePort.finish(request, source)` を1回呼ぶ。 `finish` は正規 BattleResult 由来の `outcome`（`victory`、`escaped`、`defeat`）と `status` を返し、帰還時は `candidate: {state, equipment_drops, error}`、再戦時は新しい `attempt: {scene, battle}` を返す。要求への `receive_exit_reply` は BattlePort が担当する。
 
 | `transition.status` | 所有者の処理 |
 | --- | --- |
 | `victory` / `escaped`、通常戦 | `transition.candidate.state` を開始時 RunState の `growth` に、`encounter_serial` を同名フィールドに入れて RunHost で確定する。続けて `complete_exit(exit_request, source, commit_reply.error)` を呼ぶ。確定後の保存を再試行する際は同じ確定スナップショットを使う。 |
 | `victory`、固定戦 | `candidate.state` をイベント候補に保持し、`complete_exit(exit_request, source)` で戦闘画面を閉じる。演出が失敗した場合は、この候補を保持して当該ステップから再開する。イベント終端で `fixed:<fixed_placement_id>`、完了 ID、報酬台帳と一緒に確定する。 |
-| `escaped`、固定戦 | イベント開始時 RunState に `candidate.state` と発番値を入れ、戦闘画面へ `complete_exit` で応答してから確定する。イベント完了と勝利の台帳は書き込まない。 |
-| `retry` | 敗北した画面への応答と旧画面の無効化はポートが行う。呼び出し元は `transition.attempt.scene` を戦闘レイヤーへ追加する。開始時の状態・ID・両 seed を維持し、attempt を1増やす。 |
+| `escaped`、固定戦 | イベント開始時 RunState に `candidate.state` と発番値を入れて確定してから、`complete_exit` で応答する。勝利台帳とイベント完了は対象外。 |
+| `retry` | 敗北した画面への応答と旧画面の無効化はポートが行う。呼び出し元は `transition.attempt.scene` に画面の購読先を付け替え、戦闘レイヤーへ追加する。初回の `begin` は再戦時に呼ばない。開始時の状態・ID・両 seed を維持し、attempt を1増やす。 |
 | `restore_requested` | 所有者が復旧先を準備し、戦闘またはイベントの所有権を解放して `recovery` を取得し、RunHost で復旧候補を確定する。確定後に `complete_exit(exit_request, source)` を呼ぶ。準備失敗で旧所有権を維持した場合は同じ呼び出しにエラーを渡す。所有権の切り替え後に復旧が失敗した場合は `recovery` を解放し、元の種類の所有権を同じ base revision で取得して、`complete_exit(exit_request, source, error, new_run_token)` を呼ぶ。固定戦の実行器は保持した作業コピーを新トークンに結び直し、必要な通知を再登録する。 |
 
 `GrowthDomain.prepare_battle_return` が HP/AP・在庫・ゲージと勝利報酬を生成する。既存の Loot が出発マップと相異なる敵定義を抽選し、同じ遭遇 ID と seed から同じ戦利品個体を返す。逃走時の候補に EXP、学習、シンクロ、装備ドロップは含まれない。戦闘の描画・入力・再生は既存の技術検証画面を使用する。
@@ -43,11 +43,30 @@ ContentLoader の読み取り専用 bundle を使い、各 RunHost に BattlePor
 
 PartyPreset の変換は共通基盤と同じ growth v2 形式を使う。加入は既存メンバー・所有リンクス・装備個体・在庫・育成履歴をコピーし、プリセットの個体と在庫を追加する。占有済みの枠、重複 ID、装備の所有、リンクの専有、HP/AP と生存戦闘枠を検証する。 [PartyPreset スキーマ](../vsl-002b/data-schema.md#遭遇装備カタログ)
 
-## 既存ドメインの制約と統合時の確認
+## PR #35 に必要な変更
 
-- 開始時の全戦闘枠が KO になり、控えの自動増援が勝つと、既存 BattleResult に終了時の編成枠がなく、回復スイッチがオフの候補は RunState の生存戦闘枠の条件を満たせない。追加 fixture では HP 1 のナギだけを戦闘枠、イトを控えにし、ナギが防御後に KO、増援のイトがアーツで勝利する。BattlePort は `result_apply_failed` を返すため、ランダム戦では所有者が操作を中断できる。自動増援後の編成を永続化するか、帰還専用の補充規則を設けるかは戦闘・育成・保存の共通レビューで決める。
-- RunHost の現行 API には発番と所有権の対応を後から検証する手段がないため、本実装は BattlePort の `reserve_encounter` を経由する。共通基盤に型付きの所有権照会または発番レシート検証を追加すると、トークン文字列の種類判定を置き換えられる。所有権を移したあとの復旧失敗には、現行 API のまま新トークンで画面を再開できる。
-- 共有起動ルートへの配線、探索／イベント実行器、実際の専用セーブ、正式素材・能力値・UI は各担当で接続する。VSL-002B-06 は独立テストの CI 組み込み、実 Web ビルドへの VSL データ同梱、実際の復旧・保存との統合を引き継ぐ。 [責任分界](../vsl-002b/delivery.md#タスクとファイル所有)
+比較対象は PR #35 の `6d795e8ff0556170793177ab163ec73e04521e63` と、レビュー前の PR #36 の `773beb2d74d3d68d94d8708ac1839a873da7192c`。PR #35 はホストから直接発番し、`battle` チャネルの通知を登録・受理して、画面へ応答してからイベントを終端処理していた。PR #36 はポート内に発番レシートを持ち、同じチャネルと画面信号を処理していた。直接発番では `begin` が拒否し、発番だけを変更しても通知登録が衝突する。さらに初回の attempt の形、再戦の作成主体、帰還時の画面応答時点に違いがあった。 [PR #35](https://github.com/hitosh308/the-last-world/pull/35) · [PR #36](https://github.com/hitosh308/the-last-world/pull/36)
+
+1. `_prepare_battle` は実ポートの `reserve_encounter` を呼び、返された `battle_id` を共通 BattleRequest に入れる。レシートはポート内部の `base_revision + run_token + battle_id` の対応で、RunHost を直接呼んで得た ID だけでは代用できない。
+2. `_begin_attempt` は `attempt.scene` を送信元にし、`_battle_exit_signal` から `battle_exit` を呼ぶ。実ポート利用時の `battle` チャネルの登録・受理・取消は BattlePort に委譲する。EventRunner は `event` と `presentation` の各チャネルを管理する。
+3. `battle_exit` は `finish` の `outcome` と `candidate` を読む。再戦は応答の `attempt` を `battle_started` で公開する。固定勝利はイベント候補更新後に `complete_exit` して次のステップへ進む。通常戦の帰還と固定戦の逃走は、`_settle` の RunHost 確定後に `complete_exit` する。
+4. 復旧の事前検証エラーは同じ所有権で `complete_exit` に返す。実際の復旧コミットが失敗した場合は元と同じ種別・revision でロックを取り直し、EventRunner の `event` 通知を登録してから、新トークンを渡して敗北画面を再開する。取消・タイムアウトでは `battle.cancel(token)` を呼び、`interrupted` を画面消失として処理する。
+
+[PR #35 の接続差分](pr35-event-runner.patch) は担当者が確認できる提案で、検証では PR #35 のソースを展開した一時プロジェクトに適用した。現行の共通 mock の契約を維持するため、実ポートの拡張メソッドを持つ場合に上記の経路を使う。共通基盤で型付きの発番レシートと戦闘終了 API を定義できれば、この検出と所有者種別のトークン文字列判定を置き換えられる。
+
+## 控えが勝利した場合の帰還
+
+勝利時回復を無効にし、HP 1 のナギを前衛、イトを控えにする。ナギが防御後に KO となり、増援のイトがアーツで勝利する。終了時の `BattleSession.get_snapshot().active_slots` にはイトがいる。 `BattleResult` には終了時の枠が含まれず、`GrowthDomain.prepare_battle_return` が開始時の編成枠を維持するため、勝利候補は RunState の生存戦闘枠の検証で拒否される。現行の `result_apply_failed` と確定済み状態の保持を、独立テストで確認した。
+
+| 案 | 動作と影響 |
+| --- | --- |
+| A. 戦闘終了時の編成を採用 | 正規セッションの終了時スナップショットから枠を検証して保存する。毎戦適用すると戦闘中の任意交代も探索編成に持ち越す。全前衛 KO 時に限定しても、帰還後の編成が戦闘中の交代順に依存する。 |
+| B. 帰還時に生存者を補充（推奨） | 勝利後、開始時の前衛に生存者がいない場合に限り、既存ロスター順の最初の生存控えで最小番号の KO 枠を1つ置き換える。意図的な空き枠と残りの編成を保持し、HP/AP、戦利品、育成、セーブ形式を変えずに現行 RunState の条件を満たせる。帰還時の編成が変わるため、次の遭遇と編成 UI に影響する。 |
+| C. 編成を維持し、次回戦闘の開始時に補充 | 保存上の編成を保持し、既存 `Party.battle_start` の生存控えからの補充を使う。前衛全員 KO を許すよう、RunState・PartyService・復元時検証・育成 UI が同じ仕様に揃う必要がある。 |
+
+B を、前衛が全員 KO の勝利帰還に限る案として推奨する。回復スイッチがオンの場合や、生存前衛がいる場合は現行の帰還を維持する。採用前に、補充順・対象枠と、同じ状態で逃走した場合の扱いについてオーナー承認が必要。今回の変更は再現テストと比較まで。
+
+共有起動ルートへの配線、実際の専用セーブ／復旧、正式素材・能力値・UI の実機確認は後続統合の範囲。VSL-002B-06 は独立テストの CI 組み込みと、VSL データを同梱した配布物での統合確認を引き継ぐ。 [責任分界](../vsl-002b/delivery.md#タスクとファイル所有)
 
 ## 検証
 
@@ -60,5 +79,26 @@ PartyPreset の変換は共通基盤と同じ growth v2 形式を使う。加入
 ./scripts/check.sh web
 ```
 
-- 独立テスト157件、共通契約85件、既存回帰15ランナーの4,020件が成功。PROTO-007B は42件、PROTO-007D は31件成功。Web release は HTML・JS・PCK・Wasm・既存 IndexedDB ブリッジを生成した。
+- 独立テスト161件（レビュー前の157件を継続）、共通契約85件、既存回帰15ランナーの4,020件が成功。PROTO-007B は42件、PROTO-007D は31件成功。Web release は HTML・JS・PCK・Wasm・既存 IndexedDB ブリッジを生成した。
 - 独立テストは共通 fixture と mock をそのまま使う。拡張 fixture は共通 JSON から派生させて `build/vsl-battle/` で ContentLoader に読み込ませる。復旧失敗・確定後の保存失敗・戦闘後の演出失敗は mock を使用し、確定境界は実際の RunHost で検証する。専用セーブを使った復旧、正式コンテンツでの試遊、Windows 実機は統合確認の範囲。
+
+
+PR #35 の接続を検証する場合は、双方の PR ブランチを編集せずに、一時プロジェクトへ展開する。PR #36 のルートで、次の手順を実行する。
+
+```sh
+git fetch origin refs/pull/35/head
+reference=6d795e8ff0556170793177ab163ec73e04521e63
+mkdir -p build
+touch build/.gdignore
+project=$(mktemp -d "$PWD/build/pr35-contract.XXXXXX")
+git archive "$reference" | tar -x -C "$project"
+patch --directory="$project" -p1 --input="$PWD/docs/vsl/vsl-002b-03/pr35-event-runner.patch"
+cp -a src/game/vsl/battle_port.gd* src/game/vsl/party_service.gd* "$project/src/game/vsl/"
+cp -a src/domain/vsl/party_join.gd* "$project/src/domain/vsl/"
+cp -a tests/vsl/battle "$project/tests/vsl/"
+"$GODOT_BIN" --headless --path "$project" --import
+"$GODOT_BIN" --headless --path "$project" --script res://tests/vsl/battle/runner_contract.gd
+"$GODOT_BIN" --headless --path "$project" --script res://tests/vsl/events/run.gd
+```
+
+実 EventRunner・RunHost・BattlePort を使った接続テスト45件が成功。通常戦の勝利・逃走、固定戦後の演出失敗と継続、再戦と旧通知、復旧コミット失敗後の再試行、取消と画面消失を確認した。
