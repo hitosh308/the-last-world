@@ -11,14 +11,15 @@ permissions:
 
 jobs:
   linux-tests:
-    name: Linux import, tests and battle regressions
+    name: Linux import and tests
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - &checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -29,13 +30,11 @@ jobs:
             "GODOT_TOOLCHAIN_DIR=$RUNNER_TEMP/godot-4.8" \
             "XDG_DATA_HOME=$RUNNER_TEMP/godot-data" \
             "GODOT_BIN=$RUNNER_TEMP/godot-4.8/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
-      - name: Install verified Godot and Web templates
+      - &install-godot
+        name: Install verified Godot and Web templates
         run: ./scripts/install-godot-linux.sh
       - name: Import and run tests
         run: ./scripts/check.sh
-      - name: PROTO-007B and PROTO-007D battle regressions
-        run: |
-          "$GODOT_BIN" --headless --path . --script res://tests/battle/fx/run.gd -- --prototype=006 --battle-fx --verify-battle-design 2>&1 | tee build/tests-battle-design.log
       - name: Upload Linux verification output
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -44,6 +43,46 @@ jobs:
           path: |
             build/import.log
             build/tests-*.log
+          if-no-files-found: warn
+          overwrite: true
+
+  battle-fixtures:
+    name: Linux battle regressions and fixtures
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    outputs:
+      artifact-id: ${{ steps.fixtures.outputs.artifact-id }}
+    steps:
+      - *checkout
+      - *configure-godot
+      - *install-godot
+      - name: Import Godot project for battle regressions
+        run: |
+          mkdir -p build
+          touch build/.gdignore
+          "$GODOT_BIN" --headless --path . --import 2>&1 | tee build/import-battle-fixtures.log
+          if grep -Eq '^(SCRIPT )?ERROR:' build/import-battle-fixtures.log; then
+            exit 1
+          fi
+      - name: PROTO-007B and PROTO-007D battle regressions
+        run: |
+          "$GODOT_BIN" --headless --path . --script res://tests/battle/fx/run.gd -- --prototype=006 --battle-fx --verify-battle-design 2>&1 | tee build/tests-battle-design.log
+          test -s build/proto-007b-preboss.json
+          test -s build/proto-007d-road.json
+      - name: Upload battle fixtures and verification output
+        id: fixtures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: proto-002-part-battle-fixtures
+          path: |
+            build/proto-007b-preboss.json
+            build/proto-007d-road.json
+            build/import-battle-fixtures.log
+            build/tests-battle-design.log
           if-no-files-found: warn
           overwrite: true
 
@@ -57,13 +96,9 @@ jobs:
     outputs:
       artifact-id: ${{ steps.web.outputs.artifact-id }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
+      - *checkout
       - *configure-godot
-      - name: Install verified Godot and Web templates
-        run: ./scripts/install-godot-linux.sh
+      - *install-godot
       - name: Export Web release
         run: |
           mkdir -p build
@@ -91,31 +126,33 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [smoke, lynx, story, battle-design, equipment-design]
+        shard: [smoke, lynx, story, equipment-design]
     env:
-      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/build/playwright-browsers
+      SHARD: ${{ matrix.shard }}
+      PLAYWRIGHT_BROWSERS_PATH: &browser-path ${{ github.workspace }}/build/playwright-browsers
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - name: Download Web build
+      - *checkout
+      - &download-web
+        name: Download Web build
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           artifact-ids: ${{ needs.web-build.outputs.artifact-id }}
           path: build
-      - name: Verify Web files
+      - &verify-web
+        name: Verify Web files
         run: |
           for file in index.html index.js index.pck index.wasm indexed_db.js; do
             test -s "build/web/$file"
           done
-      - name: Restore Playwright Chromium
+      - &restore-chromium
+        name: Restore Playwright Chromium
         id: chromium-cache
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
-          key: chromium-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/browser/package-lock.json') }}
-      - name: Install browser test dependencies
+          key: playwright-chromium-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/browser/package-lock.json') }}
+      - &install-chromium
+        name: Install browser test dependencies
         working-directory: scripts/browser
         run: |
           npm ci
@@ -126,16 +163,14 @@ jobs:
         with:
           path: ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
           key: ${{ steps.chromium-cache.outputs.cache-primary-key }}
-      - name: Start local Web server
+      - &start-server
+        name: Start local Web server
         id: server
-        env:
-          SHARD: ${{ matrix.shard }}
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 --directory build/web > "build/http-${SHARD}.log" 2>&1 &
           curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8765/ -o /dev/null
-      - name: Run Chromium verification
-        env:
-          SHARD: ${{ matrix.shard }}
+      - &run-chromium
+        name: Run Chromium verification
         run: |
           case "$SHARD" in
             smoke) npm --prefix scripts/browser run smoke 2>&1 | tee build/browser-d04.log ;;
@@ -145,11 +180,12 @@ jobs:
       - name: Run PROTO-007C town, dialogue and save compatibility
         if: ${{ !cancelled() && matrix.shard == 'equipment-design' && steps.server.outcome == 'success' }}
         run: npm --prefix scripts/browser run smoke:design 2>&1 | tee build/browser-design.log
-      - name: Upload Chromium verification output
+      - &upload-chromium
+        name: Upload Chromium verification output
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: proto-002-part-chromium-${{ matrix.shard }}
+          name: proto-002-part-chromium-${{ env.SHARD }}
           path: |
             build/browser-smoke/
             build/http-*.log
@@ -157,9 +193,35 @@ jobs:
           if-no-files-found: warn
           overwrite: true
 
+  chromium-battle-design:
+    name: Chromium (battle-design)
+    needs: [web-build, battle-fixtures]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    env:
+      SHARD: battle-design
+      PLAYWRIGHT_BROWSERS_PATH: *browser-path
+    steps:
+      - *checkout
+      - *download-web
+      - *verify-web
+      - name: Download battle save fixtures
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.battle-fixtures.outputs.artifact-id }}
+          path: build
+      - *restore-chromium
+      - *install-chromium
+      - *start-server
+      - *run-chromium
+      - *upload-chromium
+
   linux-web:
     name: Linux import, tests and Web browser
-    needs: [linux-tests, web-build, chromium]
+    needs: [linux-tests, battle-fixtures, web-build, chromium, chromium-battle-design]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -181,11 +243,15 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           LINUX_RESULT: ${{ needs.linux-tests.result }}
+          FIXTURE_RESULT: ${{ needs.battle-fixtures.result }}
           WEB_RESULT: ${{ needs.web-build.result }}
           CHROMIUM_RESULT: ${{ needs.chromium.result }}
+          BATTLE_DESIGN_RESULT: ${{ needs.chromium-battle-design.result }}
         run: |
-          printf 'Linux: %s\nWeb: %s\nChromium: %s\n' "$LINUX_RESULT" "$WEB_RESULT" "$CHROMIUM_RESULT"
-          [[ "$LINUX_RESULT" == success && "$WEB_RESULT" == success && "$CHROMIUM_RESULT" == success ]]
+          printf 'Linux: %s\nBattle fixtures: %s\nWeb: %s\nChromium: %s\nChromium battle design: %s\n' \
+            "$LINUX_RESULT" "$FIXTURE_RESULT" "$WEB_RESULT" "$CHROMIUM_RESULT" "$BATTLE_DESIGN_RESULT"
+          [[ "$LINUX_RESULT" == success && "$FIXTURE_RESULT" == success && "$WEB_RESULT" == success \
+            && "$CHROMIUM_RESULT" == success && "$BATTLE_DESIGN_RESULT" == success ]]
 
   windows-tests:
     name: Windows PowerShell import and tests
@@ -195,10 +261,7 @@ jobs:
       run:
         shell: powershell
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
+      - *checkout
       - name: Install verified Godot
         run: |
           $asset = 'Godot_v4.8-stable_win64.exe.zip'
