@@ -1,0 +1,11 @@
+PASS saved follows the strict IndexedDB transaction complete event
+PASS manual and auto restore full, independent snapshots after reload
+PASS full generation 2 snapshot restores after closing and recreating the tab
+PASS town restores a detached, healed candidate and leaves both slots byte-identical
+PASS real IndexedDB abort preserves both generations in the same tab and after reload
+PASS concurrent same-slot writes give one generation 3; explicit retry gives generation 4
+PASS simultaneous writes to different slots both commit and rotate their own backup
+PASS recovery retains the valid backup and an unknown version prevents overwrite
+PASS storage denial and missing bridge fail without overwriting durable data
+PASS one Chromium persistent profile and origin throughout
+elapsed_seconds=38.237

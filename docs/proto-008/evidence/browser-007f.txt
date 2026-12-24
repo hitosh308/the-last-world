@@ -1,0 +1,4 @@
+Chromium 156.0.8078.79
+PASS: 1120 × 704, link confirmation/cancellation, inheritance ordering, equipment comparison/exchange/removal/restriction and exploration return
+PASS: 1024 × 768, link confirmation/cancellation, inheritance ordering, equipment comparison/exchange/removal/restriction and exploration return
+elapsed_seconds=165.379

@@ -1,0 +1,29 @@
+Chromium 156.0.8078.79
+1120×704 ?prototype=006
+1120×704 ?prototype=006&exploration_art=1
+1120: four directions, stop and held input against a fence
+1120: Mara dialogue, held-key recovery and quest autosave
+1120: traversed Reedmarch and entered Hollow Mine
+1120×704 ?prototype=006
+PASS: original 006 saves load in 007E and vice versa
+PASS 1120×704: four directions and idle, Mara, road, mine, Warden and town return
+1024×768 ?prototype=006&exploration_art=1
+1024: four directions, stop and held input against a fence
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: player and Mara are visible
+    at approach (file:///workspace/the-last-world/scripts/browser/exploration-art.mjs:179:7)
+    at async run (file:///workspace/the-last-world/scripts/browser/exploration-art.mjs:245:5)
+    at async file:///workspace/the-last-world/scripts/browser/exploration-art.mjs:310:64 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+elapsed_seconds=306.942

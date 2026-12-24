@@ -1,0 +1,170 @@
+{
+  "timings": [
+    {
+      "elapsed_s": 13.045,
+      "event": "initial Ashford rendered",
+      "status_hidden_ms": 9971,
+      "visible_confirmed_ms": 13044,
+      "resources": {
+        "navigation": [
+          {
+            "responseEnd": 53.29999999998836,
+            "loadEventEnd": 1842.600000000035,
+            "transferSize": 5806
+          }
+        ],
+        "game": [
+          {
+            "name": "/index.js",
+            "responseEnd": 280,
+            "transferSize": 283107,
+            "encodedBodySize": 282807
+          },
+          {
+            "name": "/index.wasm",
+            "responseEnd": 3546.7000000000116,
+            "transferSize": 32012715,
+            "encodedBodySize": 32012415
+          },
+          {
+            "name": "/index.pck",
+            "responseEnd": 2243.2999999999884,
+            "transferSize": 3788728,
+            "encodedBodySize": 3788428
+          }
+        ]
+      }
+    },
+    {
+      "elapsed_s": 28.156,
+      "event": "quest accepted",
+      "generation": 1
+    },
+    {
+      "elapsed_s": 54.613,
+      "event": "Reedmarch reached"
+    },
+    {
+      "elapsed_s": 125.498,
+      "event": "victory",
+      "kind": "normal-battle",
+      "commands": 2
+    },
+    {
+      "elapsed_s": 132.401,
+      "event": "training confirmed",
+      "wins": 1,
+      "rowanExp": 11,
+      "miraExp": 11
+    },
+    {
+      "elapsed_s": 132.401,
+      "event": "normal drop inspection",
+      "items": [
+        [
+          "encounter-1:equipment:enemy:reed_wisp",
+          "wisp_staff"
+        ],
+        [
+          "encounter-1:equipment:map:reedmarch",
+          "reed_charm"
+        ]
+      ]
+    },
+    {
+      "elapsed_s": 141.937,
+      "event": "equipment applied",
+      "slot": "accessory_1",
+      "previous": null,
+      "itemId": "encounter-1:equipment:map:reedmarch",
+      "definition": "reed_charm"
+    },
+    {
+      "elapsed_s": 153.792,
+      "event": "equipment applied",
+      "slot": "weapon",
+      "previous": null,
+      "itemId": "starter_reed_blade",
+      "definition": "reed_blade"
+    },
+    {
+      "elapsed_s": 174.766,
+      "event": "Hollow Mine reached"
+    },
+    {
+      "elapsed_s": 188.804,
+      "event": "Warden encounter started"
+    },
+    {
+      "elapsed_s": 257.151,
+      "event": "victory",
+      "kind": "warden",
+      "commands": 5
+    },
+    {
+      "elapsed_s": 259.731,
+      "event": "Warden victory committed",
+      "bossDrop": "encounter-2:equipment:enemy:warden",
+      "generation": 3
+    },
+    {
+      "elapsed_s": 285.405,
+      "event": "quest completed",
+      "generation": 4
+    },
+    {
+      "elapsed_s": 291.973,
+      "event": "manual slot saved",
+      "generation": 4
+    },
+    {
+      "elapsed_s": 303.524,
+      "event": "page reloaded",
+      "status_hidden_ms": 8465,
+      "visible_confirmed_ms": 11551,
+      "resources": {
+        "navigation": [
+          {
+            "responseEnd": 46.40000000002328,
+            "loadEventEnd": 815.3000000000466,
+            "transferSize": 300
+          }
+        ],
+        "game": [
+          {
+            "name": "/index.js",
+            "responseEnd": 609.9000000000233,
+            "transferSize": 300,
+            "encodedBodySize": 0
+          },
+          {
+            "name": "/index.wasm",
+            "responseEnd": 2405.4000000000233,
+            "transferSize": 300,
+            "encodedBodySize": 32012415
+          },
+          {
+            "name": "/index.pck",
+            "responseEnd": 1123.5,
+            "transferSize": 300,
+            "encodedBodySize": 3788428
+          }
+        ]
+      }
+    },
+    {
+      "elapsed_s": 315.001,
+      "event": "loaded manual",
+      "generation": 4,
+      "quest": "complete"
+    },
+    {
+      "elapsed_s": 325.079,
+      "event": "loaded auto",
+      "generation": 4,
+      "quest": "complete"
+    }
+  ],
+  "samples": {},
+  "errors": []
+}
