@@ -1,0 +1,8 @@
+Chromium 156.0.8078.79
+1024×768 ?prototype=006&exploration_art=1
+1024: four directions, stop and held input against a fence
+Mara is in interaction range according to the visible HUD prompt
+1024: Mara dialogue, held-key recovery and quest autosave
+1024: traversed Reedmarch and entered Hollow Mine
+PASS 1024×768: four directions and idle, Mara, road, mine, Warden and town return
+elapsed_seconds=190.900

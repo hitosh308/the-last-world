@@ -1,0 +1,309 @@
+{
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+  "resolution": [
+    1120,
+    704
+  ],
+  "samples": {
+    "fx-off-command-idle": {
+      "fps": 5.274870188741449,
+      "frameIntervals": 32,
+      "p50Ms": 183.29999999999927,
+      "p95Ms": 350,
+      "maxMs": 366.7000000000007,
+      "drawSamples": 33,
+      "drawCallsP50": 268,
+      "drawCallsMax": 268,
+      "heap": {
+        "usedSize": 9052736,
+        "totalSize": 10809344,
+        "embedderHeapUsedSize": 869096,
+        "backingStorageSize": 4138526
+      },
+      "memory": [
+        {
+          "type": "browser",
+          "pssKiB": 92645
+        },
+        {
+          "type": "renderer",
+          "pssKiB": 11646
+        },
+        {
+          "type": "renderer",
+          "pssKiB": 260933
+        },
+        {
+          "type": "renderer",
+          "pssKiB": 49425
+        },
+        {
+          "type": "GPU",
+          "pssKiB": 205274
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "pssKiB": 33291
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "pssKiB": 5913
+        },
+        {
+          "type": "audio.mojom.AudioService",
+          "pssKiB": 23774
+        }
+      ]
+    },
+    "fx-off-after-confirmation": {
+      "fps": 5.533364458508407,
+      "frameIntervals": 32,
+      "p50Ms": 183.3000000000029,
+      "p95Ms": 349.90000000000146,
+      "maxMs": 383.3000000000029,
+      "drawSamples": 33,
+      "drawCallsP50": 270,
+      "drawCallsMax": 271,
+      "heap": {
+        "usedSize": 8940560,
+        "totalSize": 10547200,
+        "embedderHeapUsedSize": 1020080,
+        "backingStorageSize": 4138635
+      },
+      "memory": [
+        {
+          "type": "browser",
+          "pssKiB": 94464
+        },
+        {
+          "type": "renderer",
+          "pssKiB": 11646
+        },
+        {
+          "type": "renderer",
+          "pssKiB": 214083
+        },
+        {
+          "type": "renderer",
+          "pssKiB": 49422
+        },
+        {
+          "type": "GPU",
+          "pssKiB": 205509
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "pssKiB": 33291
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "pssKiB": 5913
+        },
+        {
+          "type": "audio.mojom.AudioService",
+          "pssKiB": 23776
+        }
+      ]
+    },
+    "ashford-idle": {
+      "fps": 5.98311053369346,
+      "frameIntervals": 35,
+      "p50Ms": 166.6999999999989,
+      "p95Ms": 216.69999999999982,
+      "maxMs": 233.30000000000018,
+      "drawSamples": 36,
+      "drawCallsP50": 841,
+      "drawCallsMax": 841,
+      "heap": {
+        "usedSize": 8739936,
+        "totalSize": 10809344,
+        "embedderHeapUsedSize": 727616,
+        "backingStorageSize": 39942399
+      },
+      "memory": [
+        {
+          "type": "browser",
+          "pssKiB": 93867
+        },
+        {
+          "type": "renderer",
+          "pssKiB": 11597
+        },
+        {
+          "type": "renderer",
+          "pssKiB": 227975
+        },
+        {
+          "type": "renderer",
+          "pssKiB": 58621
+        },
+        {
+          "type": "GPU",
+          "pssKiB": 207919
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "pssKiB": 32928
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "pssKiB": 5919
+        },
+        {
+          "type": "audio.mojom.AudioService",
+          "pssKiB": 23781
+        }
+      ]
+    },
+    "ashford-moving": {
+      "fps": 5.849810299008874,
+      "frameIntervals": 35,
+      "p50Ms": 166.6999999999989,
+      "p95Ms": 216.70000000000073,
+      "maxMs": 233.29999999999927,
+      "drawSamples": 36,
+      "drawCallsP50": 841,
+      "drawCallsMax": 844,
+      "heap": {
+        "usedSize": 9509432,
+        "totalSize": 10809344,
+        "embedderHeapUsedSize": 1257608,
+        "backingStorageSize": 39942528
+      },
+      "memory": [
+        {
+          "type": "browser",
+          "pssKiB": 93471
+        },
+        {
+          "type": "renderer",
+          "pssKiB": 11597
+        },
+        {
+          "type": "renderer",
+          "pssKiB": 238683
+        },
+        {
+          "type": "renderer",
+          "pssKiB": 58613
+        },
+        {
+          "type": "GPU",
+          "pssKiB": 205148
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "pssKiB": 32836
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "pssKiB": 5918
+        },
+        {
+          "type": "audio.mojom.AudioService",
+          "pssKiB": 23702
+        }
+      ]
+    },
+    "fx-on-command-idle": {
+      "fps": 5.756048211264414,
+      "frameIntervals": 33,
+      "p50Ms": 166.6999999999971,
+      "p95Ms": 333.3999999999942,
+      "maxMs": 333.40000000000146,
+      "drawSamples": 34,
+      "drawCallsP50": 270,
+      "drawCallsMax": 270,
+      "heap": {
+        "usedSize": 9070552,
+        "totalSize": 10022912,
+        "embedderHeapUsedSize": 959904,
+        "backingStorageSize": 4138538
+      },
+      "memory": [
+        {
+          "type": "browser",
+          "pssKiB": 93479
+        },
+        {
+          "type": "renderer",
+          "pssKiB": 11597
+        },
+        {
+          "type": "renderer",
+          "pssKiB": 210781
+        },
+        {
+          "type": "renderer",
+          "pssKiB": 51877
+        },
+        {
+          "type": "GPU",
+          "pssKiB": 206798
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "pssKiB": 32835
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "pssKiB": 5917
+        },
+        {
+          "type": "audio.mojom.AudioService",
+          "pssKiB": 23705
+        }
+      ]
+    },
+    "fx-on-after-confirmation": {
+      "fps": 4.216398546964192,
+      "frameIntervals": 26,
+      "p50Ms": 200.10000000000582,
+      "p95Ms": 400,
+      "maxMs": 1033.4000000000015,
+      "drawSamples": 27,
+      "drawCallsP50": 272,
+      "drawCallsMax": 293,
+      "heap": {
+        "usedSize": 9248240,
+        "totalSize": 10285056,
+        "embedderHeapUsedSize": 1638320,
+        "backingStorageSize": 4178848
+      },
+      "memory": [
+        {
+          "type": "browser",
+          "pssKiB": 93478
+        },
+        {
+          "type": "renderer",
+          "pssKiB": 11597
+        },
+        {
+          "type": "renderer",
+          "pssKiB": 210404
+        },
+        {
+          "type": "renderer",
+          "pssKiB": 50027
+        },
+        {
+          "type": "GPU",
+          "pssKiB": 207322
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "pssKiB": 32834
+        },
+        {
+          "type": "storage.mojom.StorageService",
+          "pssKiB": 5917
+        },
+        {
+          "type": "audio.mojom.AudioService",
+          "pssKiB": 23701
+        }
+      ]
+    }
+  }
+}

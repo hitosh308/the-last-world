@@ -1,0 +1,8 @@
+PASS save A → reload → restore full snapshot (generation 1)
+PASS save B → close tab → open new tab → restore full snapshot (generation 2)
+PASS town candidate restores the knocked-out member and leaves the original generations
+PASS a second live tab cannot write over the owner
+PASS IndexedDB transaction abort leaves both generations and never reports saved
+PASS IndexedDB blocked at startup never reports saved
+PASS same origin, same Chromium persistent profile and context throughout
+elapsed_seconds=50.293
