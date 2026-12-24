@@ -45,7 +45,7 @@ PartyPreset の変換は共通基盤と同じ growth v2 形式を使う。加入
 
 ## PR #35 に必要な変更
 
-比較対象は PR #35 の `6d795e8ff0556170793177ab163ec73e04521e63` と、レビュー前の PR #36 の `773beb2d74d3d68d94d8708ac1839a873da7192c`。PR #35 はホストから直接発番し、`battle` チャネルの通知を登録・受理して、画面へ応答してからイベントを終端処理していた。PR #36 はポート内に発番レシートを持ち、同じチャネルと画面信号を処理していた。直接発番では `begin` が拒否し、発番だけを変更しても通知登録が衝突する。さらに初回の attempt の形、再戦の作成主体、帰還時の画面応答時点に違いがあった。 [PR #35](https://github.com/hitosh308/the-last-world/pull/35) · [PR #36](https://github.com/hitosh308/the-last-world/pull/36)
+比較対象は PR #35 の `5e0bd5a34fff351ecf8a8efca033d4e9a5dd573a` と、レビュー前の PR #36 の `773beb2d74d3d68d94d8708ac1839a873da7192c`。PR #35 はホストから直接発番し、`battle` チャネルの通知を登録・受理して、画面へ応答してからイベントを終端処理していた。PR #36 はポート内に発番レシートを持ち、同じチャネルと画面信号を処理していた。直接発番では `begin` が拒否し、発番だけを変更しても通知登録が衝突する。さらに初回の attempt の形、再戦の作成主体、帰還時の画面応答時点に違いがあった。 [PR #35](https://github.com/hitosh308/the-last-world/pull/35) · [PR #36](https://github.com/hitosh308/the-last-world/pull/36)
 
 1. `_prepare_battle` は実ポートの `reserve_encounter` を呼び、返された `battle_id` を共通 BattleRequest に入れる。レシートはポート内部の `base_revision + run_token + battle_id` の対応で、RunHost を直接呼んで得た ID だけでは代用できない。
 2. `_begin_attempt` は `attempt.scene` を送信元にし、`_battle_exit_signal` から `battle_exit` を呼ぶ。実ポート利用時の `battle` チャネルの登録・受理・取消は BattlePort に委譲する。EventRunner は `event` と `presentation` の各チャネルを管理する。
@@ -87,7 +87,7 @@ PR #35 の接続を検証する場合は、双方の PR ブランチを編集せ
 
 ```sh
 git fetch origin refs/pull/35/head
-reference=6d795e8ff0556170793177ab163ec73e04521e63
+reference=5e0bd5a34fff351ecf8a8efca033d4e9a5dd573a
 mkdir -p build
 touch build/.gdignore
 project=$(mktemp -d "$PWD/build/pr35-contract.XXXXXX")
@@ -101,4 +101,4 @@ cp -a tests/vsl/battle "$project/tests/vsl/"
 "$GODOT_BIN" --headless --path "$project" --script res://tests/vsl/events/run.gd
 ```
 
-実 EventRunner・RunHost・BattlePort を使った接続テスト45件が成功。通常戦の勝利・逃走、固定戦後の演出失敗と継続、再戦と旧通知、復旧コミット失敗後の再試行、取消と画面消失を確認した。
+実 EventRunner・RunHost・BattlePort を使った接続テスト45件と、PR #35 のイベント回帰135件が成功。通常戦の勝利・逃走、固定戦後の演出失敗と継続、再戦と旧通知、復旧コミット失敗後の再試行、取消と画面消失を確認した。
