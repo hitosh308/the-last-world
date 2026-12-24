@@ -140,8 +140,15 @@ func _fixed_continuation(original: Dictionary, reinforce := false) -> void:
 	if reinforce:
 		var returned: Dictionary = live["growth"]
 		var loot_id: String = battle.start["battle_id"] + ":equipment:enemy:sentinel"
-		_check(returned["active_slots"] == [null, "sora", null, "ren"] and returned["roster"] == before["growth"]["roster"]
-			and returned["members"]["nagi"]["hp"] == 0 and returned["members"]["sora"]["ap"] == 2,
+		var sora: Dictionary = returned["members"]["sora"]
+		var mio: Dictionary = returned["members"]["mio"]
+		var vitals: Dictionary = result["party_vitals"]
+		var first_living_reserve := "sora" if vitals["sora"]["hp"] > 0 else "mio"
+		_check(returned["active_slots"] == [null, first_living_reserve, null, "ren"]
+			and returned["roster"] == before["growth"]["roster"]
+			and returned["members"]["nagi"]["hp"] == 0 and sora["ap"] + mio["ap"] == 6
+			and sora["hp"] == vitals["sora"]["hp"] and mio["hp"] == vitals["mio"]["hp"]
+			and sora["ap"] == vitals["sora"]["ap"] and mio["ap"] == vitals["mio"]["ap"],
 			"Fixed event retries continue with the original promotion and battle vitals")
 		_check(returned["equipment_instances"].has(loot_id) and returned["equipment_instances"].has("old_coat")
 			and live["claimed_reward_ids"].has("lookout_reward")
