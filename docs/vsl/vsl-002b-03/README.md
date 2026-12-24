@@ -43,7 +43,7 @@ EventRunner が画面の `exit_requested` を1回購読し、`battle_exit(reques
 
 PartyPreset の変換は共通基盤と同じ growth v2 形式を使う。加入は既存メンバー・所有リンクス・装備個体・在庫・育成履歴をコピーし、プリセットの個体と在庫を追加する。占有済みの枠、重複 ID、装備の所有、リンクの専有、HP/AP と生存戦闘枠を検証する。 [PartyPreset スキーマ](../vsl-002b/data-schema.md#遭遇装備カタログ)
 
-## PR #35 に必要な変更
+## PR #35 との接続契約
 
 比較対象は PR #35 の `5e0bd5a34fff351ecf8a8efca033d4e9a5dd573a` と、レビュー前の PR #36 の `773beb2d74d3d68d94d8708ac1839a873da7192c`。PR #35 はホストから直接発番し、`battle` チャネルの通知を登録・受理して、画面へ応答してからイベントを終端処理していた。PR #36 はポート内に発番レシートを持ち、同じチャネルと画面信号を処理していた。直接発番では `begin` が拒否し、発番だけを変更しても通知登録が衝突する。さらに初回の attempt の形、再戦の作成主体、帰還時の画面応答時点に違いがあった。 [PR #35](https://github.com/hitosh308/the-last-world/pull/35) · [PR #36](https://github.com/hitosh308/the-last-world/pull/36)
 
@@ -52,7 +52,7 @@ PartyPreset の変換は共通基盤と同じ growth v2 形式を使う。加入
 3. `battle_exit` は `finish` の `outcome` と `candidate` を読む。再戦は応答の `attempt` を `battle_started` で公開する。固定勝利はイベント候補更新後に `complete_exit` して次のステップへ進む。通常戦の帰還と固定戦の逃走は、`_settle` の RunHost 確定後に `complete_exit` する。
 4. 復旧の事前検証エラーは同じ所有権で `complete_exit` に返す。実際の復旧コミットが失敗した場合は元と同じ種別・revision でロックを取り直し、EventRunner の `event` 通知を登録してから、新トークンを渡して敗北画面を再開する。取消・タイムアウトでは `battle.cancel(token)` を呼び、`interrupted` を画面消失として処理する。
 
-[PR #35 の接続差分](pr35-event-runner.patch) は担当者が確認できる提案で、検証では PR #35 のソースを展開した一時プロジェクトに適用した。現行の共通 mock の契約を維持するため、実ポートの拡張メソッドを持つ場合に上記の経路を使う。共通基盤で型付きの発番レシートと戦闘終了 API を定義できれば、この検出と所有者種別のトークン文字列判定を置き換えられる。
+PR #35 は `3e74081f623943d73c881b11b2e93d16f3ce5acb` で接続対応を反映した。 [前回の接続差分](pr35-event-runner.patch) は旧 HEAD `5e0bd5a34fff351ecf8a8efca033d4e9a5dd573a` の検証用として保持する。現行の共通 mock の契約を維持するため、実ポートの拡張メソッドを持つ場合に上記の経路を使う。共通基盤で型付きの発番レシートと戦闘終了 API を定義できれば、この検出と所有者種別のトークン文字列判定を置き換えられる。
 
 ## BD-BATTLE-RETURN-01 前衛の自動補充
 
@@ -85,12 +85,11 @@ PR #35 の接続を検証する場合は、双方の PR ブランチを編集せ
 
 ```sh
 git fetch origin refs/pull/35/head
-reference=5e0bd5a34fff351ecf8a8efca033d4e9a5dd573a
+reference=3e74081f623943d73c881b11b2e93d16f3ce5acb
 mkdir -p build
 touch build/.gdignore
 project=$(mktemp -d "$PWD/build/pr35-contract.XXXXXX")
 git archive "$reference" | tar -x -C "$project"
-patch --directory="$project" -p1 --input="$PWD/docs/vsl/vsl-002b-03/pr35-event-runner.patch"
 cp -a src/game/vsl/battle_port.gd* src/game/vsl/party_service.gd* "$project/src/game/vsl/"
 cp -a src/domain/vsl/party_join.gd* "$project/src/domain/vsl/"
 cp -a tests/vsl/battle "$project/tests/vsl/"
@@ -99,4 +98,4 @@ cp -a tests/vsl/battle "$project/tests/vsl/"
 "$GODOT_BIN" --headless --path "$project" --script res://tests/vsl/events/run.gd
 ```
 
-PR #35 の検証時点の HEAD は `5e0bd5a34fff351ecf8a8efca033d4e9a5dd573a`。同 HEAD の一時プロジェクトに前回の接続差分を適用し、実 EventRunner・RunHost・BattlePort の接続60件（従来45件に15件追加）とイベント回帰135件が成功した。通常戦の勝利・逃走、固定戦後の演出失敗と継続、再戦と旧通知、復旧コミット失敗後の再試行、取消と画面消失を確認した。控えが勝った固定戦の演出再試行でも、補充と報酬は一括で1回だけ確定した。
+PR #35 の接続対応済み HEAD をそのまま使用し、接続テスト60件（従来45件に15件追加）とイベント回帰135件が成功した。接続対応前の `5e0bd5a34fff351ecf8a8efca033d4e9a5dd573a` に前回の差分を適用した一時プロジェクトでも同件数が成功した。通常戦の勝利・逃走、固定戦後の演出失敗と継続、再戦と旧通知、復旧コミット失敗後の再試行、取消と画面消失を確認した。控えが勝った固定戦の演出再試行でも、補充と報酬は一括で1回だけ確定した。
