@@ -11,17 +11,52 @@ const Controller := preload("res://src/game/vsl/exploration_controller.gd")
 const PORT_ERROR := {"code": "test_error", "path": "fixture.port", "message": "Injected failure."}
 
 
+class SaveResponse extends RefCounted:
+	signal received(reply: Dictionary)
+
+
 class AsyncSave extends Host.SavePort:
-	signal response(reply: Dictionary)
+	var pair := {"primary": "previous primary", "backup": "previous backup"}
+	var writes := []
+	var reads := []
+	var hold_reads := false
 
-	var captured := {}
-
-	func save(_slot: String, snapshot: Dictionary, _expected: Variant, _save_token: String) -> Dictionary:
-		captured = snapshot
-		return await response
+	func save(slot: String, snapshot: Dictionary, expected: Variant, token: String) -> Dictionary:
+		var response := SaveResponse.new()
+		var replacement := {"primary": "goal revision %d" % snapshot["revision"], "backup": expected["primary"]}
+		writes.append({"slot": slot, "snapshot": snapshot, "expected": expected, "token": token,
+			"replacement": replacement, "response": response})
+		return await response.received
 
 	func load(_slot: String) -> Dictionary:
 		return {"status": "empty", "error": null}
+
+	func reconcile(slot: String, token: String) -> Dictionary:
+		var response := SaveResponse.new()
+		reads.append({"slot": slot, "token": token, "response": response})
+		var read: Dictionary = await response.received if hold_reads else {"pair": pair.duplicate(true)}
+		if not read.has("pair"):
+			return {"status": "unconfirmed", "error": PORT_ERROR}
+		for write: Dictionary in writes:
+			if write["token"] != token or write["slot"] != slot:
+				continue
+			if read["pair"] == write["replacement"]:
+				return {"status": "saved", "generation": 8, "expected": read["pair"], "error": null}
+			if read["pair"] == write["expected"]:
+				return {"status": "retryable", "error": null}
+			return {"status": "concurrent_write", "error": PORT_ERROR}
+		return {"status": "unconfirmed", "error": PORT_ERROR}
+
+	func publish(index: int) -> void:
+		var write: Dictionary = writes[index]
+		assert(pair == write["expected"])
+		pair = write["replacement"].duplicate(true)
+
+	func respond_to_write(index: int, reply: Dictionary) -> void:
+		writes[index]["response"].received.emit(reply)
+
+	func respond_to_read(index: int, readable := true) -> void:
+		reads[index]["response"].received.emit({"pair": pair.duplicate(true)} if readable else {})
 
 
 class ClosingBattle extends Host.BattlePort:
@@ -66,6 +101,11 @@ func _run() -> void:
 		_async_failures()
 		_reentrant_battle_cancellation()
 		_autosave()
+		_autosave_without_readback()
+		_autosave_lost_success()
+		_autosave_confirmed_retry()
+		_autosave_conflict()
+		_autosave_readback_failure()
 	print("VSL EVENTS: %d passed, %d failed" % [_passed, _failed])
 	quit(int(_failed > 0))
 
@@ -516,14 +556,139 @@ func _autosave() -> void:
 	_check(session.save.calls.size() == 2 and session.save.calls.back()["captured"] == saved_state
 		and session.host.snapshot()["growth"]["inventory"]["salve"] == 2, "Save retry reuses the same image and never reapplies rewards")
 	session.runner.shutdown()
-	var delayed := AsyncSave.new()
-	session = Fixture.Session.new(_bundle, null, delayed)
+
+
+func _start_pending_autosave(port: AsyncSave, use_readback := true) -> Fixture.Session:
+	var session := Fixture.Session.new(_bundle, null, port)
+	session.runner.configure_autosave("auto", port.pair, port.reconcile if use_readback else Callable())
 	_open_fixed(session)
 	session.battle_reply("victory")
 	session.accept_presentation()
-	_check(session.host.locked() and delayed.captured == session.host.snapshot(), "Asynchronous save owns the host and captures live commit")
+	return session
+
+
+func _save_timeout(session: Fixture.Session) -> void:
 	session.runner.poll(Time.get_ticks_msec() + session.runner.save_timeout_ms + 1)
-	delayed.response.emit({"status": "saved", "generation": 1, "error": null})
+
+
+func _defeat_checkpoint(session: Fixture.Session) -> String:
+	var state := session.host.snapshot()
+	var op := session.host.acquire("exploration", state["revision"])
+	state["location"] = State.checkpoint_location("start", _bundle)
+	session.host.commit(op["base_revision"], op["run_token"], state)
+	session.new_screen()
+	session.runner.start_random("wild_wisp")
+	session.battle_reply("defeat", "load_checkpoint")
+	return session.host.snapshot()["checkpoint_id"]
+
+
+func _autosave_without_readback() -> void:
+	var port := AsyncSave.new()
+	var session := _start_pending_autosave(port, false)
+	_check(session.host.locked() and port.writes[0]["snapshot"] == session.host.snapshot(),
+		"Asynchronous save owns the host and captures live commit")
+	_save_timeout(session)
+	port.respond_to_write(0, {"status": "saved", "generation": 8, "error": null})
 	_check(not session.host.locked() and session.saves.size() == 1 and session.saves[0]["status"] == "unconfirmed",
 		"Save timeout releases the lock and rejects late completion")
+	session.runner.retry_autosave()
+	session.runner.retry_autosave()
+	_check(port.writes.size() == 1 and port.reads.is_empty() and session.saves.back()["status"] == "unconfirmed",
+		"Without a readback adapter, unconfirmed writes are never resent")
+	session.runner.shutdown()
+
+
+func _autosave_lost_success() -> void:
+	var port := AsyncSave.new()
+	var session := _start_pending_autosave(port)
+	var committed := session.host.snapshot()
+	port.publish(0)
+	_save_timeout(session)
+	_check(session.saves.size() == 1 and session.saves[0]["status"] == "saved"
+		and session.saves[0]["generation"] == 8 and not session.host.locked(),
+		"Readback confirms a successful write whose response was lost")
+	_check(port.reads.size() == 1 and port.reads[0]["token"] == port.writes[0]["token"]
+		and port.reads[0]["slot"] == port.writes[0]["slot"], "Readback identifies the original slot and write token")
+	port.respond_to_write(0, {"status": "saved", "generation": 8, "error": null})
+	port.respond_to_write(0, {"status": "saved", "generation": 8, "error": null})
+	session.runner.retry_autosave()
+	_check(port.writes.size() == 1 and session.saves.size() == 1 and session.host.snapshot() == committed,
+		"Confirmed write ignores late and duplicate completion without applying progress again")
+	_check(_defeat_checkpoint(session) == "goal", "Confirmed readback advances the actual defeat recovery target")
+	session.runner.shutdown()
+
+
+func _autosave_confirmed_retry() -> void:
+	var port := AsyncSave.new()
+	port.hold_reads = true
+	var session := _start_pending_autosave(port)
+	var committed := session.host.snapshot()
+	_save_timeout(session)
+	session.runner.retry_autosave()
+	session.runner.retry_autosave()
+	_check(port.writes.size() == 1 and port.reads.size() == 1 and session.host.locked(),
+		"Concurrent retry requests cannot write or start another readback")
+	port.respond_to_read(0)
+	_check(session.saves.size() == 1 and session.saves[0]["status"] == "retryable"
+		and port.writes.size() == 1 and not session.host.locked(), "An unchanged pair permits an explicit retry only")
+	session.move_to(3.2, 2.2)
+	session.runner.retry_autosave()
+	session.runner.retry_autosave()
+	var before_reply := session.host.snapshot()
+	_check(port.writes.size() == 2 and port.writes[1]["snapshot"] == committed
+		and port.writes[1]["expected"] == port.writes[0]["expected"]
+		and port.writes[1]["token"] != port.writes[0]["token"],
+		"Explicit retry writes the same image with the original CAS expectation and a fresh token")
+	port.respond_to_write(0, {"status": "saved", "generation": 8, "error": null})
+	_check(session.host.locked() and session.saves.size() == 1, "Late original reply cannot complete the retry")
+	port.publish(1)
+	port.respond_to_write(1, {"status": "saved", "generation": 8, "error": null})
+	port.respond_to_write(1, {"status": "saved", "generation": 8, "error": null})
+	_check(session.saves.size() == 2 and session.saves.back()["status"] == "saved"
+		and session.host.snapshot() == before_reply and before_reply["growth"]["inventory"]["salve"] == 2
+		and before_reply["completed_event_ids"].has("clear_lookout") and not session.host.locked(),
+		"Save retry leaves committed event, reward, revision and position applied once")
+	session.runner.shutdown()
+
+
+func _autosave_conflict() -> void:
+	var port := AsyncSave.new()
+	var session := _start_pending_autosave(port)
+	var committed := session.host.snapshot()
+	port.pair["backup"] = "other writer's backup"
+	_save_timeout(session)
+	session.runner.retry_autosave()
+	port.respond_to_write(0, {"status": "saved", "generation": 8, "error": null})
+	_check(port.writes.size() == 1 and port.reads.size() == 1 and session.saves.size() == 1
+		and session.saves[0]["status"] == "concurrent_write" and session.host.snapshot() == committed,
+		"A changed backup alone is a conflict and closes the pending retry")
+	_check(_defeat_checkpoint(session) == "start", "A competing write does not advance the defeat recovery target")
+	session.runner.shutdown()
+
+
+func _autosave_readback_failure() -> void:
+	var port := AsyncSave.new()
+	port.hold_reads = true
+	var session := _start_pending_autosave(port)
+	var committed := session.host.snapshot()
+	port.respond_to_write(0, {"status": "unconfirmed", "error": PORT_ERROR})
+	_check(session.host.locked() and port.reads.size() == 1,
+		"An unconfirmed result from SavePort also triggers readback")
+	_save_timeout(session)
+	_check(not session.host.locked() and session.saves[0]["status"] == "unconfirmed",
+		"Readback timeout releases the lock with the write still unconfirmed")
+	session.runner.retry_autosave()
+	port.publish(0)
+	port.respond_to_read(0)
+	_check(session.host.locked() and session.saves.size() == 1 and port.reads.size() == 2,
+		"Late successful readback cannot settle a newer read")
+	port.respond_to_read(1, false)
+	_check(not session.host.locked() and session.saves.size() == 2
+		and session.saves[1]["status"] == "unconfirmed" and session.host.snapshot() == committed,
+		"Readback failure preserves both unknown status and committed play")
+	session.runner.retry_autosave()
+	port.respond_to_read(2, false)
+	_check(port.writes.size() == 1 and port.reads.size() == 3 and session.saves.size() == 3,
+		"Repeated unconfirmed results allow read-only retries")
+	_check(_defeat_checkpoint(session) == "start", "Unconfirmed readback preserves the last successful recovery point")
 	session.runner.shutdown()

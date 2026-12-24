@@ -53,6 +53,7 @@ var _handling_exit := false
 
 var _save_slot := ""
 var _save_expected: Variant
+var _save_reconcile := Callable()
 var _save_op := {}
 var _save_deadline := 0
 var _entry_token := ""
@@ -78,12 +79,14 @@ func _init(host: Host, bundle: Dictionary, party: Host.PartyService,
 ## Set this after initializing the host and after any successful external load or save.
 func remember_recovery(snapshot: Dictionary) -> void:
 	_recovery = snapshot.duplicate(true)
-	_pending_save.clear()
+	_pending_save = {}
 
 
-func configure_autosave(slot: String, expected: Variant) -> void:
+## reconcile(slot, write_token) reads the exact storage pair for the adapter's attempted write.
+func configure_autosave(slot: String, expected: Variant, reconcile := Callable()) -> void:
 	_save_slot = slot
-	_save_expected = expected
+	_save_expected = expected.duplicate(true) if expected is Dictionary else expected
+	_save_reconcile = reconcile
 
 
 ## The controller reads this during RunHost.committed, while a travel is being published.
@@ -542,8 +545,13 @@ func _check_recovery() -> Variant:
 
 func poll(now_ms: int = Time.get_ticks_msec()) -> void:
 	if not _save_op.is_empty() and now_ms >= _save_deadline:
-		_close_save()
-		save_finished.emit({"status": "unconfirmed", "error": _error("save_timeout", "save", "Save completion was not confirmed.")})
+		var op := _save_op
+		if _finish_save_op(op):
+			var reply := _unconfirmed_save("save_timeout", "Save completion was not confirmed.")
+			if op["reconciling"]:
+				save_finished.emit(reply)
+			else:
+				_reconcile_unconfirmed(op, reply)
 	if _phase == "battle" and _battle_source.get_ref() == null:
 		_complete("failed", _error("battle_source_lost", "battle", "The battle screen was destroyed."))
 	elif _deadline > 0 and now_ms >= _deadline:
@@ -619,7 +627,7 @@ func _restore() -> Variant:
 	if result["error"] != null:
 		_host.release(op["base_revision"], op["run_token"])
 	else:
-		_pending_save.clear()
+		_pending_save = {}
 	return result["error"]
 
 
@@ -648,7 +656,7 @@ func _on_committed(_live_revision: int, token: String) -> void:
 	if token != _entry_token:
 		_entry_token = token
 		if not _settling:
-			_pending_save.clear()
+			_pending_save = {}
 
 
 func _prepare_save_image(candidate: Dictionary) -> Dictionary:
@@ -666,7 +674,8 @@ func _prepare_save_image(candidate: Dictionary) -> Dictionary:
 
 
 func _capture_autosave(captured: Dictionary) -> void:
-	_pending_save = {"captured": captured, "slot": _save_slot, "expected": _save_expected}
+	_pending_save = {"captured": captured, "slot": _save_slot, "expected": _save_expected,
+		"reconcile": _save_reconcile, "unconfirmed_write_token": ""}
 	retry_autosave()
 
 
@@ -674,26 +683,102 @@ func retry_autosave() -> void:
 	if _disposed or _pending_save.is_empty() or not _save_op.is_empty():
 		return
 	var pending := _pending_save
+	var write_token: String = pending["unconfirmed_write_token"]
+	var reconciling := not write_token.is_empty()
+	var reconcile: Callable = pending["reconcile"]
+	if reconciling and not reconcile.is_valid():
+		save_finished.emit(_unconfirmed_save("save_reconciliation_unavailable", "The original write cannot be confirmed."))
+		return
 	if _save == null or String(pending["slot"]).is_empty():
 		save_finished.emit({"status": "save_unavailable", "error": _error("save_unavailable", "save", "No autosave slot is configured.")})
 		return
 	var op := _host.acquire("save", _host.snapshot()["revision"], self)
 	if op["error"] != null:
-		save_finished.emit({"status": "save_unavailable", "error": op["error"]})
+		save_finished.emit({"status": "unconfirmed" if reconciling else "save_unavailable", "error": op["error"]})
 		return
+	op["pending"] = pending
+	op["reconciling"] = reconciling
 	_save_op = op
 	_save_deadline = Time.get_ticks_msec() + save_timeout_ms
-	var reply: Dictionary = await _save.save(pending["slot"], pending["captured"].duplicate(true),
-		pending["expected"], op["run_token"])
-	if _save_op.is_empty() or _save_op["run_token"] != op["run_token"]:
-		return
-	if not _close_save():
-		return
-	if reply.get("status") == "saved":
-		remember_recovery(pending["captured"])
-		if reply.has("expected"):
-			_save_expected = reply["expected"]
+	if reconciling:
+		var read_reply: Variant = await reconcile.call(pending["slot"], write_token)
+		if _finish_save_op(op):
+			_accept_save_readback(read_reply, pending)
+	else:
+		var expected: Variant = pending["expected"]
+		var reply: Dictionary = await _save.save(pending["slot"], pending["captured"].duplicate(true),
+			expected.duplicate(true) if expected is Dictionary else expected, op["run_token"])
+		if _finish_save_op(op):
+			_accept_save_reply(reply, op)
+
+
+func _finish_save_op(op: Dictionary) -> bool:
+	if _save_op.get("run_token") != op["run_token"]:
+		return false
+	return _close_save() and not _disposed and is_same(_pending_save, op["pending"])
+
+
+func _accept_save_reply(reply: Dictionary, op: Dictionary) -> void:
+	var pending: Dictionary = op["pending"]
+	match reply.get("status"):
+		"saved":
+			if reply.get("error") == null and Data.integer(reply.get("generation"), 1):
+				_confirm_save(pending, reply)
+			else:
+				_reconcile_unconfirmed(op, _unconfirmed_save("invalid_save_reply", "The saved generation was not confirmed."))
+		"unconfirmed":
+			_reconcile_unconfirmed(op, reply)
+		"concurrent_write":
+			_pending_save = {}
+			save_finished.emit(reply.duplicate(true))
+		"save_unavailable", "invalid_slot", "corrupt", "unsupported_version", "incompatible_content", "wrong_build":
+			save_finished.emit(reply.duplicate(true))
+		_:
+			_reconcile_unconfirmed(op, _unconfirmed_save("invalid_save_reply", "The save port did not confirm the outcome."))
+
+
+func _reconcile_unconfirmed(op: Dictionary, reply: Dictionary) -> void:
+	var pending: Dictionary = op["pending"]
+	pending["unconfirmed_write_token"] = op["run_token"]
+	var reconcile: Callable = pending["reconcile"]
+	if reconcile.is_valid():
+		retry_autosave()
+	else:
+		save_finished.emit(reply.duplicate(true))
+
+
+func _accept_save_readback(reply: Variant, pending: Dictionary) -> void:
+	if reply is Dictionary:
+		match reply.get("status"):
+			"saved":
+				if reply.get("error") == null and Data.integer(reply.get("generation"), 1):
+					_confirm_save(pending, reply)
+					return
+			"retryable":
+				if reply.get("error") == null:
+					pending["unconfirmed_write_token"] = ""
+					save_finished.emit(reply.duplicate(true))
+					return
+			"concurrent_write":
+				_pending_save = {}
+				save_finished.emit(reply.duplicate(true))
+				return
+			"unconfirmed":
+				save_finished.emit(reply.duplicate(true))
+				return
+	save_finished.emit(_unconfirmed_save("invalid_save_readback", "The readback did not confirm the original write."))
+
+
+func _confirm_save(pending: Dictionary, reply: Dictionary) -> void:
+	remember_recovery(pending["captured"])
+	if pending["slot"] == _save_slot and reply.has("expected"):
+		var expected: Variant = reply["expected"]
+		_save_expected = expected.duplicate(true) if expected is Dictionary else expected
 	save_finished.emit(reply.duplicate(true))
+
+
+static func _unconfirmed_save(code: String, message: String) -> Dictionary:
+	return {"status": "unconfirmed", "error": _error(code, "save", message)}
 
 
 func _close_save() -> bool:

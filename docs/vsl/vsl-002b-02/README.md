@@ -22,7 +22,22 @@
 4. `runner.start(trigger)` で発火選択、開始直前の再評価、ロック取得、契約の `run(event_id, base_revision, run_token)` と終端応答の検証を実行する。戻り値はそのフレームでの開始可否。 `runner.finished(reply)` はホストでの採否が確定した時点で発行する。NPC などの配置座標は `host.projection()`、プレイヤー位置は `host.snapshot().location` を参照する。
 5. `runner.step_failed(error)` に復旧操作を接続する。 `retry_step(replacement)` は失敗したステップから進める。演出の再試行では新しい `PresentationPort` インスタンスを渡す。 `cancel()` で候補を破棄する。コントローラーがシーンから外れると `shutdown()` が呼ばれる。コントローラーを使わない場合は同等の周期で `poll()` を呼び、破棄前に `shutdown()` を呼ぶ。
 6. `BattlePort.begin` の `attempt` には終了通知を送る画面を直接、または `{scene: screen}` として含める。 `exit_requested` があればランナーが購読する。独自の画面は `runner.battle_exit(request, screen)` へ通知を渡せる。 `BattlePort.finish` の正規結果から `result.outcome` またはポートが取り出した `outcome` と、勝利・逃走時の `{candidate: GrowthCandidate, error}` を返す。ランナーが `receive_exit_reply` を呼び、画面の結果に対応する。戦闘画面の表示・付け替え・終了時の破棄は `battle_started`、`finished` を購読するルートの責務。
-7. `runner.save_finished(reply)` で保存結果を表示する。確認できた失敗は `retry_autosave()` で同じ画像を再送する。応答不明の場合は SavePort 側で読み直してから再試行の可否を決める。保存成功後の CAS 期待値は次回の確定前に `configure_autosave` で更新するか、アダプターの保存応答に `expected` を付与する。
+7. `runner.save_finished(reply)` で保存結果を表示する。 `retry_autosave()` は書き込み失敗が確定している場合に同じ画像を再送し、結果が未確認なら再読込だけを要求する。照合で `retryable` が返った後の明示操作で、元の CAS 期待値と同じ画像を再送する。保存成功後の CAS 期待値は次回の確定前に `configure_autosave` で更新するか、アダプターの保存・照合応答の `expected` で更新する。
+
+## 自動保存が未確認のとき
+
+`configure_autosave(slot, expected, reconcile)` の任意の `reconcile` に、VSL-002B-04 の読み取り専用処理を渡す。引数は `(slot, write_token)`。 `write_token` は応答を確認できなかった `SavePort.save` に渡した値と同じ。アダプターは保存開始時に、トークンに対応する CAS 期待ペアと試行した置換ペアを保持する。保存先を再読込し、`primary` と `backup` の生の組を完全一致で比較する。情報や再読込結果が不確定なら `unconfirmed` を返す。通常ロードで得る復元候補や世代だけではこの照合に必要な情報を取得できない。 [保存契約](../vsl-002b/save.md#書き込み競合復元)
+
+| アダプターの照合結果 | `save_finished` と EventRunner の処理 |
+| --- | --- |
+| 試行した置換ペアと一致 | `{status: "saved", generation, expected?, error: null}`。捕捉済み画像を復旧先へ採用する。 |
+| 元の CAS 期待ペアと一致 | `{status: "retryable", error: null}`。次の明示操作で同じ画像・期待値を新しいトークンで再送できる。 |
+| どちらとも異なる | `{status: "concurrent_write", error}`。当該要求を終了する。 |
+| 読込失敗・期限切れ・照合不能 | `{status: "unconfirmed", error}`。確定済み進行と最後の成功画像を保持し、明示操作で照合だけを再試行できる。 |
+
+書き込み期限切れや `SavePort.save` からの `unconfirmed` は、アダプターがあれば一度自動で照合する。照合にも期限があり、直列化・期限後の応答の失効・復旧画像の採用は VSL-002B-02 が担当する。アダプターが未接続のときは未確認のまま書き込みを止める。 `retryable` は EventRunner の通知状態で、共通 SavePort のステータス一覧はそのまま使用する。
+
+実ストレージの元ペア・置換ペアの保持、再読込と比較、続く書き込み時の CAS は VSL-002B-04 の担当。後続統合で、旧要求の応答消失後のトークン保持、再読込と再送の間の他タブ更新、再送時にすでに置換ペアが反映されている場合、ネイティブと Web の期限処理を照合する。このタスクでは生のペアを模した mock で検証する。
 
 ## 設計との差異と統合時の確認
 
@@ -36,7 +51,7 @@
 
 - 演出の同じステップを同一ポートで再試行し、初回の遅延通知が到着すると、現行の `run_token + step_index + source` は再試行の完了と区別できない。 `play` と `finished` に試行ごとの識別子を追加する案を VSL-002B-01／05 へ引き継ぐ。現行実装では再試行ごとに別インスタンスを要求する。
 - `BattlePort` の attempt の終了送信元と、`finish` の正規結果／GrowthCandidate の格納キーを VSL-002B-01／03 で明文化する。復旧 UI で再試行を維持する必要がある場合に備え、復旧候補の確定とロック所有移譲の一括操作も検討対象とする。
-- VSL-002B-04 と自動保存の確認済み CAS 期待値の受け渡しおよび応答不明時の照合を確認する。VSL-002B-06 が新規ランナーを CI に登録し、実ポート、実 Web の起動・入力、正式入稿前の PCK 同梱範囲を検証する。
+- VSL-002B-04 と確認済みの CAS 期待値および照合アダプターの接続を確認する。VSL-002B-06 が新規ランナーを CI に登録し、実ポート、実 Web の起動・入力、正式入稿前の PCK 同梱範囲を検証する。
 
 ## 検証コマンド
 
