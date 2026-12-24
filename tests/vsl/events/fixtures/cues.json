@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "signal",
+      "kind": "visual",
+      "duration_ms": 250,
+      "visual_asset_id": "sparkle"
+    }
+  ]
+}
