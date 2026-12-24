@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "start",
+      "map_id": "glade",
+      "spawn_id": "start",
+      "conditions": [],
+      "allow_manual": true,
+      "autosave_on_reach": false
+    },
+    {
+      "id": "goal",
+      "map_id": "lookout",
+      "spawn_id": "goal",
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "goal"
+        }
+      ],
+      "allow_manual": true,
+      "autosave_on_reach": true
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "link_gauge_max": 100,
+  "sync_max": 100,
+  "gauge_gain": {
+    "base_by_kind": {
+      "attack": 4,
+      "guard": 8
+    },
+    "effective_bonus": 0
+  },
+  "mandatory_break_formations": [],
+  "art_interference": {},
+  "link_arts": {},
+  "supports": {},
+  "enemy_actions": {},
+  "enemies": {
+    "wisp": {
+      "learning": 1,
+      "sync": 1,
+      "field": null
+    },
+    "sentinel": {
+      "learning": 1,
+      "sync": 1,
+      "field": null
+    }
+  }
+}

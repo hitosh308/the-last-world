@@ -1,5 +1,6 @@
 extends Node2D
 
+const VslLaunch := preload("res://src/game/vsl/launch.gd")
 const Data := preload("res://src/data/exploration_loader.gd")
 const State := preload("res://src/domain/exploration_state.gd")
 const EncounterMeter := preload("res://src/domain/encounter_meter.gd")
@@ -78,6 +79,13 @@ var _active_events: Array
 
 
 func _ready() -> void:
+	var launch := VslLaunch.requested(not prototype_override.is_empty() or demo_override or design_override)
+	if launch["error"] != null:
+		_show_vsl_launch_error(launch["error"])
+		return
+	if launch["options"] != null:
+		_enter_vsl.call_deferred(launch["options"])
+		return
 	var prototype := _requested_prototype()
 	if prototype == "001":
 		get_tree().change_scene_to_file.call_deferred(LEGACY_SCENE)
@@ -154,6 +162,18 @@ func _ready() -> void:
 		_growth_button.hide()
 		_hud.show_error(startup_error["message"])
 		push_warning(startup_error["message"])
+
+
+func _enter_vsl(options: Dictionary) -> void:
+	var problem: Variant = VslLaunch.transition(get_tree(), options)
+	if problem != null:
+		_show_vsl_launch_error(problem)
+
+
+func _show_vsl_launch_error(problem: Dictionary) -> void:
+	var message := VslLaunch.format_error(problem)
+	_hud.show_error(message)
+	push_error(message)
 
 
 func _requested_prototype() -> String:

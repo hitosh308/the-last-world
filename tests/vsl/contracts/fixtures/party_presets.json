@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "initial",
+      "kind": "initial",
+      "members": [
+        {
+          "unit_id": "nagi",
+          "character_id": "nagi",
+          "lynx_instance_id": "nagi_spark",
+          "lynx_id": "spark",
+          "exp": 0,
+          "hp": 20,
+          "ap": 4,
+          "active_slot": 0,
+          "equipment_slots": {
+            "weapon": null,
+            "armor": null,
+            "accessory": null
+          }
+        }
+      ],
+      "inventory": {
+        "salve": 1
+      },
+      "equipment": []
+    },
+    {
+      "id": "join_ito",
+      "kind": "join",
+      "members": [
+        {
+          "unit_id": "ito",
+          "character_id": "ito",
+          "lynx_instance_id": "ito_spark",
+          "lynx_id": "spark",
+          "exp": 0,
+          "hp": 20,
+          "ap": 4,
+          "active_slot": 1,
+          "equipment_slots": {
+            "weapon": null,
+            "armor": null,
+            "accessory": null
+          }
+        }
+      ],
+      "inventory": {},
+      "equipment": []
+    }
+  ]
+}

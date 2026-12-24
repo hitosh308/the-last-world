@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "definitions": {
+    "trail_coat": {
+      "label": "旅の上着",
+      "type": "armor",
+      "rarity": "common",
+      "base_modifiers": {
+        "physical_defense": 1
+      },
+      "job_ids": [],
+      "affix_ids": []
+    }
+  },
+  "affixes": {},
+  "map_drops": {
+    "glade": {
+      "trail_coat": 10
+    }
+  },
+  "enemy_drops": {}
+}

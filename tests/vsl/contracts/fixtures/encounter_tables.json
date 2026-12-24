@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "glade_walk",
+      "encounter_ids": [
+        "wild_wisp"
+      ],
+      "interval_cells": 4,
+      "chance": 0.5,
+      "entry_grace_cells": 1
+    }
+  ]
+}

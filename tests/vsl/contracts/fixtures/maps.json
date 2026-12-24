@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "glade",
+      "label": "広場",
+      "width_cells": 4,
+      "height_cells": 3,
+      "terrain_layers": [
+        {
+          "id": "floor",
+          "tileset_asset_id": "tile",
+          "tiles": [
+            [
+              "plain",
+              "plain",
+              "plain",
+              "plain"
+            ],
+            [
+              "plain",
+              "plain",
+              "plain",
+              "plain"
+            ],
+            [
+              "plain",
+              "plain",
+              "plain",
+              "plain"
+            ]
+          ]
+        }
+      ],
+      "collision": [
+        [
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          false,
+          false,
+          false,
+          false
+        ]
+      ],
+      "spawns": [
+        {
+          "id": "start",
+          "cell": [
+            0,
+            1
+          ],
+          "facing": "south"
+        }
+      ],
+      "placements": [
+        {
+          "id": "guide",
+          "cell": [
+            1,
+            1
+          ],
+          "kind": "npc",
+          "npc_id": "guide"
+        },
+        {
+          "id": "gate",
+          "cell": [
+            2,
+            1
+          ],
+          "kind": "activation"
+        }
+      ],
+      "state_targets": [],
+      "encounter_table_id": "glade_walk"
+    },
+    {
+      "id": "lookout",
+      "label": "見張り台",
+      "width_cells": 4,
+      "height_cells": 3,
+      "terrain_layers": [
+        {
+          "id": "floor",
+          "tileset_asset_id": "tile",
+          "tiles": [
+            [
+              "plain",
+              "plain",
+              "plain",
+              "plain"
+            ],
+            [
+              "plain",
+              "plain",
+              "plain",
+              "plain"
+            ],
+            [
+              "plain",
+              "plain",
+              "plain",
+              "plain"
+            ]
+          ]
+        }
+      ],
+      "collision": [
+        [
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          false,
+          false,
+          false,
+          false
+        ]
+      ],
+      "spawns": [
+        {
+          "id": "arrival",
+          "cell": [
+            0,
+            1
+          ],
+          "facing": "south"
+        },
+        {
+          "id": "goal",
+          "cell": [
+            3,
+            2
+          ],
+          "facing": "south"
+        }
+      ],
+      "placements": [
+        {
+          "id": "guard",
+          "cell": [
+            2,
+            1
+          ],
+          "kind": "activation"
+        }
+      ],
+      "state_targets": [
+        {
+          "id": "guard_state",
+          "default_variant_id": "waiting",
+          "variants": [
+            {
+              "id": "waiting",
+              "placement_overrides": [],
+              "collision_overrides": []
+            },
+            {
+              "id": "cleared",
+              "placement_overrides": [
+                {
+                  "placement_id": "guard",
+                  "enabled": false
+                }
+              ],
+              "collision_overrides": [
+                {
+                  "cell": [
+                    3,
+                    1
+                  ],
+                  "blocked": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
