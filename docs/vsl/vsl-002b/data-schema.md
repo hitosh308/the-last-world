@@ -1,5 +1,7 @@
 # 共通データスキーマ案
 
+スキーマとローダーは VSL-002B-01、`data/vsl/**` の正式な定義・素材台帳は VSL-004B の所有案。架空データは各先行サブタスクのテスト領域に置き、VSL-004B の対象シナリオと素材は承認済みの版に照合する。 [タスクとファイル所有](delivery.md#タスクとファイル所有)
+
 ## 格納形式と型
 
 manifest は `res://data/vsl/manifest.json`。新規定義は UTF-8 JSON。テーブルファイルは `{schema_version:1, records:[record,...]}` で、各 record は必須 `id` を持つ。入稿時の配列から、読み込みで `id` をキーにした読み取り専用索引を作る。既存カタログには既存の形状を適用する。
@@ -12,7 +14,7 @@ manifest は `res://data/vsl/manifest.json`。新規定義は UTF-8 JSON。テ�
 | manifest キー | 型・解決先 |
 | --- | --- |
 | `schema_version, content_version` | 必須。前者は整数1、後者は正整数。 `schema_version` は入稿形式、`content_version` は保存参照を含む内容互換単位。 |
-| `build_id, locale` | 必須。前者は固定 `"vsl-002a"`、後者は開始ロケールの文字列（日本語は `ja`）。 |
+| `build_id, locale` | 必須。前者は固定 `"vsl"` で起動・保存と共通。後者は開始ロケールの文字列（日本語は `ja`）。 [起動](runtime-events.md#起動) · [保存形式](save.md#saveenvelope-v1) |
 | `entry_checkpoint_id, initial_party_preset_id` | 必須。各テーブルの ID。開始ノードと初期フラグは下記フィールドから生成し、初期地点の到達条件を満たすこと。 |
 | `initial_scenario_node_id` | 必須。scenario_nodes の ID。 |
 | `tables` | 必須。キーは `maps, characters, npcs, lynxes, events, dialogues, enemies, encounters, encounter_tables, equipment, arts, assets, cues, checkpoints, party_presets, scenario_nodes, flag_defs, rewards`。値は各 JSON の `res://` パス。0件のテーブルも空配列を明示。 |
@@ -65,5 +67,5 @@ manifest は `res://data/vsl/manifest.json`。新規定義は UTF-8 JSON。テ�
 
 1. 読込時にファイル、文字コード、JSON 構造、版、型、数値範囲、必須・未知キー、ID の重複を検査する。新規テーブルは配列のまま重複を診断してから索引化。参照解決の前にカタログを既存ローダーで正規化する。
 2. 種別付きの横断参照を検査する。マップ→地形／NPC／遭遇、進行→会話／素材／仲間／報酬／地点、カタログ→編成とアイテム、装備→敵とマップを照合。固定配置・一度限りの報酬の所属、永続キー、着地、無条件遷移ループ、キャンセル／逃走可能な構成を検査する。
-3. 初期状態と代表的な変化後の状態をランナーで生成する。初期地点と前後の着地、投影された通行・発火、ユニットと装備の適合、終端に到達できることを確認する。全プレイルートを要する条件は通し fixture と受入で照合する。
+3. 初期状態と代表的な変化後の状態をランナーで生成する。初期地点と前後の着地、投影された通行・発火、ユニットと装備の適合、終端に到達できることを確認する。技術接続試験では架空の経路を通す。アステラの正式な経路とその続きの品質評価には承認済みコンテンツを使う。 [品質評価](delivery.md#承認済みコンテンツによる品質評価)
 4. 素材の `ResourceLoader` 検査と実 PCK の装填を実行する。エラーは `{code,path,message}` にファイル名・レコード ID・フィールド／添字を含め、異常定義は配布の合格を止める。任意素材の未指定は [素材側の既定](art.md#検出と差し替え) を適用する。

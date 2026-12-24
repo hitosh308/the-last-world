@@ -1,12 +1,14 @@
 # 起動・進行・イベントのインターフェース案
 
+共通基盤は VSL-002B-01、探索・イベントは VSL-002B-02 が担当する案。起動入口とルートシーンの配線は VSL-002B-01 の所有とし、VSL-002B-06 がビルドで技術接続を検証する。アステラの正式な進行データと試遊評価は VSL-004B の範囲。 [タスクとファイル所有](delivery.md#タスクとファイル所有)
+
 ## 起動
 
 | 項目 | 契約案 |
 | --- | --- |
-| 固定識別子 | `mode = build_id = "vsl-002a"`。VSL-002A で提案された値を配布互換キーとして使う。タスク番号やコンテンツ更新に連動させない。 |
-| ネイティブ | 開発は `godot --path . -- --mode=vsl-002a`。Windows 配布バイナリも `-- --mode=vsl-002a` を user args として受ける。 |
-| Web | 従来の Web 配布物と同じ入口に `index.html?mode=vsl-002a`。HTTP(S) で配信し、`URLSearchParams.getAll("mode")` で判定。外付け保存ブリッジは後段で初期化する。 |
+| 固定識別子 | `mode = build_id = "vsl"`。配布互換キーをタスク番号やコンテンツ版から独立させる。manifest と保存形式で同じ build_id を確認する。 [保存領域と版](save.md#保存領域と版) |
+| ネイティブ | 開発は `godot --path . -- --mode=vsl`。Windows 配布バイナリも `-- --mode=vsl` を user args として受ける。 |
+| Web | 従来の Web 配布物と同じ入口に `index.html?mode=vsl`。HTTP(S) で配信し、`URLSearchParams.getAll("mode")` で判定。外付け保存ブリッジは後段で初期化する。 |
 | 明示選択 | ネイティブは `OS.get_cmdline_user_args()`。単一の既知モードで専用シーンへ進む。検証版指定と `prototype`、`demo`、`design`、`exploration_art`、`battle_fx` が併記された場合や、検証版を含む複数の mode 指定は `invalid_launch_options`。引数／クエリのキーの存在で判定する。その他の mode 値・指定なしは既存の解釈に従う。 |
 | 入口と遷移 | `src/game/exploration.gd::_ready` の冒頭で専用 `launch.gd` に判定を委譲し、`res://scenes/vsl/exploration.tscn` に遅延遷移して return。遷移失敗は入力を止めてエラー表示。既存の主シーン、001 直接起動、`prototype_override` に依存する回帰 fixture と VSL-003 のオプションを維持する。 |
 | 専用初期化 | `LaunchOptions {mode, platform:"native"\|"web"}` を渡し、専用シーンで manifest→カタログ→参照・素材→依存ポート→タイトル画面の順に準備。タイトルは新規開始とロード。新規は初期プリセットと entry checkpoint を検証し、画面準備後に状態を確定する。タイトル表示や新規開始だけで既存枠を上書きしない。 |

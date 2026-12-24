@@ -1,11 +1,15 @@
 # セーブ／ロード契約案
 
+専用セーブのコーデック、SavePort、Web bridge は VSL-002B-04、配布への同梱と保存隔離の技術検証は VSL-002B-06 が担当する案。VSL-004B では承認済みシナリオに定めるアステラの地点で保存と再開を評価する。 [タスクとファイル所有](delivery.md#タスクとファイル所有)
+
 ## 保存領域と版
 
 | 層 | 品質検証版 | 既存 PROTO-006 |
 | --- | --- | --- |
-| ネイティブ | `user://vsl-002a/` の `manual.json`・`auto.json` と `manual.bak.json`・`auto.bak.json`。`ProjectSettings.globalize_path("user://vsl-002a/")` で実パスを解決。既定設定では Windows の `%APPDATA%/Godot/app_userdata/<プロジェクト名>/vsl-002a/`、Linux は `$XDG_DATA_HOME/godot/app_userdata/<プロジェクト名>/vsl-002a/`（未設定時は `~/.local/share` 下）。 | `user://proto-006/`、既存の manual/auto と backup。 |
-| Web | DB `the-last-world-vsl-002a-save`、DB 版 1、store `vsl_slots`、キー `vsl-002a:manual` と `vsl-002a:auto`。`assets/save/indexed_db_vsl.js` が `window.theLastWorldVslSave` bridge v1 を公開する。 | DB `the-last-world-save`、DB 版 1、store `slots`、キー `manual` と `auto`、`window.theLastWorldSave`。 |
+| ネイティブ | `user://vsl/` の `manual.json`・`auto.json` と `manual.bak.json`・`auto.bak.json`。`ProjectSettings.globalize_path("user://vsl/")` で実パスを解決。既定設定では Windows の `%APPDATA%/Godot/app_userdata/<プロジェクト名>/vsl/`、Linux は `$XDG_DATA_HOME/godot/app_userdata/<プロジェクト名>/vsl/`（未設定時は `~/.local/share` 下）。 | `user://proto-006/`、既存の manual/auto と backup。 |
+| Web | DB `the-last-world-vsl-save`、DB 版 1、store `vsl_slots`、キー `vsl:manual` と `vsl:auto`。`assets/save/indexed_db_vsl.js` が `window.theLastWorldVslSave` bridge v1 を公開する。 | DB `the-last-world-save`、DB 版 1、store `slots`、キー `manual` と `auto`、`window.theLastWorldSave`。 |
+
+起動 mode と manifest の build_id に共通の `vsl` を保存形式と名前空間の基準にする。DB 名・store・キー・bridge 名は配布互換契約として扱い、版は個別に管理する。 [起動](runtime-events.md#起動) · [manifest](data-schema.md#格納形式と型)
 
 公開入力は論理スロット `manual|auto`。固定名へ内部変換し、任意の DB 名やパスを受け付けない。Web DB は利用時に開く。同一オリジン内の別 URL パスでも同じ DB に到達するため、DB 名・store・キーを契約に含める。画面に保存がブラウザプロファイルとオリジンに紐づくことを提示する。既存試作は旧領域で従来どおりロード・保存でき、品質検証版には旧保存の検索・変換・移行処理を置かない。 [現行 root](../../../src/data/save/slot_store.gd#L5) · [現行 Web bridge](../../../assets/save/indexed_db.js) · [VSL-002A 保存案](../vsl-002a/data-save.md#品質検証版の保存領域と形式)
 
@@ -15,7 +19,7 @@
 
 | フィールド | 型と検証 |
 | --- | --- |
-| `build_id,format_version,content_version` | 固定 `"vsl-002a"`、構造版の整数1、正整数のコンテンツ互換版。IndexedDB の構造版、bridge API 版とは別に管理。 |
+| `build_id,format_version,content_version` | 固定 `"vsl"`、構造版の整数1、正整数のコンテンツ互換版。IndexedDB の構造版、bridge API 版とは別に管理。 |
 | `generation,state_revision,encounter_serial` | スロットごとの正整数世代、確定状態の非負 revision、発番済み遭遇の非負上限。ロード後に live revision と遭遇番号の高水位を維持。 |
 | `checkpoint_id,scenario_node_id` | 安全地点、進行ノードの既知 ID。map と spawn・向きは地点定義で解決。 |
 | `flags,completed_event_ids,claimed_reward_ids` | フラグ ID から型付き値。完了した once の ID 集合、シナリオ報酬 ID または `fixed:<fixed_placement_id>` の取得集合。JSON では集合を重複なしの ID 配列に変換し、安定順で出力する。 |
