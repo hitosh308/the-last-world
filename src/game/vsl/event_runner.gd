@@ -182,7 +182,7 @@ func _run_random(encounter: Dictionary) -> void:
 
 
 func _acquire(owner: String, state: Dictionary) -> bool:
-	if _driving:
+	if _driving or _handling_exit:
 		return false
 	var op := _host.acquire(owner, state["revision"], self)
 	if op["error"] != null:
@@ -219,6 +219,8 @@ func _advance() -> void:
 			continue
 		var next := _candidate.duplicate(true)
 		var issue: Variant = _apply_step(step, next)
+		if _phase != "running":
+			break
 		if issue != null:
 			if step["kind"] == "travel":
 				_complete("failed", issue)
@@ -378,7 +380,10 @@ func _prepare_battle(encounter: Dictionary) -> Variant:
 
 
 func _begin_attempt() -> Variant:
+	var phase := _phase
 	var started := _battle.begin(_request.duplicate(true), _battle_growth, _bundle)
+	if _phase != phase:
+		return null
 	if started.get("error") != null:
 		return started["error"]
 	var attempt: Variant = started.get("attempt")
@@ -423,7 +428,11 @@ func battle_exit(request: Dictionary, source: Object) -> Dictionary:
 		return accepted
 	_last_exit_id = request_id
 	_handling_exit = true
+	var token := _token()
 	var response := _battle.finish(request.duplicate(true), source)
+	if _phase != "battle" or _operation.get("run_token") != token:
+		_handling_exit = false
+		return {"error": _error("stale_battle_exit", "battle.exit", "Battle ownership closed during result preparation.")}
 	var issue: Variant = response.get("error")
 	var action: String = request["action"]
 	var result: Variant = response.get("result")
@@ -448,7 +457,7 @@ func battle_exit(request: Dictionary, source: Object) -> Dictionary:
 	if issue != null:
 		var expected := _expect_battle_exit()
 		_reply_exit(source, request, issue)
-		if expected["error"] != null:
+		if expected["error"] != null and _operation.get("run_token") == token:
 			_complete("failed", expected["error"])
 		return {"error": issue}
 	_phase = "resolving_battle"

@@ -6,6 +6,7 @@ const State := preload("res://src/domain/vsl/run_state.gd")
 const Data := preload("res://src/data/vsl/content_validation.gd")
 const Rules := preload("res://src/domain/vsl/event_rules.gd")
 const World := preload("res://src/game/vsl/world_projection.gd")
+const Runner := preload("res://src/game/vsl/event_runner.gd")
 const Controller := preload("res://src/game/vsl/exploration_controller.gd")
 const PORT_ERROR := {"code": "test_error", "path": "fixture.port", "message": "Injected failure."}
 
@@ -21,6 +22,21 @@ class AsyncSave extends Host.SavePort:
 
 	func load(_slot: String) -> Dictionary:
 		return {"status": "empty", "error": null}
+
+
+class ClosingBattle extends Host.BattlePort:
+	var close := Callable()
+	var screen := Fixture.Screen.new()
+	var close_on_begin := false
+
+	func begin(_request: Dictionary, _growth: Dictionary, _bundle: Dictionary) -> Dictionary:
+		if close_on_begin:
+			close.call()
+		return {"attempt": screen, "error": null}
+
+	func finish(_request: Dictionary, _source: Object) -> Dictionary:
+		close.call()
+		return {"outcome": "victory", "error": null}
 
 
 var _passed := 0
@@ -48,6 +64,7 @@ func _run() -> void:
 		_battle_paths()
 		_battle_presentation_retry()
 		_async_failures()
+		_reentrant_battle_cancellation()
 		_autosave()
 	print("VSL EVENTS: %d passed, %d failed" % [_passed, _failed])
 	quit(int(_failed > 0))
@@ -459,6 +476,29 @@ func _async_failures() -> void:
 	_check(not session.host.locked() and session.terminal.back()["error"]["code"] == "battle_source_lost",
 		"Destroyed battle sender invalidates the operation")
 	session.runner.shutdown()
+
+
+func _reentrant_battle_cancellation() -> void:
+	var session := Fixture.Session.new(_bundle)
+	var host := session.host
+	session.runner.shutdown()
+	var port := ClosingBattle.new()
+	var runner := Runner.new(host, _bundle, session.party, session.presentation, port)
+	port.close = runner.cancel
+	var requests := []
+	runner.battle_started.connect(func(request: Dictionary, _attempt: Variant) -> void: requests.append(request))
+	var before := host.snapshot()
+	port.close_on_begin = true
+	_check(runner.start_random("wild_wisp") and not host.locked() and requests.is_empty(),
+		"Cancellation from BattlePort.begin cannot arm an exit on a closed operation")
+	port.close_on_begin = false
+	_check(runner.start_random("wild_wisp") and host.locked(),
+		"Another battle is available after reentrant cancellation")
+	var reply := runner.battle_exit(_exit(requests.back(), 1), port.screen)
+	_check(reply["error"]["code"] == "stale_battle_exit" and not host.locked() and host.snapshot() == before,
+		"Cancellation from BattlePort.finish discards its late candidate")
+	port.close = Callable()
+	runner.shutdown()
 
 
 func _autosave() -> void:
