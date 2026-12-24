@@ -7,6 +7,15 @@
       "request": "launch",
       "project": "${workspaceFolder}",
       "scene": "main"
+    },
+    {
+      "name": "Godot: PROTO-006 (Exploration Art + Battle FX)",
+      "type": "godot",
+      "request": "launch",
+      "project": "${workspaceFolder}",
+      "scene": "main",
+      "preLaunchTask": "Godot: Prepare PROTO-006",
+      "additional_options": "--log-file build/vsl-003/debug.log -- --prototype=006 --exploration-art --battle-fx"
     }
   ]
 }

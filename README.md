@@ -4,23 +4,36 @@ PROTO-003D は PROTO-002 の見下ろし型探索と、サイドビューのコ�
 
 ## Windows 11 で起動する
 
-1. Godot を持っていない場合は [Godot 4.8-stable 公式リリース](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable) の `Godot_v4.8-stable_win64.exe.zip` を取得し、通常版とコンソール版を同じフォルダーに展開します。配布物の SHA-512 は [scripts/godot-4.8.sha512](scripts/godot-4.8.sha512) に記録しています。
-2. PowerShell で以下を実行します。取得済みのリポジトリでは `git fetch origin` と `git switch feature/proto-006d` で作業ブランチに切り替えます。`$godotDir` は手元の展開先に合わせます。
+1. Godot 4.8 をすでに展開している場合は、そのフォルダーを使います。初めて用意する場合は [Godot 4.8-stable 公式リリース](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable) の `Godot_v4.8-stable_win64.exe.zip` を取得し、通常版とコンソール版を同じフォルダーに展開します。配布物の SHA-512 は [scripts/godot-4.8.sha512](scripts/godot-4.8.sha512) で確認できます。
+2. PowerShell で、`project.godot` があるリポジトリのフォルダーを開きます。取得済みのフォルダーがあれば、そこに移動して使用するブランチを選びます。初めて取得する場合は `git clone https://github.com/hitosh308/the-last-world.git` の後に `Set-Location the-last-world` を実行します。
+3. 下の `$godotDir` を実際の展開先に合わせます。フォルダー名に空白があっても、そのまま一重引用符で囲みます。
 
    ```powershell
-   git clone --branch feature/proto-006d https://github.com/hitosh308/the-last-world.git
-   Set-Location the-last-world
-   $godotDir = 'C:\tools\Godot\4.8'
+   $godotDir = 'C:\Tools\Godot 4.8'
    $env:GODOT_BIN = Join-Path $godotDir 'Godot_v4.8-stable_win64_console.exe'
    $env:GODOT_EDITOR = Join-Path $godotDir 'Godot_v4.8-stable_win64.exe'
    & $env:GODOT_BIN --version
-   .\scripts\check.ps1
-   & $env:GODOT_BIN --path . -- --prototype=006
    ```
 
-   バージョンは `4.8.stable.official.6b1d9928d` です。検証スクリプトはインポート後に4,078件を実行します。通常の005は `-- --prototype=005`、004は `-- --prototype=004`、001は `-- --prototype=001` で起動します。引数なしで従来の探索とv1戦闘を試遊できます。
+   バージョンは `4.8.stable.official.6b1d9928d` です。環境変数はこの PowerShell と、ここから起動するアプリケーションで利用できます。
 
-PowerShell の実行ポリシーで止まる場合は、`powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\check.ps1` で、この実行に限ってポリシーを指定できます。
+### PowerShell から試遊する
+
+初回やアセット更新後は、プロジェクトをインポートします。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\vsl-003-launch.ps1 -Mode Import
+```
+
+最新試作（PROTO-006、探索グラフィック、戦闘エフェクト）を起動します。ウィンドウを閉じると PowerShell に戻ります。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\vsl-003-launch.ps1 -Mode Play
+```
+
+Godot を直接起動する場合は、最新試作に `& $env:GODOT_BIN --path . -- --prototype=006 --exploration-art --battle-fx`、従来の PROTO-002（探索と v1 戦闘）に `& $env:GODOT_BIN --path .` を使います。PROTO-005、004、001 は、それぞれ末尾に `-- --prototype=005`、`-- --prototype=004`、`-- --prototype=001` を付けます。
+
+回帰テストは `.\scripts\check.ps1` で実行できます。PowerShell の実行ポリシーで止まる場合は `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\check.ps1` を使います。
 
 ## 操作と試遊ルート
 
@@ -83,7 +96,24 @@ Gate Wardenの異界場にはCinderの通常アーツ「火花」で干渉でき
 
 ## VS Code で編集・デバッグする
 
-VS Code の拡張機能 `geequlim.godot-tools` を入れ、環境変数を設定した PowerShell から `code .` を実行します。LSP を使う場合は、同じ設定の PowerShell から `& $env:GODOT_EDITOR --editor --path .` を実行します。VS Code の「実行とデバッグ」で **Godot: PROTO-002** を選び、F5 で起動します。移動の入口は `src/game/exploration.gd` の `_physics_process` です。
+1. VS Code の拡張機能で **Godot Tools**（`geequlim.godot-tools`、確認済みバージョンは 2.7.1）を入れます。
+2. VS Code が開いている場合はウィンドウをすべて閉じます。上で環境変数を設定した PowerShell から `code .` を実行し、`project.godot` があるフォルダーを開きます。
+3. 左側の **実行とデバッグ**（`Ctrl+Shift+D`）を開き、上部の一覧から **Godot: PROTO-006 (Exploration Art + Battle FX)** を選んで **F5** を押します。起動前タスクが `GODOT_BIN` でインポートし、Godot Tools が `GODOT_EDITOR` でゲームをデバッガ付きで起動します。準備が失敗した場合は端末で原因を解消してから F5 を押し直します。
+4. 従来の試作は同じ一覧から **Godot: PROTO-002** を選び、**F5** を押します。初回やアセット更新後は、先に上記のインポート手順を実行します。
+
+ブレークポイントは、たとえば `src/game/exploration.gd` の `_physics_process` の実行行を開き、行番号の左側をクリックして設定します。停止中の再開は **F5**、デバッグの終了は **Shift+F5** です。入力補完などの LSP を使う場合は、設定済みの PowerShell から `& $env:GODOT_EDITOR --editor --path .` を実行します。
+
+### 起動できないとき
+
+| 症状 | 確認する場所 |
+| --- | --- |
+| `GODOT_BIN is not set` / `GODOT_EDITOR is not set` | PowerShell で上の環境変数を設定し、そこから VS Code を開き直します。`GODOT_BIN` はコンソール版、`GODOT_EDITOR` は通常版です。 |
+| `points to a missing Godot executable` | エラーに表示されたファイルを確認し、展開先とファイル名を直します。 |
+| `Godot import failed` | VS Code の **ターミナル** と `build/vsl-003/import.log` で、最初の `ERROR:` や終了コードを確認します。 |
+| F5 の準備は通るがゲームが開かない | VS Code の **出力 → Godot Debugger** と **デバッグ コンソール**、`build/vsl-003/debug.log` を確認します。ログが `Waiting for Godot Tools to launch the game.` のままなら、Godot がログを書き始める前の状態です。 |
+| PowerShell からの起動が失敗する | 端末と `build/vsl-003/launch.log` を確認します。F5 の起動に失敗した場合も、PowerShell から同じ試作を起動すると Godot 本体の出力を確認できます。 |
+
+Windows 実機での確認方法は [VSL-003 の受入手順](docs/vsl/vsl-003/README.md#windows-での受入確認)を参照してください。
 
 ## Web ビルドと Chromium 検証
 
