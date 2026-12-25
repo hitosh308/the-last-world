@@ -35,6 +35,25 @@ jobs:
         run: ./scripts/install-godot-linux.sh
       - name: Import and run tests
         run: ./scripts/check.sh
+      - name: Verify fixture tests with a production manifest present
+        run: |
+          simulated="$(mktemp -d "$RUNNER_TEMP/vsl-source.XXXXXX")"
+          git archive HEAD | tar -x -C "$simulated"
+          mkdir -p "$simulated/data/vsl"
+          manifest="$simulated/data/vsl/manifest.json"
+          printf '%s\n' '{"schema_version":0,"content_version":8675309}' > "$manifest"
+          (cd "$simulated" && ./scripts/check.sh vsl-test) 2>&1 | tee build/tests-vsl-official-present.log
+          cmp "$manifest" <(printf '%s\n' '{"schema_version":0,"content_version":8675309}')
+          "$GODOT_BIN" --headless --path "$simulated" --import > build/tests-vsl-official-direct-import.log 2>&1
+          if grep -Eq '^(SCRIPT )?ERROR:' build/tests-vsl-official-direct-import.log; then exit 1; fi
+          profile="$(mktemp -d "$RUNNER_TEMP/vsl-direct.XXXXXX")"
+          probe_exit=0
+          XDG_DATA_HOME="$profile" "$GODOT_BIN" --headless --path "$simulated" \
+            --script res://tests/vsl/contracts/boot.gd -- --probe=vsl --mode=vsl \
+            > build/tests-vsl-official-direct.log 2>&1 || probe_exit=$?
+          test "$probe_exit" -eq 1
+          grep -Fx 'FAIL: native boot vsl' build/tests-vsl-official-direct.log
+          grep -F 'res://data/vsl/manifest.json' build/tests-vsl-official-direct.log
       - name: Upload Linux verification output
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -103,6 +122,8 @@ jobs:
         run: |
           mkdir -p build
           ./scripts/check.sh web 2>&1 | tee build/export-web.log
+      - name: Verify the release PCK and measure the HORIZON font
+        run: node scripts/browser/vsl-contract-pack.mjs
       - name: Upload Web build
         id: web
         if: ${{ !cancelled() }}
@@ -112,6 +133,7 @@ jobs:
           path: |
             build/web/
             build/export-web.log
+            build/web-pck-report.json
           if-no-files-found: warn
           overwrite: true
 
@@ -141,7 +163,7 @@ jobs:
       - &verify-web
         name: Verify Web files
         run: |
-          for file in index.html index.js index.pck index.wasm indexed_db.js; do
+          for file in index.html index.js index.pck index.wasm indexed_db.js indexed_db_vsl.js; do
             test -s "build/web/$file"
           done
       - &restore-chromium
@@ -219,9 +241,53 @@ jobs:
       - *run-chromium
       - *upload-chromium
 
+  chromium-vsl:
+    name: Chromium (VSL integration)
+    needs: web-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: *browser-path
+    steps:
+      - *checkout
+      - *download-web
+      - *verify-web
+      - *configure-godot
+      - *install-godot
+      - *restore-chromium
+      - *install-chromium
+      - name: Export VSL fixture Web build
+        id: vsl-web
+        run: ./scripts/check.sh vsl-web 2>&1 | tee build/export-vsl-web.log
+      - name: Run VSL IndexedDB and Godot save contracts
+        run: |
+          probe="$(bash tests/vsl/save/build_web_probe.sh)"
+          export VSL_SAVE_WEB_DIR="$probe"
+          export BROWSER_EXECUTABLE="$(cd scripts/browser && node --input-type=module -e 'import { chromium } from "playwright"; console.log(chromium.executablePath())')"
+          node tests/vsl/save/chromium.mjs 2>&1 | tee build/vsl-save-browser.log
+      - name: Play VSL and verify both Web builds
+        if: ${{ !cancelled() && steps.vsl-web.outcome == 'success' }}
+        run: node scripts/browser/vsl-contract.mjs 2>&1 | tee build/vsl-contract-browser.log
+      - name: Upload VSL fixture build and browser evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: vsl-002b-06-verification
+          path: |
+            build/vsl-web/
+            build/vsl-browser/
+            build/*vsl*.log
+            build/vsl-save-web-probe.*/import.log
+            build/vsl-save-web-probe.*/export.log
+          if-no-files-found: warn
+          overwrite: true
+
   linux-web:
     name: Linux import, tests and Web browser
-    needs: [linux-tests, battle-fixtures, web-build, chromium, chromium-battle-design]
+    needs: [linux-tests, battle-fixtures, web-build, chromium, chromium-battle-design, chromium-vsl]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -247,11 +313,12 @@ jobs:
           WEB_RESULT: ${{ needs.web-build.result }}
           CHROMIUM_RESULT: ${{ needs.chromium.result }}
           BATTLE_DESIGN_RESULT: ${{ needs.chromium-battle-design.result }}
+          VSL_RESULT: ${{ needs.chromium-vsl.result }}
         run: |
-          printf 'Linux: %s\nBattle fixtures: %s\nWeb: %s\nChromium: %s\nChromium battle design: %s\n' \
-            "$LINUX_RESULT" "$FIXTURE_RESULT" "$WEB_RESULT" "$CHROMIUM_RESULT" "$BATTLE_DESIGN_RESULT"
+          printf 'Linux: %s\nBattle fixtures: %s\nWeb: %s\nChromium: %s\nChromium battle design: %s\nChromium VSL: %s\n' \
+            "$LINUX_RESULT" "$FIXTURE_RESULT" "$WEB_RESULT" "$CHROMIUM_RESULT" "$BATTLE_DESIGN_RESULT" "$VSL_RESULT"
           [[ "$LINUX_RESULT" == success && "$FIXTURE_RESULT" == success && "$WEB_RESULT" == success \
-            && "$CHROMIUM_RESULT" == success && "$BATTLE_DESIGN_RESULT" == success ]]
+            && "$CHROMIUM_RESULT" == success && "$BATTLE_DESIGN_RESULT" == success && "$VSL_RESULT" == success ]]
 
   windows-tests:
     name: Windows PowerShell import and tests
@@ -277,3 +344,11 @@ jobs:
           "GODOT_BIN=$(Join-Path $engineDir 'Godot_v4.8-stable_win64_console.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Import and run tests
         run: ./scripts/check.ps1
+      - name: Upload Windows VSL verification output
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: vsl-002b-06-windows-tests
+          path: build/tests-vsl-*.log
+          if-no-files-found: warn
+          overwrite: true

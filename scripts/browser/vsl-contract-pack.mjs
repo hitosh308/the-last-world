@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import { readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const licensePath = "assets/fonts/OFL-NotoSansJP.txt";
+const fontPath = "src/view/vsl/ui/common/fonts/NotoSansJP.woff2";
+const commonScripts = [
+    "src/view/vsl/ui/common/horizon_theme",
+    "src/view/vsl/ui/common/horizon_components",
+    "src/view/vsl/ui/common/horizon_confirmation",
+    "src/view/vsl/ui/common/horizon_personal_shell",
+    "src/game/vsl/ui/common/horizon_navigation",
+];
+
+function remappedResource(pack, metadataPath) {
+    const path = pack.get(metadataPath)?.toString().match(/^path="res:\/\/([^"]+)"$/m)?.[1];
+    assert.ok(path && pack.get(path)?.length, `Missing packed resource referenced by ${metadataPath}`);
+    return path;
+}
+
+export async function verifyRelease(build) {
+    const site = join(build, "web");
+    const packPath = join(site, "index.pck");
+    const pack = await readPck(packPath);
+    assert.deepEqual(
+        [...pack.keys()].filter((path) => path.includes("horizon_demo") || path.startsWith("tests/vsl/")),
+        [], "The release PCK excludes the HORIZON demo, VSL fixtures and test observer",
+    );
+
+    const components = Object.fromEntries(commonScripts.map((path) => {
+        const remap = path + ".gd.remap";
+        return [remap, remappedResource(pack, remap)];
+    }));
+    const fontImport = fontPath + ".import";
+    const fontResource = remappedResource(pack, fontImport);
+    const license = await readFile(new URL("../../" + licensePath, import.meta.url));
+    assert.deepEqual(pack.get(licensePath), license, "The release PCK contains the approved OFL");
+    assert.deepEqual(await readFile(join(site, "OFL-NotoSansJP.txt")), license,
+        "The release directory contains the approved OFL");
+
+    let siteBytes = 0;
+    for (const file of await readdir(site, { withFileTypes: true })) {
+        if (file.isFile()) siteBytes += (await stat(join(site, file.name))).size;
+    }
+    const fontDataBytes = pack.get(fontResource).length;
+    const fontImportBytes = pack.get(fontImport).length;
+    return {
+        pack,
+        report: {
+            pckBytes: (await stat(packPath)).size,
+            siteBytes,
+            packedFiles: pack.size,
+            prohibitedEntries: [],
+            components,
+            font: {
+                source: fontPath,
+                resource: fontResource,
+                sourceBytes: (await stat(new URL("../../" + fontPath, import.meta.url))).size,
+                fontDataBytes,
+                fontImportBytes,
+                packedPayloadBytes: fontDataBytes + fontImportBytes,
+            },
+            license: { pck: licensePath, sidecar: "OFL-NotoSansJP.txt", bytes: license.length },
+        },
+    };
+}
+
+// Godot 4.8 Web exports use PCK v4 with a plain, end-of-file directory.
+export async function readPck(path) {
+    const pack = await readFile(path);
+    assert.equal(pack.toString("ascii", 0, 4), "GDPC");
+    assert.equal(pack.readUInt32LE(4), 4);
+    const fileBase = Number(pack.readBigUInt64LE(24));
+    let cursor = Number(pack.readBigUInt64LE(32));
+    const count = pack.readUInt32LE(cursor);
+    cursor += 4;
+    const files = new Map();
+    for (let i = 0; i < count; i += 1) {
+        const length = pack.readUInt32LE(cursor);
+        cursor += 4;
+        const path = pack.toString("utf8", cursor, cursor + length).replace(/\0+$/, "").replace(/^res:\/\//, "");
+        cursor += length;
+        const offset = fileBase + Number(pack.readBigUInt64LE(cursor));
+        const size = Number(pack.readBigUInt64LE(cursor + 8));
+        assert.ok(offset + size <= pack.length, "PCK entry is in bounds");
+        cursor += 36; // Offset, size, digest and flags.
+        files.set(path, pack.subarray(offset, offset + size));
+    }
+    return files;
+}
+
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+    const build = fileURLToPath(new URL("../../build/", import.meta.url));
+    const { report } = await verifyRelease(build);
+    const output = JSON.stringify(report, null, 2) + "\n";
+    await writeFile(join(build, "web-pck-report.json"), output);
+    console.log(output.trimEnd());
+}
