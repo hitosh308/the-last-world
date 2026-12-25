@@ -213,8 +213,8 @@ func _new_game() -> void:
 	if started["error"] == null:
 		_configure_auto(auto, _replace_auto.button_pressed)
 		_begin_exploration(false)
-		_status.text = "Arrows: move · Enter: interact
-" + _auto_status(auto)
+		_status.text = "Arrows: move · Enter: interact"
+		_auto_label.text = _auto_status(auto)
 	else:
 		_status.text = format_error(started["error"])
 	_busy = false
@@ -234,6 +234,8 @@ func _load_game(slot: String) -> void:
 			return
 	_storage.cancel_manual()
 	_manual_action = ""
+	if _auto_retry:
+		_auto_label.text = "Previous autosave attempt retired by load."
 	_auto_retry = false
 	# A load retires earlier write callbacks and obtains its own storage receipts.
 	_storage.service.invalidate_pending()
@@ -264,8 +266,8 @@ func _load_game(slot: String) -> void:
 		_configure_auto(auto, approved)
 		_auto_retry = false
 		_begin_exploration(true)
-		_status.text = _save_status("Load " + slot, result) + "
-" + _auto_status(auto)
+		_status.text = _save_status("Load " + slot, result)
+		_auto_label.text = _auto_status(auto)
 	else:
 		host.release(lock["base_revision"], lock["run_token"])
 		_status.text = format_error(restored["error"])

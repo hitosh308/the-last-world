@@ -44,9 +44,9 @@ Godot `4.8.stable.official.6b1d9928d`、Compatibility。
 | 通常戦・敗北・補充の派生検証 | 19件成功。通常戦の勝利と逃走、敗北・再戦と復旧、前衛補充の保存・復元。 |
 | 既存 VSL 独立 Godot ランナー | 6本、666件成功。共通85、イベント135、戦闘201、戦闘実接続60、演出67、保存118。 |
 | Chromium の VSL 保存検証 | 実 IndexedDB 29件、既存の Godot Web 保存プローブ9件成功。 |
-| ネイティブ起動 | 起動プローブ8経路成功。Linux の画面付き起動は Mesa llvmpipe で確認。 |
+| ネイティブ起動 | 起動プローブ8経路成功。Mesa llvmpipe の画面付き試遊で会話・CG・加入、固定戦からの勝利帰還、手動／自動枠のロードを確認。 |
 | 既存 PROTO | `./scripts/check.sh` の15ランナー成功。PROTO-007B の42件、PROTO-007D の31件成功。 |
-| 既存 Web | `./scripts/check.sh web` で HTML、JS、PCK、Wasm、既存 IndexedDB ブリッジの生成に成功。 |
+| 既存 Web | `./scripts/check.sh web` で HTML、JS、PCK、Wasm、既存 IndexedDB ブリッジの生成に成功。実 Chromium で VSL の manifest 欠落と混在・重複指定の診断を確認。 |
 
 通しプレイでは通常のルートシーンと実ポートを使う。移動は ExplorationController の入力境界、会話と CG はビューポート入力、戦闘はテストで乱数シードを固定し、同じ BattleSession のコマンドと戦闘結果画面を使う。応答喪失は実ファイルの公開後に応答だけを遮断して注入し、保存障害は stage パスのディレクトリ衝突で起こした。
 
