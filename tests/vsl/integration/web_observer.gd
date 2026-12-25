@@ -1,0 +1,63 @@
+extends Node
+## Read-only observations for Playwright. The staged project alone installs this autoload.
+
+const Launch := preload("res://src/game/vsl/launch.gd")
+
+var _callback: JavaScriptObject
+
+
+func _ready() -> void:
+	if OS.has_feature("web"):
+		_callback = JavaScriptBridge.create_callback(_observe)
+		JavaScriptBridge.get_interface("window").vslContractObserve = _callback
+
+
+func _observe(args: Array) -> void:
+	if args.size() == 1:
+		args[0].call("call", null, JSON.stringify(_frame()))
+
+
+func _frame() -> Dictionary:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return {}
+	var buttons: Array[Dictionary] = []
+	_buttons(scene, buttons)
+	var frame := {"scene": scene.scene_file_path, "buttons": buttons}
+	if scene.scene_file_path == "res://scenes/exploration.tscn":
+		frame["legacy_ready"] = scene._mode == scene.Mode.EXPLORE
+		frame["legacy_trial"] = scene._trial != null
+	if scene is not Launch:
+		return frame
+
+	var game: Launch = scene
+	var surface := game.get_node("PresentationLayer/Presentation")
+	var battle := game._battle_scene
+	var state := game.host.snapshot() if game.host != null else {}
+	var projection := game.host.projection() if not state.is_empty() else {}
+	frame.merge({
+		"status": game.get_node("%Status").text,
+		"auto": game.get_node("%AutoStatus").text,
+		"location": game.get_node("%Location").text,
+		"locked": game._busy or (not state.is_empty() and game.host.locked()),
+		"input_ready": game._controller.automatic_input,
+		"audio_available": game._audio_available,
+		"dialogue": surface.dialogue.body.text,
+		"portrait": surface.dialogue.portrait.texture != null,
+		"cg": surface.cg.picture.texture != null,
+		"effect": surface.effect.visible,
+		"battle": is_instance_valid(battle),
+		"state": state,
+		"guard": projection.get("placements", {}).get("guard", {}).get("enabled"),
+		"goal_blocked": projection["collision"][1][3] if state.get("location", {}).get("map_id") == "lookout" else null,
+	})
+	return frame
+
+
+func _buttons(node: Node, result: Array[Dictionary]) -> void:
+	if node is Button and node.is_visible_in_tree() and not node.disabled:
+		var viewport_size := get_viewport().get_visible_rect().size
+		var center: Vector2 = (node.get_global_transform_with_canvas() * (node.size / 2.0)) / viewport_size
+		result.append({"id": str(node.name), "text": node.text, "x": center.x, "y": center.y})
+	for child in node.get_children():
+		_buttons(child, result)

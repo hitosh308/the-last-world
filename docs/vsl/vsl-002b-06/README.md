@@ -1,0 +1,59 @@
+# VSL-002B-06 技術統合・配布検証
+
+基準は `e5a30245a4ea4bae9a6eba775c7217d625464e21`。リモート `main` との一致、PR #39 の取り込み、main CI #115 の全10ジョブ成功を確認して着手した。レビュー用ブランチは `feature/vsl-002b-06`。 [PR #39](https://github.com/hitosh308/the-last-world/pull/39) · [main CI #115](https://github.com/hitosh308/the-last-world/actions/runs/51700959366)
+
+## ビルドと CI
+
+| 出力／ジョブ | 内容 |
+| --- | --- |
+| `build/web/`・Web build | 既存ブリッジと `indexed_db_vsl.js` を HTML から相対パスで読み込む。`data/vsl/` 配下の JSON を Web の同梱対象に追加した。現時点の正式マニフェストの欠落は `?mode=vsl` で診断される。 |
+| `build/vsl-web/`・Chromium (VSL integration) | 別の作業コピーで PR #39 の架空マニフェスト、JSON・リソースと読み取り専用の観測用 autoload を同梱する。プロジェクトの実起動入口を通り、観測用コードは状態、画面表示、ボタン位置の取得に使う。 |
+| Linux／Windows ネイティブ | 既存回帰に VSL の独立・実ポート・起動・保存隔離ランナーを追加した。VSL の各実行は専用データディレクトリを使う。既存 `save/run.gd` は XDG のユーザーデータパスを検査するため Linux で実行する。Windows でも実ルートの保存・隔離を検証する。 |
+| CI アーティファクト | 既存の `proto-002-web` に正式 Web 出力、`vsl-002b-06-verification` に検証用 Web 出力、ブラウザログと画像を保存する。Windows の VSL テストログは `vsl-002b-06-windows-tests`。Linux 集約は VSL の Chromium ジョブの成功も要求する。 |
+
+Chromium の検証では、実 PCK のディレクトリから収録ファイルを読み、正式出力に架空 fixture と観測用コードが含まれないことを照合する。同一オリジンの複数のサブパスで検証用出力を起動し、Canvas へのクリックとキーボードで操作する。障害注入では実 IndexedDB トランザクションを完了させ、Godot に返る応答を破棄する。
+
+### Linux／Chromium での再現
+
+Godot と 4.8.stable の Web テンプレートは既存 README の手順で用意する。Playwright 管理の Chromium を使う場合は、依存導入後に `(cd scripts/browser && npx playwright install chromium)` を実行する。
+
+```bash
+./scripts/check.sh
+./scripts/check.sh web
+./scripts/check.sh vsl-web
+npm ci --prefix scripts/browser
+node scripts/browser/vsl-contract.mjs
+```
+
+既設 Chromium を使う場合は `BROWSER_EXECUTABLE` を設定する。検証スクリプトはループバックの一時ポートで両出力を配信し、一時ブラウザコンテキストを使う。結果は `build/vsl-browser/`、ビルドログは `build/vsl-web-import.log` と `build/vsl-web-export.log`、ネイティブログは `build/tests-vsl-*.log` に出る。検証用 Web の手動操作には `python3 -m http.server 8766 --bind 127.0.0.1 --directory build/vsl-web` を実行し、専用ブラウザプロファイルで `http://127.0.0.1:8766/?mode=vsl` を開く。正式配布と試遊用のオリジンは分ける。
+
+## Windows 11 実機受入
+
+対象は Godot `4.8.stable.official.6b1d9928d` の Compatibility。空白のあるフォルダーにリポジトリと Godot を置き、リポジトリ直下で PowerShell を開く。次の `$vslProfile` は再起動後の復元で再利用する。
+
+```powershell
+$godotDir = 'C:\Tools\Godot 4.8'
+$env:GODOT_BIN = Join-Path $godotDir 'Godot_v4.8-stable_win64_console.exe'
+$env:GODOT_EDITOR = Join-Path $godotDir 'Godot_v4.8-stable_win64.exe'
+$repo = (Get-Location).Path
+$vslProfile = Join-Path $repo 'build\VSL Windows acceptance'
+New-Item -ItemType Directory -Force -Path $vslProfile | Out-Null
+.\scripts\check.ps1
+$originalAppData = $env:APPDATA
+try {
+    $env:APPDATA = $vslProfile
+    & $env:GODOT_BIN --path $repo --log-file (Join-Path $vslProfile 'vsl-launch.log') -- --mode=vsl
+}
+finally {
+    $env:APPDATA = $originalAppData
+}
+```
+
+1. タイトルから **New game** を選ぶ。開始地点で **Save manual** を使い、二回目は **Confirm manual overwrite** が出ることと **Cancel** で前の保存が残ることを確認する。
+2. Enter で案内人に話しかける。Enter で会話2ページと CG を進め、イトの加入を確認する。右へ移動し、`Enter: gate` で Enter。見張り台でさらに右を押し、`Enter: guard` で Enter。
+3. **Attack** と石像を選び、勝利後に **Return to exploration**。報酬と到達地点を確認し、`Autosave: saved` を待つ。別の試行では Guard を選んで敗北し、再戦と **Load checkpoint** を確認する。
+4. ウィンドウを閉じ、同じ `$vslProfile` で PowerShell 起動を再実行する。**Load autosave** で見張り台、**Load manual** で開始地点を復元する。自動枠の保護を確認し、必要な場合だけタイトルで置換を許可する。両領域の `manual.json`、`auto.json`、`*.bak.json` はプロファイル内の `Godot\app_userdata\<プロジェクト名>\{vsl,proto-006}` にある。ネイティブは単一ライターで実行する。
+5. 既存の VSL-003 の手順で VS Code F5 の PROTO-002 と PROTO-006、および PowerShell からの従来起動を確認する。Web も試す場合は公式 4.8.stable テンプレートをインストールし、`.\scripts\check.ps1 -Mode VslWeb` で検証用出力を作る。ブラウザは試遊専用プロファイルを使う。 [VSL-003 の Windows 受入](../vsl-003/README.md#windows-での受入確認)
+6. Windows と Godot の版、DPI・画面サイズ、入力、上書き確認、再起動後ロード、敗北からの復旧結果、ログを記録する。架空 fixture の SE は無音なので実機の音声出力は音源を含む承認済みのビルドで確認する。
+
+Windows 11 実機のウィンドウ表示とキーボード、空白のあるパス、VS Code F5、物理音声、手動操作での再起動後ロードと敗北復旧は未確認。Windows の GitHub Actions はヘッドレス検証を行う。
