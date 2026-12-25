@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "astera_black_beast",
+      "battle_enemy_id": "astera_black_beast",
+      "battle_sprite_asset_id": "astera_battle_beast_idle"
+    }
+  ]
+}

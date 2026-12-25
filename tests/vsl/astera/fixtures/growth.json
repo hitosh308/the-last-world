@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "link_gauge_max": 100,
+  "sync_max": 100,
+  "stages": [
+    {
+      "min_learning": 0,
+      "inherit_capacity": 1
+    }
+  ],
+  "materials": [],
+  "characters": {
+    "astera_kai": {
+      "level_exp": [
+        0,
+        10
+      ],
+      "growth_per_level": {
+        "max_hp": 1
+      }
+    }
+  },
+  "species": {
+    "spark": {
+      "name": "スパーク",
+      "base_job_id": "scout",
+      "stage_modifiers": [
+        {}
+      ],
+      "story_unique": false
+    }
+  },
+  "jobs": {
+    "scout": {
+      "name": "斥候",
+      "capabilities": [],
+      "native_art_ids": [],
+      "link_art_candidate_ids": [],
+      "support_ids": [],
+      "native_art_min_stage": {}
+    }
+  },
+  "evolutions": {},
+  "protocols": {},
+  "equipment_compatibility": {}
+}
