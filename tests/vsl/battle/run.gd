@@ -10,6 +10,13 @@ const Launch := preload("res://src/game/vsl/launch.gd")
 const Mocks := preload("res://tests/vsl/contracts/mock_ports.gd")
 const Fixture := preload("res://tests/vsl/battle/fixture.gd")
 
+class CountingPort extends Port:
+	var return_preparations := 0
+
+	func _prepare_return(result: Dictionary) -> Dictionary:
+		return_preparations += 1
+		return super._prepare_return(result)
+
 var _passed := 0
 var _failed := 0
 
@@ -30,7 +37,8 @@ func _run() -> void:
 		_shared_contract(shared["bundle"])
 		_party(single["bundle"])
 		_begin_validation(duo["bundle"])
-		_victory(five["bundle"])
+		await _victory(_projection_bundle(five["bundle"]))
+		_growth_limits(_projection_bundle(five["bundle"]))
 		_escape(duo["bundle"])
 		_fixed(duo["bundle"])
 		_fixed_escape(duo["bundle"])
@@ -231,13 +239,18 @@ func _begin_validation(bundle: Dictionary) -> void:
 func _victory(bundle: Dictionary) -> void:
 	var rig := _rig(bundle)
 	var host: Host = rig["host"]
-	var port: Port = rig["port"]
+	var port: CountingPort = rig["port"]
+	var notices := []
+	port.result_ready.connect(func(view: Dictionary, source: Control) -> void: notices.append([view, source]))
 	var run := _begin(rig)
 	if run.is_empty():
 		return
 	var attempt: RefCounted = run["attempt"]
 	var scene: Control = attempt.scene
+	var read: Callable = run["get_result_view"]
+	var identity: Dictionary = run["request"]
 	var starting: Dictionary = run["state"]["growth"].duplicate(true)
+	_check(read.call(identity).is_empty() and port.return_preparations == 0, "A live battle has no victory projection")
 	var snap: Dictionary = attempt.session.get_snapshot()
 	_check(snap["active_slots"] == ["nagi", "ito", "sora", "ren"] and snap["units"]["sora"]["ko"]
 		and snap["reserve_ids"] == ["mio"], "Start with four battle slots, one KO and one reserve")
@@ -248,12 +261,43 @@ func _victory(bundle: Dictionary) -> void:
 		_release(rig, run["request"])
 		return
 
+	var view: Dictionary = read.call(identity)
+	_check(port.return_preparations == 1 and is_same(view, read.call(identity)) and not view.is_empty()
+		and host.snapshot() == run["state"], "The terminal advance alone prepares one view without applying the return")
+	if view.is_empty():
+		_release(rig, identity)
+		return
+	await process_frame
+	_check(notices.size() == 1 and is_same(notices[0][0], view) and notices[0][1] == scene,
+		"Emit the current view once for the matching screen")
+	_check(view.is_read_only() and view["members"].is_read_only() and view["members"][0]["pair_id"].is_read_only()
+		and view["members"][0]["stat_changes"][0].is_read_only()
+		and view["lynxes"]["mio_spark"].is_read_only() and view["equipment_drops"].values()[0]["affixes"].is_read_only(),
+		"Every nested display collection is read-only")
+	var rows: Array = view["members"]
+	var grew := rows.all(func(row: Dictionary) -> bool:
+		return (row["level_before"] == 1 and row["level_after"] == 2
+			and row["exp_gained"] == 36 and row["sync_gained"] == 3)
+	)
+	_check(rows.map(func(row: Dictionary) -> String: return row["unit_id"]) == starting["roster"]
+		and grew, "Project simultaneous growth in roster order")
+	_check(rows[4]["standby"] and rows[4]["character_id"] == "mio" and rows[4]["lynx_instance_id"] == "mio_spark"
+		and rows[4]["pair_id"] == {"unit_id": "mio", "lynx_instance_id": "mio_spark"}
+		and view["lynxes"]["mio_spark"] == {"lynx_instance_id": "mio_spark", "species_id": "spark",
+			"learning_gained": 3, "version_before": 0, "version_after": 1}, "Include the standby member and its actual Lynx growth")
+	_check(rows[0]["stat_changes"] == [{"stat": "max_hp", "before": 44, "after": 45},
+		{"stat": "physical_defense", "before": 15, "after": 17}], "Project only changed stats from the approved battle stat list")
+	for stale in [{"battle_id": "older"}, {"attempt": 2}, {"run_token": "older"}, {"base_revision": -1}, {}]:
+		var wrong: Dictionary = identity.merged(stale, true) if not stale.is_empty() else stale
+		_check(read.call(wrong).is_empty(), "Reject an old or missing display identity: %s" % [stale])
 	var other := Control.new()
+	_check(port.get_result_view(identity, other).is_empty(), "Reject display reads from another screen")
 	_code(port.finish(_exit(attempt, "return", 1), other), "stale_notification", "Reject a different sender")
 	other.free()
 	var exit := _exit(attempt, "return", 1)
 	_code(port.finish(exit.merged({"battle_id": "other"}, true), scene), "stale_notification", "Reject an old battle ID")
 	_code(port.finish(exit.merged({"run_token": "other"}, true), scene), "stale_notification", "Reject an incorrect exit token")
+	_code(port.finish(exit.merged({"base_revision": -1}, true), scene), "stale_notification", "Reject an incorrect exit revision")
 	run["state"]["growth"]["members"]["nagi"]["exp"] = 100
 	attempt.start["inventory"]["salve"] = 98
 	var transition := port.finish(exit.merged({"outcome": "defeat", "rewards": {"nagi": 99999}}, true), scene)
@@ -263,6 +307,7 @@ func _victory(bundle: Dictionary) -> void:
 		return
 	var growth: Dictionary = transition["candidate"]["state"]
 	var drops: Dictionary = transition["candidate"]["equipment_drops"]
+	_check(is_same(view["equipment_drops"], drops), "Display and return share the exact generated loot instances")
 	_check(host.snapshot()["growth"] == starting, "Return preparation has no live side effect")
 	_check(growth["active_slots"] == starting["active_slots"], "Living front-line members keep their existing slots")
 	_check(growth["inventory"]["salve"] == starting["inventory"]["salve"] - 1
@@ -293,10 +338,12 @@ func _victory(bundle: Dictionary) -> void:
 	world.failure = null
 	exit = _exit(attempt, "return", 2)
 	var prepared := port.finish(exit, scene)
-	_check(prepared.get("candidate") == transition["candidate"], "A fresh request recalculates the same candidate")
+	_check(is_same(prepared.get("candidate"), transition["candidate"]) and is_same(read.call(identity), view)
+		and port.return_preparations == 1, "A fresh exit reuses the original candidate and view after a commit failure")
 	_check(host.commit(transition["base_revision"], transition["run_token"], candidate)["error"] == null
 		and port.complete_exit(exit, scene)["error"] == null, "Commit and acknowledge victory exactly once")
 	_code(port.finish(_exit(attempt, "return", 3), scene), "stale_notification", "Reject another request after adoption")
+	_check(read.call(identity).is_empty(), "The display identity expires after adoption")
 	var committed := host.snapshot()
 	var save := Mocks.Save.new()
 	save.save_reply = {"status": "save_unavailable", "error": Data.error("save_unavailable", "slot", "Fixture save failure.")}
@@ -312,6 +359,9 @@ func _victory(bundle: Dictionary) -> void:
 		and save.calls[0]["captured"] == save.calls[1]["captured"] and host.snapshot() == committed,
 		"Save retries persist the same captured snapshot without another victory")
 	host.release(op["base_revision"], op["run_token"])
+	await process_frame
+	_check(not is_instance_valid(scene) and read.call(identity).is_empty(),
+		"A retained reader is safe after the result screen is freed")
 
 	var replay := _replay_victory(bundle, false, 420, 44)
 	_check(replay.get("result") == result and replay.get("candidate") == transition["candidate"],
@@ -324,6 +374,51 @@ func _victory(bundle: Dictionary) -> void:
 	_check(not recovered.is_empty() and recovered["members"]["nagi"]["hp"] == 45
 		and recovered["members"]["nagi"]["ap"] == 10 and recovered["members"]["sora"]["hp"] > 0
 		and recovered["inventory"] == growth["inventory"], "The recovery switch replenishes vitals and preserves item use")
+
+
+func _growth_limits(bundle: Dictionary) -> void:
+	var rig := _rig(bundle)
+	var host: Host = rig["host"]
+	var growth: Dictionary = host.snapshot()["growth"]
+	growth["members"]["ren"]["exp"] = 10
+	growth["owned_lynxes"]["ren_spark"]["learning"] = 5
+	growth["owned_lynxes"]["unlinked_spark"] = {"species_id": "spark", "learning": 0, "evolution_id": null}
+	growth["sync"]["ren"] = {"ren_spark": 99}
+	growth["revision"] += 1
+	_check(_commit_growth(host, growth), "Seed max level and version, near-cap sync and an unlinked Lynx")
+	var run := _begin(rig)
+	if run.is_empty():
+		return
+	var attempt: RefCounted = run["attempt"]
+	_check(_play(attempt.session, [], "attack").get("outcome") == "victory", "Win with a max-level member")
+	var view: Dictionary = run["get_result_view"].call(run["request"])
+	if not view.is_empty():
+		var member: Dictionary = view["members"][3]
+		var lynx: Dictionary = view["lynxes"]["ren_spark"]
+		_check(member["unit_id"] == "ren" and member["level_before"] == 2 and member["level_after"] == 2
+			and member["exp_gained"] == 36 and member["stat_changes"].is_empty() and member["sync_gained"] == 1,
+			"A max-level member still gains actual EXP and only the remaining sync to the cap")
+		_check(lynx["version_before"] == 1 and lynx["version_after"] == 1 and lynx["learning_gained"] == 3
+			and view["lynxes"]["unlinked_spark"]["learning_gained"] == 3,
+			"Max-version and unlinked Lynxes retain their actual learning increments")
+	else:
+		_check(false, "A victory projection exists for max-level growth")
+	var request: Dictionary = run["request"]
+	var port: CountingPort = rig["port"]
+	_check(port.finish(_exit(attempt, "return", 1), attempt.scene).get("status") == "victory"
+		and host.release(request["base_revision"], request["run_token"])["error"] == null
+		and run["get_result_view"].call(request).is_empty(),
+		"Closing ownership invalidates a pending display even at the same revision")
+	port.cancel(request["run_token"])
+
+
+static func _projection_bundle(source: Dictionary) -> Dictionary:
+	var bundle := source.duplicate(true)
+	var growth: Dictionary = bundle["catalogs"]["growth"]
+	growth["stages"].append({"min_learning": 3, "inherit_capacity": 2})
+	growth["species"]["spark"]["stage_modifiers"].append({"physical_defense": 2})
+	Data.freeze(bundle)
+	return bundle
 
 
 func _replay_victory(bundle: Dictionary, recovery: bool, battle_seed: int, loot_seed: int) -> Dictionary:
@@ -347,6 +442,8 @@ func _escape(bundle: Dictionary) -> void:
 	var first := run["state"]["growth"] as Dictionary
 	var result := _play(attempt.session, ["item/salve", "art/flash", "guard"], "escape")
 	_check(result.get("outcome") == "escaped", "Play a real escape after using AP, a consumable and guard")
+	_check(run["get_result_view"].call(run["request"]).is_empty() and rig["port"].return_preparations == 0,
+		"Escape has no victory view or eager reward preparation")
 	var escaped: Dictionary = rig["port"].finish(_exit(attempt, "return", 1), attempt.scene)
 	_check(escaped.get("status") == "escaped" and escaped["candidate"]["equipment_drops"].is_empty(),
 		"Escape produces no loot")
@@ -401,13 +498,13 @@ func _fixed(bundle: Dictionary) -> void:
 		_release(rig, request)
 		return
 	# Inject invalid domain outputs at the result boundary. Normal cases use a real session result.
-	attempt.session.set("_result", result.merged({"outcome": "escaped"}, true))
+	attempt.session._session.set("_result", result.merged({"outcome": "escaped"}, true))
 	_code(port.finish(_exit(attempt, "return", 1), scene), "escape_forbidden", "Reject an escaped result in a fixed no-escape battle")
 	var invalid := result.duplicate(true)
 	invalid["inventory"]["salve"] += 1
-	attempt.session.set("_result", invalid)
+	attempt.session._session.set("_result", invalid)
 	_code(port.finish(_exit(attempt, "return", 2), scene), "result_apply_failed", "Reject an invalid canonical result")
-	attempt.session.set("_result", result)
+	attempt.session._session.set("_result", result)
 	var exit := _exit(attempt, "return", 3)
 	var transition := port.finish(exit, scene)
 	_check(transition.get("status") == "victory" and transition["fixed_placement_id"] == "lookout_guard",
@@ -529,10 +626,10 @@ func _reinforcements(common: Dictionary, outcome: String, recover := false) -> v
 		var invalid := result.duplicate(true)
 		for id: String in growth["roster"]:
 			invalid["party_vitals"][id]["hp"] = 0
-		attempt.session.set("_result", invalid)
+		attempt.session._session.set("_result", invalid)
 		_code(port.finish(exit, attempt.scene), "result_apply_failed", "Reject an all-KO return despite a nominal victory")
 		_check(host.snapshot() == before, "The rejected all-KO return leaves the live run intact")
-		attempt.session.set("_result", result)
+		attempt.session._session.set("_result", result)
 		exit["request_id"] += 1
 
 	var transition := port.finish(exit, attempt.scene)
@@ -572,7 +669,7 @@ func _reinforcements(common: Dictionary, outcome: String, recover := false) -> v
 		world.failure = null
 		exit["request_id"] += 1
 		var retried := port.finish(exit, attempt.scene)
-		_check(retried.get("candidate") == transition["candidate"], "A fresh exit computes the same replacement, EXP and loot")
+		_check(is_same(retried.get("candidate"), transition["candidate"]), "A fresh exit reuses the replacement, EXP and loot")
 
 	_check(host.commit(base_revision, token, candidate)["error"] == null
 		and port.complete_exit(exit, attempt.scene)["error"] == null
@@ -633,6 +730,8 @@ func _defeat(bundle: Dictionary) -> void:
 	var starting: Dictionary = run["state"]
 	var first := _play(battle.session, [], "guard")
 	_check(first.get("outcome") == "defeat", "Play a real defeat")
+	_check(run["get_result_view"].call(run["request"]).is_empty() and port.return_preparations == 0,
+		"Defeat has no victory view or return candidate")
 	_code(port.finish(_exit(battle, "return", 1), old_scene), "invalid_exit_action", "A defeat cannot return growth")
 	var retried := port.finish(_exit(battle, "retry", 2), old_scene)
 	_check(retried.get("status") == "retry", "A defeat can restart the same encounter")
@@ -648,6 +747,9 @@ func _defeat(bundle: Dictionary) -> void:
 	_code(port.finish(_exit(battle, "retry", 1), scene), "stale_notification", "Reject an old attempt on the current scene")
 	var second := _play(next.session, [], "guard")
 	_check(second == first.merged({"attempt": 2}, true), "Same battle seed reproduces the defeat on retry")
+	var second_identity: Dictionary = run["request"].merged({"attempt": 2}, true)
+	_check(retried["attempt"]["get_result_view"].call(second_identity).is_empty()
+		and run["get_result_view"].call(second_identity).is_empty(), "Retry exposes no prior view on either screen")
 
 	# Use the real scene's exit control and pending request/reply contract.
 	scene.set("_snapshot", next.session.get_snapshot())
@@ -703,7 +805,7 @@ func _rig(bundle: Dictionary, recovery := false) -> Dictionary:
 	var party := Party.new(host, bundle)
 	var initialized := host.initialize(party)
 	_check(initialized["error"] == null, "Initialize host: %s" % [initialized["error"]])
-	return {"bundle": bundle, "host": host, "party": party, "port": Port.new(host, bundle, recovery), "world": world}
+	return {"bundle": bundle, "host": host, "party": party, "port": CountingPort.new(host, bundle, recovery), "world": world}
 
 
 func _request(rig: Dictionary, kind := "random", seed_value := 420, loot_seed := 44) -> Dictionary:
@@ -732,6 +834,7 @@ func _begin(rig: Dictionary, kind := "random", seed_value := 420, loot_seed := 4
 		_release(rig, run["request"])
 		return {}
 	run["attempt"] = started["attempt"]["battle"]
+	run["get_result_view"] = started["attempt"]["get_result_view"]
 	return run
 
 
