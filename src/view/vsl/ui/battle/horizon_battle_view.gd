@@ -34,6 +34,7 @@ var in_mine := false
 var _identity: Dictionary
 var _screen: WeakRef
 var _read_result: Callable
+var _cancel_battle: Callable
 var _catalogs: Dictionary
 var _projection: Dictionary
 var _snapshot: Dictionary
@@ -47,7 +48,13 @@ var _backdrop: TextureRect
 var _encounter: Label
 var _round: Label
 var _order: HBoxContainer
-var _field: Label
+var _field_name: Label
+var _field_value: Label
+var _field_break: Label
+var _field_previous: Button
+var _field_next: Button
+var _field_ids: Array[String]
+var _selected_field := ""
 var _field_panel: PanelContainer
 var _field_gauge: ProgressBar
 var _stage: Stage
@@ -66,8 +73,9 @@ var _notice: Label
 var _result_view: Result
 
 
-func bind_result(identity: Dictionary, source: Control, reader: Callable, catalogs: Dictionary) -> bool:
-	if is_inside_tree() or _screen != null or source == null or not reader.is_valid():
+func bind_result(identity: Dictionary, source: Control, reader: Callable, catalogs: Dictionary,
+		cancel_battle: Callable) -> bool:
+	if is_inside_tree() or _screen != null or source == null or not reader.is_valid() or not cancel_battle.is_valid():
 		return false
 	if (not identity.get("battle_id") is String or not identity.get("attempt") is int
 			or not identity.get("run_token") is String or not identity.get("base_revision") is int):
@@ -76,6 +84,7 @@ func bind_result(identity: Dictionary, source: Control, reader: Callable, catalo
 		_identity[field] = identity[field]
 	_screen = weakref(source)
 	_read_result = reader
+	_cancel_battle = cancel_battle
 	_catalogs = catalogs
 	return true
 
@@ -162,6 +171,7 @@ func _build_header() -> void:
 	var turns := HBoxContainer.new()
 	body.add_child(turns)
 	var turn_label := UI.label("行動順", &"HorizonMuted")
+	turn_label.size_flags_vertical = SIZE_SHRINK_BEGIN
 	turn_label.add_theme_color_override("font_color", Tokens.IVORY)
 	turns.add_child(turn_label)
 	var scroll := ScrollContainer.new()
@@ -174,18 +184,41 @@ func _build_header() -> void:
 	_order.add_theme_constant_override("separation", Tokens.GAP_SMALL)
 	scroll.add_child(_order)
 	_field_panel = _panel(3, Tokens.OTHERWORLD.darkened(0.53))
-	_field_panel.custom_minimum_size.x = 260
+	_field_panel.custom_minimum_size.x = 300
 	_field_panel.size_flags_horizontal = SIZE_EXPAND_FILL
 	_field_panel.size_flags_stretch_ratio = 0.40
 	turns.add_child(_field_panel)
+	var field_body := VBoxContainer.new()
+	field_body.add_theme_constant_override("separation", 0)
+	_field_panel.name = "OtherworldField"
+	_field_panel.add_child(field_body)
+	var field_title := HBoxContainer.new()
+	field_title.add_theme_constant_override("separation", Tokens.GAP_SMALL)
+	field_body.add_child(field_title)
+	_field_name = _trimmed("", &"HorizonMuted")
+	_field_name.size_flags_horizontal = SIZE_EXPAND_FILL
+	_field_name.add_theme_font_size_override("font_size", 15)
+	_field_name.add_theme_color_override("font_color", Color("#f3dcff"))
+	field_title.add_child(_field_name)
+	_field_previous = _field_button("‹", "前の異界場", -1)
+	field_title.add_child(_field_previous)
+	_field_next = _field_button("›", "次の異界場", 1)
+	field_title.add_child(_field_next)
+
 	var field_row := HBoxContainer.new()
 	field_row.add_theme_constant_override("separation", Tokens.GAP_SMALL)
-	_field_panel.add_child(field_row)
-	_field = _trimmed("", &"HorizonMuted")
-	_field.size_flags_horizontal = SIZE_EXPAND_FILL
-	_field.add_theme_font_size_override("font_size", 15)
-	_field.add_theme_color_override("font_color", Color("#f3dcff"))
-	field_row.add_child(_field)
+	field_body.add_child(field_row)
+	_field_value = UI.label("", &"HorizonMuted")
+	_field_value.name = "OtherworldValue"
+	_field_value.add_theme_font_size_override("font_size", 16)
+	_field_value.add_theme_color_override("font_color", Color("#f3dcff"))
+	_field_value.size_flags_horizontal = SIZE_EXPAND_FILL
+	field_row.add_child(_field_value)
+	_field_break = UI.label("", &"HorizonMuted")
+	_field_break.name = "OtherworldBreak"
+	_field_break.add_theme_font_size_override("font_size", 15)
+	_field_break.add_theme_color_override("font_color", Color("#f3dcff"))
+	field_body.add_child(_field_break)
 	_field_gauge = ProgressBar.new()
 	_field_gauge.custom_minimum_size = Vector2(58, 8)
 	_field_gauge.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -301,25 +334,54 @@ func show_snapshot(snapshot: Dictionary, effect: Dictionary = {}, fx: Dictionary
 		_order.add_child(UI.label("—", &"HorizonMuted"))
 
 	var lynx: Dictionary = snapshot.get("lynx", {})
-	var fields: PackedStringArray = []
-	var field_amount: Dictionary
-	for id: String in lynx.get("field_id_by_enemy", {}):
-		if snapshot["units"][id]["ko"]:
-			continue
-		var field: Dictionary = lynx["fields"][lynx["field_id_by_enemy"][id]]
-		var status := "法則ブレイク 残り%dR" % field["break_rounds_remaining"] if field["state"] == "broken" \
-			else "%d / %d" % [field["current"], field["maximum"]]
-		fields.append("%s  %s" % [_unit_name(id), status])
-		field_amount = field
-	_field_panel.visible = not fields.is_empty()
-	_field.text = "異界場  " + "   /   ".join(fields)
-	_field.tooltip_text = _field.text
-	_field_gauge.visible = fields.size() == 1 and field_amount.get("state") == "active"
-	if _field_gauge.visible:
-		_field_gauge.max_value = field_amount["maximum"]
-		_field_gauge.value = field_amount["current"]
+	_field_ids.clear()
+	for id: String in snapshot["enemy_order"]:
+		if lynx.get("field_id_by_enemy", {}).has(id) and not snapshot["units"][id]["ko"]:
+			_field_ids.append(id)
+	_update_field()
 	_update_cards(lynx.get("party", {}))
 	_position_palette()
+
+
+func _field_button(caption: String, description: String, direction: int) -> Button:
+	var button := UI.button(caption)
+	button.name = "FieldPrevious" if direction < 0 else "FieldNext"
+	button.custom_minimum_size.y = 24
+	button.tooltip_text = description
+	button.accessibility_name = description
+	button.pressed.connect(_step_field.bind(direction))
+	return button
+
+
+func _step_field(direction: int) -> void:
+	if _field_ids.size() > 1:
+		_selected_field = _field_ids[posmod(_field_ids.find(_selected_field) + direction, _field_ids.size())]
+		_update_field()
+
+
+func _update_field() -> void:
+	_field_panel.visible = not _field_ids.is_empty()
+	if _field_ids.is_empty():
+		_selected_field = ""
+		return
+	if _selected_field not in _field_ids:
+		_selected_field = _field_ids[0]
+	var multiple := _field_ids.size() > 1
+	_field_previous.visible = multiple
+	_field_next.visible = multiple
+	var prefix := "異界場 %d/%d" % [_field_ids.find(_selected_field) + 1, _field_ids.size()] if multiple else "異界場"
+	_field_name.text = "%s　%s" % [prefix, _unit_name(_selected_field)]
+	_field_name.tooltip_text = _field_name.text
+
+	var lynx: Dictionary = _snapshot["lynx"]
+	var field: Dictionary = lynx["fields"][lynx["field_id_by_enemy"][_selected_field]]
+	var broken: bool = field["state"] == "broken"
+	_field_value.text = "%d / %d" % [field["current"], field["maximum"]]
+	_field_gauge.visible = not broken
+	_field_gauge.max_value = field["maximum"]
+	_field_gauge.value = field["current"]
+	_field_break.visible = broken
+	_field_break.text = "法則ブレイク　残り%dラウンド" % field["break_rounds_remaining"]
 
 
 func _add_turn(id: String, acting: bool) -> void:
@@ -450,6 +512,8 @@ func _position_palette() -> void:
 
 
 func cancel_selection() -> bool:
+	if is_instance_valid(_result_view):
+		return _result_view.leave_scroll()
 	if _kind.is_empty() or _request.is_empty():
 		return false
 	if not _option.is_empty() and _is_list(_kind):
@@ -603,6 +667,7 @@ func show_result(result: Dictionary) -> void:
 	_stage.show_result_party()
 	_layout_backdrop()
 	_result_view.exit_selected.connect(_select_exit.bind(result))
+	_result_view.cancel_selected.connect(_cancel_unavailable_result)
 	_result_view.present(result, _projection, _catalogs, _stage)
 
 
@@ -644,9 +709,20 @@ func _select_exit(action: String, result: Dictionary) -> void:
 	if result["outcome"] == "victory":
 		var current := _read_current_victory(result)
 		if current.is_empty() or not is_same(current, _projection):
-			set_exit_status(true, "表示中の戦闘結果は有効期限が切れました。")
+			_result_view.show_return_unavailable("戦闘結果を確認できません。戦闘を中止できます。")
 			return
 	exit_selected.emit(action)
+
+
+func _cancel_unavailable_result() -> void:
+	var source := get_parent() as Control
+	if source == null or source.is_queued_for_deletion() or not source.is_visible_in_tree():
+		return
+	if _cancel_battle.is_valid():
+		_cancel_battle.call()
+	else:
+		# BattlePort treats removal of its current screen as an interrupted battle.
+		source.queue_free()
 
 
 func set_exit_status(locked: bool, message: String, action := "") -> void:

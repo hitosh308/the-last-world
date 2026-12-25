@@ -1,11 +1,13 @@
 extends PanelContainer
 
 signal exit_selected(action: String)
+signal cancel_selected
 
 const UI := preload("res://src/view/vsl/ui/common/horizon_components.gd")
 const Tokens := preload("res://src/view/vsl/ui/common/horizon_theme.gd")
 const BattleText := preload("res://src/view/battle/battle_text_ja.gd")
 const Stage := preload("res://src/view/vsl/ui/battle/horizon_battle_stage.gd")
+const ResultScroll := preload("res://src/view/vsl/ui/battle/horizon_result_scroll.gd")
 const ANIMATION_SECONDS := 0.65
 const STAT_LABELS := {
 	"max_hp": "最大HP", "max_ap": "最大AP", "physical_attack": "物理攻撃",
@@ -22,6 +24,8 @@ var _catalogs: Dictionary
 var _stage: Stage
 var _actions: Dictionary[String, Button]
 var _primary: Button
+var _cancel: Button
+var _loot_scroll: ScrollContainer
 var _skip: Button
 var _notice: Label
 var _detail: VBoxContainer
@@ -71,7 +75,7 @@ func present(result: Dictionary, projection: Dictionary, catalogs: Dictionary, s
 		_build_victory(page)
 	else:
 		var message: String = {
-			"victory": "帰還候補を取得できませんでした。", "defeat": "再戦または保存地点からの復旧を選べます。",
+			"victory": "戦闘を中止して探索へ戻れます。", "defeat": "再戦または保存地点からの復旧を選べます。",
 			"escaped": "戦闘から離脱しました。",
 		}[result["outcome"]]
 		var message_box := UI.panel()
@@ -83,6 +87,11 @@ func present(result: Dictionary, projection: Dictionary, catalogs: Dictionary, s
 	page.add_child(footer)
 	_notice = UI.label("", &"HorizonMuted", true)
 	footer.add_child(_notice)
+	_cancel = UI.button("戦闘を中止", true)
+	_cancel.name = "CancelBattle"
+	_cancel.hide()
+	footer.add_child(_cancel)
+	_cancel.pressed.connect(cancel_selected.emit)
 	if not projection.is_empty():
 		_skip = UI.button("成長演出をスキップ")
 		footer.add_child(_skip)
@@ -101,7 +110,12 @@ func present(result: Dictionary, projection: Dictionary, catalogs: Dictionary, s
 		if _primary == null:
 			_primary = button
 	if _primary != null:
+		if _loot_scroll != null:
+			_primary.focus_neighbor_top = _primary.get_path_to(_detail_scroll)
+			_detail_scroll.focus_neighbor_right = _detail_scroll.get_path_to(_primary)
 		_primary.grab_focus()
+	elif result["outcome"] == "victory":
+		show_return_unavailable("帰還候補を取得できませんでした。")
 	if _skip != null:
 		_set_progress(0.0)
 		_tween = create_tween()
@@ -109,13 +123,35 @@ func present(result: Dictionary, projection: Dictionary, catalogs: Dictionary, s
 		_tween.finished.connect(_finish_animation)
 
 
+func show_return_unavailable(message: String) -> void:
+	_notice.text = message
+	for button: Button in _actions.values():
+		button.disabled = true
+	_cancel.show()
+	_cancel.grab_focus()
+
+
 func set_exit_status(locked: bool, message: String, action := "") -> void:
+	if _cancel.visible:
+		return
 	_notice.text = message
 	for button: Button in _actions.values():
 		button.disabled = locked
 	if not locked and _actions.has(action):
 		_actions[action].grab_focus()
 
+
+func leave_scroll() -> bool:
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus == null or (focus != _loot_scroll and focus != _detail_scroll):
+		return false
+	if _cancel.visible:
+		_cancel.grab_focus()
+	elif _primary != null and not _primary.disabled:
+		_primary.grab_focus()
+	else:
+		return false
+	return true
 
 
 func _heading(text: String, centered := false) -> PanelContainer:
@@ -167,11 +203,12 @@ func _build_victory(page: VBoxContainer) -> void:
 	reserves.add_item("スタンバイの成長")
 	reserves.set_item_disabled(0, true)
 	body.add_child(reserves)
-	_detail_scroll = ScrollContainer.new()
-	_detail_scroll.size_flags_vertical = SIZE_EXPAND_FILL
-	_detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_detail_scroll.follow_focus = true
+	_detail_scroll = ResultScroll.new()
+	_detail_scroll.name = "GrowthDetailScroll"
+	_detail_scroll.accessibility_name = "成長詳細"
 	body.add_child(_detail_scroll)
+	_loot_scroll.focus_neighbor_right = _loot_scroll.get_path_to(_detail_scroll)
+	_detail_scroll.focus_neighbor_left = _detail_scroll.get_path_to(_loot_scroll)
 	_detail = VBoxContainer.new()
 	_detail.size_flags_horizontal = SIZE_EXPAND_FILL
 	_detail.add_theme_constant_override("separation", 3)
@@ -286,16 +323,14 @@ func _build_loot(parent: VBoxContainer) -> void:
 	panel.add_child(area)
 	var drops: Dictionary = _projection["equipment_drops"]
 	area.add_child(_heading("戦利品  %d" % drops.size()))
-	var scroll := ScrollContainer.new()
-	scroll.name = "LootScroll"
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical = SIZE_EXPAND_FILL
-	scroll.follow_focus = true
-	area.add_child(scroll)
+	_loot_scroll = ResultScroll.new()
+	_loot_scroll.name = "LootScroll"
+	_loot_scroll.accessibility_name = "戦利品"
+	area.add_child(_loot_scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", Tokens.GAP_SMALL)
-	scroll.add_child(list)
+	_loot_scroll.add_child(list)
 	if drops.is_empty():
 		list.add_child(UI.label("戦利品なし", &"HorizonMuted"))
 		return

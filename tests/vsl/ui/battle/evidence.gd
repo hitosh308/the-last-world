@@ -30,8 +30,9 @@ func _ready() -> void:
 	_view = View.new()
 	_view.name = "View"
 	_view.in_mine = true
-	var read := func(identity: Dictionary) -> Dictionary: return projection if identity == Identity else {}
-	if not _view.bind_result(Identity, self, read, catalogs):
+	var read := func(identity: Dictionary) -> Dictionary:
+		return projection if identity == Identity and _mode != "missing" else {}
+	if not _view.bind_result(Identity, self, read, catalogs, func() -> void: _event = {"action": "cancel"}):
 		push_error("Could not bind the evidence projection.")
 		return
 	add_child(_view)
@@ -47,7 +48,7 @@ func _ready() -> void:
 		_view.set_exit_status(true, "要求を送信しました")
 	)
 	match _mode:
-		"battle":
+		"battle", "fields":
 			_view.show_request(snapshot["request"])
 		"fx":
 			_view.show_progress()
@@ -98,6 +99,9 @@ func _measure(node: Node, state: Dictionary) -> void:
 			var scroll: VScrollBar = node.get_v_scroll_bar()
 			info["scroll"] = node.scroll_vertical
 			info["scroll_max"] = scroll.max_value - scroll.page
+		if node is Label:
+			info["text"] = node.text
+			info["min_w"] = node.get_minimum_size().x
 		if node is BaseButton:
 			info["disabled"] = node.disabled
 		state["nodes"][str(node.name)] = info
@@ -140,12 +144,19 @@ func _battle() -> Dictionary:
 		_option("escape", "escape", "逃走", [], 0, "escape_forbidden"),
 	]
 	var field_state := "broken" if _mode == "fx" else "active"
+	var by_enemy := {"enemy_2": "field"}
+	var fields := {"field": {"current": 64, "maximum": 100, "state": field_state, "break_rounds_remaining": 2}}
+	if _mode == "fields":
+		units["enemy_0"]["name"] = "長い名前の敵対個体・第七研究区画の監視装置"
+		by_enemy["enemy_0"] = "wide"
+		by_enemy["enemy_1"] = "broken"
+		fields["wide"] = {"current": 12345, "maximum": 67890, "state": "active", "break_rounds_remaining": 0}
+		fields["broken"] = {"current": 0, "maximum": 123456, "state": "broken", "break_rounds_remaining": 12}
 	return Identity.merged({"units": units, "active_slots": active, "enemy_order": enemies,
 		"phase": "awaiting_command", "actor_id": active[0], "round": 2, "encounter_name": "地下送水路の遭遇",
 		"turn_order": enemies.slice(0, 1) + active.slice(1) + enemies.slice(1),
 		"request": {"request_id": "turn-2-1", "actor_id": active[0], "options": options},
-		"lynx": {"party": party, "field_id_by_enemy": {"enemy_2": "field"},
-			"fields": {"field": {"current": 64, "maximum": 100, "state": field_state, "break_rounds_remaining": 2}}}})
+		"lynx": {"party": party, "field_id_by_enemy": by_enemy, "fields": fields}})
 
 
 func _option(id: String, kind: String, label: String, targets: Array, ap := 0,
@@ -181,6 +192,9 @@ func _victory() -> Dictionary:
 			changes.append({"stat": "max_hp", "before": 120, "after": 138})
 		if version_up:
 			changes.append({"stat": "physical_defense", "before": 14, "after": 18})
+		if _mode == "both" and i == 0:
+			for stat: String in ["max_ap", "physical_attack", "art_power", "art_resistance", "speed"]:
+				changes.append({"stat": stat, "before": 10, "after": 15})
 		members.append({"unit_id": id, "character_id": id, "lynx_instance_id": lynx,
 			"pair_id": {"unit_id": id, "lynx_instance_id": lynx}, "standby": i == _count,
 			"exp_gained": 140, "sync_gained": 0 if i == 3 else 4,

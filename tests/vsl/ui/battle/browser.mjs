@@ -31,7 +31,8 @@ async function fixture(mode, count, width, height, dpr = 1) {
         || window.horizonBattle?.nodes?.BattleResult || window.horizonBattle?.nodes?.Combatants, null, { timeout: 30_000 });
     await page.waitForFunction(({ mode, count }) => {
         const state = window.horizonBattle;
-        if (mode === 'battle') return !!state?.nodes?.Command_attack?.w;
+        if (['battle', 'fields'].includes(mode)) return !!state?.nodes?.Command_attack?.w;
+        if (mode === 'missing') return !!state?.nodes?.CancelBattle?.w;
         if (mode === 'fx') return state?.nodes?.Combatants?.h > 0;
         if (['defeat', 'escaped'].includes(mode)) return !!state?.nodes?.BattleResult?.w;
         return !!state?.nodes?.['Growth_party_' + (count - 1)]?.w
@@ -68,6 +69,27 @@ async function capture(test) {
     console.log('PASS', test.label);
 }
 
+
+async function waitFocus(page, name) {
+    await page.waitForFunction((target) => window.horizonBattle?.focus === target, name);
+}
+
+async function waitScroll(page, name, end) {
+    await page.waitForFunction(({ name, end }) => {
+        const region = window.horizonBattle?.nodes?.[name];
+        return region && Math.abs(region.scroll - (end ? region.scroll_max : 0)) <= 1;
+    }, { name, end });
+}
+
+function fieldText(state, name, expected) {
+    const region = state.nodes.OtherworldField;
+    const label = state.nodes[name];
+    inBounds(region, state, 'field panel');
+    inBounds(label, state, name);
+    assert.equal(label.text, expected);
+    assert.ok(label.w >= label.min_w && label.x + label.w <= region.x + region.w + 1);
+}
+
 try {
     for (const [width, height, dpr] of [[1920, 1080, 1], [1120, 704, 1], [1024, 768, 1], [1120, 704, 2]]) {
         const test = await fixture('battle', 4, width, height, dpr);
@@ -82,6 +104,16 @@ try {
         for (let i = 0; i < 4; i++) inBounds(state.nodes['Status_party_' + i], state, 'status card');
         await capture(test);
 
+        const fields = await fixture('fields', 4, width, height, dpr);
+        fieldText(await model(fields.page), 'OtherworldValue', '12345 / 67890');
+        await fields.page.keyboard.press('Shift+Tab');
+        await waitFocus(fields.page, 'FieldNext');
+        await fields.page.keyboard.press('Enter');
+        await fields.page.waitForFunction(() => window.horizonBattle?.nodes?.OtherworldBreak?.w);
+        fieldText(await model(fields.page), 'OtherworldValue', '0 / 123456');
+        fieldText(await model(fields.page), 'OtherworldBreak', '法則ブレイク　残り12ラウンド');
+        await capture(fields);
+
         const result = await fixture('both', 4, width, height, dpr);
         const growth = await model(result.page);
         for (let i = 0; i < 4; i++) inBounds(growth.nodes['Growth_party_' + i], growth, 'growth row');
@@ -89,6 +121,24 @@ try {
         assert.ok(growth.nodes.LootScroll.scroll_max > 0, 'Only loot list scrolls for 20 drops');
         assert.ok(growth.text.some((text) => text.includes('LEVEL UP!  Lv 8 → 10')));
         assert.ok(growth.text.some((text) => text.includes('VERSION UP!  Ver. 1 → 3')));
+        await result.page.keyboard.press('ArrowUp');
+        await waitFocus(result.page, 'GrowthDetailScroll');
+        await result.page.keyboard.press('End');
+        await waitScroll(result.page, 'GrowthDetailScroll', true);
+        await result.page.keyboard.press('ArrowLeft');
+        await waitFocus(result.page, 'LootScroll');
+        await result.page.keyboard.press('PageDown');
+        await result.page.waitForFunction(() => window.horizonBattle?.nodes?.LootScroll?.scroll > 0);
+        await result.page.keyboard.press('End');
+        await waitScroll(result.page, 'LootScroll', true);
+        await result.page.keyboard.press('Home');
+        await waitScroll(result.page, 'LootScroll', false);
+        await result.page.keyboard.press('Escape');
+        await waitFocus(result.page, 'Exit_return');
+        await result.page.keyboard.press('Shift+Tab');
+        await waitFocus(result.page, 'GrowthDetailScroll');
+        await result.page.keyboard.press('Home');
+        await waitScroll(result.page, 'GrowthDetailScroll', false);
         await capture(result);
     }
     for (const [mode, count] of [['battle', 1], ['battle', 2], ['battle', 3], ['none', 1], ['level', 2],
@@ -110,6 +160,11 @@ try {
         }
         await capture(test);
     }
+
+    const missing = await fixture('missing', 4, 1120, 704);
+    await waitFocus(missing.page, 'CancelBattle');
+    assert.ok(!(await model(missing.page)).nodes.Exit_return);
+    await capture(missing);
 
     const commands = await fixture('battle', 4, 1024, 768);
     await click(commands.page, 'Command_art');

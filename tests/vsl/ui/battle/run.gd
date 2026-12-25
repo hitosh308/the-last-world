@@ -1,6 +1,7 @@
 extends "res://tests/vsl/battle/runner_contract.gd"
 
 const Binding := preload("res://src/game/vsl/ui/battle/horizon_battle_binding.gd")
+const Evidence := preload("res://tests/vsl/ui/battle/evidence.tscn")
 const View := preload("res://src/view/vsl/ui/battle/horizon_battle_view.gd")
 
 
@@ -19,6 +20,8 @@ func _run() -> void:
 		_defeat_buttons(losing["bundle"])
 		_cancellation(duo["bundle"], false)
 		_cancellation(duo["bundle"], true)
+		await _unavailable_victories(duo["bundle"])
+		await _gamepad_scroll()
 	await process_frame
 	print("HORIZON BATTLE UI: %d passed, %d failed, %d total" % [_passed, _failed, _passed + _failed])
 	quit(1 if _failed else 0)
@@ -28,9 +31,9 @@ func _integration_rig(bundle: Dictionary, world: Mocks.World = null) -> Dictiona
 	var rig := super._integration_rig(bundle, world)
 	rig["runner"].battle_started.connect(func(request: Dictionary, attempt: Dictionary) -> void:
 		var sender: Control = attempt["scene"]
-		_check(Binding.install(request, attempt, bundle["catalogs"]) and attempt["scene"] == sender,
+		_check(Binding.install(request, attempt, bundle["catalogs"], rig["runner"].cancel) and attempt["scene"] == sender,
 			"Install HORIZON before mount on the original registered sender")
-		_check(not Binding.install(request, attempt, bundle["catalogs"]), "Do not install twice")
+		_check(not Binding.install(request, attempt, bundle["catalogs"], rig["runner"].cancel), "Do not install twice")
 	)
 	return rig
 
@@ -167,6 +170,105 @@ func _defeat_buttons(bundle: Dictionary) -> void:
 	_check(host.snapshot()["revision"] == before["revision"] + 1 and screen.is_queued_for_deletion(),
 		"Checkpoint button closes the screen after the host restores the save point")
 	runner.shutdown()
+
+
+
+class FailingReturnPort extends Port:
+	var return_preparations := 0
+
+	func _prepare_return(_result: Dictionary) -> Dictionary:
+		return_preparations += 1
+		return {"error": Data.error("result_apply_failed", "result", "Injected return candidate failure")}
+
+
+func _unavailable_victories(bundle: Dictionary) -> void:
+	for scenario: String in ["prepare_failed", "projection_lost", "owner_lost"]:
+		var world := Mocks.World.new()
+		var host := ObservedHost.new(bundle, world)
+		var party := Party.new(host, bundle)
+		var port: Port = FailingReturnPort.new(host, bundle) if scenario == "prepare_failed" else Port.new(host, bundle)
+		host.initialize(party)
+		var runner: RefCounted = _runner_script.new(host, bundle, party, Mocks.Presentation.new(), port, null, world)
+		var starts: Array[Dictionary] = []
+		var finishes: Array[Dictionary] = []
+		runner.battle_started.connect(func(request: Dictionary, attempt: Dictionary) -> void:
+			_check(Binding.install(request, attempt, bundle["catalogs"], runner.cancel), "Bind cancellation to the operation owner")
+			starts.append({"request": request, "attempt": attempt})
+		)
+		runner.finished.connect(func(reply: Dictionary) -> void: finishes.append(reply))
+		var before := host.snapshot()
+		_check(runner.start_random("wild_wisp"), "Start victory failure scenario " + scenario)
+		var attempt: RefCounted = starts[0]["attempt"]["battle"]
+		_check(_play(attempt.session, ["art/flash", "art/flash"], "attack").get("outcome") == "victory",
+			"Finish a real victory for " + scenario)
+		var screen: Control = super._mount_result(attempt)
+		var view: View = screen.get_node("View")
+		var request: Dictionary = starts[0]["request"]
+		var read: Callable = starts[0]["attempt"]["get_result_view"]
+		if scenario == "owner_lost":
+			host.release(request["base_revision"], request["run_token"])
+			_check(screen.is_queued_for_deletion() and not screen.visible and read.call(request).is_empty(),
+				"An expired host operation closes the screen and invalidates the victory projection")
+			_check(not host.locked() and finishes.size() == 1 and host.snapshot() == before,
+				"Ownership loss hands control back without committing the candidate")
+		else:
+			if scenario == "projection_lost":
+				view.set("_read_result", func(_identity: Dictionary) -> Dictionary: return {})
+				_press(view, "Exit_return")
+			else:
+				_check(read.call(request).is_empty(), "A failed candidate produces no victory projection")
+			var button: Button = view.find_child("CancelBattle", true, false)
+			_check(button.is_visible_in_tree() and button.has_focus(),
+				"The cancellation button is immediately reachable for " + scenario)
+			_joypad_button(JOY_BUTTON_A)
+			await process_frame
+			_check(not is_instance_valid(screen) or screen.is_queued_for_deletion(),
+				"Cancel closes the screen after " + scenario)
+			_check(finishes.size() == 1 and finishes[0]["status"] == "cancelled" and not host.locked(),
+				"EventRunner cancels and releases the host for " + scenario)
+			_check(host.snapshot() == before and host.battle_acceptances == 0 and read.call(request).is_empty(),
+				"Cancellation does not return or commit the victory")
+			if port is FailingReturnPort:
+				_check(port.return_preparations == 1, "Preparation is never retried after failure")
+		runner.shutdown()
+		await process_frame
+
+
+func _gamepad_scroll() -> void:
+	var fixture: Control = Evidence.instantiate()
+	fixture.set("_mode", "both")
+	root.add_child(fixture)
+	await process_frame
+	var panel: Control = fixture.find_child("BattleResult", true, false)
+	var detail: ScrollContainer = panel.find_child("GrowthDetailScroll", true, false)
+	var loot: ScrollContainer = panel.find_child("LootScroll", true, false)
+	_joypad_button(JOY_BUTTON_DPAD_UP)
+	await process_frame
+	_check(detail.has_focus(), "Gamepad reaches growth detail from the result action")
+	await _scroll_to_end(detail)
+	_joypad_button(JOY_BUTTON_DPAD_LEFT)
+	await process_frame
+	_check(loot.has_focus(), "Gamepad crosses from growth detail to loot")
+	await _scroll_to_end(loot)
+	_joypad_button(JOY_BUTTON_DPAD_UP)
+	await process_frame
+	_check(loot.scroll_vertical < loot.get_v_scroll_bar().max_value - loot.get_v_scroll_bar().page,
+		"Gamepad scrolls back from the last loot entry")
+	_joypad_button(JOY_BUTTON_B)
+	await process_frame
+	_check(panel.find_child("Exit_return", true, false).has_focus(), "Gamepad cancel returns from the pane")
+	fixture.queue_free()
+
+
+func _scroll_to_end(region: ScrollContainer) -> void:
+	var scrollbar := region.get_v_scroll_bar()
+	var end := scrollbar.max_value - scrollbar.page
+	_check(end > 0, "Overflowing test data for " + String(region.name))
+	for step in ceili(end / 32.0):
+		_joypad_button(JOY_BUTTON_DPAD_DOWN)
+	await process_frame
+	_check(region.has_focus() and absf(region.scroll_vertical - end) <= 1.0,
+		"Gamepad can read the final row of " + String(region.name))
 
 
 func _drain(screen: Control) -> void:
