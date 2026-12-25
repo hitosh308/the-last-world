@@ -46,8 +46,10 @@ ZIP 全体の CRC と `OWNER_APPROVAL.json` を確認し、承認済み manifest
 | 工程 | 変更可能パス | 変更禁止パス |
 | --- | --- | --- |
 | 02 アステラ港のマップ・探索・シナリオ・イベント | `data/vsl/` 内の正式マップ、配置・通行、シナリオ、イベント、会話本文、固定遭遇の各データ。テストは `tests/vsl/` に 02 専用ファイルを追加。 | `assets/**`、`src/view/**`、`scenes/**`、戦闘エンジン、03 所有の AssetDef・CueDef、正式起動 manifest。 |
-| 03 素材・UI 接続 | `src/view/vsl/**`、`src/game/vsl/ui/**`、`scenes/vsl/ui/**`・`scenes/vsl/presentation/**`、`data/vsl/` 内の AssetDef・CueDef。テストは `tests/vsl/` に 03 専用ファイルを追加。 | 02 所有のマップ・本文・イベント・遭遇データ、承認済み PNG、PROTO のデータと素材、共通戦闘エンジン、HORIZON 共通デザイン、正式起動 manifest。 |
+| 03 素材・UI 接続 | `src/view/vsl/**`、`src/game/vsl/ui/**`、`src/game/vsl/launch.gd` の素材引き渡し箇所、`scenes/vsl/ui/**`・`scenes/vsl/presentation/**`、`data/vsl/` 内の AssetDef・CueDef。テストは `tests/vsl/` に 03 専用ファイルを追加。 | 02 所有のマップ・本文・イベント・遭遇データ、承認済み PNG、PROTO のデータと素材、共通戦闘エンジン、HORIZON 共通デザイン、正式起動 manifest、起動モード・フォールバック・保存分離の制御。 |
 | 04 統合と受入 | 02／03 の成果を単一の正式 bundle に統合し、既存起動契約で正式 manifest を検証・有効化する。 | 無承認のゲーム仕様・シナリオ・戦闘規則・キャラクターデザイン変更。 |
+
+03 は `launch.gd` の `Flow.open_title` 呼び出しで背景・ロゴを渡し、`_show_battle` から Battle Binding に正式背景と描画用素材解決を渡す。戦闘処理の確定タイミングは既存の BattlePort に従う。
 
 共通インターフェースは [ContentBundle と既存のデータ定義](../vsl-002b/data-schema.md)、H2 の座標変換、PresentationPort、BattlePort。02 は素材・フレーム・キューを ID で参照し、03 は同じ ID を検証済み Resource に解決する。目的文の供給元が承認されたら UI-IMP-08 の `objective_for` に接続する。双方が正式 ID、フレーム／アンカー、固定戦・FX 参照とファイル所有を確認した後は、データ制作と描画接続を並行実施できる。共有スキーマの変更が必要な場合は先に契約レビューを行い、結合検証は 04 に集約する。 [UI-IMP-08](../ui-imp-08/README.md#vsl-004b-引継ぎ)
 
