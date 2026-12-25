@@ -1,0 +1,888 @@
+{
+  "scope": "THE LAST WORLD / VSL G1 (VS-S00–S03), only the listed PNGs at the listed hashes",
+  "credit": "THE LAST WORLD project / AI-assisted (ChatGPT ImageGen); project raster processing",
+  "owner_decision_date_jst": "2026-12-25",
+  "owner_approved_uses": {
+    "game_inclusion_and_commercial_distribution": true,
+    "public_github_view_and_fork": true,
+    "free_standalone_asset_redistribution": false
+  },
+  "notice": "No standalone asset redistribution or sale permission is granted by this owner decision. Do not apply a blanket software OSS license to art assets by assumption. Respect GitHub terms and applicable law; independent third-party clearance is not certified. Check repository license boundary before public registration; if conflict or unresolved concrete rights concern, hold affected files and report.",
+  "records": [
+    {
+      "id": "rights_astera_actor_kai",
+      "asset_id": "astera_actor_kai",
+      "repo_path": "assets/vsl/astera/actor/kai.png",
+      "sha256": "cb5514b953421900e16efd549e5b346b902c101323e10d3014b8e2021e20b385",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_actor_lux",
+      "asset_id": "astera_actor_lux",
+      "repo_path": "assets/vsl/astera/actor/lux.png",
+      "sha256": "0d0e995669f88a4dc706b64016a9d83ad6cea8139eacb5f52aec7eb070c8253d",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_battle_beast_idle",
+      "asset_id": "astera_battle_beast_idle",
+      "repo_path": "assets/vsl/astera/battle/beast_idle.png",
+      "sha256": "efa48e3f7e581e70cf544856eaf7028c03d3b7ebd5b21989a28e05204d64f0f6",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_battle_beast_open_jaw",
+      "asset_id": "astera_battle_beast_open_jaw",
+      "repo_path": "assets/vsl/astera/battle/beast_open_jaw.png",
+      "sha256": "a65468e07395297c85f7ef9d9e0db7f371d284b149c71ce8c73af8e520c83b34",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_battle_beast_raise",
+      "asset_id": "astera_battle_beast_raise",
+      "repo_path": "assets/vsl/astera/battle/beast_raise.png",
+      "sha256": "6f0e20d63c799d835757fc3ff83caa89174342eec4483076960b8b125de9d79a",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_battle_beast_recoil",
+      "asset_id": "astera_battle_beast_recoil",
+      "repo_path": "assets/vsl/astera/battle/beast_recoil.png",
+      "sha256": "9b42800a9dc4f21a5aff7174f26f6f79d0ab7cbce3d42ee2605306cf43343a3b",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_battle_beast_slam",
+      "asset_id": "astera_battle_beast_slam",
+      "repo_path": "assets/vsl/astera/battle/beast_slam.png",
+      "sha256": "37b208a7a07e2624de743fb0d51d3554ca5d3ed95a1912360ca2dc459c8c3e32",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_battle_beast_swollen",
+      "asset_id": "astera_battle_beast_swollen",
+      "repo_path": "assets/vsl/astera/battle/beast_swollen.png",
+      "sha256": "a652c1b013f66db6cf294e2ff84ab6a5f8b39e11bd2852d21a3f03b0be659346",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_battle_beast_withdraw",
+      "asset_id": "astera_battle_beast_withdraw",
+      "repo_path": "assets/vsl/astera/battle/beast_withdraw.png",
+      "sha256": "30a03a7ebe3760fdf98d0c672bf98f82095baa2bd4a34df9dbc808685fed0326",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_battle_cart_bent",
+      "asset_id": "astera_battle_cart_bent",
+      "repo_path": "assets/vsl/astera/battle/cart_bent.png",
+      "sha256": "a644d4210e940b84a71e4a34c16592e6e1b912c8897abab07459135c7dfeb39e",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_battle_cart_intact",
+      "asset_id": "astera_battle_cart_intact",
+      "repo_path": "assets/vsl/astera/battle/cart_intact.png",
+      "sha256": "0e5d53e2eaf78d6a63806a34c21ea014d8fafc4f6694cf81009dacc9fb142366",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_battle_kai_deep_cut",
+      "asset_id": "astera_battle_kai_deep_cut",
+      "repo_path": "assets/vsl/astera/battle/kai_deep_cut.png",
+      "sha256": "c42d62295cb86e95abed51ead03a0e05d09b0a5ede3b6885cf1403a2768efe61",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_battle_kai_guard",
+      "asset_id": "astera_battle_kai_guard",
+      "repo_path": "assets/vsl/astera/battle/kai_guard.png",
+      "sha256": "b5f37c4d05066dc779b8a44769d1a34fd672618cee90d31e0076ac70a6787022",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_battle_kai_lunge",
+      "asset_id": "astera_battle_kai_lunge",
+      "repo_path": "assets/vsl/astera/battle/kai_lunge.png",
+      "sha256": "c9e2db3c1db2b346f6525d64f1c1a2f6bd42457bdaa4d8f1a00965c7c67f963c",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_battle_kai_ready",
+      "asset_id": "astera_battle_kai_ready",
+      "repo_path": "assets/vsl/astera/battle/kai_ready.png",
+      "sha256": "b389825452742d10519270d26da5ed7c6d3f3159d1882c7f05b149420fbf7665",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_battle_kai_recoil",
+      "asset_id": "astera_battle_kai_recoil",
+      "repo_path": "assets/vsl/astera/battle/kai_recoil.png",
+      "sha256": "b4ba970b23d1fe7065ad20452bcf2c9b2235021dde99fe14d7c940da42f15c23",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_battle_kai_relax",
+      "asset_id": "astera_battle_kai_relax",
+      "repo_path": "assets/vsl/astera/battle/kai_relax.png",
+      "sha256": "c21b185e616ba9bfdbc7e40788acdc8a6f4aaa74bc7ae2e3e0e8cfa5a099ee70",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_battle_lux_breath",
+      "asset_id": "astera_battle_lux_breath",
+      "repo_path": "assets/vsl/astera/battle/lux_breath.png",
+      "sha256": "c18cff58c0064bec858eb955e31185b50b1c4640b9ca8224030a8c1873d36115",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_battle_lux_focus",
+      "asset_id": "astera_battle_lux_focus",
+      "repo_path": "assets/vsl/astera/battle/lux_focus.png",
+      "sha256": "3adcad7cadb4a811e2f9cef562cb1b73ca6baf5fa7f21d27b6bdcddeb0ee6f35",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_battle_lux_hover",
+      "asset_id": "astera_battle_lux_hover",
+      "repo_path": "assets/vsl/astera/battle/lux_hover.png",
+      "sha256": "b01d11a41dbf88687e19f09ecc3d5ed8d78420f19a5784f2a19a66032653e7b1",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_bg_astella_battle_background",
+      "asset_id": "astera_bg_astella_battle_background",
+      "repo_path": "assets/vsl/astera/bg/astella_battle_background.png",
+      "sha256": "76066d8dbc375306342e745c96258a6c266eeac5117a0e75f5ef33be6e0ebe4e",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_cg01_opening_r1",
+      "asset_id": "astera_cg01_opening_r1",
+      "repo_path": "assets/vsl/astera/cg/cg01_opening_r1.png",
+      "sha256": "b5cd07de50636c35d12442a37ea364a561036242386d7cdf38febf8ffbeec301",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_cg02_wind_r1",
+      "asset_id": "astera_cg02_wind_r1",
+      "repo_path": "assets/vsl/astera/cg/cg02_wind_r1.png",
+      "sha256": "e907cb25dc2f8a4194454498e042807eee7e414d4495ab92d7c55c6d8fe54f1a",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_event_black_skiff",
+      "asset_id": "astera_event_black_skiff",
+      "repo_path": "assets/vsl/astera/object/event_black_skiff.png",
+      "sha256": "40b3aa2080c47935d81a5411df4a3aa0af5215b7adf7e31f524b2b2be32d3d59",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_event_black_stake",
+      "asset_id": "astera_event_black_stake",
+      "repo_path": "assets/vsl/astera/event/black_stake.png",
+      "sha256": "511deddb6bf00c527d6b71715b811641be396192ee61c59e9f2bd97662c88539",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_event_bread_bag",
+      "asset_id": "astera_event_bread_bag",
+      "repo_path": "assets/vsl/astera/object/event_bread_bag.png",
+      "sha256": "a4b7b6ad8cdaf6dc795207bc31ae9e48660ab260acdfeddb435abd028f121ad9",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_event_bridge_broken",
+      "asset_id": "astera_event_bridge_broken",
+      "repo_path": "assets/vsl/astera/object/event_bridge_broken.png",
+      "sha256": "4b0122d4408316c3b79f5fc9f7bd226e178cb66e502e3998c700f9ca66ff283a",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_event_bridge_lifted",
+      "asset_id": "astera_event_bridge_lifted",
+      "repo_path": "assets/vsl/astera/event/bridge_lifted.png",
+      "sha256": "8f534dd5978d87c7e98b1fbd55916ba53d3fe927e0784ae05e11f4cafb63e406",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_event_bridge_plank",
+      "asset_id": "astera_event_bridge_plank",
+      "repo_path": "assets/vsl/astera/event/bridge_plank.png",
+      "sha256": "dd76be574c3a8c365ecd691f69c7c86b779909c1f33649a6e898549be98ca5f3",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_event_cart_tipped",
+      "asset_id": "astera_event_cart_tipped",
+      "repo_path": "assets/vsl/astera/event/cart_tipped.png",
+      "sha256": "ad7c99ed4f07695b70bab364900d1e956a33cdb810821d08e2eb37d3d3d6ac92",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_event_clinic_bed",
+      "asset_id": "astera_event_clinic_bed",
+      "repo_path": "assets/vsl/astera/object/event_clinic_bed.png",
+      "sha256": "be36d00cc5b213893753c437a09a508c18fcc4a3c7329081f13ee96785ffcd74",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_event_clinic_table",
+      "asset_id": "astera_event_clinic_table",
+      "repo_path": "assets/vsl/astera/object/event_clinic_table.png",
+      "sha256": "ef31f0ab199a31e392d7fb2e01a6aae1643d5a3ac8b7ef8c08022c533071e753",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_event_flag_seaward",
+      "asset_id": "astera_event_flag_seaward",
+      "repo_path": "assets/vsl/astera/event/flag_seaward.png",
+      "sha256": "9d8b06006464d2a51820b9488480215b1f9cf434dcfad4c8bb6fb6340faca072",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_event_gate_closed",
+      "asset_id": "astera_event_gate_closed",
+      "repo_path": "assets/vsl/astera/object/event_gate_closed.png",
+      "sha256": "4442aa1c6bc78180c87d259643846e9b87f5d40834d21d3ef710b0730a8b6d4a",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_event_guidance_off",
+      "asset_id": "astera_event_guidance_off",
+      "repo_path": "assets/vsl/astera/event/guidance_off.png",
+      "sha256": "e28dbc31c339c1270a95fb33a909df41bf16bca0cef2c840fe71d6a369bd27c1",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_event_guidance_white",
+      "asset_id": "astera_event_guidance_white",
+      "repo_path": "assets/vsl/astera/event/guidance_white.png",
+      "sha256": "3cdbb9b33c784fdd3e8db71808c71abe3a484d518065cfa7d3a1786f456ca300",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_event_hatch_closed",
+      "asset_id": "astera_event_hatch_closed",
+      "repo_path": "assets/vsl/astera/object/event_hatch_closed.png",
+      "sha256": "79841b24e05d7ce27c60bc2660f69efbf0ea4d58e711fc791b11f4b720843d92",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_event_hatch_open",
+      "asset_id": "astera_event_hatch_open",
+      "repo_path": "assets/vsl/astera/object/event_hatch_open.png",
+      "sha256": "3eb0ab1cf2b1f7b631440711810ec12525364ebb16a9d3ac3da6997af16f9881",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_event_lever_pull",
+      "asset_id": "astera_event_lever_pull",
+      "repo_path": "assets/vsl/astera/event/lever_pull.png",
+      "sha256": "70e76ca2bafec1577c5a10c1c5712d1dd4d152d2a1f67ee41c2ef57e263be76f",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_event_lever_push",
+      "asset_id": "astera_event_lever_push",
+      "repo_path": "assets/vsl/astera/event/lever_push.png",
+      "sha256": "df898d94439c060b5e1e6a21bf21ff0b3b7330414bbc1bcd47b15245aef8196d",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_event_lift_closed",
+      "asset_id": "astera_event_lift_closed",
+      "repo_path": "assets/vsl/astera/event/lift_closed.png",
+      "sha256": "1b66bf6418808e2682092f6a7978a6f706573f1dc43cdf364da645d9586050c2",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_event_lift_open",
+      "asset_id": "astera_event_lift_open",
+      "repo_path": "assets/vsl/astera/event/lift_open.png",
+      "sha256": "e7d85ad8826904b251188bb0ad4b6bc16092db75babb51d7cff271d9c49abf3c",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_event_maintenance_terminal",
+      "asset_id": "astera_event_maintenance_terminal",
+      "repo_path": "assets/vsl/astera/object/event_maintenance_terminal.png",
+      "sha256": "32ab956e1860bf7ce8baa76facd8ea1a6a21576b33ca61743b7fdda4ba520451",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_event_map_tube",
+      "asset_id": "astera_event_map_tube",
+      "repo_path": "assets/vsl/astera/event/map_tube.png",
+      "sha256": "0c04cca82846d4ae20b0fa551dba8042fb720a6fd700074010c5049bd5abfbfb",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_event_mooring_rope",
+      "asset_id": "astera_event_mooring_rope",
+      "repo_path": "assets/vsl/astera/object/event_mooring_rope.png",
+      "sha256": "29ef7e766171791b2424b0cc94457a2e867dc63e4a18b58f7fd4e8749b79667e",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_event_rubble",
+      "asset_id": "astera_event_rubble",
+      "repo_path": "assets/vsl/astera/event/rubble.png",
+      "sha256": "d32769fec071de238d450eeb4ccc6ef1a73dadbc12999db357197bf11d3a9e0b",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_event_sightseeing_boat",
+      "asset_id": "astera_event_sightseeing_boat",
+      "repo_path": "assets/vsl/astera/object/event_sightseeing_boat.png",
+      "sha256": "7566c4b1faa270dfad7d91f67c68efc2d963d6ab3993f1827eabc26a21482c1e",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_fx_blade_raised",
+      "asset_id": "astera_fx_blade_raised",
+      "repo_path": "assets/vsl/astera/fx/blade_raised.png",
+      "sha256": "fb7c72c617ad86a509cb3553a08c96f35840c40d59881e62ee519234d8afba3a",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_fx_blade_straight",
+      "asset_id": "astera_fx_blade_straight",
+      "repo_path": "assets/vsl/astera/fx/blade_straight.png",
+      "sha256": "aaa4febd9bd8934a0e469a457e3ee45f4aa5763a40155b5b185824b4119ad572",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_fx_fx_contact_sparks",
+      "asset_id": "astera_fx_fx_contact_sparks",
+      "repo_path": "assets/vsl/astera/fx/fx_contact_sparks.png",
+      "sha256": "70bb923838fd848330dca204280e5db3b803621808355cffbb75819493f2bb47",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_fx_fx_cutter_activation",
+      "asset_id": "astera_fx_fx_cutter_activation",
+      "repo_path": "assets/vsl/astera/fx/fx_cutter_activation.png",
+      "sha256": "2198144a1fc27d1ae521cbb119e1273bc51d5f0fa12526f28fae3bd1b71be4d9",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_fx_fx_dust",
+      "asset_id": "astera_fx_fx_dust",
+      "repo_path": "assets/vsl/astera/fx/fx_dust.png",
+      "sha256": "1e922c4021293862ee7e58b354c8bd280c7c832d04de715e517c1a9c367e599f",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_fx_fx_focus_ring",
+      "asset_id": "astera_fx_fx_focus_ring",
+      "repo_path": "assets/vsl/astera/fx/fx_focus_ring.png",
+      "sha256": "ab5040884e53041c4b1a6e9a9a98bd594108c7272bfecb3595ba1514b3a225e8",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_fx_fx_lux_projection",
+      "asset_id": "astera_fx_fx_lux_projection",
+      "repo_path": "assets/vsl/astera/fx/fx_lux_projection.png",
+      "sha256": "cfde2be5b1c418f8d573362e52900eb315d62970973736c181fcf4e35cc782b6",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_fx_fx_metal_impact",
+      "asset_id": "astera_fx_fx_metal_impact",
+      "repo_path": "assets/vsl/astera/fx/fx_metal_impact.png",
+      "sha256": "610bf4dbf23bf9595dd6ef8f3f0962b7102b6cdd3947ca56939e36a84230b52f",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_fx_fx_target_ring",
+      "asset_id": "astera_fx_fx_target_ring",
+      "repo_path": "assets/vsl/astera/fx/fx_target_ring.png",
+      "sha256": "ebd995354dcf29c3f5529867bc450fdc359c56d87f972e25a2d77731690094b9",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_fx_receive_pulse",
+      "asset_id": "astera_fx_receive_pulse",
+      "repo_path": "assets/vsl/astera/fx/fx_receive_pulse.png",
+      "sha256": "427afc49438282714cdf1a5f2044c8fa1416ea10ad86330eb2f88ee7cf893d45",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_fx_sand_dissolve",
+      "asset_id": "astera_fx_sand_dissolve",
+      "repo_path": "assets/vsl/astera/fx/fx_sand_dissolve.png",
+      "sha256": "23575e4992c813f089df8fbe9001b125b9460e108bac7cfb844707a78d84f0a6",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_fx_sea_fall",
+      "asset_id": "astera_fx_sea_fall",
+      "repo_path": "assets/vsl/astera/fx/fx_sea_fall.png",
+      "sha256": "ede73eb7639862dc72a66f98f2e3654bec9409eaa03e0aa657b5a60328caf6fe",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_fx_sea_wall",
+      "asset_id": "astera_fx_sea_wall",
+      "repo_path": "assets/vsl/astera/fx/fx_sea_wall.png",
+      "sha256": "cbff0727f9e072e28c0d096805bf286308ca7be512970ca4d4ad2147145ca119",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_fx_ship_dark",
+      "asset_id": "astera_fx_ship_dark",
+      "repo_path": "assets/vsl/astera/fx/fx_ship_dark.png",
+      "sha256": "c75ae4b5ba2cf91584347b92ba482160934a0d50594147cb85e669553c5d7f2f",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_fx_ship_lit",
+      "asset_id": "astera_fx_ship_lit",
+      "repo_path": "assets/vsl/astera/fx/fx_ship_lit.png",
+      "sha256": "331c7947119d5ca0b685e049c1605a780cbcb4f8691342cbec583223cb188a88",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_arcade",
+      "asset_id": "astera_map_arcade",
+      "repo_path": "assets/vsl/astera/object/map_arcade.png",
+      "sha256": "4a159682b33ded74b835fe4b3e000830f3e8053f15c601607347975965e389b2",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_cargo_cloth",
+      "asset_id": "astera_map_cargo_cloth",
+      "repo_path": "assets/vsl/astera/object/map_cargo_cloth.png",
+      "sha256": "34a57ed0c2f416850b72d8987092b0585d50e40635ccb1cc1bec455497cb2820",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_cliff_outer_corner",
+      "asset_id": "astera_map_cliff_outer_corner",
+      "repo_path": "assets/vsl/astera/object/map_cliff_outer_corner.png",
+      "sha256": "42f84984680c1efa4d209419b697cb91f3252f5166735d65092944d1a78143ae",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_cliff_retaining",
+      "asset_id": "astera_map_cliff_retaining",
+      "repo_path": "assets/vsl/astera/object/map_cliff_retaining.png",
+      "sha256": "228e87ad4ec5b4d7d0f99a18354025896b68efb13108774e3c33bfe30ebad77d",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_cliff_straight",
+      "asset_id": "astera_map_cliff_straight",
+      "repo_path": "assets/vsl/astera/object/map_cliff_straight.png",
+      "sha256": "5d641a4d5a81f3f10e7c043777bc32b9ee1b030d8aea1afb61c422d3bb9c904e",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_house_gable",
+      "asset_id": "astera_map_house_gable",
+      "repo_path": "assets/vsl/astera/object/map_house_gable.png",
+      "sha256": "4245a1393ef0f049aed775e0657f679745c1afd65be4637ff3298920e4791a45",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_house_solar_tall",
+      "asset_id": "astera_map_house_solar_tall",
+      "repo_path": "assets/vsl/astera/object/map_house_solar_tall.png",
+      "sha256": "41b7b5c3bcd3ab2c428bd2655a0b8f39090b11752398e7ac009e3fbd8368eee7",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_ivy_pink",
+      "asset_id": "astera_map_ivy_pink",
+      "repo_path": "assets/vsl/astera/object/map_ivy_pink.png",
+      "sha256": "aafae970b0927046ca0c3ce8c52f7ea8861104b8944a9cb430c3c61e800db7a8",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_ivy_yellow",
+      "asset_id": "astera_map_ivy_yellow",
+      "repo_path": "assets/vsl/astera/object/map_ivy_yellow.png",
+      "sha256": "ca56c738592ebb129541f4763cb9268588c52bd5ee76cb2cbd5c2fb06b12d0af",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_lighthouse_h2_r1",
+      "asset_id": "astera_map_lighthouse_h2_r1",
+      "repo_path": "assets/vsl/astera/object/map_lighthouse_h2_r1.png",
+      "sha256": "3e08a7838662c8b3360ad67080e6aa58b282efb768d761c0d44319da95db35bc",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_panel_solar",
+      "asset_id": "astera_map_panel_solar",
+      "repo_path": "assets/vsl/astera/object/map_panel_solar.png",
+      "sha256": "956a5d70a89b8ced1303d9a0bff22c726e82593d7d03ec7b0265893e27857e1c",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_pipe_valves",
+      "asset_id": "astera_map_pipe_valves",
+      "repo_path": "assets/vsl/astera/object/map_pipe_valves.png",
+      "sha256": "ed1eb330c00be12d6dde20b8a60e3156d5053ddaeb9797f094b8ee39f53dbf88",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_planter_low",
+      "asset_id": "astera_map_planter_low",
+      "repo_path": "assets/vsl/astera/object/map_planter_low.png",
+      "sha256": "d4497809465caff821fdec5b8eb44238edbccef59983e157b4c25788390fa5d7",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_quay_inner_corner",
+      "asset_id": "astera_map_quay_inner_corner",
+      "repo_path": "assets/vsl/astera/object/map_quay_inner_corner.png",
+      "sha256": "3c25bbd235e86c44ff63f29bdec367f8f5f9a23effdea966b0609b1031e1264f",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_rail_stone",
+      "asset_id": "astera_map_rail_stone",
+      "repo_path": "assets/vsl/astera/object/map_rail_stone.png",
+      "sha256": "2f7277131af9676059b45709c996ad91787b2c88f80051f2620e4419cfb2a93d",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_roof_gable",
+      "asset_id": "astera_map_roof_gable",
+      "repo_path": "assets/vsl/astera/object/map_roof_gable.png",
+      "sha256": "693e047353fff0a16a4c6b468252734b00f1f57f4c58eac6afadbc201c995655",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_roof_solar",
+      "asset_id": "astera_map_roof_solar",
+      "repo_path": "assets/vsl/astera/object/map_roof_solar.png",
+      "sha256": "741eb42cd796443647eac912797ebfb02e1dc4d1c097ef1c9dce766b17e51350",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_science_terminal",
+      "asset_id": "astera_map_science_terminal",
+      "repo_path": "assets/vsl/astera/object/map_science_terminal.png",
+      "sha256": "3905b90ab3018c81d48020efa8ecb310cf4cbf7a7d3d5e3ccf7aee2f24ec5aae",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_shop_awning",
+      "asset_id": "astera_map_shop_awning",
+      "repo_path": "assets/vsl/astera/object/map_shop_awning.png",
+      "sha256": "68f58d6d4539d423879c124a433183b5ba185c36fef671b5aa7ebc41a37c4988",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_stair_wide",
+      "asset_id": "astera_map_stair_wide",
+      "repo_path": "assets/vsl/astera/object/map_stair_wide.png",
+      "sha256": "6663b398af67b286e4d41c60f60569288e75c3b86ece179b518d182c698675d8",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_map_utility_house",
+      "asset_id": "astera_map_utility_house",
+      "repo_path": "assets/vsl/astera/object/map_utility_house.png",
+      "sha256": "aad5dfb202ef6e315b90521ba7dafa16960e5a33ae8e127673833bfe513a6b34",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_npc_mina",
+      "asset_id": "astera_npc_mina",
+      "repo_path": "assets/vsl/astera/npc/mina.png",
+      "sha256": "446c066152c08195a025dd889896bc16890668898a3a1c3eeff24c8ab8a0321b",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_npc_npc_child_red",
+      "asset_id": "astera_npc_npc_child_red",
+      "repo_path": "assets/vsl/astera/npc/npc_child_red.png",
+      "sha256": "45f0040f1b792c65b6b5d2d3c066179dae10cd7a06b77dd5b18d0e8ddf6715f0",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_npc_npc_port_worker",
+      "asset_id": "astera_npc_npc_port_worker",
+      "repo_path": "assets/vsl/astera/npc/npc_port_worker.png",
+      "sha256": "94e2b0e969494234318b4d0e40411db40211e1ee0bf41a32fc25536efe454a74",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_npc_npc_toko",
+      "asset_id": "astera_npc_npc_toko",
+      "repo_path": "assets/vsl/astera/npc/npc_toko.png",
+      "sha256": "8686a1411aa7cb620b083729eddde77684b97c4f1e80ce5836817ef2efa57c2f",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_npc_npc_yui",
+      "asset_id": "astera_npc_npc_yui",
+      "repo_path": "assets/vsl/astera/npc/npc_yui.png",
+      "sha256": "f3029597a0619fc87e51f6c15141197f56cff576c025802066ca2d4ac727aae5",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_object_bakery",
+      "asset_id": "astera_object_bakery",
+      "repo_path": "assets/vsl/astera/object/bakery.png",
+      "sha256": "3b6ad473d551b2d7bd1bc3e66c6014fae8edcdc9789c3bdfb677656acf00d6c5",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_object_bench",
+      "asset_id": "astera_object_bench",
+      "repo_path": "assets/vsl/astera/object/bench.png",
+      "sha256": "eb633fc3f7fccf08c052cd36ede99bb175b7857d9241c1b521ff4de38491dbcf",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_object_bollard",
+      "asset_id": "astera_object_bollard",
+      "repo_path": "assets/vsl/astera/object/bollard.png",
+      "sha256": "1524487b453dbd3c5f58648f2b8c0310acf94e02f2290b29e9651c55dcdc37cc",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_object_cargo_cart",
+      "asset_id": "astera_object_cargo_cart",
+      "repo_path": "assets/vsl/astera/object/cargo_cart.png",
+      "sha256": "52a501fc4cc2f7ab3a38e3635cdfb8aa3f34b1ed97699e8424fc815cc155fcf8",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_object_cargo_crane",
+      "asset_id": "astera_object_cargo_crane",
+      "repo_path": "assets/vsl/astera/object/cargo_crane.png",
+      "sha256": "6f68f004948e0aca202534d17aa130e892c2e0a6053d10152aac8abcba92403f",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_object_cargo_lift",
+      "asset_id": "astera_object_cargo_lift",
+      "repo_path": "assets/vsl/astera/object/cargo_lift.png",
+      "sha256": "94a1458c738ee7fa93ac9815617be6b63ab172a4378265eb8eeff910c82d1bc6",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_object_crate_stack",
+      "asset_id": "astera_object_crate_stack",
+      "repo_path": "assets/vsl/astera/object/crate_stack.png",
+      "sha256": "2f288fcb9791f573c95062798740e81ed08555feb5f638ad29a4c06fdce2d292",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_object_flag_lamp",
+      "asset_id": "astera_object_flag_lamp",
+      "repo_path": "assets/vsl/astera/object/flag_lamp.png",
+      "sha256": "187da157de26453ada6fefe824bba07f7d5edace511c23c78f5545c6bd66e178",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_object_flowerbed",
+      "asset_id": "astera_object_flowerbed",
+      "repo_path": "assets/vsl/astera/object/flowerbed.png",
+      "sha256": "3357bc806a3836187fe67de1cfb0bc71072ff56d35d685a00619a67fdf28a478",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_object_gate_left_open",
+      "asset_id": "astera_object_gate_left_open",
+      "repo_path": "assets/vsl/astera/object/gate_left_open.png",
+      "sha256": "82e5ee52fe5b2896543a3d4c87d11d0149ff34667003914ee7172805479c06ac",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_object_gate_right_open",
+      "asset_id": "astera_object_gate_right_open",
+      "repo_path": "assets/vsl/astera/object/gate_right_open.png",
+      "sha256": "044f6dd3e14ebbebc51b78cc00feb2a39c0d4fc1adf517fb64abd625e02700d8",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_object_house_solar",
+      "asset_id": "astera_object_house_solar",
+      "repo_path": "assets/vsl/astera/object/house_solar.png",
+      "sha256": "3bf61ca3ea997abf484d7db5b223652832444e216d1bed190f20f8059fe728fb",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_object_lever_white",
+      "asset_id": "astera_object_lever_white",
+      "repo_path": "assets/vsl/astera/object/lever_white.png",
+      "sha256": "c8b6672d8c3d87fcaa61a4c91de67752106bd7cdc351907122e624442f006c3e",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_object_railing_horizontal",
+      "asset_id": "astera_object_railing_horizontal",
+      "repo_path": "assets/vsl/astera/object/railing_horizontal.png",
+      "sha256": "763e9ab93a2007711302427abd0e27dcec949096f357b6b9e539e43ffde01243",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_object_railing_vertical",
+      "asset_id": "astera_object_railing_vertical",
+      "repo_path": "assets/vsl/astera/object/railing_vertical.png",
+      "sha256": "8f5f2ee3d23ad100b636bace723b5e275cfc0bfb04c36f1e6853af5f5c1ef901",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_object_rowboat",
+      "asset_id": "astera_object_rowboat",
+      "repo_path": "assets/vsl/astera/object/rowboat.png",
+      "sha256": "ecf8e8f1678ff77f5e69d089a4d544f1c7765130140659cad408d45893410746",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_opening_lab_door_closed",
+      "asset_id": "astera_opening_lab_door_closed",
+      "repo_path": "assets/vsl/astera/object/opening_lab_door_closed.png",
+      "sha256": "0ab6c040d9b46b17e87b9271f3d01ab719062e99ec42a483492abfe336f919fe",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_opening_lab_door_open",
+      "asset_id": "astera_opening_lab_door_open",
+      "repo_path": "assets/vsl/astera/object/opening_lab_door_open.png",
+      "sha256": "64f2b4938c101bb4a92bccf9dd892742867e5b2307661af00eb436f1e35da39f",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_opening_receiver_off",
+      "asset_id": "astera_opening_receiver_off",
+      "repo_path": "assets/vsl/astera/object/opening_receiver_off.png",
+      "sha256": "431b95c5a2807a5dca55775453469cd7001be5e3f0387d7fc99d7567131a9730",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_opening_receiver_on",
+      "asset_id": "astera_opening_receiver_on",
+      "repo_path": "assets/vsl/astera/object/opening_receiver_on.png",
+      "sha256": "1eaac65e23c522b4e6c79613beb173d1345004433aa3425a41b95e14f607fb62",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_portrait_kai_neutral",
+      "asset_id": "astera_portrait_kai_neutral",
+      "repo_path": "assets/vsl/astera/portrait/kai_neutral.png",
+      "sha256": "13cd6f4a46e9ed735142287a6bf2d35e9f37982bb4a75519903eec67b416038b",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_portrait_kai_resolve",
+      "asset_id": "astera_portrait_kai_resolve",
+      "repo_path": "assets/vsl/astera/portrait/kai_resolve.png",
+      "sha256": "0af94d8460acab337907665994a02a00319c6ec816572c4773f021e9e8a9310c",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_pose_child_reach",
+      "asset_id": "astera_pose_child_reach",
+      "repo_path": "assets/vsl/astera/pose/child_reach.png",
+      "sha256": "c917f933eda281f14a02a31066eac4107411aa82c1cdee450587ec3686f74711",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_pose_child_trapped",
+      "asset_id": "astera_pose_child_trapped",
+      "repo_path": "assets/vsl/astera/pose/child_trapped.png",
+      "sha256": "641d27516bae45f4e9a98ac2dc28d1835f4f9ca26cfc2f4c88e8a9b8bbb58ecc",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_pose_kai_carry_rescue_r2",
+      "asset_id": "astera_pose_kai_carry_rescue_r2",
+      "repo_path": "assets/vsl/astera/object/pose_kai_carry_rescue_r2.png",
+      "sha256": "8e0cb5551fe9240b33e93db1abd3fddc57457f56a75264d10cbb6aecd85cb9fa",
+      "origin": "ImageGen 修正2方向"
+    },
+    {
+      "id": "rights_astera_pose_kai_reach",
+      "asset_id": "astera_pose_kai_reach",
+      "repo_path": "assets/vsl/astera/pose/kai_reach.png",
+      "sha256": "cabaeff3c9db859393661d5d9a43176b0cda0cd2009a018484e7dac055aa849b",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_pose_kai_twohand_tool",
+      "asset_id": "astera_pose_kai_twohand_tool",
+      "repo_path": "assets/vsl/astera/pose/kai_twohand_tool.png",
+      "sha256": "c3ae2b9c41a2e013a3d718aa270f13c4f8a60743db1a34379fbc81f3468cee24",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_pose_mina_rescue_reach",
+      "asset_id": "astera_pose_mina_rescue_reach",
+      "repo_path": "assets/vsl/astera/pose/mina_rescue_reach.png",
+      "sha256": "c2a0b47ad3701e4e40ebea2b7dfccbea8e4f5cedb2afd69218ca431ed5e5c5e4",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_pose_mina_throw",
+      "asset_id": "astera_pose_mina_throw",
+      "repo_path": "assets/vsl/astera/pose/mina_throw.png",
+      "sha256": "b407706231dc5a90bf542ea7a13d743042a123976518ca3f8c83762a585a8d68",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_pose_soldier_abduction_r2",
+      "asset_id": "astera_pose_soldier_abduction_r2",
+      "repo_path": "assets/vsl/astera/object/pose_soldier_abduction_r2.png",
+      "sha256": "0b8fd28eae9fa99b69003897b39c4c2e42eeedfe33332a2d445f1ee172324273",
+      "origin": "ImageGen 修正2方向＋-11前/背4セル"
+    },
+    {
+      "id": "rights_astera_pose_toko_ladle",
+      "asset_id": "astera_pose_toko_ladle",
+      "repo_path": "assets/vsl/astera/pose/toko_ladle.png",
+      "sha256": "bab3295de71093265183085f6965ff0ded1b7f2e0abd9df4bc3f153830521eaf",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_terrain_astella_terrain",
+      "asset_id": "astera_terrain_astella_terrain",
+      "repo_path": "assets/vsl/astera/terrain/astella_terrain.png",
+      "sha256": "e03b312fbf48c332eeae3c95d26250d09249e51035b7094c5ce78287e9c731fa",
+      "origin": "ChatGPT ImageGen and documented project-specific raster preprocessing; records retained in original pack"
+    },
+    {
+      "id": "rights_astera_terrain_cliff_r1",
+      "asset_id": "astera_terrain_cliff_r1",
+      "repo_path": "assets/vsl/astera/terrain/terrain_cliff_r1.png",
+      "sha256": "50999fc294e63a127c9cb2d7c9043296cacadf3c24c45e06abf41fb9145d66ec",
+      "origin": "元の承認方針対象24pxタイルを技術的に再構成（ImageGen由来）"
+    },
+    {
+      "id": "rights_astera_terrain_shore_r1",
+      "asset_id": "astera_terrain_shore_r1",
+      "repo_path": "assets/vsl/astera/terrain/terrain_shore_r1.png",
+      "sha256": "4806d8b9e13c41be70800ffcd75480e17c8bae5753256c61f7fa70b53102e6d5",
+      "origin": "元の承認方針対象24pxタイルを技術的に再構成（ImageGen由来）"
+    },
+    {
+      "id": "rights_astera_terrain_stair_join_r1",
+      "asset_id": "astera_terrain_stair_join_r1",
+      "repo_path": "assets/vsl/astera/terrain/terrain_stair_join_r1.png",
+      "sha256": "c4760dae241919c36498dd803ba25a809e5ae72e0735ad28185b2bede2b5a906",
+      "origin": "元の承認方針対象24pxタイルを技術的に再構成（ImageGen由来）"
+    },
+    {
+      "id": "rights_astera_title_background",
+      "asset_id": "astera_title_background",
+      "repo_path": "assets/vsl/astera/title/title_background.png",
+      "sha256": "f0827cbb31fc3a3ee7789be2188d86ad3ed56b8857998368089a2b2b2de78ea4",
+      "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_title_logo",
+      "asset_id": "astera_title_logo",
+      "repo_path": "assets/vsl/astera/title/title_logo.png",
+      "sha256": "032cdd4de47a4cb3f32df33e7539e16a209d7b135f11ece528165fc8c0d4779b",
+      "origin": "ImageGen original project reference edit or original generation"
+    }
+  ]
+}
