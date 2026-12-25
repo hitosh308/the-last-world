@@ -29,6 +29,26 @@ class DeferredWrite extends Demo.Save:
 		return reply
 
 
+class ChronologyStorage extends Demo.Save:
+	var lose_manual_reply := true
+	var lose_auto_reply := false
+	var withhold_auto_readback := false
+
+	func _request(action: String, slot: String, op: Dictionary,
+			expected := {}, replacement := {}) -> Dictionary:
+		if action == "read" and slot == "auto" and withhold_auto_readback:
+			return Codec.failure("unconfirmed", "test_readback_lost")
+		var reply := await super._request(action, slot, op, expected, replacement)
+		if action == "commit" and reply["status"] == "ok":
+			if slot == "manual" and lose_manual_reply:
+				lose_manual_reply = false
+				return Codec.failure("unconfirmed", "test_manual_reply_lost")
+			if slot == "auto" and lose_auto_reply:
+				lose_auto_reply = false
+				return Codec.failure("unconfirmed", "test_auto_reply_lost")
+		return reply
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -138,6 +158,7 @@ func _run() -> void:
 	_check(demo.host.snapshot()["location"] == saved["candidate"]["location"], "RunHost reloaded persisted landing")
 	var bundle: Dictionary = Demo.Loader.load(Demo.MANIFEST)["bundle"]
 	await _title_and_delayed(bundle)
+	await _chronology(bundle)
 	_party_layout()
 	demo.queue_free()
 	await process_frame
@@ -179,7 +200,12 @@ func _title_and_delayed(bundle: Dictionary) -> void:
 		and FileAccess.get_file_as_string("user://vsl/manual.json") == manual, "New game preserves both slots")
 	scene.open_menu()
 	var menu: Demo.Flow.Menu = scene.navigation.top()
+	_check(menu.auto_status.text.contains("保護中") and menu.auto_status.text.contains("この枠から再開"),
+		"M2 explains why the existing autosave is protected")
 	menu.save.pressed.emit()
+	var policy_view: Demo.Flow.Slots = scene.navigation.top()
+	_check(policy_view.auto_status.text.contains("保護中") and not policy_view.auto_retry.visible,
+		"S1-R1 shows the protected state without an overwrite path")
 	slots = scene.navigation.top()
 	slots.action.pressed.emit()
 	var modal: Demo.Flow.Confirm = scene.navigation.top()
@@ -207,6 +233,120 @@ func _title_and_delayed(bundle: Dictionary) -> void:
 	_check(replacement.navigation.top() == title and not title.resume.disabled and title.status.text.is_empty(),
 		"Old async slot notification cannot alter a replacement route")
 	replacement.queue_free()
+
+
+func _chronology(source: Dictionary) -> void:
+	var bundle := Demo.checkpoint_bundle(source)
+	var event: Dictionary = bundle["tables"]["events"]["clear_lookout"]
+	var auto_path := "user://vsl/auto.json"
+	DirAccess.remove_absolute(auto_path)
+	var world := Demo.World.new()
+	var host := Demo.Host.new(bundle, world)
+	var party := Demo.Party.new(host, bundle)
+	var writer := ChronologyStorage.new(bundle, host)
+	var runner := Demo.Runner.new(host, bundle, party, null, null, writer, world)
+	var ports := Demo.Ports.new(bundle, host, party, runner, writer)
+	var flow: Demo.Flow = Demo.FLOW_SCENE.instantiate()
+	root.add_child(flow)
+	flow.bind(ports)
+	_check((await ports.start_new())["status"] == "started" and ports.autosave_state()["status"] == "enabled",
+		"Empty autosave slot enables the runner")
+	flow.open_menu()
+	var menu: Demo.Flow.Menu = flow.navigation.top()
+	menu.save.pressed.emit()
+	var slots: Demo.Flow.Slots = flow.navigation.top()
+	slots.action.pressed.emit()
+	var modal: Demo.Flow.Confirm = flow.navigation.top()
+	modal.confirm_button.pressed.emit()
+	_check(ports.pending_manual() == "unconfirmed" and slots.status.text.contains("未確認"),
+		"Manual write is durable but unconfirmed while leaving S1-R1")
+	flow.navigation.request_cancel()
+	flow.navigation.request_cancel()
+	_check(flow.navigation.depth() == 0 and not host.locked(), "Return to exploration with no pending host lock")
+
+	var stage := auto_path + ".stage"
+	DirAccess.make_dir_absolute(stage)
+	_write(stage.path_join("fixture"), "obstruction")
+	var trigger := Demo.checkpoint_trigger(host)
+	var terminal: Array[Dictionary] = []
+	runner.finished.connect(terminal.append)
+	_check(runner.start(trigger), "Real EventRunner processes the reward and checkpoint event")
+	_check(not terminal.is_empty() and terminal.back()["status"] == "completed",
+		"Checkpoint event completes: %s" % str(terminal.back().get("error") if not terminal.is_empty() else "no terminal"))
+	var goal := host.snapshot()
+	_check(goal["checkpoint_id"] == "goal" and goal["completed_event_ids"].has(event["id"])
+		and goal["claimed_reward_ids"].has("lookout_reward"), "Event advances the checkpoint and records reward once")
+	_check(ports.autosave_state()["status"] == "failed" and ports.autosave_state()["retry"],
+		"Failed autosave exposes the runner's retained retry")
+	DirAccess.remove_absolute(stage.path_join("fixture"))
+	DirAccess.remove_absolute(stage)
+
+	flow.open_menu()
+	menu = flow.navigation.top()
+	menu.save.pressed.emit()
+	slots = flow.navigation.top()
+	_check(slots.auto_retry.visible and not slots.auto_retry.disabled and slots.auto_status.text.contains("失敗"),
+		"S1-R1 offers the existing retry operation alongside manual reconciliation")
+	writer.lose_auto_reply = true
+	writer.withhold_auto_readback = true
+	slots.auto_retry.pressed.emit()
+	_check(ports.autosave_state()["status"] == "unconfirmed" and slots.auto_status.text.contains("未確認")
+		and slots.auto_retry.text == "結果を照合", "Autosave unconfirmed state offers readback")
+
+	writer.withhold_auto_readback = false
+	slots.auto_retry.pressed.emit()
+	_check(ports.autosave_state()["status"] == "enabled" and not slots.auto_retry.visible,
+		"Exact EventRunner readback restores enabled state")
+	# Use a separate reader so reading display receipts cannot retire either attempt.
+	var reader := Demo.Save.new(bundle, host)
+	var autosave := await reader.load("auto")
+	_check(autosave.get("candidate") == goal and runner._recovery == goal,
+		"New autosave established a newer recovery before manual readback")
+
+	slots.action.pressed.emit()
+	_check(ports.pending_manual().is_empty() and slots.status.text == "保存完了",
+		"Older manual storage result can still be confirmed")
+	_check(runner._recovery == goal and host.snapshot() == goal,
+		"Older manual readback leaves the newer confirmed recovery unchanged")
+	flow.navigation.close_all()
+	_check(runner._restore() == null, "EventRunner restores its confirmed recovery target")
+	var recovered := host.snapshot()
+	_check(recovered["location"] == goal["location"] and recovered["checkpoint_id"] == "goal"
+		and recovered["completed_event_ids"] == goal["completed_event_ids"]
+		and recovered["claimed_reward_ids"] == goal["claimed_reward_ids"] and recovered["growth"] == goal["growth"],
+		"Recovery preserves progress, inventory and reward ledger")
+	# Return to the original trigger with the recovered ledger to test eligibility.
+	var restored_start := recovered.duplicate(true)
+	restored_start["location"] = State.checkpoint_location("start", bundle)
+	var travel := host.acquire("exploration", recovered["revision"])
+	_check(host.commit(travel["base_revision"], travel["run_token"], restored_start, true)["error"] == null,
+		"Restore the trigger location with the redeemed ledger")
+	_check(not runner.start(Demo.checkpoint_trigger(host)) and host.snapshot()["growth"] == goal["growth"],
+		"Completed event cannot pay its reward again after recovery")
+	flow.queue_free()
+
+	# A separate run checks conflict handling against a write made after the empty-slot receipt.
+	DirAccess.remove_absolute(auto_path)
+	var competing_host := Demo.Host.new(bundle, world)
+	var competing_party := Demo.Party.new(competing_host, bundle)
+	var competing_writer := Demo.Save.new(bundle, competing_host)
+	var competing_runner := Demo.Runner.new(competing_host, bundle, competing_party, null, null, competing_writer, world)
+	var competing_ports := Demo.Ports.new(bundle, competing_host, competing_party, competing_runner, competing_writer)
+	await competing_ports.start_new()
+	var external := Codec.new(bundle).encode(goal, 1)
+	_write(auto_path, external["text"])
+	_check(competing_runner.start(Demo.checkpoint_trigger(competing_host)) and competing_ports.autosave_state()["status"] == "concurrent_write"
+		and not competing_ports.autosave_state()["retry"] and FileAccess.get_file_as_string(auto_path) == external["text"],
+		"Auto CAS conflict is visible, preserves competing bytes and disallows retry")
+	_write(auto_path, "damaged")
+	var unavailable_host := Demo.Host.new(bundle, world)
+	var unavailable_party := Demo.Party.new(unavailable_host, bundle)
+	var unavailable_runner := Demo.Runner.new(unavailable_host, bundle, unavailable_party, null, null, null, world)
+	var unavailable := Demo.Ports.new(bundle, unavailable_host, unavailable_party, unavailable_runner,
+		Demo.Save.new(bundle, unavailable_host))
+	await unavailable.start_new()
+	_check(unavailable.autosave_state()["status"] == "unavailable"
+		and unavailable.autosave_state()["reason"] == "corrupt", "Corrupt autosave is unavailable with a distinct reason")
 
 
 func _party_layout() -> void:

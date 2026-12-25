@@ -24,7 +24,7 @@ config = re.sub(r'^run/main_scene=.*$', 'run/main_scene="res://tests/vsl/ui/star
                 project.read_text(), count=1, flags=re.M)
 project.write_text(config.replace('window/stretch/mode="canvas_items"\n', ''))
 presets = root / "export_presets.cfg"
-config = re.sub(r'^include_filter="([^"]*)"$', r'include_filter="\1,tests/vsl/**/*.json"',
+config = re.sub(r'^include_filter="([^"]*)"$', r'include_filter="\1,tests/vsl/**/*.json,tests/vsl/ui/start_save/full_roster.bin"',
                 presets.read_text(), count=1, flags=re.M)
 presets.write_text(config.replace('exclude_filter="tests/*,', 'exclude_filter="'))
 PY
@@ -32,6 +32,8 @@ PY
 if grep -E '^(SCRIPT )?ERROR:' "$preview/import.log"; then
     exit 1
 fi
+"$godot" --headless --path "$preview/project" --script res://tests/vsl/ui/start_save/build_roster.gd > "$preview/fixture.log" 2>&1
+test -s "$preview/project/tests/vsl/ui/start_save/full_roster.bin"
 "$godot" --headless --path "$preview/project" --export-release Web "$preview/site/index.html" > "$preview/export.log" 2>&1
 cp assets/save/indexed_db{,_vsl}.js assets/fonts/OFL-NotoSansJP.txt "$preview/site/"
 printf '%s\n' "$preview/site"

@@ -14,17 +14,21 @@ const browser = await chromium.launch({
 });
 const layouts = [[1920, 1080, 1], [1120, 704, 1], [1024, 768, 1], [1120, 704, 2]];
 
-async function wait(page, { key, text, disabled, focused, arrivals } = {}) {
-  await page.waitForFunction(({ key, text, disabled, focused, arrivals }) => {
+async function wait(page, options = {}) {
+  await page.waitForFunction(({ key, text, disabled, focused, arrivals, auto, label, absent, party }) => {
     const probe = JSON.parse(window.startSaveProbe ?? 'null');
     if (!probe) return false;
     const button = probe.buttons[key];
     return (!key || button)
       && (!text || probe.status.includes(text))
+      && (!auto || probe.auto.includes(auto))
+      && (!label || button.text.includes(label))
+      && (!absent || !probe.buttons[absent])
+      && (!party || (probe.active === party[0] && probe.standby === party[1]))
       && (disabled === undefined || button.disabled === disabled)
       && (focused === undefined || button.focused === focused)
       && (arrivals === undefined || JSON.stringify(probe.arrivals) === JSON.stringify(arrivals));
-  }, { key, text, disabled, focused, arrivals }, { timeout: 20000 });
+  }, options, { timeout: 20000 });
 }
 
 async function click(page, key) {
@@ -40,6 +44,10 @@ async function click(page, key) {
 
 async function capture(page, screen, width, height, dpr) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const probe = await page.evaluate(() => JSON.parse(window.startSaveProbe));
+  for (const [key, { x, y }] of Object.entries(probe.buttons)) {
+    assert.ok(x >= 0 && y >= 0 && x <= probe.size[0] && y <= probe.size[1], `${screen}: ${key} is in view`);
+  }
   const png = PNG.sync.read(await page.screenshot({ path: join(evidence, `${screen}-${width}x${height}-dpr${dpr}.png`) }));
   assert.deepEqual([png.width, png.height], [width * dpr, height * dpr]);
   const distinctColors = new Set();
@@ -91,6 +99,9 @@ try {
     await page.close();
     const reopened = await context.newPage();
     reopened.on('pageerror', error => errors.push(String(error)));
+    reopened.on('console', message => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
     await reopened.goto(url);
     await click(reopened, 'resume');
     await wait(reopened, { key: 'manual', focused: true });
@@ -101,8 +112,10 @@ try {
       // Keep the real reader; inject rejection at the production Web bridge boundary.
       await reopened.evaluate(() => {
         const bridge = window.theLastWorldVslSave;
+        const rejected = new Set();
         window.theLastWorldVslSave = { version: bridge.version, request: (...args) => {
-          if (args[0] !== 'commit') return bridge.request(...args);
+          if (args[0] !== 'commit' || rejected.has(args[1])) return bridge.request(...args);
+          rejected.add(args[1]);
           queueMicrotask(() => args[4](JSON.stringify({ status: 'save_unavailable', reason: 'test_quota' })));
         } };
       });
@@ -112,10 +125,46 @@ try {
       await click(reopened, 'confirm');
       await wait(reopened, { text: '失敗' });
       await capture(reopened, 'save-failure', width, height, dpr);
+      await reopened.keyboard.press('Escape');
+      await wait(reopened, { key: 'save', focused: true });
+      await reopened.keyboard.press('Escape');
+      await click(reopened, 'checkpoint');
+      await wait(reopened, { key: 'checkpoint', disabled: true });
+      await click(reopened, 'menu');
+      await wait(reopened, { key: 'save', auto: '失敗' });
+      await click(reopened, 'save');
+      await wait(reopened, { key: 'retry_auto', disabled: false, auto: '失敗' });
+      await capture(reopened, 'autosave-failure', width, height, dpr);
+      await click(reopened, 'retry_auto');
+      await wait(reopened, { key: 'auto', label: '正常', auto: '有効', absent: 'retry_auto' });
+      await reopened.reload();
+      await wait(reopened, { key: 'resume', disabled: false });
+      await click(reopened, 'new');
+      await click(reopened, 'menu');
+      await wait(reopened, { key: 'save', auto: '保護中' });
+      await click(reopened, 'save');
+      await wait(reopened, { key: 'auto', label: '正常', auto: '保護中', absent: 'retry_auto' });
+      await capture(reopened, 'autosave-protected', width, height, dpr);
+    }
+    await context.close();
+    if (dpr === 1) {
+      const full = await browser.newPage({ viewport: { width, height } });
+      full.on('pageerror', error => errors.push(String(error)));
+      full.on('console', message => {
+        if (message.type() === 'error') errors.push(message.text());
+      });
+      const fullUrl = new URL(url);
+      fullUrl.searchParams.set('full_roster', '1');
+      await full.goto(fullUrl.href);
+      await wait(full, { key: 'new', disabled: false, text: '再開できる保存データがありません' });
+      await click(full, 'new');
+      await click(full, 'menu');
+      await wait(full, { key: 'save', party: [4, 1] });
+      await capture(full, 'menu-full', width, height, dpr);
+      await full.close();
     }
     assert.deepEqual(errors, []);
     console.log(`UI-IMP-02 Chromium: ${width}x${height} @ DPR ${dpr} passed`);
-    await context.close();
   }
 } finally {
   await browser.close();

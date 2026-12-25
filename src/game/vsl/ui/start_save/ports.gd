@@ -9,6 +9,8 @@ const SLOTS := ["auto", "manual"]
 const LOADABLE := ["ok", "recovered"]
 const WRITABLE := ["empty", "ok", "recovered"]
 
+signal autosave_changed(state: Dictionary)
+
 var busy := false
 var _bundle: Dictionary
 var _host: Host
@@ -17,6 +19,12 @@ var _runner: Runner
 var _save: Save
 var _reader: Save
 var _auto_expected: Variant
+var _auto_status := "unknown"
+var _auto_reason := ""
+var _auto_retry := false
+var _auto_retrying := false
+var _auto_results := 0
+var _auto_confirmed_at := 0
 var _pending := {}
 var _sequence := 0
 var _initial_state_staged := false
@@ -157,7 +165,8 @@ func pending_manual() -> String:
 func write_manual(receipt: Dictionary, candidate: Dictionary) -> Dictionary:
 	if busy or _host.locked() or not _pending.is_empty() or receipt.get("status") not in WRITABLE:
 		return _blocked()
-	_pending = {"candidate": candidate, "expected": receipt["expected"], "status": "retryable"}
+	_pending = {"candidate": candidate, "expected": receipt["expected"],
+		"status": "retryable", "auto_results": _auto_results}
 	return await retry_manual()
 
 
@@ -179,7 +188,17 @@ func retry_manual() -> Dictionary:
 		reply = await _save.save("manual", _pending["candidate"], _pending["expected"], _pending["token"])
 	match reply["status"]:
 		"saved":
-			_runner.remember_recovery(_pending["candidate"])
+			# Readback verifies the old write, not a new checkpoint. In particular,
+			# remember_recovery() would overwrite a newer recovery and clear a retry.
+			var captured_before: int = _pending["auto_results"]
+			var newer_confirmation := _auto_confirmed_at > captured_before
+			var newer_retry := _auto_retry and _auto_results > captured_before
+			if not newer_confirmation and not newer_retry:
+				_runner.remember_recovery(_pending["candidate"])
+				if _auto_retry:
+					_auto_retry = false
+					_auto_reason = "retry_retired"
+					autosave_changed.emit(autosave_state())
 			_pending = {}
 		"unconfirmed", "retryable":
 			_pending["status"] = reply["status"]
@@ -189,16 +208,65 @@ func retry_manual() -> Dictionary:
 	return reply
 
 
+func autosave_state() -> Dictionary:
+	return {"status": _auto_status, "reason": _auto_reason, "retry": _auto_retry, "waiting": _auto_retrying}
+
+
+func retry_autosave() -> void:
+	if busy or _host.locked() or not _auto_retry or _auto_retrying:
+		return
+	_auto_retrying = true
+	autosave_changed.emit(autosave_state())
+	_runner.retry_autosave()
+	# The runner can retire its pending image on a map-owner change. A no-op
+	# returns without acquiring the host or emitting a result.
+	if _auto_retrying and not _host.locked():
+		_auto_retrying = false
+		_auto_retry = false
+		_auto_reason = "retry_retired"
+		autosave_changed.emit(autosave_state())
+
+
 func _configure_auto(receipt: Dictionary, allow_existing: bool) -> void:
 	var status: String = receipt["status"]
 	var enabled := status == "empty" or (allow_existing and status in LOADABLE)
 	_auto_expected = receipt.get("expected") if enabled else null
+	_auto_retry = false
+	_auto_retrying = false
+	_auto_reason = status
+	if enabled:
+		_auto_status = "enabled"
+	elif status in LOADABLE:
+		_auto_status = "protected"
+	elif status in ["unconfirmed", "concurrent_write"]:
+		_auto_status = status
+	else:
+		_auto_status = "unavailable"
 	_runner.configure_autosave("auto" if enabled else "", _auto_expected, _save.reconcile)
+	autosave_changed.emit(autosave_state())
 
 
 func _on_autosave(reply: Dictionary) -> void:
-	if _auto_expected != null and reply["status"] == "saved":
-		_auto_expected = reply.get("expected")
+	# The runner can report an unavailable write at a checkpoint even while
+	# the slot is deliberately protected; retain the original policy and reason.
+	if _auto_expected == null:
+		return
+	var status: String = reply["status"]
+	_auto_results += 1
+	_auto_retrying = false
+	_auto_retry = status in ["retryable", "unconfirmed", "save_unavailable", "invalid_slot",
+		"corrupt", "unsupported_version", "incompatible_content", "wrong_build"]
+	_auto_reason = status
+	match status:
+		"saved":
+			_auto_confirmed_at = _auto_results
+			_auto_status = "enabled"
+			_auto_expected = reply["expected"]
+		"concurrent_write", "unconfirmed":
+			_auto_status = status
+		_:
+			_auto_status = "failed"
+	autosave_changed.emit(autosave_state())
 
 
 static func _blocked() -> Dictionary:

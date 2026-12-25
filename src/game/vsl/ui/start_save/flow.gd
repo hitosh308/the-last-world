@@ -75,11 +75,16 @@ func _restore_title(closed: Control, _reason: StringName, title: Title) -> void:
 
 
 func _refresh_title(title: Title) -> void:
+	var focus_new := title.new_game.has_focus()
+	title.new_game.disabled = true
 	title.status.text = "保存枠を確認中…"
 	var ticket := navigation.expect_notice(title, &"read_slots")
 	var receipts := await _ports.read_slots()
 	if not navigation.consume_notice(title, &"read_slots", ticket):
 		return
+	title.new_game.disabled = false
+	if focus_new and get_viewport().gui_get_focus_owner() == null:
+		title.new_game.grab_focus()
 	var focused_resume := title.resume.has_focus()
 	var statuses := [receipts["auto"]["status"], receipts["manual"]["status"]]
 	title.resume.disabled = statuses[0] not in Ports.LOADABLE and statuses[1] not in Ports.LOADABLE
@@ -119,6 +124,8 @@ func open_menu(entry: Control = null) -> bool:
 		return false
 	var menu: Menu = MENU_SCENE.instantiate()
 	menu.build(party)
+	menu.set_autosave(_ports.autosave_state())
+	_ports.autosave_changed.connect(menu.set_autosave)
 	menu.save.disabled = (_ports.pending_manual().is_empty()
 		and _ports.capture_manual()["status"] != "ok")
 	if menu.save.disabled:
@@ -149,6 +156,10 @@ func _open_slots(saving: bool, entry: Control, title_entry: bool) -> void:
 	route.title_entry = title_entry
 	route.slot = "manual" if saving else "auto"
 	route.view.build(saving)
+	route.view.set_autosave(_ports.autosave_state())
+	_ports.autosave_changed.connect(route.view.set_autosave)
+	route.view.auto_retry.pressed.connect(_ports.retry_autosave)
+	route.view.auto_saved.connect(func() -> void: _read_slots.call_deferred(route, false))
 	route.view.selected.connect(_select_slot.bind(route))
 	route.view.refresh.pressed.connect(_read_slots.bind(route, false))
 	route.view.back.pressed.connect(navigation.request_cancel)
@@ -194,17 +205,20 @@ func _render(route: SlotRoute) -> void:
 		available = route.slot == "manual" and (code in Ports.WRITABLE or not pending.is_empty())
 		action = "保存する"
 		if route.slot == "auto":
-			hint = "オートセーブはチェックポイントで自動更新されます。"
+			hint = "この枠への書き込みはオートセーブが行います。"
 		if route.slot == "manual" and not pending.is_empty():
 			action = "書き込みを照合" if pending == "unconfirmed" else "保存を再試行"
 			hint = Slots.state_name(pending)
 	route.view.status.text = "処理中…" if _busy else (route.message if not route.message.is_empty() else hint)
-	route.view.render(route.slot, route.receipts, _ports.map_label(receipt), _busy, available, action,
+	var maps := {}
+	for slot: String in Ports.SLOTS:
+		maps[slot] = _ports.map_label(route.receipts.get(slot, {}))
+	route.view.render(route.slot, route.receipts, maps, _busy, available, action,
 		"busy" if _busy else route.status)
 
 
 func _slot_action(route: SlotRoute) -> void:
-	if _busy or route.view.action.disabled or navigation.top() != route.view:
+	if _busy or route.view.action.disabled or navigation.top() != route.view or _ports.autosave_state()["waiting"]:
 		return
 	var receipt: Dictionary = route.receipts[route.slot]
 	var slot := route.slot
