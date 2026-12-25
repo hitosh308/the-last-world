@@ -25,7 +25,11 @@ func _probe() -> void:
 		match expected:
 			"vsl":
 				ok = current_scene.scene_file_path == Launch.SCENE and current_scene.startup_error == null \
-					and current_scene.host != null and current_scene.host.snapshot()["location"]["map_id"] == "glade"
+					and current_scene.host != null and current_scene.host.snapshot().is_empty() \
+					and current_scene.get_node("%New").visible
+				if ok:
+					current_scene.get_node("%New").pressed.emit()
+					ok = current_scene.host.snapshot().get("location", {}).get("map_id") == "glade"
 			"invalid":
 				ok = current_scene.scene_file_path == path and current_scene._mode == current_scene.Mode.LOADING \
 					and current_scene._world.is_empty()
