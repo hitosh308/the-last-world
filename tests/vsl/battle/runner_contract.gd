@@ -1,6 +1,7 @@
 extends "res://tests/vsl/battle/run.gd"
 
 const RUNNER_PATH := "res://src/game/vsl/event_runner.gd"
+const SaveCodec := preload("res://src/data/vsl/save_codec.gd")
 
 var _runner_script: Script
 
@@ -75,6 +76,10 @@ func _random_return(bundle: Dictionary, outcome: String) -> void:
 	var ending := _play(battle.session, opening, "escape" if outcome == "escaped" else "attack")
 	_check(ending.get("outcome") == outcome, "Real random battle reached " + outcome)
 	var scene := _mount_result(battle)
+	var read: Callable = starts[0]["attempt"]["get_result_view"]
+	var view: Dictionary = read.call(starts[0]["request"])
+	_check(view.is_empty() == (outcome == "escaped") and host.snapshot() == before,
+		"The battle_started reader exposes only the pending victory during result playback")
 	var ack_at_commit := []
 	host.committed.connect(func(_revision: int, _token: String) -> void: ack_at_commit.append(scene.get("_exit_succeeded")))
 	scene._request_exit("return")
@@ -118,6 +123,11 @@ func _fixed_continuation(original: Dictionary, reinforce := false) -> void:
 			and battle.session.get_snapshot()["active_slots"] == ["sora", "mio", null, null],
 			"Both reserves entered the fixed battle after its front line was KO")
 	var scene := _mount_result(battle)
+	var identity: Dictionary = starts[0]["request"]
+	var read: Callable = starts[0]["attempt"]["get_result_view"]
+	var view: Dictionary = read.call(identity)
+	_check(view.get("kind") == "fixed" and view.get("outcome") == "victory" and host.snapshot() == before,
+		"Read the fixed victory while the event still owns its base revision")
 	scene._request_exit("return")
 	var presentation: Mocks.Presentation = rig["presentation"]
 	var token: String = starts[0]["request"]["run_token"]
@@ -126,6 +136,7 @@ func _fixed_continuation(original: Dictionary, reinforce := false) -> void:
 	presentation.complete(token, 1, "failed", Data.error("test_dialogue_failed", "dialogue", "Inject a post-battle failure."))
 	_check(rig["failures"].size() == 1 and rig["finished"].is_empty() and host.snapshot() == before,
 		"A post-battle failure keeps the staged candidate and leaves the live state unchanged")
+	_check(read.call(identity).is_empty(), "The closed battle screen cannot read the staged event candidate")
 	_check(runner.battle_exit(_exit(battle, "return", 2), scene)["error"] != null and host.battle_acceptances == 1,
 		"Reject an old fixed exit while the event is paused")
 	var replacement := Mocks.Presentation.new()
@@ -137,6 +148,11 @@ func _fixed_continuation(original: Dictionary, reinforce := false) -> void:
 		and live["completed_event_ids"].has("clear_lookout") and live["claimed_reward_ids"].has("fixed:lookout_guard")
 		and live["growth"]["members"]["nagi"]["exp"] == 20 and host.reservations == 1 and host.battle_acceptances == 1,
 		"EventRunner commits the retained battle, fixed ledger, event reward and arrival together once")
+	if not view.is_empty():
+		_check(_matches_committed_growth(view, before["growth"], live["growth"]),
+			"After presentation retry, the committed growth and equipment still match the displayed rewards")
+		_check(_reload_fixed_result(bundle, live, view, before["growth"]),
+			"Save envelope and a fresh RunHost restore the displayed rewards and fixed victory ledger")
 	if reinforce:
 		var returned: Dictionary = live["growth"]
 		var loot_id: String = battle.start["battle_id"] + ":equipment:enemy:sentinel"
@@ -155,6 +171,41 @@ func _fixed_continuation(original: Dictionary, reinforce := false) -> void:
 			and returned["members"]["sora"]["exp"] == result["rewards"]["character_exp"]["sora"]
 			and host.battle_acceptances == 1, "One fixed return grants the battle EXP and loot across a presentation retry")
 	runner.shutdown()
+
+
+func _reload_fixed_result(bundle: Dictionary, live: Dictionary, view: Dictionary, before: Dictionary) -> bool:
+	var codec := SaveCodec.new(bundle)
+	var encoded := codec.encode(live, 1)
+	var loaded := codec.decode(encoded.get("text"))
+	if loaded["status"] != "ok":
+		return false
+	var fresh := _rig(bundle)
+	var host: Host = fresh["host"]
+	var load_op := host.acquire("load", host.snapshot()["revision"])
+	var adopted := host.commit(load_op["base_revision"], load_op["run_token"], loaded["candidate"])
+	var restored := host.snapshot()
+	return (adopted["error"] == null and restored["growth"] == live["growth"]
+		and restored["claimed_reward_ids"] == live["claimed_reward_ids"]
+		and _matches_committed_growth(view, before, restored["growth"]))
+
+
+static func _matches_committed_growth(view: Dictionary, before: Dictionary, after: Dictionary) -> bool:
+	for row: Dictionary in view["members"]:
+		var unit_id: String = row["unit_id"]
+		var instance_id: String = row["lynx_instance_id"]
+		var sync_before: int = before["sync"].get(unit_id, {}).get(instance_id, 0)
+		var sync_after: int = after["sync"].get(unit_id, {}).get(instance_id, 0)
+		if (after["members"][unit_id]["exp"] - before["members"][unit_id]["exp"] != row["exp_gained"]
+				or sync_after - sync_before != row["sync_gained"]):
+			return false
+	for instance_id: String in view["lynxes"]:
+		if (after["owned_lynxes"][instance_id]["learning"] - before["owned_lynxes"][instance_id]["learning"]
+				!= view["lynxes"][instance_id]["learning_gained"]):
+			return false
+	for instance_id: String in view["equipment_drops"]:
+		if after["equipment_instances"].get(instance_id) != view["equipment_drops"][instance_id]:
+			return false
+	return true
 
 
 func _retry_and_restore(bundle: Dictionary) -> void:
