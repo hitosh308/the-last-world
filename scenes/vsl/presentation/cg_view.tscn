@@ -1,0 +1,46 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/view/vsl/cg_view.gd" id="1"]
+
+[node name="CG" type="PanelContainer"]
+script = ExtResource("1")
+
+[node name="Margin" type="MarginContainer" parent="."]
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="Column" type="VBoxContainer" parent="Margin"]
+theme_override_constants/separation = 8
+
+[node name="Picture" type="TextureRect" parent="Margin/Column"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CaptionScroll" type="ScrollContainer" parent="Margin/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+horizontal_scroll_mode = 0
+
+[node name="Caption" type="Label" parent="Margin/Column/CaptionScroll"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Actions" type="HBoxContainer" parent="Margin/Column"]
+alignment = 2
+
+[node name="Back" type="Button" parent="Margin/Column/Actions"]
+unique_name_in_owner = true
+focus_mode = 0
+text = "取り消す"
+
+[node name="Advance" type="Button" parent="Margin/Column/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(98, 34)
+focus_mode = 0
+text = "閉じる"

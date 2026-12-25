@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "content_version": 1,
+  "build_id": "vsl",
+  "locale": "ja",
+  "entry_checkpoint_id": "start",
+  "initial_party_preset_id": "initial",
+  "initial_scenario_node_id": "start",
+  "tables": {
+    "maps": "res://tests/vsl/contracts/fixtures/maps.json",
+    "characters": "res://tests/vsl/contracts/fixtures/characters.json",
+    "npcs": "res://tests/vsl/contracts/fixtures/npcs.json",
+    "lynxes": "res://tests/vsl/contracts/fixtures/lynxes.json",
+    "events": "res://tests/vsl/events/fixtures/events.json",
+    "dialogues": "res://tests/vsl/contracts/fixtures/dialogues.json",
+    "enemies": "res://tests/vsl/contracts/fixtures/enemies.json",
+    "encounters": "res://tests/vsl/contracts/fixtures/encounters.json",
+    "encounter_tables": "res://tests/vsl/contracts/fixtures/encounter_tables.json",
+    "equipment": "res://tests/vsl/contracts/fixtures/equipment.json",
+    "arts": "res://tests/vsl/contracts/fixtures/arts.json",
+    "assets": "res://tests/vsl/presentation/fixtures/assets.json",
+    "cues": "res://tests/vsl/presentation/fixtures/cues.json",
+    "checkpoints": "res://tests/vsl/contracts/fixtures/checkpoints.json",
+    "party_presets": "res://tests/vsl/contracts/fixtures/party_presets.json",
+    "scenario_nodes": "res://tests/vsl/contracts/fixtures/scenario_nodes.json",
+    "flag_defs": "res://tests/vsl/contracts/fixtures/flag_defs.json",
+    "rewards": "res://tests/vsl/contracts/fixtures/rewards.json"
+  },
+  "catalogs": {
+    "battle": "res://tests/vsl/contracts/fixtures/battle.json",
+    "lynx_rules": "res://tests/vsl/contracts/fixtures/lynx_rules.json",
+    "growth": "res://tests/vsl/contracts/fixtures/growth.json",
+    "equipment": "res://tests/vsl/contracts/fixtures/equipment_catalog.json"
+  }
+}

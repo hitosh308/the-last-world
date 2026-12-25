@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "signal",
+      "kind": "visual",
+      "duration_ms": 250,
+      "visual_asset_id": "sparkle"
+    },
+    {
+      "id": "sound",
+      "kind": "audio",
+      "duration_ms": 80,
+      "se_asset_id": "silent"
+    },
+    {
+      "id": "pulse",
+      "kind": "combined",
+      "duration_ms": 250,
+      "visual_asset_id": "sparkle",
+      "se_asset_id": "silent",
+      "clip_id": "pulse"
+    }
+  ]
+}
