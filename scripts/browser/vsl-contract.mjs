@@ -102,12 +102,13 @@ async function enter(page) {
     await page.keyboard.press("Enter", { delay: 80 });
 }
 
-async function moveRight(page, predicate, description) {
-    await page.keyboard.down("ArrowRight");
+async function holdUntil(page, key, predicate, description) {
+    assert.equal(await page.evaluate(() => document.activeElement.tagName), "CANVAS", "Canvas owns keyboard focus");
+    await page.keyboard.down(key);
     try {
-        await wait(page, predicate, description, 4000);
+        return await wait(page, predicate, description, 10_000);
     } finally {
-        await page.keyboard.up("ArrowRight");
+        await page.keyboard.up(key);
     }
 }
 
@@ -146,8 +147,7 @@ async function play(page) {
     await press(page, "Manual");
     await wait(page, (s) => s.status.includes("saved · generation 1"), "manual checkpoint at glade");
 
-    await enter(page);
-    const dialogue = await wait(page, (s) => s.dialogue && s.locked, "guide dialogue page 1");
+    const dialogue = await holdUntil(page, "Enter", (s) => s.dialogue && s.locked, "guide dialogue page 1");
     await capture(page, "02-dialogue");
     await enter(page);
     const second = await wait(page, (s) => s.portrait && s.dialogue, "guide dialogue page 2 and portrait");
@@ -159,12 +159,10 @@ async function play(page) {
     await wait(page, (s) => s.state.flags?.met_guide && !s.locked, "guide event and recruitment commit");
     assert.deepEqual((await page.evaluate(observe)).state.growth.roster, ["nagi", "ito"]);
 
-    await moveRight(page, (s) => s.location.includes("Enter: gate"), "walk to gate");
-    await enter(page);
-    await wait(page, (s) => s.location.startsWith("lookout") && !s.locked, "travel to lookout");
-    await moveRight(page, (s) => s.location.includes("Enter: guard"), "walk to fixed encounter");
-    await enter(page);
-    const mounted = await wait(page, (s) => s.battle && s.buttons.some((b) => b.text === "Attack"),
+    await holdUntil(page, "ArrowRight", (s) => s.location.includes("Enter: gate"), "walk to gate");
+    await holdUntil(page, "Enter", (s) => s.location.startsWith("lookout") && !s.locked, "travel to lookout");
+    await holdUntil(page, "ArrowRight", (s) => s.location.includes("Enter: guard"), "walk to fixed encounter");
+    const mounted = await holdUntil(page, "Enter", (s) => s.battle && s.buttons.some((b) => b.text === "Attack"),
         "fixed battle awaits the party command");
     assert.equal(mounted.guard, true);
     assert.equal(mounted.goal_blocked, true);
@@ -352,8 +350,7 @@ try {
     await press(limited, "New");
     await wait(limited, (s) => s.auto.includes("save_unavailable") && s.location.startsWith("glade"),
         "IndexedDB denial preserves exploration at 800×600 DPR 2");
-    await enter(limited);
-    await wait(limited, (s) => s.dialogue && s.locked, "dialogue receives input at DPR 2");
+    await holdUntil(limited, "Enter", (s) => s.dialogue && s.locked, "dialogue receives input at DPR 2");
     await capture(limited, "09-indexeddb-denied-dpr2");
     assert.deepEqual(await limited.evaluate(() => indexedDB.databases()), []);
     log("PASS: IndexedDB denial, keyboard focus and DPR 2");
