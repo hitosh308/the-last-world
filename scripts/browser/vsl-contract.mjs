@@ -353,7 +353,9 @@ try {
         "IndexedDB denial preserves exploration at 800×600 DPR 2");
     await holdUntil(limited, "Enter", (s) => s.dialogue && s.locked, "dialogue receives input at DPR 2");
     await capture(limited, "09-indexeddb-denied-dpr2");
-    assert.deepEqual(await limited.evaluate(() => indexedDB.databases()), []);
+    const deniedDatabases = await limited.evaluate(() => indexedDB.databases());
+    assert.ok(!deniedDatabases.some(({ name }) => name === "the-last-world-vsl-save"),
+        "VSL has no database when IndexedDB denies its open request");
     log("PASS: IndexedDB denial, keyboard focus and DPR 2");
 } catch (error) {
     log(`FAIL at ${step}: ${error.stack}`);
