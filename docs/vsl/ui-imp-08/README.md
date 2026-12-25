@@ -35,7 +35,7 @@ npm ci --prefix scripts/browser
 node scripts/browser/vsl-contract.mjs
 ```
 
-試遊用の `build/vsl-web/` を HTTP で配信し、`/?mode=vsl` を開く。Chromium 通し試験は 1920×1080、1120×704、1024×768 と DPR 1／2 の組み合わせを実行し、タイトル、探索、会話・CG、戦闘・リザルト、M2、S1-R1、再起動後の探索を `build/vsl-browser/` に保存する。PR の `vsl-002b-06-verification` アーティファクトから試遊ビルド、証跡、ログを取得できる。
+試遊用の `build/vsl-web/` を HTTP で配信し、`/?mode=vsl` を開く。Chromium 通し試験は 1920×1080、1120×704、1024×768 と DPR 1／2 の組み合わせを実行し、タイトル、探索、会話・CG、戦闘・リザルト、M2、S1-R1、再起動後の探索を `build/vsl-browser/` に保存する。PR の `vsl-002b-06-verification` アーティファクトから試遊ビルド、保存契約と 1120×704・DPR 1 の証跡を取得できる。残りの画面条件の証跡は `ui-imp-08-vsl-wide` と `ui-imp-08-vsl-compact` にある。
 
 ## VSL-004B 引継ぎ
 

@@ -9,6 +9,8 @@ import { readPck, verifyRelease } from "./vsl-contract-pack.mjs";
 
 const build = fileURLToPath(new URL("../../build/", import.meta.url));
 const evidence = join(build, "vsl-browser");
+const suite = process.env.VSL_BROWSER_SUITE || "all";
+assert.ok(["all", "integration", "wide", "compact"].includes(suite), "Unknown VSL browser suite");
 const launches = { release: "web", verification: "vsl-web", alternate: "vsl-web" };
 const types = {
     ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm",
@@ -68,8 +70,9 @@ function wait(page, predicate, description, timeout) {
     return until(() => page.evaluate(observe), predicate, description, timeout);
 }
 
-async function capture(page, name) {
-    await page.screenshot({ path: join(evidence, name + ".png"), timeout: 10000 });
+async function capture(page, name, timeout = 45_000) {
+    step = "capture " + name;
+    await page.screenshot({ path: join(evidence, name + ".png"), timeout });
 }
 
 async function go(context, path) {
@@ -252,16 +255,7 @@ function loseAutosaveReply(page) {
     });
 }
 
-await mkdir(evidence, { recursive: true });
-await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const origin = "http://127.0.0.1:" + server.address().port;
-try {
-    browser = await chromium.launch({
-        executablePath: process.env.BROWSER_EXECUTABLE || undefined,
-        args: ["--enable-webgl", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
-            "--disable-background-timer-throttling", "--disable-renderer-backgrounding"],
-    });
-    log("Chromium " + browser.version());
+async function verifyIntegration() {
     const context = await browser.newContext({ viewport: { width: 1120, height: 704 } });
     await context.addInitScript(() => { window.vslContractSeed = 17; });
     const release = await go(context, "/release/" + vsl);
@@ -408,8 +402,12 @@ try {
     log("PASS: IndexedDB denial, keyboard focus and DPR 2");
     await denied.close();
     await context.close();
+}
 
+async function verifyViewports() {
     for (const [width, height] of [[1920, 1080], [1120, 704], [1024, 768]]) {
+        if (suite === "wide" && width < 1400) continue;
+        if (suite === "compact" && width >= 1400) continue;
         for (const deviceScaleFactor of [1, 2]) {
             if (width === 1120 && deviceScaleFactor === 1) continue;
             const size = `${width}x${height}-dpr${deviceScaleFactor}`;
@@ -431,14 +429,27 @@ try {
             log("PASS: complete VSL route at " + size);
         }
     }
+}
 
+await mkdir(evidence, { recursive: true });
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const origin = "http://127.0.0.1:" + server.address().port;
+try {
+    browser = await chromium.launch({
+        executablePath: process.env.BROWSER_EXECUTABLE || undefined,
+        args: ["--enable-webgl", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+            "--disable-background-timer-throttling", "--disable-renderer-backgrounding"],
+    });
+    log("Chromium " + browser.version());
+    if (suite === "all" || suite === "integration") await verifyIntegration();
+    if (suite !== "integration") await verifyViewports();
 } catch (error) {
     log(`FAIL at ${step}: ${error.stack}`);
     for (const [index, page] of openPages.entries()) {
         if (!page.isClosed()) {
             const frame = await page.evaluate(observe).catch(() => ({}));
             await writeFile(join(evidence, `failure-${index}.json`), JSON.stringify(frame, null, 2));
-            await capture(page, `failure-${index}`).catch(() => {});
+            await capture(page, `failure-${index}`, 10_000).catch(() => {});
         }
     }
     process.exitCode = 1;
