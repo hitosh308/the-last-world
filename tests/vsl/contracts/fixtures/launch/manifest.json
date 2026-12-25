@@ -18,7 +18,7 @@
     "encounter_tables": "res://tests/vsl/contracts/fixtures/encounter_tables.json",
     "equipment": "res://tests/vsl/contracts/fixtures/equipment.json",
     "arts": "res://tests/vsl/contracts/fixtures/arts.json",
-    "assets": "res://tests/vsl/presentation/fixtures/assets.json",
+    "assets": "res://tests/vsl/contracts/fixtures/launch/assets.json",
     "cues": "res://tests/vsl/presentation/fixtures/cues.json",
     "checkpoints": "res://tests/vsl/contracts/fixtures/checkpoints.json",
     "party_presets": "res://tests/vsl/contracts/fixtures/party_presets.json",

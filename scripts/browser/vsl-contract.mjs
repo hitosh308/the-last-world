@@ -92,10 +92,34 @@ async function press(page, id) {
     await wait(page, find, step);
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const button = find(await wait(page, find, step));
-    const box = await page.locator("canvas").boundingBox();
-    assert.ok(box);
     log(`click ${button.text} (${button.x.toFixed(3)}, ${button.y.toFixed(3)})`);
-    await page.mouse.click(box.x + button.x * box.width, box.y + button.y * box.height);
+    await clickCanvas(page, button.x, button.y);
+}
+
+async function clickCanvas(page, x, y) {
+    const box = await page.locator("canvas").boundingBox();
+    assert.ok(box && x > 0 && x < 1 && y > 0 && y < 1, "click is inside the visible canvas");
+    await page.mouse.click(box.x + x * box.width, box.y + y * box.height);
+}
+
+async function openSlots(page, saving, fromTitle = false) {
+    if (fromTitle) {
+        await press(page, "つづきから");
+    } else {
+        await press(page, "メニュー");
+        await press(page, saving ? "セーブ" : "ロード");
+    }
+}
+
+async function loadSlot(page, slot) {
+    await openSlots(page, false, true);
+    await press(page, slot === "auto" ? "オートセーブ" : "01");
+    await press(page, "ロードする");
+}
+
+async function closeSlots(page) {
+    await press(page, "戻る");
+    await press(page, "戻る");
 }
 
 async function enter(page) {
@@ -136,48 +160,66 @@ function progress(state) {
     return { checkpoint_id, scenario_node_id, claimed_reward_ids, location, growth, map_deltas };
 }
 
-async function play(page) {
-    const title = await wait(page, (s) => s.scene === "res://scenes/vsl/exploration.tscn"
-        && s.buttons.some((b) => b.id === "New"), "open VSL title");
+async function play(page, prefix = "") {
+    const title = await wait(page, (s) => s.scene === launchScene
+        && s.buttons.some((b) => b.text === "はじめから"), "open T3 title");
     assert.equal(title.audio_available, false);
+    assert.equal(Math.round(title.ui_width), page.viewportSize().width,
+        "The HORIZON layout uses logical window width regardless of device pixel ratio");
     assert.deepEqual(title.state, {});
-    await capture(page, "01-title");
-    await press(page, "New");
-    await wait(page, (s) => s.audio_available && s.input_ready && !s.locked
-        && s.location.includes("Enter: guide"), "new game and first audio gesture");
-    await press(page, "Manual");
-    await wait(page, (s) => s.status.includes("saved · generation 1"), "manual checkpoint at glade");
+    await capture(page, prefix + "01-title");
+    await press(page, "はじめから");
+    const field = await wait(page, (s) => s.audio_available && s.input_ready && !s.locked
+        && s.target === "guide", "new game and first audio gesture");
+    await capture(page, prefix + "02-exploration");
+    await press(page, "メニュー");
+    const menu = await wait(page, (s) => s.buttons.some((b) => b.text === "セーブ"), "open M2");
+    assert.ok(!menu.buttons.some((b) => ["装備", "ステータス", "リンクス", "アーツ"].includes(b.text)));
+    await page.keyboard.press("ArrowRight", { delay: 200 });
+    assert.deepEqual((await page.evaluate(observe)).state.location, field.state.location);
+    await capture(page, prefix + "03-menu");
+    await press(page, "セーブ");
+    await press(page, "保存する");
+    await wait(page, (s) => s.status.includes("保存完了"), "manual checkpoint at glade");
+    assert.equal(JSON.parse((await pair(page, "vsl", "manual")).primary).generation, 1);
+    await capture(page, prefix + "04-save");
+    await closeSlots(page);
 
-    const dialogue = await holdUntil(page, "Enter", (s) => s.dialogue && s.locked, "guide dialogue page 1");
-    await capture(page, "02-dialogue");
+    const ready = await wait(page, (s) => s.input_ready && s.target === "guide", "exploration regains input");
+    await clickCanvas(page, ...ready.target_point);
+    const dialogue = await wait(page, (s) => s.dialogue && s.locked, "click guide for D2 page 1");
+    await capture(page, prefix + "05-dialogue");
     await enter(page);
     const second = await wait(page, (s) => s.portrait && s.dialogue, "guide dialogue page 2 and portrait");
     assert.notEqual(second.dialogue, dialogue.dialogue);
     await enter(page);
     await wait(page, (s) => s.cg, "CG loads from the PCK");
-    await capture(page, "03-cg");
+    await capture(page, prefix + "06-cg");
     await enter(page);
-    await wait(page, (s) => s.state.flags?.met_guide && !s.locked, "guide event and recruitment commit");
+    await wait(page, (s) => s.state.flags?.met_guide && s.input_ready, "guide event and recruitment commit");
     assert.deepEqual((await page.evaluate(observe)).state.growth.roster, ["nagi", "ito"]);
 
-    await holdUntil(page, "ArrowRight", (s) => s.location.includes("Enter: gate"), "walk to gate");
-    await holdUntil(page, "Enter", (s) => s.location.startsWith("lookout") && !s.locked, "travel to lookout");
-    await holdUntil(page, "ArrowRight", (s) => s.location.includes("Enter: guard"), "walk to fixed encounter");
-    const mounted = await holdUntil(page, "Enter", (s) => s.battle && s.buttons.some((b) => b.text === "Attack"),
-        "fixed battle awaits the party command");
+    await holdUntil(page, "ArrowRight", (s) => s.target === "gate", "walk to gate");
+    await holdUntil(page, "Enter", (s) => s.location === "lookout" && !s.locked, "travel to lookout");
+    await wait(page, (s) => s.input_ready, "release travel input");
+    await holdUntil(page, "ArrowRight", (s) => s.target === "guard", "walk to fixed encounter");
+    const mounted = await holdUntil(page, "Enter", (s) => s.battle && s.buttons.some((b) => b.text === "攻撃"),
+        "fixed battle awaits BT3-R1 command");
     assert.equal(mounted.guard, true);
     assert.equal(mounted.goal_blocked, true);
-    await capture(page, "04-fixed-battle");
+    await capture(page, prefix + "07-fixed-battle");
     for (let actions = 0; actions < 16; actions += 1) {
         const frame = await wait(page, (s) => s.buttons.some((b) =>
-            ["Attack", "Return to exploration", "Retry battle"].includes(b.text)), "await battle command or result");
-        assert.ok(!frame.buttons.some((b) => b.text === "Retry battle"), "Fixed fixture battle must end in victory");
-        if (frame.buttons.some((b) => b.text === "Return to exploration")) {
-            await capture(page, "05-victory");
-            await press(page, "Return to exploration");
+            b.text === "攻撃" || b.id === "Exit_return" || b.id === "Exit_retry"), "await battle command or result");
+        assert.ok(!frame.buttons.some((b) => b.id === "Exit_retry"), "Fixed fixture battle must end in victory");
+        if (frame.buttons.some((b) => b.id === "Exit_return")) {
+            assert.equal(frame.state.checkpoint_id, "start", "Result is staged until the event finishes");
+            assert.equal(frame.guard, true);
+            await capture(page, prefix + "08-victory");
+            await press(page, "Exit_return");
             return;
         }
-        await press(page, "Attack");
+        await press(page, "攻撃");
         await press(page, "石像");
     }
     assert.fail("Fixed battle did not resolve in 16 commands");
@@ -262,51 +304,59 @@ try {
     const published = await pair(legacy, "vsl", "auto");
     assert.equal(JSON.parse(published.primary).generation, 1);
     const pending = await wait(player, (s) => s.locked && s.state.checkpoint_id === "goal", "committed reward waits for save reply");
-    assert.ok(!pending.buttons.some((b) => ["Manual", "LoadManual", "LoadAuto"].includes(b.id)));
-    const uncertain = await wait(player, (s) => !s.locked && s.auto.includes("unconfirmed"), "lost save response and readback", 35_000);
-    await capture(player, "06-unconfirmed");
+    assert.equal(pending.input_ready, false);
+    assert.ok(!pending.buttons.some((b) => b.text.startsWith("メニュー")));
+    const uncertain = await wait(player, (s) => !s.locked && s.auto.status === "unconfirmed", "lost save response and readback", 35_000);
+    await capture(player, "09-return");
+    await openSlots(player, false);
+    await wait(player, (s) => s.auto_text.includes("未確認"), "S1-R1 displays the uncertain autosave");
+    await capture(player, "10-unconfirmed");
     assert.deepEqual(uncertain.state.growth.roster, ["nagi", "ito"]);
     assert.deepEqual(Object.keys(uncertain.state.claimed_reward_ids).sort(), ["fixed:lookout_guard", "lookout_reward"]);
     assert.equal(uncertain.state.growth.inventory.salve, 2);
     assert.equal(uncertain.guard, false);
     assert.equal(uncertain.goal_blocked, false);
-    await press(player, "RetryAuto");
-    await wait(player, (s) => s.auto.includes("saved · generation 1") && !s.locked, "explicit exact readback confirms autosave");
+    await press(player, "結果を照合");
+    await wait(player, (s) => s.auto.reason === "saved" && !s.locked, "explicit exact readback confirms autosave");
     assert.deepEqual(await player.evaluate(() => window.vslContractFault), { commits: 1, dropped: ["commit", "read"] });
     assert.deepEqual(await pair(player, "vsl", "auto"), published);
     assert.deepEqual(await pairs(player, "legacy"), legacyBefore);
     log("PASS: real fixed battle, one reward, lost commit/read replies and exact autosave reconciliation");
 
     await player.reload();
-    await press(player, "LoadAuto");
-    const restored = await wait(player, (s) => s.status.includes("Load auto: ok") && !s.locked, "reload page and load autosave");
+    await loadSlot(player, "auto");
+    const restored = await wait(player, (s) => s.input_ready && s.state.checkpoint_id === "goal",
+        "reload page and load autosave");
     assert.deepEqual(progress(restored.state), progress(uncertain.state));
-    await capture(player, "07-autosave-reload");
+    await capture(player, "11-autosave-reload");
 
     const rival = await go(context, "/alternate/" + vsl);
-    await press(rival, "LoadManual");
-    await wait(rival, (s) => s.state.checkpoint_id === "start" && !s.locked
-        && s.auto.includes("protected"), "new tab loads manual and protects existing auto");
+    await loadSlot(rival, "manual");
+    await wait(rival, (s) => s.state.checkpoint_id === "start" && s.input_ready
+        && s.auto.status === "protected", "new tab loads manual and protects existing auto");
     const original = await pair(rival, "vsl", "manual");
-    await press(player, "Manual");
-    await press(rival, "Manual");
-    await wait(player, (s) => s.status.includes("confirm_overwrite"), "first tab holds manual pair");
-    await wait(rival, (s) => s.status.includes("confirm_overwrite"), "second tab holds same manual pair");
+    await openSlots(player, true);
+    await press(player, "保存する");
+    await openSlots(rival, true);
+    await press(rival, "保存する");
+    await wait(player, (s) => s.buttons.some((b) => b.text === "上書きする"), "first tab holds manual pair");
+    await wait(rival, (s) => s.buttons.some((b) => b.text === "上書きする"), "second tab holds same manual pair");
     assert.deepEqual(await pair(player, "vsl", "manual"), original);
-    await press(player, "Confirm manual overwrite");
-    await wait(player, (s) => s.status.includes("saved · generation 2"), "first tab wins CAS");
+    await press(player, "上書きする");
+    await wait(player, (s) => s.status.includes("保存完了"), "first tab wins CAS");
     const winner = await pair(player, "vsl", "manual");
-    await press(rival, "Confirm manual overwrite");
-    await wait(rival, (s) => s.status.includes("concurrent_write"), "stale tab sees conflict");
+    assert.equal(JSON.parse(winner.primary).generation, 2);
+    await press(rival, "上書きする");
+    await wait(rival, (s) => s.status.includes("競合"), "stale tab sees conflict");
     assert.deepEqual(await pair(rival, "vsl", "manual"), winner);
     assert.equal(winner.backup, original.primary);
     assert.equal(JSON.parse(winner.primary).checkpoint_id, "goal");
-    await capture(rival, "08-concurrent-write");
+    await capture(rival, "12-concurrent-write");
     await rival.close();
 
     const reopened = await go(context, "/alternate/" + vsl);
-    await press(reopened, "LoadManual");
-    const loaded = await wait(reopened, (s) => s.status.includes("Load manual: ok") && !s.locked,
+    await loadSlot(reopened, "manual");
+    const loaded = await wait(reopened, (s) => s.input_ready && s.state.checkpoint_id === "goal",
         "recreated tab restores winning manual save");
     assert.deepEqual(progress(loaded.state), progress(restored.state));
     await reopened.close();
@@ -347,15 +397,41 @@ try {
     });
     const limited = await go(denied, route + vsl);
     assert.equal(await limited.evaluate(() => devicePixelRatio), 2);
-    await press(limited, "New");
-    await wait(limited, (s) => s.auto.includes("save_unavailable") && s.location.startsWith("glade"),
+    await press(limited, "はじめから");
+    await wait(limited, (s) => s.auto.reason === "save_unavailable" && s.location === "glade" && s.input_ready,
         "IndexedDB denial preserves exploration at 800×600 DPR 2");
     await holdUntil(limited, "Enter", (s) => s.dialogue && s.locked, "dialogue receives input at DPR 2");
-    await capture(limited, "09-indexeddb-denied-dpr2");
+    await capture(limited, "13-indexeddb-denied-dpr2");
     const deniedDatabases = await limited.evaluate(() => indexedDB.databases());
     assert.ok(!deniedDatabases.some(({ name }) => name === "the-last-world-vsl-save"),
         "VSL has no database when IndexedDB denies its open request");
     log("PASS: IndexedDB denial, keyboard focus and DPR 2");
+    await denied.close();
+    await context.close();
+
+    for (const [width, height] of [[1920, 1080], [1120, 704], [1024, 768]]) {
+        for (const deviceScaleFactor of [1, 2]) {
+            if (width === 1120 && deviceScaleFactor === 1) continue;
+            const size = `${width}x${height}-dpr${deviceScaleFactor}`;
+            const matrix = await browser.newContext({ viewport: { width, height }, deviceScaleFactor });
+            await matrix.addInitScript(() => { window.vslContractSeed = 17; });
+            const page = await go(matrix, route + vsl);
+            assert.equal(await page.evaluate(() => devicePixelRatio), deviceScaleFactor);
+            await play(page, size + "-");
+            const finish = await wait(page, (s) => s.input_ready && s.state.checkpoint_id === "goal"
+                && s.auto.reason === "saved", "return to H2 and autosave at " + size);
+            await capture(page, size + "-09-return");
+            await page.reload();
+            await loadSlot(page, "auto");
+            const restored = await wait(page, (s) => s.input_ready && s.state.checkpoint_id === "goal",
+                "restart and load at " + size);
+            assert.deepEqual(progress(restored.state), progress(finish.state));
+            await capture(page, size + "-10-reload");
+            await matrix.close();
+            log("PASS: complete VSL route at " + size);
+        }
+    }
+
 } catch (error) {
     log(`FAIL at ${step}: ${error.stack}`);
     for (const [index, page] of openPages.entries()) {

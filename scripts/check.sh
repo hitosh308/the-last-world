@@ -47,6 +47,8 @@ run_vsl() (
     case "$suite" in
         ui/common/run) grep -Fxq 'UI-IMP-01: 91 checks, 0 failures' "$log" ;;
         ui/start_save/run) grep -Eq '^UI-IMP-02: [1-9][0-9]* checks, 0 failures$' "$log" ;;
+        ui/exploration/run) grep -Eq '^UI-IMP-03: [1-9][0-9]* checks, 0 failures$' "$log" ;;
+        ui/battle/run) grep -Eq '^HORIZON BATTLE UI: [1-9][0-9]* passed, 0 failed, [1-9][0-9]* total$' "$log" ;;
         *) grep -Eq '^(VSL .*: [1-9][0-9]* passed, 0 failed(, [0-9]+ total)?|PASS: native boot [a-z0-9-]+)$' "$log" ;;
     esac
 )
@@ -87,13 +89,16 @@ if [[ "$mode" == test || "$mode" == vsl-test ]]; then
     fi
     run_vsl ui/common/run ui-common
     run_vsl ui/start_save/run ui-start-save
+    run_vsl ui/exploration/run ui-exploration
+    run_vsl ui/dialogue/run ui-dialogue
+    run_vsl ui/battle/run ui-battle
     run_vsl contracts/run contracts
     run_vsl events/run events
     run_vsl battle/run battle
     run_vsl battle/runner_contract battle-runner
     run_vsl presentation/run presentation
     run_vsl save/run save
-    for variant in base random defeat reinforcement; do
+    for variant in base random defeat fixed-defeat reinforcement input; do
         run_vsl contracts/launch_integration "launch-$variant" --variant="$variant"
     done
     run_vsl contracts/boot boot-vsl --probe=vsl --mode=vsl

@@ -121,6 +121,7 @@ func set_autosave(state: Dictionary) -> void:
 func render(slot: String, receipts: Dictionary, maps: Dictionary, busy: bool, available: bool,
 		action_text: String, operation_status: String) -> void:
 	_busy = busy
+	back.disabled = busy
 	_available = available
 	for key: String in rows:
 		var row := rows[key]

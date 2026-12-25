@@ -1,0 +1,331 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "actor",
+      "kind": "actor_sprite",
+      "res_path": "res://tests/vsl/ui/exploration/fixtures/diagnostic-actors.png",
+      "spec_version": 1,
+      "revision": 1,
+      "rights_ref": "test fixture texture",
+      "size_px": [
+        96,
+        48
+      ],
+      "frames": [
+        {
+          "id": "plain",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            44
+          ]
+        },
+        {
+          "id": "stride",
+          "rect_px": [
+            48,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            44
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "idle_north",
+          "frames": [
+            {
+              "frame_id": "plain",
+              "duration_ms": 100
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "idle_east",
+          "frames": [
+            {
+              "frame_id": "plain",
+              "duration_ms": 100
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "idle_south",
+          "frames": [
+            {
+              "frame_id": "plain",
+              "duration_ms": 100
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "idle_west",
+          "frames": [
+            {
+              "frame_id": "plain",
+              "duration_ms": 100
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "walk_north",
+          "frames": [
+            {
+              "frame_id": "plain",
+              "duration_ms": 100
+            },
+            {
+              "frame_id": "stride",
+              "duration_ms": 100
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "walk_east",
+          "frames": [
+            {
+              "frame_id": "plain",
+              "duration_ms": 100
+            },
+            {
+              "frame_id": "stride",
+              "duration_ms": 100
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "walk_south",
+          "frames": [
+            {
+              "frame_id": "plain",
+              "duration_ms": 100
+            },
+            {
+              "frame_id": "stride",
+              "duration_ms": 100
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "walk_west",
+          "frames": [
+            {
+              "frame_id": "plain",
+              "duration_ms": 100
+            },
+            {
+              "frame_id": "stride",
+              "duration_ms": 100
+            }
+          ],
+          "loop": true
+        }
+      ]
+    },
+    {
+      "id": "tile",
+      "kind": "tileset",
+      "res_path": "res://tests/vsl/ui/exploration/fixtures/diagnostic-tiles.png",
+      "spec_version": 1,
+      "revision": 1,
+      "rights_ref": "test fixture texture",
+      "size_px": [
+        192,
+        24
+      ],
+      "frames": [
+        {
+          "id": "plain",
+          "rect_px": [
+            0,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "accent",
+          "rect_px": [
+            24,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "path",
+          "rect_px": [
+            48,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "edge",
+          "rect_px": [
+            72,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "lookout_plain",
+          "rect_px": [
+            96,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "lookout_accent",
+          "rect_px": [
+            120,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "lookout_path",
+          "rect_px": [
+            144,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "lookout_edge",
+          "rect_px": [
+            168,
+            0,
+            24,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "portrait",
+      "kind": "portrait",
+      "res_path": "res://tests/vsl/presentation/fixtures/portrait.tres",
+      "spec_version": 1,
+      "revision": 1,
+      "rights_ref": "test fixture texture",
+      "size_px": [
+        144,
+        200
+      ]
+    },
+    {
+      "id": "memory",
+      "kind": "cg",
+      "res_path": "res://tests/vsl/presentation/fixtures/memory.tres",
+      "spec_version": 1,
+      "revision": 1,
+      "rights_ref": "test fixture texture",
+      "size_px": [
+        480,
+        270
+      ],
+      "caption": "見張り台の記録"
+    },
+    {
+      "id": "sparkle",
+      "kind": "effect_texture",
+      "res_path": "res://tests/vsl/presentation/fixtures/sparkle.tres",
+      "spec_version": 1,
+      "revision": 1,
+      "rights_ref": "test fixture texture",
+      "size_px": [
+        96,
+        48
+      ],
+      "frames": [
+        {
+          "id": "left",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            16,
+            36
+          ]
+        },
+        {
+          "id": "right",
+          "rect_px": [
+            48,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            32,
+            36
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "pulse",
+          "frames": [
+            {
+              "frame_id": "left",
+              "duration_ms": 65
+            },
+            {
+              "frame_id": "right",
+              "duration_ms": 65
+            }
+          ],
+          "loop": true
+        }
+      ]
+    },
+    {
+      "id": "silent",
+      "kind": "se",
+      "res_path": "res://tests/vsl/presentation/fixtures/silent.tres",
+      "spec_version": 1,
+      "revision": 1,
+      "rights_ref": "silent technical fixture"
+    },
+    {
+      "id": "fixture_relief",
+      "kind": "portrait",
+      "res_path": "res://tests/vsl/presentation/fixtures/expression.tres",
+      "spec_version": 1,
+      "revision": 1,
+      "rights_ref": "fictional UI-IMP-04-C test fixture",
+      "size_px": [
+        120,
+        180
+      ],
+      "portrait_character_id": "nagi"
+    }
+  ]
+}

@@ -2,6 +2,7 @@ extends Node
 ## Observations and the native contract test seed for Playwright. Installed only in the staged project.
 
 const Launch := preload("res://src/game/vsl/launch.gd")
+const Flow := preload("res://src/game/vsl/ui/start_save/flow.gd")
 
 var _window: JavaScriptObject
 var _callback: JavaScriptObject
@@ -40,16 +41,29 @@ func _frame() -> Dictionary:
 		return frame
 
 	var game: Launch = scene
-	var surface := game.get_node("PresentationLayer/Presentation")
+	var surface := game._surface
+	var top := game._flow.navigation.top()
+	var near: String = game._exploration._target
+	var location: Dictionary = game.host.snapshot().get("location", {}) if game.host != null else {}
+	var screen_point := []
+	if not near.is_empty():
+		var cell: Array = game.host.projection()["interaction_targets"][near]["cell"]
+		var center: Vector2 = game._world.cell_to_viewport(Vector2(cell[0] + 0.5, cell[1] + 0.5))
+		var point := _normalize(center)
+		screen_point = [point.x, point.y]
 	var battle := game._battle_scene
 	var state := game.host.snapshot() if game.host != null else {}
 	var projection := game.host.projection() if not state.is_empty() else {}
 	frame.merge({
-		"status": game.get_node("%Status").text,
-		"auto": game.get_node("%AutoStatus").text,
-		"location": game.get_node("%Location").text,
-		"locked": game._busy or (not state.is_empty() and game.host.locked()),
-		"input_ready": game._controller.automatic_input,
+		"status": top.status.text if top is Flow.Title or top is Flow.Slots else "",
+		"ui_width": game._flow.size.x,
+		"auto_text": top.auto_status.text if top is Flow.Menu or top is Flow.Slots else "",
+		"auto": game._save_ports.autosave_state() if game._save_ports != null else {},
+		"location": location.get("map_id", ""),
+		"target": near,
+		"target_point": screen_point,
+		"locked": game.host != null and game.host.locked(),
+		"input_ready": game._exploration._world_has_input and not game._exploration._release_required,
 		"audio_available": game._audio_available,
 		"dialogue": surface.dialogue.body.text,
 		"portrait": surface.dialogue.portrait.texture != null,
@@ -64,12 +78,15 @@ func _frame() -> Dictionary:
 
 
 func _buttons(node: Node, result: Array[Dictionary]) -> void:
-	if node is Button and node.is_visible_in_tree() and not node.disabled:
-		var window_size := Vector2(DisplayServer.window_get_size())
+	if node is Button and node.is_visible_in_tree() and node.can_process() and not node.disabled:
 		var viewport_point: Vector2 = node.get_global_transform_with_canvas() * (node.size / 2.0)
-		# Apply the same viewport stretch and letterboxing that Godot inverts for mouse input.
-		var canvas_point := get_viewport().get_final_transform() * viewport_point
-		var center := canvas_point / window_size
+		var center := _normalize(viewport_point)
 		result.append({"id": str(node.name), "text": node.text, "x": center.x, "y": center.y})
 	for child in node.get_children():
 		_buttons(child, result)
+
+
+func _normalize(viewport_point: Vector2) -> Vector2:
+	# Apply the viewport stretch and letterboxing to obtain canvas-relative pointer coordinates.
+	var window_size := Vector2(DisplayServer.window_get_size())
+	return get_viewport().get_final_transform() * viewport_point / window_size

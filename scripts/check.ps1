@@ -61,6 +61,12 @@ function Invoke-VslSuite {
     }
     $summary = if ($Suite -eq 'ui/common/run') {
         $lines -ccontains 'UI-IMP-01: 91 checks, 0 failures'
+    } elseif ($Suite -eq 'ui/start_save/run') {
+        $lines -cmatch '^UI-IMP-02: [1-9][0-9]* checks, 0 failures$'
+    } elseif ($Suite -eq 'ui/exploration/run') {
+        $lines -cmatch '^UI-IMP-03: [1-9][0-9]* checks, 0 failures$'
+    } elseif ($Suite -eq 'ui/battle/run') {
+        $lines -cmatch '^HORIZON BATTLE UI: [1-9][0-9]* passed, 0 failed, [1-9][0-9]* total$'
     } else {
         $lines -cmatch '^(VSL .*: [1-9][0-9]* passed, 0 failed(, [0-9]+ total)?|PASS: native boot [a-z0-9-]+)$'
     }
@@ -115,6 +121,10 @@ if ($Mode -in 'Test', 'VslTest') {
     if ($fixtureImportLines -match '^(SCRIPT )?ERROR:') { exit 1 }
 
     Invoke-VslSuite 'ui/common/run' 'ui-common'
+    Invoke-VslSuite 'ui/exploration/run' 'ui-exploration'
+    Invoke-VslSuite 'ui/dialogue/run' 'ui-dialogue'
+    Invoke-VslSuite 'ui/battle/run' 'ui-battle'
+    Invoke-VslSuite 'ui/start_save/run' 'ui-start-save'
     Invoke-VslSuite 'contracts/run' 'contracts'
     Invoke-VslSuite 'events/run' 'events'
     Invoke-VslSuite 'battle/run' 'battle'
@@ -122,7 +132,7 @@ if ($Mode -in 'Test', 'VslTest') {
     Invoke-VslSuite 'presentation/run' 'presentation'
     # The existing save/run runner explicitly requires a Unix Godot data path.
     if ($env:OS -ne 'Windows_NT') { Invoke-VslSuite 'save/run' 'save' }
-    foreach ($variant in 'base', 'random', 'defeat', 'reinforcement') {
+    foreach ($variant in 'base', 'random', 'defeat', 'fixed-defeat', 'reinforcement', 'input') {
         Invoke-VslSuite 'contracts/launch_integration' "launch-$variant" @("--variant=$variant")
     }
     Invoke-VslSuite 'contracts/boot' 'boot-vsl' @('--probe=vsl', '--mode=vsl')

@@ -30,7 +30,7 @@ func _run() -> void:
 	await process_frame
 
 	var game := await _open()
-	_press(game, "New")
+	_start_new(game)
 	_interact(game)
 	for page in range(3):
 		_tap(KEY_ENTER)
@@ -40,7 +40,7 @@ func _run() -> void:
 	game._battle_scene._request_exit("return")
 	await create_timer(0.35).timeout
 
-	var service := game._storage.service
+	var service := game._save
 	var first_auto := await service.load("auto")
 	_check(first_auto.get("generation") == 1, "VSL checkpoint writes its first autosave")
 	for slot in ["manual", "auto"]:

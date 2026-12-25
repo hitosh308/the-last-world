@@ -26,9 +26,9 @@ func _probe() -> void:
 			"vsl":
 				ok = current_scene.scene_file_path == Launch.SCENE and current_scene.startup_error == null \
 					and current_scene.host != null and current_scene.host.snapshot().is_empty() \
-					and current_scene.get_node("%New").visible
+					and current_scene._flow.navigation.top().new_game.is_visible_in_tree()
 				if ok:
-					current_scene.get_node("%New").pressed.emit()
+					current_scene._flow.navigation.top().new_game.pressed.emit()
 					ok = current_scene.host.snapshot().get("location", {}).get("map_id") == "glade"
 			"invalid":
 				ok = current_scene.scene_file_path == path and current_scene._mode == current_scene.Mode.LOADING \
