@@ -1,0 +1,42 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/view/vsl/ui/exploration/exploration_h2.gd" id="1"]
+[ext_resource type="Script" path="res://src/view/vsl/ui/exploration/world_canvas.gd" id="2"]
+
+[node name="ExplorationH2" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Matte" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.058824, 0.098039, 0.12549, 1)
+
+[node name="WorldSurface" type="Sprite2D" parent="."]
+texture_filter = 1
+centered = false
+
+[node name="WorldPixels" type="SubViewport" parent="."]
+disable_3d = true
+gui_disable_input = true
+handle_input_locally = false
+size = Vector2i(480, 270)
+render_target_update_mode = 4
+canvas_item_default_texture_filter = 0
+
+[node name="World" type="Node2D" parent="WorldPixels"]
+texture_filter = 1
+script = ExtResource("2")
+
+[node name="HUD" type="Control" parent="."]
+mouse_filter = 2
+visible = false
