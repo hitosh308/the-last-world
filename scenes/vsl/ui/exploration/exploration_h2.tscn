@@ -21,10 +21,9 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.058824, 0.098039, 0.12549, 1)
 
-[node name="WorldSurface" type="TextureRect" parent="."]
+[node name="WorldSurface" type="Sprite2D" parent="."]
 texture_filter = 1
-mouse_filter = 2
-expand_mode = 1
+centered = false
 
 [node name="WorldPixels" type="SubViewport" parent="."]
 disable_3d = true

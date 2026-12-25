@@ -41,6 +41,10 @@ func _coordinates() -> void:
 		var center := coords.logical_to_local(Vector2(15.5, 13.5))
 		_check(coords.local_to_cell(center) == Vector2i(15, 13), "Cue center maps back to the same logical cell")
 		_check(coords.local_to_cell(coords.fitted_rect.end) == null, "Exclusive right and bottom bounds reject a hit")
+	var float_residue := Transform2D(0.0, Vector2(0.00006, -0.00006))
+	coords.fit(Vector2(Coordinates.SIZE), float_residue)
+	_check((float_residue * coords.fitted_rect).size.is_equal_approx(Vector2(Coordinates.SIZE)),
+		"Whole-pixel window edges survive floating-point transform residue")
 	coords.follow(Vector2i(36, 28), Vector2(35.999, 27.999))
 	_check(coords.camera_origin == Vector2(384, 402), "Camera clamps at far map edges")
 	coords.follow(Vector2i(4, 3), Vector2(0.5, 0.5))

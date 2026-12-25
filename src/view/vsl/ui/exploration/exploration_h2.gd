@@ -10,14 +10,38 @@ signal menu_requested
 signal asset_issue(issue: Dictionary)
 
 
-class ObjectiveLabel extends Label:
-	func _make_custom_tooltip(value: String) -> Object:
-		var panel := Components.panel()
-		panel.theme = ThemeTokens.shared(true)
-		var label := Components.label(value, &"", true)
-		label.custom_minimum_size.x = minf(400.0, get_viewport_rect().size.x * 0.6)
-		panel.add_child(label)
-		return panel
+const PANEL_PAD := 10
+const ICON_SIZE := 22
+const HUD_GAP := 8
+
+
+class HudIcon extends Control:
+	enum Kind { PIN, OBJECTIVE, LEADER, MENU }
+
+	var kind: Kind
+
+	func _draw() -> void:
+		var center := size * 0.5
+		var ink := ThemeTokens.INK_NAVY
+		match kind:
+			Kind.PIN:
+				draw_colored_polygon(PackedVector2Array([
+					center + Vector2(-7, 0), center + Vector2(7, 0), center + Vector2(0, 10)]), ink)
+				draw_circle(center - Vector2(0, 2), 8, ink, true, -1, true)
+				draw_circle(center - Vector2(0, 2), 3, ThemeTokens.SURFACE, true, -1, true)
+			Kind.OBJECTIVE:
+				draw_circle(center, 9, ThemeTokens.WARNING, true, -1, true)
+				draw_line(center - Vector2(0, 5), center + Vector2(0, 1), ThemeTokens.SURFACE, 2, true)
+				draw_circle(center + Vector2(0, 5), 1, ThemeTokens.SURFACE, true, -1, true)
+			Kind.LEADER:
+				draw_circle(center, 10, ink, true, -1, true)
+				for direction: int in [-1, 1]:
+					draw_line(center + Vector2(-5, -5 * direction), center + Vector2(5, 5 * direction),
+						ThemeTokens.SURFACE, 2, true)
+				draw_circle(center, 2, ThemeTokens.SURFACE, true, -1, true)
+			Kind.MENU:
+				for offset: int in [-5, 0, 5]:
+					draw_line(center + Vector2(-7, offset), center + Vector2(7, offset), ink, 2, true)
 
 
 var coordinates := Coordinates.new()
@@ -26,6 +50,8 @@ var _region_card: PanelContainer
 var _region: Label
 var _objective_card: PanelContainer
 var _objective: Label
+var _objective_scroll: ScrollContainer
+var _objective_width := 0.0
 var _leader_card: PanelContainer
 var _leader: Label
 var _hp: Components.Gauge
@@ -34,8 +60,9 @@ var _context_card: PanelContainer
 var _context: Label
 var _menu: Button
 var _pixel_transform := Transform2D.IDENTITY
+var _layout_size := Vector2.ZERO
 
-@onready var _world_surface: TextureRect = $WorldSurface
+@onready var _world_surface: Sprite2D = $WorldSurface
 @onready var _world: Node2D = $WorldPixels/World
 @onready var _hud: Control = $HUD
 
@@ -50,9 +77,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	# A display/DPR change can change the backing transform with the same Control size.
-	if _local_to_pixels() != _pixel_transform:
-		_layout()
+	_sync_layout()
 
 
 func configure_art(bundle: Dictionary) -> void:
@@ -74,8 +99,10 @@ func stop_walk() -> void:
 
 
 func show_status(leader: Dictionary, objective: String) -> void:
-	_objective.text = objective
-	_objective.tooltip_text = objective
+	if _objective.text != objective:
+		_objective.text = objective
+		_objective_scroll.set_deferred("scroll_vertical", 0)
+		_fit_objective()
 	_objective_card.visible = not objective.is_empty()
 	_leader_card.visible = not leader.is_empty()
 	_world.player_asset_id = leader.get("asset_id")
@@ -99,79 +126,126 @@ func set_hud_visible(enabled: bool) -> void:
 func set_menu_hint(enabled: bool, hint: String) -> void:
 	_menu.visible = enabled
 	_menu.text = hint
+	_menu.accessibility_name = hint
 
 
 ## Parent viewport coordinates (the same space as InputEventMouseButton.position).
 ## Points outside the camera keep their projected coordinates for the presentation surface.
 func cell_to_viewport(point: Vector2) -> Vector2:
+	_sync_layout()
 	return get_global_transform_with_canvas() * coordinates.logical_to_local(point)
 
 
 func viewport_to_cell(point: Vector2) -> Variant:
-	return coordinates.local_to_cell(get_global_transform_with_canvas().affine_inverse() * point)
+	_sync_layout()
+	# Input uses the window's logical attachment, while rendering uses the raster attachment.
+	var drawable_point := get_viewport().get_final_transform() * point
+	return coordinates.local_to_cell(_pixel_transform.affine_inverse() * drawable_point)
+
+
+## Actual drawable pixels for points in the parent Viewport.
+func viewport_raster_transform() -> Transform2D:
+	var viewport := get_viewport()
+	var transform := viewport.get_final_transform()
+	var window := get_tree().root
+	if (OS.has_feature("web") and viewport == window
+			and window.content_scale_mode == Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+			and RenderingServer.get_current_rendering_method() == "gl_compatibility"):
+		# The Web GL viewport blits with a bottom-origin Y margin. The input transform uses
+		# the same rounded margin from the top, which differs when the two bars add to an odd height.
+		var attachment := (transform * window.global_canvas_transform.affine_inverse()) * window.get_visible_rect()
+		transform.origin.y += window.size.y - roundf(attachment.end.y) - roundf(attachment.position.y)
+	return transform
 
 
 func _local_to_pixels() -> Transform2D:
-	return get_viewport().get_final_transform() * get_global_transform_with_canvas()
+	return viewport_raster_transform() * get_global_transform_with_canvas()
+
+
+func _sync_layout() -> void:
+	# The parent Control can keep its logical size while the backing canvas changes DPR.
+	if size != _layout_size or _local_to_pixels() != _pixel_transform:
+		_layout()
 
 
 func _layout() -> void:
+	_layout_size = size
 	_pixel_transform = _local_to_pixels()
 	coordinates.fit(size, _pixel_transform)
 	var region := coordinates.fitted_rect
 	_world_surface.position = region.position
-	_world_surface.size = region.size
+	# A Control's draw transform rounds its local origin before the window stretch.
+	# Keep the Sprite2D at the fractional local origin returned by the device-pixel fit.
+	_world_surface.scale = region.size / Vector2(Coordinates.SIZE)
+	_world_surface.visible = region.has_area()
 	_hud.position = region.position
 	_hud.size = region.size
 	var compact := (_pixel_transform * region).size.x < 1400.0 or size.x < 1400.0
 	_hud.theme = ThemeTokens.shared(compact)
-	var margin := float(ThemeTokens.GAP if compact else ThemeTokens.PAGE_PAD)
+	var margin := float(HUD_GAP if compact else 12)
 	var half := region.size.x / 2.0
-	var region_width := clampf(region.size.x * 0.22, 160.0, 320.0)
-	var objective_width := half - margin * 2.0
-	var lead_width := clampf(region.size.x * 0.30, 248.0, 400.0)
-	var context_width := minf(half, 384.0)
+	var region_width := clampf(region.size.x * 0.17, 142.0, 284.0)
+	var lead_width := clampf(region.size.x * 0.20, 172.0, 340.0)
+	var context_width := minf(half, 288.0)
+	_objective_width = clampf(region.size.x * 0.25, 190.0, 384.0)
 	_place(_region_card, Vector2.ZERO, Vector2.ZERO, Rect2(margin, margin, region_width, 0))
-	_place(_objective_card, Vector2.RIGHT, Vector2.RIGHT, Rect2(-objective_width - margin, margin, objective_width, 0))
+	_place(_objective_card, Vector2.RIGHT, Vector2.RIGHT, Rect2(-_objective_width - margin, margin, _objective_width, 0))
 	_place(_leader_card, Vector2.DOWN, Vector2.DOWN, Rect2(margin, -margin, lead_width, 0))
 	_place(_menu, Vector2.ONE, Vector2.ONE, Rect2(-margin, -margin, 0, 0))
-	_place(_context_card, Vector2(0.5, 1), Vector2(0.5, 1), Rect2(-context_width / 2.0, -margin - 126.0, context_width, 0))
+	_place(_context_card, Vector2(0.5, 1), Vector2(0.5, 1), Rect2(-context_width / 2.0, -margin - 8.0, context_width, 0))
+	_fit_objective()
+
+
+func _fit_objective() -> void:
+	var text_width := _objective_width - PANEL_PAD * 2 - ICON_SIZE - HUD_GAP
+	if text_width <= 0.0:
+		return
+	var font := _objective.get_theme_font(&"font")
+	var font_size := _objective.get_theme_font_size(&"font_size")
+	var break_flags := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	var measured := font.get_multiline_string_size(_objective.text, HORIZONTAL_ALIGNMENT_LEFT,
+		text_width, font_size, 4, break_flags)
+	var spacing := _objective.get_theme_constant(&"line_spacing")
+	var line_height := font.get_height(font_size)
+	# Label adds line spacing beyond the font's paragraph measurement.
+	var lines := clampi(roundi(measured.y / line_height), 1, 4)
+	_objective_scroll.vertical_scroll_mode = (
+		ScrollContainer.SCROLL_MODE_AUTO if lines > 3 else ScrollContainer.SCROLL_MODE_DISABLED)
+	_objective_scroll.custom_minimum_size.y = ceilf((line_height + spacing) * mini(lines, 3))
 
 
 func _build_hud() -> void:
-	_region_card = Components.panel()
+	_region_card = _plate(22, &"RegionName")
 	_region = _one_line("", &"HorizonSection")
-	_region_card.add_child(_region)
+	_region.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_region_card.add_child(_icon_row(HudIcon.Kind.PIN, _region))
 	_hud.add_child(_region_card)
 
-	_objective_card = Components.panel()
-	var objective_body := VBoxContainer.new()
-	objective_body.mouse_filter = Control.MOUSE_FILTER_PASS
-	objective_body.add_theme_constant_override(&"separation", 4)
-	objective_body.add_child(Components.label("現在の目的", &"HorizonMuted"))
-	_objective = ObjectiveLabel.new()
-	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_objective.mouse_filter = Control.MOUSE_FILTER_PASS
-	_objective.max_lines_visible = 3
-	_objective.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	objective_body.add_child(_objective)
-	_objective_card.add_child(objective_body)
+	_objective_card = _plate(14, &"Objective")
+	_objective_scroll = ScrollContainer.new()
+	_objective_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_objective_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_objective_scroll.accessibility_name = "現在の目的"
+	_objective = Components.label("", &"", true)
+	_objective_scroll.add_child(_objective)
+	_objective_card.add_child(_icon_row(HudIcon.Kind.OBJECTIVE, _objective_scroll))
 	_hud.add_child(_objective_card)
 
-	_leader_card = Components.panel()
+	_leader_card = _plate(14, &"Leader")
 	var vitals := VBoxContainer.new()
 	vitals.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vitals.add_theme_constant_override(&"separation", 4)
+	vitals.add_theme_constant_override(&"separation", 2)
 	_leader = _one_line("", &"HorizonSection")
-	vitals.add_child(_leader)
-	_hp = Components.gauge(Components.GaugeKind.HP, 0, 0)
-	_ap = Components.gauge(Components.GaugeKind.AP, 0, 0)
+	_leader.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vitals.add_child(_icon_row(HudIcon.Kind.LEADER, _leader))
+	_hp = _vital(Components.GaugeKind.HP)
+	_ap = _vital(Components.GaugeKind.AP)
 	vitals.add_child(_hp)
 	vitals.add_child(_ap)
 	_leader_card.add_child(vitals)
 	_hud.add_child(_leader_card)
 
-	_context_card = Components.panel()
+	_context_card = _plate(14, &"InteractionHint")
 	_context = _one_line("", &"")
 	_context.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_context_card.add_child(_context)
@@ -179,10 +253,79 @@ func _build_hud() -> void:
 	_context_card.hide()
 
 	_menu = Components.button("メニュー")
+	_menu.add_theme_color_override(&"font_color", ThemeTokens.INK_NAVY)
+	_menu.add_theme_color_override(&"font_hover_color", ThemeTokens.INK_NAVY)
+	_menu.add_theme_color_override(&"font_pressed_color", ThemeTokens.INK_NAVY)
+	_menu.add_theme_stylebox_override(&"normal", _plate_box(22, ThemeTokens.SURFACE, 35))
+	_menu.add_theme_stylebox_override(&"hover", _plate_box(22, ThemeTokens.HOVER, 35))
+	_menu.add_theme_stylebox_override(&"pressed", _plate_box(22, ThemeTokens.IVORY, 35))
+	var menu_icon := _icon(HudIcon.Kind.MENU)
+	_menu.add_child(menu_icon)
+	menu_icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+	menu_icon.position.x = PANEL_PAD
 	_menu.focus_mode = Control.FOCUS_NONE
 	_menu.pressed.connect(menu_requested.emit)
 	_hud.add_child(_menu)
 	_menu.hide()
+
+
+static func _vital(kind: Components.GaugeKind) -> Components.Gauge:
+	var gauge := Components.gauge(kind, 0, 0)
+	gauge.caption.custom_minimum_size.x = 26
+	gauge.caption.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	gauge.value_label.add_theme_color_override(&"font_color", ThemeTokens.INK_NAVY)
+	gauge.track.custom_minimum_size.y = 7
+	var reading := VBoxContainer.new()
+	reading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reading.add_theme_constant_override(&"separation", 0)
+	gauge.remove_child(gauge.value_label)
+	gauge.remove_child(gauge.track)
+	reading.add_child(gauge.value_label)
+	reading.add_child(gauge.track)
+	gauge.add_child(reading)
+	# The panel is display-only, including the bar and its number.
+	gauge.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+	return gauge
+
+
+static func _icon(kind: HudIcon.Kind) -> HudIcon:
+	var icon := HudIcon.new()
+	icon.kind = kind
+	icon.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return icon
+
+
+static func _icon_row(kind: HudIcon.Kind, content: Control) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", HUD_GAP)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(_icon(kind))
+	row.add_child(content)
+	return row
+
+
+static func _plate(radius: int, node_name: StringName) -> PanelContainer:
+	var plate := Components.panel()
+	plate.name = node_name
+	plate.add_theme_stylebox_override(&"panel", _plate_box(radius, ThemeTokens.SURFACE, PANEL_PAD))
+	return plate
+
+
+static func _plate_box(radius: int, color: Color, leading: int) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = color
+	box.border_color = ThemeTokens.BORDER
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(radius)
+	box.shadow_color = Color(ThemeTokens.INK_NAVY, 0.95)
+	box.shadow_size = 2
+	box.content_margin_left = leading
+	box.content_margin_right = PANEL_PAD
+	box.content_margin_top = 6
+	box.content_margin_bottom = 6
+	return box
 
 
 static func _one_line(value: String, style: StringName) -> Label:

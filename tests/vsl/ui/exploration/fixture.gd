@@ -14,8 +14,9 @@ const Confirm := preload("res://src/view/vsl/ui/common/horizon_confirmation.gd")
 const ThemeTokens := preload("res://src/view/vsl/ui/common/horizon_theme.gd")
 
 const MANIFEST := "res://tests/vsl/ui/exploration/fixtures/manifest.json"
-const OBJECTIVE := "案内人に話しかけ、広場の東にある見張り台への入口を確認する。"
+const OBJECTIVE := "見張り台の入口を確認"
 const OBJECTIVE_DETAIL := "地形の段差と通行できる道を確認しながら進む。案内人に聞いた目印を順にたどる。"
+const OBJECTIVE_END := "最後に青い印を確かめる。"
 const MENU_ACTION := &"h2_fixture_menu"
 
 var host: Host
@@ -31,6 +32,7 @@ var failure: Variant
 var _menu := false
 var _battle_view := false
 var _battle_request := {}
+var _pointer_cell: Variant
 
 @onready var h2 = $H2
 @onready var presentation = $Presentation
@@ -78,13 +80,15 @@ func _ready() -> void:
 func _objective(state: Dictionary) -> String:
 	match objective:
 		0: return ""
-		1: return OBJECTIVE + OBJECTIVE_DETAIL.repeat(4)
+		1: return OBJECTIVE + "。" + OBJECTIVE_DETAIL.repeat(4) + OBJECTIVE_END
 	if state["scenario_node_id"] == "goal":
 		return ""
 	return OBJECTIVE
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_pointer_cell = h2.viewport_to_cell(event.position)
 	if nav.depth() > 0:
 		if nav.consume_input(event):
 			get_viewport().set_input_as_handled()
@@ -176,8 +180,7 @@ func _process(_delta: float) -> void:
 func probe() -> Dictionary:
 	var snapshot := host.snapshot()
 	var location: Dictionary = snapshot["location"]
-	var surface: TextureRect = h2.get_node("WorldSurface")
-	var pixel_transform: Transform2D = get_viewport().get_final_transform() * h2.get_global_transform_with_canvas()
+	var pixel_transform: Transform2D = h2.viewport_raster_transform() * h2.get_global_transform_with_canvas()
 	var rect: Rect2 = pixel_transform * h2.coordinates.fitted_rect
 	var hud: Control = h2.get_node("HUD")
 	var cells := {}
@@ -185,21 +188,31 @@ func probe() -> Dictionary:
 	for id in placements:
 		var cell: Array = placements[id]["cell"]
 		var logical := Vector2(cell[0] + 0.5, cell[1] + 0.5)
-		var point: Vector2 = get_viewport().get_final_transform() * h2.cell_to_viewport(logical)
+		var point: Vector2 = h2.viewport_raster_transform() * h2.cell_to_viewport(logical)
 		cells[id] = [point.x, point.y]
-	var menu_rect: Rect2 = get_viewport().get_final_transform() * h2._menu.get_global_rect()
+	var menu_rect := _drawable_rect(h2._menu)
+	var objective_scroll: ScrollContainer = h2._objective_scroll
+	var scroll_bar := objective_scroll.get_v_scroll_bar()
 	var effect: Sprite2D = presentation.effect
 	var fx := Vector2.ZERO
 	if effect.visible:
-		fx = get_viewport().get_final_transform() * (effect.get_global_transform_with_canvas() * (effect.texture.get_size() / 2.0))
+		fx = h2.viewport_raster_transform() * (effect.get_global_transform_with_canvas() * (effect.texture.get_size() / 2.0))
 	return {"map": location["map_id"], "feet": location["position_cell"], "hp": snapshot["growth"]["members"]["nagi"]["hp"],
 		"ap": snapshot["growth"]["members"]["nagi"]["ap"], "hud": hud.visible, "objective": h2._objective_card.visible,
 		"target": h2._context.text if h2._context_card.visible else "", "locked": host.locked(), "menu": _menu,
 		"battle": _battle_view, "dialogue": presentation.dialogue.visible, "cg": presentation.cg.visible,
 		"fx": [fx.x, fx.y] if effect.visible else [], "cells": cells, "issues": issues,
 		"rect": [rect.position.x, rect.position.y, rect.size.x, rect.size.y],
+		"pointer_cell": [_pointer_cell.x, _pointer_cell.y] if _pointer_cell is Vector2i else null,
 		"camera": [h2.coordinates.camera_origin.x, h2.coordinates.camera_origin.y],
-		"objective_rect": [h2._objective_card.position.x, h2._objective_card.position.y,
-			h2._objective_card.size.x, h2._objective_card.size.y],
-		"menu_rect": [menu_rect.position.x, menu_rect.position.y, menu_rect.size.x, menu_rect.size.y],
-		"usable": [surface.size.x, surface.size.y]}
+		"objective_rect": _drawable_rect(h2._objective_card),
+		"objective_scroll": [scroll_bar.value, scroll_bar.max_value - scroll_bar.page],
+		"objective_tail": h2._objective.text.ends_with(OBJECTIVE_END),
+		"region_rect": _drawable_rect(h2._region_card),
+		"leader_rect": _drawable_rect(h2._leader_card),
+		"menu_rect": menu_rect}
+
+
+func _drawable_rect(control: Control) -> Array:
+	var rect: Rect2 = h2.viewport_raster_transform() * control.get_global_rect()
+	return [rect.position.x, rect.position.y, rect.size.x, rect.size.y]

@@ -15,8 +15,11 @@ var map_cells := Vector2i.ZERO
 ## The Control and the embedder are axis-aligned in this scene.
 func fit(area: Vector2, local_to_pixels: Transform2D) -> void:
 	var pixels := local_to_pixels * Rect2(Vector2.ZERO, area)
-	var first := pixels.position.ceil()
-	var extent := (pixels.end.floor() - first).max(Vector2.ZERO)
+	# The window transform can turn a whole-pixel bound into a value like 640.00006.
+	# Ignore this float residue before taking inward bounds for the drawable area.
+	var residue := Vector2.ONE * 0.00025
+	var first := (pixels.position - residue).ceil()
+	var extent := ((pixels.end + residue).floor() - first).max(Vector2.ZERO)
 	var available := minf(extent.x / SIZE.x, extent.y / SIZE.y)
 	var factor := floorf(available) if available >= 1.0 else available
 	var draw_size := Vector2(SIZE) * factor
