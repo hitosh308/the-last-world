@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "harbor_talk",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "worker",
+          "text": "潮が引いてきた。橋を渡るなら足元に気をつけて。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "分かった。桟橋の先を見てくる。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "portrait_asset_id": "astera_portrait_kai_resolve",
+          "text": "先に子どもを安全な所まで連れていこう。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "遠くの灯台に、昼の名残が揺れている。"
+        }
+      ]
+    }
+  ]
+}

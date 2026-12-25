@@ -1,0 +1,6489 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "astera_actor_kai",
+      "res_path": "res://assets/vsl/astera/actor/kai.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_actor_kai",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "actor_sprite",
+      "size_px": [
+        192,
+        192
+      ],
+      "frames": [
+        {
+          "id": "south_0",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_1",
+          "rect_px": [
+            48,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_2",
+          "rect_px": [
+            96,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_3",
+          "rect_px": [
+            144,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_0",
+          "rect_px": [
+            0,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_1",
+          "rect_px": [
+            48,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_2",
+          "rect_px": [
+            96,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_3",
+          "rect_px": [
+            144,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_0",
+          "rect_px": [
+            0,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_1",
+          "rect_px": [
+            48,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_2",
+          "rect_px": [
+            96,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_3",
+          "rect_px": [
+            144,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_0",
+          "rect_px": [
+            0,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_1",
+          "rect_px": [
+            48,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_2",
+          "rect_px": [
+            96,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_3",
+          "rect_px": [
+            144,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "walk_south",
+          "frames": [
+            {
+              "frame_id": "south_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "south_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "south_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "south_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_south",
+          "frames": [
+            {
+              "frame_id": "south_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "walk_west",
+          "frames": [
+            {
+              "frame_id": "west_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "west_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "west_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "west_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_west",
+          "frames": [
+            {
+              "frame_id": "west_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "walk_east",
+          "frames": [
+            {
+              "frame_id": "east_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "east_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "east_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "east_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_east",
+          "frames": [
+            {
+              "frame_id": "east_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "walk_north",
+          "frames": [
+            {
+              "frame_id": "north_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "north_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "north_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "north_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_north",
+          "frames": [
+            {
+              "frame_id": "north_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        }
+      ]
+    },
+    {
+      "id": "astera_actor_lux",
+      "res_path": "res://assets/vsl/astera/actor/lux.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_actor_lux",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "actor_sprite",
+      "size_px": [
+        192,
+        192
+      ],
+      "frames": [
+        {
+          "id": "south_0",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_1",
+          "rect_px": [
+            48,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_2",
+          "rect_px": [
+            96,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_3",
+          "rect_px": [
+            144,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_0",
+          "rect_px": [
+            0,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_1",
+          "rect_px": [
+            48,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_2",
+          "rect_px": [
+            96,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_3",
+          "rect_px": [
+            144,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_0",
+          "rect_px": [
+            0,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_1",
+          "rect_px": [
+            48,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_2",
+          "rect_px": [
+            96,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_3",
+          "rect_px": [
+            144,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_0",
+          "rect_px": [
+            0,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_1",
+          "rect_px": [
+            48,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_2",
+          "rect_px": [
+            96,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_3",
+          "rect_px": [
+            144,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "walk_south",
+          "frames": [
+            {
+              "frame_id": "south_0",
+              "duration_ms": 167
+            },
+            {
+              "frame_id": "south_1",
+              "duration_ms": 166
+            },
+            {
+              "frame_id": "south_2",
+              "duration_ms": 167
+            },
+            {
+              "frame_id": "south_3",
+              "duration_ms": 167
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "walk_west",
+          "frames": [
+            {
+              "frame_id": "west_0",
+              "duration_ms": 167
+            },
+            {
+              "frame_id": "west_1",
+              "duration_ms": 166
+            },
+            {
+              "frame_id": "west_2",
+              "duration_ms": 167
+            },
+            {
+              "frame_id": "west_3",
+              "duration_ms": 167
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "walk_east",
+          "frames": [
+            {
+              "frame_id": "east_0",
+              "duration_ms": 167
+            },
+            {
+              "frame_id": "east_1",
+              "duration_ms": 166
+            },
+            {
+              "frame_id": "east_2",
+              "duration_ms": 167
+            },
+            {
+              "frame_id": "east_3",
+              "duration_ms": 167
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "walk_north",
+          "frames": [
+            {
+              "frame_id": "north_0",
+              "duration_ms": 167
+            },
+            {
+              "frame_id": "north_1",
+              "duration_ms": 166
+            },
+            {
+              "frame_id": "north_2",
+              "duration_ms": 167
+            },
+            {
+              "frame_id": "north_3",
+              "duration_ms": 167
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_south",
+          "frames": [
+            {
+              "frame_id": "south_0",
+              "duration_ms": 167
+            },
+            {
+              "frame_id": "south_1",
+              "duration_ms": 166
+            },
+            {
+              "frame_id": "south_2",
+              "duration_ms": 167
+            },
+            {
+              "frame_id": "south_3",
+              "duration_ms": 167
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_west",
+          "frames": [
+            {
+              "frame_id": "west_0",
+              "duration_ms": 167
+            },
+            {
+              "frame_id": "west_1",
+              "duration_ms": 166
+            },
+            {
+              "frame_id": "west_2",
+              "duration_ms": 167
+            },
+            {
+              "frame_id": "west_3",
+              "duration_ms": 167
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_east",
+          "frames": [
+            {
+              "frame_id": "east_0",
+              "duration_ms": 167
+            },
+            {
+              "frame_id": "east_1",
+              "duration_ms": 166
+            },
+            {
+              "frame_id": "east_2",
+              "duration_ms": 167
+            },
+            {
+              "frame_id": "east_3",
+              "duration_ms": 167
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_north",
+          "frames": [
+            {
+              "frame_id": "north_0",
+              "duration_ms": 167
+            },
+            {
+              "frame_id": "north_1",
+              "duration_ms": 166
+            },
+            {
+              "frame_id": "north_2",
+              "duration_ms": 167
+            },
+            {
+              "frame_id": "north_3",
+              "duration_ms": 167
+            }
+          ],
+          "loop": true
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_beast_idle",
+      "res_path": "res://assets/vsl/astera/battle/beast_idle.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_beast_idle",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        128,
+        96
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            128,
+            96
+          ],
+          "anchor_px": [
+            64,
+            84
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_beast_open_jaw",
+      "res_path": "res://assets/vsl/astera/battle/beast_open_jaw.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_beast_open_jaw",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        128,
+        96
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            128,
+            96
+          ],
+          "anchor_px": [
+            64,
+            84
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_beast_raise",
+      "res_path": "res://assets/vsl/astera/battle/beast_raise.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_beast_raise",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        128,
+        96
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            128,
+            96
+          ],
+          "anchor_px": [
+            64,
+            84
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_beast_recoil",
+      "res_path": "res://assets/vsl/astera/battle/beast_recoil.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_beast_recoil",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        128,
+        96
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            128,
+            96
+          ],
+          "anchor_px": [
+            64,
+            84
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_beast_slam",
+      "res_path": "res://assets/vsl/astera/battle/beast_slam.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_beast_slam",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        128,
+        96
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            128,
+            96
+          ],
+          "anchor_px": [
+            64,
+            84
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_beast_swollen",
+      "res_path": "res://assets/vsl/astera/battle/beast_swollen.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_beast_swollen",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        128,
+        96
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            128,
+            96
+          ],
+          "anchor_px": [
+            64,
+            84
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_beast_withdraw",
+      "res_path": "res://assets/vsl/astera/battle/beast_withdraw.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_beast_withdraw",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        128,
+        96
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            128,
+            96
+          ],
+          "anchor_px": [
+            64,
+            84
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_cart_bent",
+      "res_path": "res://assets/vsl/astera/battle/cart_bent.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_cart_bent",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        72,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            72,
+            48
+          ],
+          "anchor_px": [
+            36,
+            42
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_cart_intact",
+      "res_path": "res://assets/vsl/astera/battle/cart_intact.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_cart_intact",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        72,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            72,
+            48
+          ],
+          "anchor_px": [
+            36,
+            42
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_kai_deep_cut",
+      "res_path": "res://assets/vsl/astera/battle/kai_deep_cut.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_kai_deep_cut",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_kai_guard",
+      "res_path": "res://assets/vsl/astera/battle/kai_guard.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_kai_guard",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_kai_lunge",
+      "res_path": "res://assets/vsl/astera/battle/kai_lunge.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_kai_lunge",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_kai_ready",
+      "res_path": "res://assets/vsl/astera/battle/kai_ready.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_kai_ready",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_kai_recoil",
+      "res_path": "res://assets/vsl/astera/battle/kai_recoil.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_kai_recoil",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_kai_relax",
+      "res_path": "res://assets/vsl/astera/battle/kai_relax.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_kai_relax",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_lux_breath",
+      "res_path": "res://assets/vsl/astera/battle/lux_breath.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_lux_breath",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_lux_focus",
+      "res_path": "res://assets/vsl/astera/battle/lux_focus.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_lux_focus",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_lux_hover",
+      "res_path": "res://assets/vsl/astera/battle/lux_hover.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_lux_hover",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_bg_astella_battle_background",
+      "res_path": "res://assets/vsl/astera/bg/astella_battle_background.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_bg_astella_battle_background",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_background",
+      "size_px": [
+        480,
+        270
+      ]
+    },
+    {
+      "id": "astera_cg01_opening_r1",
+      "res_path": "res://assets/vsl/astera/cg/cg01_opening_r1.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_cg01_opening_r1",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "cg",
+      "size_px": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "astera_cg02_wind_r1",
+      "res_path": "res://assets/vsl/astera/cg/cg02_wind_r1.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_cg02_wind_r1",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "cg",
+      "size_px": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "astera_event_black_skiff",
+      "res_path": "res://assets/vsl/astera/object/event_black_skiff.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_black_skiff",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        96,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            96,
+            48
+          ],
+          "anchor_px": [
+            48,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_black_stake",
+      "res_path": "res://assets/vsl/astera/event/black_stake.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_black_stake",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        24,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            24,
+            48
+          ],
+          "anchor_px": [
+            12,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_bread_bag",
+      "res_path": "res://assets/vsl/astera/object/event_bread_bag.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_bread_bag",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        24,
+        24
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "anchor_px": [
+            12,
+            23
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_bridge_broken",
+      "res_path": "res://assets/vsl/astera/object/event_bridge_broken.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_bridge_broken",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        72,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            72,
+            48
+          ],
+          "anchor_px": [
+            36,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_bridge_lifted",
+      "res_path": "res://assets/vsl/astera/event/bridge_lifted.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_bridge_lifted",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_bridge_plank",
+      "res_path": "res://assets/vsl/astera/event/bridge_plank.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_bridge_plank",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        24,
+        24
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "anchor_px": [
+            12,
+            23
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_cart_tipped",
+      "res_path": "res://assets/vsl/astera/event/cart_tipped.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_cart_tipped",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_clinic_bed",
+      "res_path": "res://assets/vsl/astera/object/event_clinic_bed.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_clinic_bed",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        72
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            72
+          ],
+          "anchor_px": [
+            24,
+            71
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_clinic_table",
+      "res_path": "res://assets/vsl/astera/object/event_clinic_table.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_clinic_table",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        72,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            72,
+            48
+          ],
+          "anchor_px": [
+            36,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_flag_seaward",
+      "res_path": "res://assets/vsl/astera/event/flag_seaward.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_flag_seaward",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_gate_closed",
+      "res_path": "res://assets/vsl/astera/object/event_gate_closed.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_gate_closed",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        96,
+        72
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            96,
+            72
+          ],
+          "anchor_px": [
+            48,
+            71
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_guidance_off",
+      "res_path": "res://assets/vsl/astera/event/guidance_off.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_guidance_off",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        24,
+        24
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "anchor_px": [
+            12,
+            23
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_guidance_white",
+      "res_path": "res://assets/vsl/astera/event/guidance_white.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_guidance_white",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        24,
+        24
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "anchor_px": [
+            12,
+            23
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_hatch_closed",
+      "res_path": "res://assets/vsl/astera/object/event_hatch_closed.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_hatch_closed",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_hatch_open",
+      "res_path": "res://assets/vsl/astera/object/event_hatch_open.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_hatch_open",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_lever_pull",
+      "res_path": "res://assets/vsl/astera/event/lever_pull.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_lever_pull",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        24,
+        24
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "anchor_px": [
+            12,
+            23
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_lever_push",
+      "res_path": "res://assets/vsl/astera/event/lever_push.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_lever_push",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        24,
+        24
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "anchor_px": [
+            12,
+            23
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_lift_closed",
+      "res_path": "res://assets/vsl/astera/event/lift_closed.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_lift_closed",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_lift_open",
+      "res_path": "res://assets/vsl/astera/event/lift_open.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_lift_open",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_maintenance_terminal",
+      "res_path": "res://assets/vsl/astera/object/event_maintenance_terminal.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_maintenance_terminal",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        24,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            24,
+            48
+          ],
+          "anchor_px": [
+            12,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_map_tube",
+      "res_path": "res://assets/vsl/astera/event/map_tube.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_map_tube",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        24,
+        24
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "anchor_px": [
+            12,
+            23
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_mooring_rope",
+      "res_path": "res://assets/vsl/astera/object/event_mooring_rope.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_mooring_rope",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        24
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            24
+          ],
+          "anchor_px": [
+            24,
+            23
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_rubble",
+      "res_path": "res://assets/vsl/astera/event/rubble.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_rubble",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        72,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            72,
+            48
+          ],
+          "anchor_px": [
+            36,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_event_sightseeing_boat",
+      "res_path": "res://assets/vsl/astera/object/event_sightseeing_boat.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_event_sightseeing_boat",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        120,
+        72
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            120,
+            72
+          ],
+          "anchor_px": [
+            60,
+            71
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_fx_blade_raised",
+      "res_path": "res://assets/vsl/astera/fx/blade_raised.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_fx_blade_raised",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        24,
+        24
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "anchor_px": [
+            12,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_fx_blade_straight",
+      "res_path": "res://assets/vsl/astera/fx/blade_straight.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_fx_blade_straight",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        24,
+        24
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "anchor_px": [
+            12,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_fx_fx_contact_sparks",
+      "res_path": "res://assets/vsl/astera/fx/fx_contact_sparks.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_fx_fx_contact_sparks",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_fx_fx_cutter_activation",
+      "res_path": "res://assets/vsl/astera/fx/fx_cutter_activation.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_fx_fx_cutter_activation",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_fx_fx_dust",
+      "res_path": "res://assets/vsl/astera/fx/fx_dust.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_fx_fx_dust",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        72,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            72,
+            48
+          ],
+          "anchor_px": [
+            36,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_fx_fx_focus_ring",
+      "res_path": "res://assets/vsl/astera/fx/fx_focus_ring.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_fx_fx_focus_ring",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_fx_fx_lux_projection",
+      "res_path": "res://assets/vsl/astera/fx/fx_lux_projection.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_fx_fx_lux_projection",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        72,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            72,
+            48
+          ],
+          "anchor_px": [
+            36,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_fx_fx_metal_impact",
+      "res_path": "res://assets/vsl/astera/fx/fx_metal_impact.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_fx_fx_metal_impact",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_fx_fx_target_ring",
+      "res_path": "res://assets/vsl/astera/fx/fx_target_ring.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_fx_fx_target_ring",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_fx_receive_pulse",
+      "res_path": "res://assets/vsl/astera/fx/fx_receive_pulse.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_fx_receive_pulse",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": "astera_fx_sand_dissolve",
+      "res_path": "res://assets/vsl/astera/fx/fx_sand_dissolve.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_fx_sand_dissolve",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        144,
+        144
+      ]
+    },
+    {
+      "id": "astera_fx_sea_fall",
+      "res_path": "res://assets/vsl/astera/fx/fx_sea_fall.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_fx_sea_fall",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        240,
+        240
+      ]
+    },
+    {
+      "id": "astera_fx_sea_wall",
+      "res_path": "res://assets/vsl/astera/fx/fx_sea_wall.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_fx_sea_wall",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        240,
+        240
+      ]
+    },
+    {
+      "id": "astera_fx_ship_dark",
+      "res_path": "res://assets/vsl/astera/fx/fx_ship_dark.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_fx_ship_dark",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        240,
+        240
+      ]
+    },
+    {
+      "id": "astera_fx_ship_lit",
+      "res_path": "res://assets/vsl/astera/fx/fx_ship_lit.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_fx_ship_lit",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        240,
+        240
+      ]
+    },
+    {
+      "id": "astera_map_arcade",
+      "res_path": "res://assets/vsl/astera/object/map_arcade.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_arcade",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        96,
+        96
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            96,
+            96
+          ],
+          "anchor_px": [
+            48,
+            95
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_map_cargo_cloth",
+      "res_path": "res://assets/vsl/astera/object/map_cargo_cloth.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_cargo_cloth",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_map_cliff_outer_corner",
+      "res_path": "res://assets/vsl/astera/object/map_cliff_outer_corner.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_cliff_outer_corner",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        72,
+        72
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            72,
+            72
+          ],
+          "anchor_px": [
+            36,
+            71
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_map_cliff_retaining",
+      "res_path": "res://assets/vsl/astera/object/map_cliff_retaining.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_cliff_retaining",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        96,
+        96
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            96,
+            96
+          ],
+          "anchor_px": [
+            48,
+            95
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_map_cliff_straight",
+      "res_path": "res://assets/vsl/astera/object/map_cliff_straight.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_cliff_straight",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        72,
+        72
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            72,
+            72
+          ],
+          "anchor_px": [
+            36,
+            71
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_map_house_gable",
+      "res_path": "res://assets/vsl/astera/object/map_house_gable.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_house_gable",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        72,
+        120
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            72,
+            120
+          ],
+          "anchor_px": [
+            36,
+            119
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_map_house_solar_tall",
+      "res_path": "res://assets/vsl/astera/object/map_house_solar_tall.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_house_solar_tall",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        96,
+        120
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            96,
+            120
+          ],
+          "anchor_px": [
+            48,
+            119
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_map_ivy_pink",
+      "res_path": "res://assets/vsl/astera/object/map_ivy_pink.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_ivy_pink",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        72,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            72,
+            48
+          ],
+          "anchor_px": [
+            36,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_map_ivy_yellow",
+      "res_path": "res://assets/vsl/astera/object/map_ivy_yellow.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_ivy_yellow",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        72,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            72,
+            48
+          ],
+          "anchor_px": [
+            36,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_map_lighthouse_h2_r1",
+      "res_path": "res://assets/vsl/astera/object/map_lighthouse_h2_r1.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_lighthouse_h2_r1",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        96
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            96
+          ],
+          "anchor_px": [
+            24,
+            95
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_map_panel_solar",
+      "res_path": "res://assets/vsl/astera/object/map_panel_solar.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_panel_solar",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_map_pipe_valves",
+      "res_path": "res://assets/vsl/astera/object/map_pipe_valves.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_pipe_valves",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_map_planter_low",
+      "res_path": "res://assets/vsl/astera/object/map_planter_low.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_planter_low",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        24
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            24
+          ],
+          "anchor_px": [
+            24,
+            23
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_map_quay_inner_corner",
+      "res_path": "res://assets/vsl/astera/object/map_quay_inner_corner.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_quay_inner_corner",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        72,
+        72
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            72,
+            72
+          ],
+          "anchor_px": [
+            36,
+            71
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_map_rail_stone",
+      "res_path": "res://assets/vsl/astera/object/map_rail_stone.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_rail_stone",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        24
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            24
+          ],
+          "anchor_px": [
+            24,
+            23
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_map_roof_gable",
+      "res_path": "res://assets/vsl/astera/object/map_roof_gable.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_roof_gable",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        96,
+        72
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            96,
+            72
+          ],
+          "anchor_px": [
+            48,
+            71
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_map_roof_solar",
+      "res_path": "res://assets/vsl/astera/object/map_roof_solar.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_roof_solar",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        96,
+        72
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            96,
+            72
+          ],
+          "anchor_px": [
+            48,
+            71
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_map_science_terminal",
+      "res_path": "res://assets/vsl/astera/object/map_science_terminal.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_science_terminal",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        24,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            24,
+            48
+          ],
+          "anchor_px": [
+            12,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_map_shop_awning",
+      "res_path": "res://assets/vsl/astera/object/map_shop_awning.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_shop_awning",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        96,
+        96
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            96,
+            96
+          ],
+          "anchor_px": [
+            48,
+            95
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_map_stair_wide",
+      "res_path": "res://assets/vsl/astera/object/map_stair_wide.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_stair_wide",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        72
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            72
+          ],
+          "anchor_px": [
+            24,
+            71
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_map_utility_house",
+      "res_path": "res://assets/vsl/astera/object/map_utility_house.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_map_utility_house",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        72,
+        120
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            72,
+            120
+          ],
+          "anchor_px": [
+            36,
+            119
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_npc_mina",
+      "res_path": "res://assets/vsl/astera/npc/mina.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_npc_mina",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "actor_sprite",
+      "size_px": [
+        192,
+        192
+      ],
+      "frames": [
+        {
+          "id": "south_0",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_1",
+          "rect_px": [
+            48,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_2",
+          "rect_px": [
+            96,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_3",
+          "rect_px": [
+            144,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_0",
+          "rect_px": [
+            0,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_1",
+          "rect_px": [
+            48,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_2",
+          "rect_px": [
+            96,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_3",
+          "rect_px": [
+            144,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_0",
+          "rect_px": [
+            0,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_1",
+          "rect_px": [
+            48,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_2",
+          "rect_px": [
+            96,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_3",
+          "rect_px": [
+            144,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_0",
+          "rect_px": [
+            0,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_1",
+          "rect_px": [
+            48,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_2",
+          "rect_px": [
+            96,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_3",
+          "rect_px": [
+            144,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "walk_south",
+          "frames": [
+            {
+              "frame_id": "south_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "south_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "south_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "south_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_south",
+          "frames": [
+            {
+              "frame_id": "south_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "walk_west",
+          "frames": [
+            {
+              "frame_id": "west_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "west_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "west_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "west_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_west",
+          "frames": [
+            {
+              "frame_id": "west_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "walk_east",
+          "frames": [
+            {
+              "frame_id": "east_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "east_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "east_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "east_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_east",
+          "frames": [
+            {
+              "frame_id": "east_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "walk_north",
+          "frames": [
+            {
+              "frame_id": "north_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "north_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "north_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "north_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_north",
+          "frames": [
+            {
+              "frame_id": "north_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        }
+      ]
+    },
+    {
+      "id": "astera_npc_npc_child_red",
+      "res_path": "res://assets/vsl/astera/npc/npc_child_red.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_npc_npc_child_red",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "actor_sprite",
+      "size_px": [
+        192,
+        192
+      ],
+      "frames": [
+        {
+          "id": "south_0",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_1",
+          "rect_px": [
+            48,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_2",
+          "rect_px": [
+            96,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_3",
+          "rect_px": [
+            144,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_0",
+          "rect_px": [
+            0,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_1",
+          "rect_px": [
+            48,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_2",
+          "rect_px": [
+            96,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_3",
+          "rect_px": [
+            144,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_0",
+          "rect_px": [
+            0,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_1",
+          "rect_px": [
+            48,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_2",
+          "rect_px": [
+            96,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_3",
+          "rect_px": [
+            144,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_0",
+          "rect_px": [
+            0,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_1",
+          "rect_px": [
+            48,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_2",
+          "rect_px": [
+            96,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_3",
+          "rect_px": [
+            144,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "walk_south",
+          "frames": [
+            {
+              "frame_id": "south_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "south_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "south_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "south_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_south",
+          "frames": [
+            {
+              "frame_id": "south_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "walk_west",
+          "frames": [
+            {
+              "frame_id": "west_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "west_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "west_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "west_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_west",
+          "frames": [
+            {
+              "frame_id": "west_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "walk_east",
+          "frames": [
+            {
+              "frame_id": "east_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "east_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "east_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "east_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_east",
+          "frames": [
+            {
+              "frame_id": "east_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "walk_north",
+          "frames": [
+            {
+              "frame_id": "north_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "north_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "north_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "north_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_north",
+          "frames": [
+            {
+              "frame_id": "north_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        }
+      ]
+    },
+    {
+      "id": "astera_npc_npc_port_worker",
+      "res_path": "res://assets/vsl/astera/npc/npc_port_worker.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_npc_npc_port_worker",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "actor_sprite",
+      "size_px": [
+        192,
+        192
+      ],
+      "frames": [
+        {
+          "id": "south_0",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_1",
+          "rect_px": [
+            48,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_2",
+          "rect_px": [
+            96,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_3",
+          "rect_px": [
+            144,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_0",
+          "rect_px": [
+            0,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_1",
+          "rect_px": [
+            48,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_2",
+          "rect_px": [
+            96,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_3",
+          "rect_px": [
+            144,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_0",
+          "rect_px": [
+            0,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_1",
+          "rect_px": [
+            48,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_2",
+          "rect_px": [
+            96,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_3",
+          "rect_px": [
+            144,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_0",
+          "rect_px": [
+            0,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_1",
+          "rect_px": [
+            48,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_2",
+          "rect_px": [
+            96,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_3",
+          "rect_px": [
+            144,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "walk_south",
+          "frames": [
+            {
+              "frame_id": "south_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "south_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "south_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "south_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_south",
+          "frames": [
+            {
+              "frame_id": "south_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "walk_west",
+          "frames": [
+            {
+              "frame_id": "west_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "west_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "west_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "west_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_west",
+          "frames": [
+            {
+              "frame_id": "west_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "walk_east",
+          "frames": [
+            {
+              "frame_id": "east_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "east_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "east_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "east_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_east",
+          "frames": [
+            {
+              "frame_id": "east_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "walk_north",
+          "frames": [
+            {
+              "frame_id": "north_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "north_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "north_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "north_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_north",
+          "frames": [
+            {
+              "frame_id": "north_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        }
+      ]
+    },
+    {
+      "id": "astera_npc_npc_toko",
+      "res_path": "res://assets/vsl/astera/npc/npc_toko.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_npc_npc_toko",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "actor_sprite",
+      "size_px": [
+        192,
+        192
+      ],
+      "frames": [
+        {
+          "id": "south_0",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_1",
+          "rect_px": [
+            48,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_2",
+          "rect_px": [
+            96,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_3",
+          "rect_px": [
+            144,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_0",
+          "rect_px": [
+            0,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_1",
+          "rect_px": [
+            48,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_2",
+          "rect_px": [
+            96,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_3",
+          "rect_px": [
+            144,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_0",
+          "rect_px": [
+            0,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_1",
+          "rect_px": [
+            48,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_2",
+          "rect_px": [
+            96,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_3",
+          "rect_px": [
+            144,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_0",
+          "rect_px": [
+            0,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_1",
+          "rect_px": [
+            48,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_2",
+          "rect_px": [
+            96,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_3",
+          "rect_px": [
+            144,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "walk_south",
+          "frames": [
+            {
+              "frame_id": "south_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "south_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "south_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "south_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_south",
+          "frames": [
+            {
+              "frame_id": "south_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "walk_west",
+          "frames": [
+            {
+              "frame_id": "west_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "west_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "west_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "west_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_west",
+          "frames": [
+            {
+              "frame_id": "west_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "walk_east",
+          "frames": [
+            {
+              "frame_id": "east_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "east_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "east_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "east_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_east",
+          "frames": [
+            {
+              "frame_id": "east_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "walk_north",
+          "frames": [
+            {
+              "frame_id": "north_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "north_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "north_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "north_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_north",
+          "frames": [
+            {
+              "frame_id": "north_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        }
+      ]
+    },
+    {
+      "id": "astera_npc_npc_yui",
+      "res_path": "res://assets/vsl/astera/npc/npc_yui.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_npc_npc_yui",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "actor_sprite",
+      "size_px": [
+        192,
+        192
+      ],
+      "frames": [
+        {
+          "id": "south_0",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_1",
+          "rect_px": [
+            48,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_2",
+          "rect_px": [
+            96,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "south_3",
+          "rect_px": [
+            144,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_0",
+          "rect_px": [
+            0,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_1",
+          "rect_px": [
+            48,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_2",
+          "rect_px": [
+            96,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_3",
+          "rect_px": [
+            144,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_0",
+          "rect_px": [
+            0,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_1",
+          "rect_px": [
+            48,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_2",
+          "rect_px": [
+            96,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_3",
+          "rect_px": [
+            144,
+            96,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_0",
+          "rect_px": [
+            0,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_1",
+          "rect_px": [
+            48,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_2",
+          "rect_px": [
+            96,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "north_3",
+          "rect_px": [
+            144,
+            144,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "walk_south",
+          "frames": [
+            {
+              "frame_id": "south_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "south_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "south_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "south_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_south",
+          "frames": [
+            {
+              "frame_id": "south_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "walk_west",
+          "frames": [
+            {
+              "frame_id": "west_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "west_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "west_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "west_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_west",
+          "frames": [
+            {
+              "frame_id": "west_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "walk_east",
+          "frames": [
+            {
+              "frame_id": "east_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "east_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "east_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "east_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_east",
+          "frames": [
+            {
+              "frame_id": "east_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "walk_north",
+          "frames": [
+            {
+              "frame_id": "north_0",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "north_1",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "north_2",
+              "duration_ms": 125
+            },
+            {
+              "frame_id": "north_3",
+              "duration_ms": 125
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "idle_north",
+          "frames": [
+            {
+              "frame_id": "north_0",
+              "duration_ms": 125
+            }
+          ],
+          "loop": false
+        }
+      ]
+    },
+    {
+      "id": "astera_object_bakery",
+      "res_path": "res://assets/vsl/astera/object/bakery.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_object_bakery",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        120,
+        96
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            120,
+            96
+          ],
+          "anchor_px": [
+            60,
+            95
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_object_bench",
+      "res_path": "res://assets/vsl/astera/object/bench.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_object_bench",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        24
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            24
+          ],
+          "anchor_px": [
+            24,
+            23
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_object_bollard",
+      "res_path": "res://assets/vsl/astera/object/bollard.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_object_bollard",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        24,
+        24
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "anchor_px": [
+            12,
+            23
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_object_cargo_cart",
+      "res_path": "res://assets/vsl/astera/object/cargo_cart.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_object_cargo_cart",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_object_cargo_crane",
+      "res_path": "res://assets/vsl/astera/object/cargo_crane.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_object_cargo_crane",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        72,
+        72
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            72,
+            72
+          ],
+          "anchor_px": [
+            36,
+            71
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_object_cargo_lift",
+      "res_path": "res://assets/vsl/astera/object/cargo_lift.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_object_cargo_lift",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_object_crate_stack",
+      "res_path": "res://assets/vsl/astera/object/crate_stack.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_object_crate_stack",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        24,
+        24
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "anchor_px": [
+            12,
+            23
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_object_flag_lamp",
+      "res_path": "res://assets/vsl/astera/object/flag_lamp.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_object_flag_lamp",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_object_flowerbed",
+      "res_path": "res://assets/vsl/astera/object/flowerbed.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_object_flowerbed",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_object_gate_left_open",
+      "res_path": "res://assets/vsl/astera/object/gate_left_open.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_object_gate_left_open",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        24,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            24,
+            48
+          ],
+          "anchor_px": [
+            12,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_object_gate_right_open",
+      "res_path": "res://assets/vsl/astera/object/gate_right_open.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_object_gate_right_open",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        24,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            24,
+            48
+          ],
+          "anchor_px": [
+            12,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_object_house_solar",
+      "res_path": "res://assets/vsl/astera/object/house_solar.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_object_house_solar",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        120,
+        96
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            120,
+            96
+          ],
+          "anchor_px": [
+            60,
+            95
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_object_lever_white",
+      "res_path": "res://assets/vsl/astera/object/lever_white.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_object_lever_white",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        24,
+        24
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "anchor_px": [
+            12,
+            23
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_object_railing_horizontal",
+      "res_path": "res://assets/vsl/astera/object/railing_horizontal.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_object_railing_horizontal",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        24
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            24
+          ],
+          "anchor_px": [
+            24,
+            23
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_object_railing_vertical",
+      "res_path": "res://assets/vsl/astera/object/railing_vertical.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_object_railing_vertical",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        24,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            24,
+            48
+          ],
+          "anchor_px": [
+            12,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_object_rowboat",
+      "res_path": "res://assets/vsl/astera/object/rowboat.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_object_rowboat",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        72,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            72,
+            48
+          ],
+          "anchor_px": [
+            36,
+            47
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_opening_lab_door_closed",
+      "res_path": "res://assets/vsl/astera/object/opening_lab_door_closed.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_opening_lab_door_closed",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        96,
+        96
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            96,
+            96
+          ],
+          "anchor_px": [
+            48,
+            95
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_opening_lab_door_open",
+      "res_path": "res://assets/vsl/astera/object/opening_lab_door_open.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_opening_lab_door_open",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        96,
+        96
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            96,
+            96
+          ],
+          "anchor_px": [
+            48,
+            95
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_opening_receiver_off",
+      "res_path": "res://assets/vsl/astera/object/opening_receiver_off.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_opening_receiver_off",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        24,
+        24
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "anchor_px": [
+            12,
+            23
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_opening_receiver_on",
+      "res_path": "res://assets/vsl/astera/object/opening_receiver_on.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_opening_receiver_on",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        24,
+        24
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "anchor_px": [
+            12,
+            23
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_portrait_kai_neutral",
+      "res_path": "res://assets/vsl/astera/portrait/kai_neutral.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_portrait_kai_neutral",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "portrait",
+      "size_px": [
+        896,
+        768
+      ],
+      "portrait_character_id": "astera_kai"
+    },
+    {
+      "id": "astera_portrait_kai_resolve",
+      "res_path": "res://assets/vsl/astera/portrait/kai_resolve.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_portrait_kai_resolve",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "portrait",
+      "size_px": [
+        896,
+        768
+      ],
+      "portrait_character_id": "astera_kai"
+    },
+    {
+      "id": "astera_pose_child_reach",
+      "res_path": "res://assets/vsl/astera/pose/child_reach.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_pose_child_reach",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_pose_child_trapped",
+      "res_path": "res://assets/vsl/astera/pose/child_trapped.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_pose_child_trapped",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_pose_kai_carry_rescue_r2",
+      "res_path": "res://assets/vsl/astera/object/pose_kai_carry_rescue_r2.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_pose_kai_carry_rescue_r2",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        192,
+        96
+      ],
+      "frames": [
+        {
+          "id": "west_0",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_1",
+          "rect_px": [
+            48,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_2",
+          "rect_px": [
+            96,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_3",
+          "rect_px": [
+            144,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_0",
+          "rect_px": [
+            0,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_1",
+          "rect_px": [
+            48,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_2",
+          "rect_px": [
+            96,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_3",
+          "rect_px": [
+            144,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ],
+      "default_frame_id": "west_0"
+    },
+    {
+      "id": "astera_pose_kai_reach",
+      "res_path": "res://assets/vsl/astera/pose/kai_reach.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_pose_kai_reach",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_pose_kai_twohand_tool",
+      "res_path": "res://assets/vsl/astera/pose/kai_twohand_tool.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_pose_kai_twohand_tool",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_pose_mina_rescue_reach",
+      "res_path": "res://assets/vsl/astera/pose/mina_rescue_reach.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_pose_mina_rescue_reach",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_pose_mina_throw",
+      "res_path": "res://assets/vsl/astera/pose/mina_throw.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_pose_mina_throw",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_pose_soldier_abduction_r2",
+      "res_path": "res://assets/vsl/astera/object/pose_soldier_abduction_r2.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_pose_soldier_abduction_r2",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        192,
+        96
+      ],
+      "frames": [
+        {
+          "id": "idle_south",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "idle_west",
+          "rect_px": [
+            48,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "idle_east",
+          "rect_px": [
+            96,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "idle_north",
+          "rect_px": [
+            144,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "carry_south",
+          "rect_px": [
+            0,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "carry_west",
+          "rect_px": [
+            48,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "carry_east",
+          "rect_px": [
+            96,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "carry_north",
+          "rect_px": [
+            144,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ],
+      "default_frame_id": "idle_south"
+    },
+    {
+      "id": "astera_pose_toko_ladle",
+      "res_path": "res://assets/vsl/astera/pose/toko_ladle.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_pose_toko_ladle",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
+      "id": "astera_terrain_astella_terrain",
+      "res_path": "res://assets/vsl/astera/terrain/astella_terrain.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_terrain_astella_terrain",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "tileset",
+      "size_px": [
+        96,
+        96
+      ],
+      "frames": [
+        {
+          "id": "pavement_cream_a",
+          "rect_px": [
+            0,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "pavement_cream_b",
+          "rect_px": [
+            24,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "pavement_cream_c",
+          "rect_px": [
+            48,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "pavement_gray",
+          "rect_px": [
+            72,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "water_a",
+          "rect_px": [
+            0,
+            24,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "water_b",
+          "rect_px": [
+            24,
+            24,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "water_c",
+          "rect_px": [
+            48,
+            24,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "water_d",
+          "rect_px": [
+            72,
+            24,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "stair_north",
+          "rect_px": [
+            0,
+            48,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "wall_limestone",
+          "rect_px": [
+            24,
+            48,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "seawall_face",
+          "rect_px": [
+            48,
+            48,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "dock_wood",
+          "rect_px": [
+            72,
+            48,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "roof_terracotta",
+          "rect_px": [
+            0,
+            72,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "grass",
+          "rect_px": [
+            24,
+            72,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "wall_cap",
+          "rect_px": [
+            48,
+            72,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "pavement_moss",
+          "rect_px": [
+            72,
+            72,
+            24,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_terrain_cliff_r1",
+      "res_path": "res://assets/vsl/astera/terrain/terrain_cliff_r1.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_terrain_cliff_r1",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "tileset",
+      "size_px": [
+        96,
+        96
+      ],
+      "frames": [
+        {
+          "id": "mask_00",
+          "rect_px": [
+            0,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_01",
+          "rect_px": [
+            24,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_02",
+          "rect_px": [
+            48,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_03",
+          "rect_px": [
+            72,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_04",
+          "rect_px": [
+            0,
+            24,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_05",
+          "rect_px": [
+            24,
+            24,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_06",
+          "rect_px": [
+            48,
+            24,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_07",
+          "rect_px": [
+            72,
+            24,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_08",
+          "rect_px": [
+            0,
+            48,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_09",
+          "rect_px": [
+            24,
+            48,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_10",
+          "rect_px": [
+            48,
+            48,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_11",
+          "rect_px": [
+            72,
+            48,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_12",
+          "rect_px": [
+            0,
+            72,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_13",
+          "rect_px": [
+            24,
+            72,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_14",
+          "rect_px": [
+            48,
+            72,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_15",
+          "rect_px": [
+            72,
+            72,
+            24,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_terrain_shore_r1",
+      "res_path": "res://assets/vsl/astera/terrain/terrain_shore_r1.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_terrain_shore_r1",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "tileset",
+      "size_px": [
+        96,
+        96
+      ],
+      "frames": [
+        {
+          "id": "mask_00",
+          "rect_px": [
+            0,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_01",
+          "rect_px": [
+            24,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_02",
+          "rect_px": [
+            48,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_03",
+          "rect_px": [
+            72,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_04",
+          "rect_px": [
+            0,
+            24,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_05",
+          "rect_px": [
+            24,
+            24,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_06",
+          "rect_px": [
+            48,
+            24,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_07",
+          "rect_px": [
+            72,
+            24,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_08",
+          "rect_px": [
+            0,
+            48,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_09",
+          "rect_px": [
+            24,
+            48,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_10",
+          "rect_px": [
+            48,
+            48,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_11",
+          "rect_px": [
+            72,
+            48,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_12",
+          "rect_px": [
+            0,
+            72,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_13",
+          "rect_px": [
+            24,
+            72,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_14",
+          "rect_px": [
+            48,
+            72,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "mask_15",
+          "rect_px": [
+            72,
+            72,
+            24,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_terrain_stair_join_r1",
+      "res_path": "res://assets/vsl/astera/terrain/terrain_stair_join_r1.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_terrain_stair_join_r1",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "tileset",
+      "size_px": [
+        72,
+        24
+      ],
+      "frames": [
+        {
+          "id": "top_landing",
+          "rect_px": [
+            0,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "tread",
+          "rect_px": [
+            24,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "bottom_landing",
+          "rect_px": [
+            48,
+            0,
+            24,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_cue_art_abduction",
+      "res_path": "res://assets/vsl/astera/object/pose_soldier_abduction_r2.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_pose_soldier_abduction_r2",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        192,
+        96
+      ],
+      "frames": [
+        {
+          "id": "idle_south",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "idle_west",
+          "rect_px": [
+            48,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "idle_east",
+          "rect_px": [
+            96,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "idle_north",
+          "rect_px": [
+            144,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "carry_south",
+          "rect_px": [
+            0,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "carry_west",
+          "rect_px": [
+            48,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "carry_east",
+          "rect_px": [
+            96,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "carry_north",
+          "rect_px": [
+            144,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "north",
+          "loop": false,
+          "frames": [
+            {
+              "frame_id": "idle_north",
+              "duration_ms": 300
+            },
+            {
+              "frame_id": "carry_north",
+              "duration_ms": 1100
+            }
+          ]
+        },
+        {
+          "id": "south",
+          "loop": false,
+          "frames": [
+            {
+              "frame_id": "idle_south",
+              "duration_ms": 300
+            },
+            {
+              "frame_id": "carry_south",
+              "duration_ms": 1100
+            }
+          ]
+        },
+        {
+          "id": "east",
+          "loop": false,
+          "frames": [
+            {
+              "frame_id": "idle_east",
+              "duration_ms": 300
+            },
+            {
+              "frame_id": "carry_east",
+              "duration_ms": 1100
+            }
+          ]
+        },
+        {
+          "id": "west",
+          "loop": false,
+          "frames": [
+            {
+              "frame_id": "idle_west",
+              "duration_ms": 300
+            },
+            {
+              "frame_id": "carry_west",
+              "duration_ms": 1100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_cue_art_rescue",
+      "res_path": "res://assets/vsl/astera/object/pose_kai_carry_rescue_r2.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_pose_kai_carry_rescue_r2",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        192,
+        96
+      ],
+      "frames": [
+        {
+          "id": "west_0",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_1",
+          "rect_px": [
+            48,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_2",
+          "rect_px": [
+            96,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "west_3",
+          "rect_px": [
+            144,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_0",
+          "rect_px": [
+            0,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_1",
+          "rect_px": [
+            48,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_2",
+          "rect_px": [
+            96,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        },
+        {
+          "id": "east_3",
+          "rect_px": [
+            144,
+            48,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "west",
+          "loop": false,
+          "frames": [
+            {
+              "frame_id": "west_0",
+              "duration_ms": 250
+            },
+            {
+              "frame_id": "west_1",
+              "duration_ms": 250
+            },
+            {
+              "frame_id": "west_2",
+              "duration_ms": 250
+            },
+            {
+              "frame_id": "west_3",
+              "duration_ms": 650
+            }
+          ]
+        },
+        {
+          "id": "east",
+          "loop": false,
+          "frames": [
+            {
+              "frame_id": "east_0",
+              "duration_ms": 250
+            },
+            {
+              "frame_id": "east_1",
+              "duration_ms": 250
+            },
+            {
+              "frame_id": "east_2",
+              "duration_ms": 250
+            },
+            {
+              "frame_id": "east_3",
+              "duration_ms": 650
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

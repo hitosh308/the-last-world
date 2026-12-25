@@ -85,6 +85,14 @@ func configure_art(bundle: Dictionary) -> void:
 	_world.art.issue_detected.connect(asset_issue.emit)
 
 
+func show_pose(map_id: String, placement_id: String, hidden: Array, frames: Array, timer: Timer) -> void:
+	_world.show_pose(map_id, placement_id, hidden, frames, timer)
+
+
+func clear_pose() -> void:
+	_world.clear_pose()
+
+
 func show_world(frame: Dictionary) -> void:
 	_world.show_world(frame)
 	_region.text = frame["map"]["label"]

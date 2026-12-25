@@ -3,11 +3,13 @@ extends RefCounted
 
 const View := preload("res://src/view/vsl/ui/battle/horizon_battle_view.gd")
 const Controller := preload("res://src/game/battle/battle.gd")
+const AsteraArt := preload("res://src/view/vsl/ui/battle/astera_battle_art.gd")
+const Observer := preload("res://src/game/vsl/ui/battle/astera_action_observer.gd")
 const BattleAttempt := preload("res://src/game/battle_integration/battle_attempt.gd")
 
 
 static func install(request: Dictionary, attempt: Dictionary, catalogs: Dictionary,
-		cancel_battle: Callable) -> bool:
+		cancel_battle: Callable, bundle := {}, growth := {}) -> bool:
 	var screen: Variant = attempt.get("scene")
 	var read: Variant = attempt.get("get_result_view")
 	var battle: Variant = attempt.get("battle")
@@ -25,6 +27,18 @@ static func install(request: Dictionary, attempt: Dictionary, catalogs: Dictiona
 	if not view.bind_result(request, screen, read, catalogs, cancel_battle):
 		view.free()
 		return false
+	var encounter: Dictionary = bundle.get("tables", {}).get("encounters", {}).get(request.get("encounter_id"), {})
+	if encounter.get("background_asset_id") == AsteraArt.BACKGROUND_ID:
+		var art := _astera_art(bundle, battle, growth)
+		if art == null:
+			view.free()
+			return false
+		var observer := Observer.new(battle.session)
+		if screen.bind_session(observer) != null:
+			view.free()
+			return false
+		view.astera_art = art
+		view.confirmed_cast = observer.take_cast
 	screen.remove_child(original)
 	original.free()
 	view.name = "View"
@@ -33,3 +47,29 @@ static func install(request: Dictionary, attempt: Dictionary, catalogs: Dictiona
 	screen.design_enabled = true
 	screen.battle_fx_enabled = true
 	return true
+
+static func _astera_art(bundle: Dictionary, battle: BattleAttempt, growth: Dictionary) -> AsteraArt:
+	var tables: Dictionary = bundle["tables"]
+	var characters := {}
+	var enemies := {}
+	var species := {}
+	for entry: Dictionary in tables["characters"].values():
+		characters[entry["battle_character_id"]] = entry.get("battle_sprite_asset_id")
+	for entry: Dictionary in tables["enemies"].values():
+		enemies[entry["battle_enemy_id"]] = entry.get("battle_sprite_asset_id")
+	for entry: Dictionary in tables["lynxes"].values():
+		species[entry["species_id"]] = entry.get("battle_sprite_asset_id")
+	var units := {}
+	var lynxes := {}
+	for member: Dictionary in battle.start["party"]:
+		var id: String = member["unit_id"]
+		units[id] = characters.get(member["character_id"])
+		var lynx: Variant = member.get("lynx_id")
+		if lynx != null:
+			var owned: Dictionary = growth.get("owned_lynxes", {}).get(lynx, {})
+			lynxes[id] = species.get(owned.get("species_id"))
+	var formation: Dictionary = bundle["catalogs"]["battle"]["formations"][battle.start["formation_id"]]
+	for enemy: Dictionary in formation["enemy_slots"]:
+		units[enemy["unit_id"]] = enemies.get(enemy["enemy_id"])
+	var art := AsteraArt.new()
+	return art if art.configure(bundle, units, lynxes) else null

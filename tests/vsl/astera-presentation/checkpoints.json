@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "start",
+      "map_id": "glade",
+      "spawn_id": "start",
+      "conditions": [],
+      "allow_manual": true,
+      "autosave_on_reach": false
+    }
+  ]
+}

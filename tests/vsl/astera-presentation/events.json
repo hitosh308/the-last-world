@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "talk",
+      "map_id": "glade",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "guide"
+      },
+      "priority": 0,
+      "conditions": [],
+      "repeat": "repeatable",
+      "steps": [
+        {
+          "kind": "play_effect",
+          "cue_id": "astera_receive_pulse",
+          "target_placement_id": "guide"
+        },
+        {
+          "kind": "dialogue",
+          "dialogue_id": "harbor_talk",
+          "allow_cancel": true
+        },
+        {
+          "kind": "show_cg",
+          "asset_id": "astera_cg01_opening_r1",
+          "allow_cancel": true
+        },
+        {
+          "kind": "show_cg",
+          "asset_id": "astera_cg02_wind_r1",
+          "allow_cancel": true
+        }
+      ]
+    },
+    {
+      "id": "abduction",
+      "map_id": "glade",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "mina"
+      },
+      "priority": 0,
+      "conditions": [],
+      "repeat": "repeatable",
+      "steps": [
+        {
+          "kind": "play_effect",
+          "cue_id": "astera_cue_abduction_east",
+          "target_placement_id": "mina"
+        }
+      ]
+    },
+    {
+      "id": "rescue",
+      "map_id": "glade",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "child"
+      },
+      "priority": 0,
+      "conditions": [],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "play_effect",
+          "cue_id": "astera_cue_rescue_west",
+          "target_placement_id": "child"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "glade",
+          "target_id": "bridge_state",
+          "variant_id": "open"
+        }
+      ]
+    },
+    {
+      "id": "battle",
+      "map_id": "glade",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "guard"
+      },
+      "priority": 0,
+      "conditions": [],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "battle",
+          "encounter_id": "astera_black_beast",
+          "fixed_placement_id": "beast"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "goal"
+        }
+      ]
+    }
+  ]
+}
