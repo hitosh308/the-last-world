@@ -1,0 +1,760 @@
+extends Control
+
+signal intent_selected(request_id: String, option_id: String, target_id: Variant)
+signal exit_selected(action: String)
+
+const UI := preload("res://src/view/vsl/ui/common/horizon_components.gd")
+const Tokens := preload("res://src/view/vsl/ui/common/horizon_theme.gd")
+const Stage := preload("res://src/view/vsl/ui/battle/horizon_battle_stage.gd")
+const Result := preload("res://src/view/vsl/ui/battle/horizon_battle_result.gd")
+const Field := preload("res://src/view/battle/battle_field.gd")
+const BattleText := preload("res://src/view/battle/battle_text_ja.gd")
+const BACKDROP := preload("res://assets/battle/relay.png")
+const MineBackdrop := preload("res://assets/battle/design/mine.webp")
+const IDENTITY := ["battle_id", "attempt", "run_token", "base_revision"]
+const COMMANDS := {
+	"attack": "攻撃", "art": "アーツ", "guard": "防御", "item": "アイテム", "swap": "交代", "escape": "逃走",
+}
+const REASONS := {
+	"no_link_gauge": "LINK不足", "insufficient_sync": "シンクロ不足", "no_ap": "AP不足",
+	"out_of_stock": "在庫なし", "no_target": "対象なし", "no_reserve": "控えなし",
+	"escape_forbidden": "逃走不可",
+}
+const MENU_WIDTH := 350.0
+const PAD_INPUT := {
+	JOY_BUTTON_DPAD_UP: &"ui_up", JOY_BUTTON_DPAD_DOWN: &"ui_down",
+	JOY_BUTTON_DPAD_LEFT: &"ui_left", JOY_BUTTON_DPAD_RIGHT: &"ui_right",
+	JOY_BUTTON_A: &"ui_accept", JOY_BUTTON_B: &"ui_cancel",
+}
+
+# The existing controller configures these properties on its View child.
+var design_enabled := false
+var in_mine := false
+
+var _identity: Dictionary
+var _screen: WeakRef
+var _read_result: Callable
+var _cancel_battle: Callable
+var _catalogs: Dictionary
+var _projection: Dictionary
+var _snapshot: Dictionary
+var _request: Dictionary
+var _kind := ""
+var _option: Dictionary
+var _token := 0
+
+var _page: VBoxContainer
+var _backdrop: TextureRect
+var _encounter: Label
+var _round: Label
+var _order: HBoxContainer
+var _field_name: Label
+var _field_value: Label
+var _field_break: Label
+var _field_previous: Button
+var _field_next: Button
+var _field_ids: Array[String]
+var _selected_field := ""
+var _field_panel: PanelContainer
+var _field_gauge: ProgressBar
+var _stage: Stage
+var _rail: Control
+var _palette: PanelContainer
+var _actor: Label
+var _buttons: Dictionary[String, Button]
+var _choices_panel: PanelContainer
+var _choices_heading: Label
+var _choices_scroll: ScrollContainer
+var _choices: VBoxContainer
+var _back: Button
+var _cards: HBoxContainer
+var _status: Label
+var _notice: Label
+var _result_view: Result
+
+
+func bind_result(identity: Dictionary, source: Control, reader: Callable, catalogs: Dictionary,
+		cancel_battle: Callable) -> bool:
+	if is_inside_tree() or _screen != null or source == null or not reader.is_valid() or not cancel_battle.is_valid():
+		return false
+	if (not identity.get("battle_id") is String or not identity.get("attempt") is int
+			or not identity.get("run_token") is String or not identity.get("base_revision") is int):
+		return false
+	for field: String in IDENTITY:
+		_identity[field] = identity[field]
+	_screen = weakref(source)
+	_read_result = reader
+	_cancel_battle = cancel_battle
+	_catalogs = catalogs
+	return true
+
+
+func _ready() -> void:
+	var ground := ColorRect.new()
+	ground.color = Tokens.INK_NAVY.darkened(0.33)
+	ground.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(ground)
+	ground.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_backdrop = TextureRect.new()
+	_backdrop.texture = MineBackdrop if in_mine else BACKDROP
+	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_backdrop.texture_filter = TEXTURE_FILTER_NEAREST
+	_backdrop.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_backdrop)
+	_backdrop.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+
+	var margin := MarginContainer.new()
+	add_child(margin)
+	margin.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	margin.mouse_filter = MOUSE_FILTER_IGNORE
+	for side in ["left", "top", "right", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, Tokens.GAP)
+	_page = VBoxContainer.new()
+	_page.add_theme_constant_override("separation", Tokens.GAP_SMALL)
+	margin.add_child(_page)
+	_build_header()
+
+	_stage = Stage.new()
+	_stage.name = "Combatants"
+	_stage.custom_minimum_size.y = 142
+	_stage.size_flags_vertical = SIZE_EXPAND_FILL
+	_page.add_child(_stage)
+	_stage.target_pressed.connect(_pick_target)
+	_build_rail()
+	_cards = HBoxContainer.new()
+	_cards.name = "ActiveStatus"
+	_cards.add_theme_constant_override("separation", Tokens.GAP_SMALL)
+	_page.add_child(_cards)
+
+	resized.connect(_update_theme)
+	resized.connect(_layout_result)
+	_rail.resized.connect(_position_palette)
+	_stage.resized.connect(_position_palette)
+	_stage.resized.connect(_layout_backdrop)
+	_update_theme()
+
+
+
+func _input(event: InputEvent) -> void:
+	if not event is InputEventJoypadButton or not is_visible_in_tree():
+		return
+	var action: StringName = PAD_INPUT.get(event.button_index, &"")
+	var focus := get_viewport().gui_get_focus_owner()
+	if action.is_empty() or focus == null or not is_ancestor_of(focus):
+		return
+	if PAD_INPUT.values().any(func(bound_action: StringName) -> bool: return event.is_action(bound_action)):
+		return
+	# The shared project binds keyboard UI actions. Provide pad input only for this focused screen.
+	var mapped := InputEventAction.new()
+	mapped.action = action
+	mapped.pressed = event.pressed
+	mapped.device = event.device
+	get_viewport().push_input(mapped, true)
+	get_viewport().set_input_as_handled()
+
+
+func _build_header() -> void:
+	var panel := _panel(7, Color(Tokens.INK_NAVY, 0.94))
+	_page.add_child(panel)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 3)
+	panel.add_child(body)
+	var title := HBoxContainer.new()
+	body.add_child(title)
+	_encounter = _trimmed("", &"HorizonSection")
+	_encounter.add_theme_color_override("font_color", Tokens.SURFACE)
+	_encounter.size_flags_horizontal = SIZE_EXPAND_FILL
+	title.add_child(_encounter)
+	_round = UI.label("", &"HorizonMuted")
+	_round.add_theme_color_override("font_color", Tokens.IVORY)
+	title.add_child(_round)
+	var turns := HBoxContainer.new()
+	body.add_child(turns)
+	var turn_label := UI.label("行動順", &"HorizonMuted")
+	turn_label.size_flags_vertical = SIZE_SHRINK_BEGIN
+	turn_label.add_theme_color_override("font_color", Tokens.IVORY)
+	turns.add_child(turn_label)
+	var scroll := ScrollContainer.new()
+	scroll.name = "TurnOrderScroll"
+	scroll.custom_minimum_size.y = 43
+	scroll.size_flags_horizontal = SIZE_EXPAND_FILL
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	turns.add_child(scroll)
+	_order = HBoxContainer.new()
+	_order.add_theme_constant_override("separation", Tokens.GAP_SMALL)
+	scroll.add_child(_order)
+	_field_panel = _panel(3, Tokens.OTHERWORLD.darkened(0.53))
+	_field_panel.custom_minimum_size.x = 300
+	_field_panel.size_flags_horizontal = SIZE_EXPAND_FILL
+	_field_panel.size_flags_stretch_ratio = 0.40
+	turns.add_child(_field_panel)
+	var field_body := VBoxContainer.new()
+	field_body.add_theme_constant_override("separation", 0)
+	_field_panel.name = "OtherworldField"
+	_field_panel.add_child(field_body)
+	var field_title := HBoxContainer.new()
+	field_title.add_theme_constant_override("separation", Tokens.GAP_SMALL)
+	field_body.add_child(field_title)
+	_field_name = _trimmed("", &"HorizonMuted")
+	_field_name.size_flags_horizontal = SIZE_EXPAND_FILL
+	_field_name.add_theme_font_size_override("font_size", 15)
+	_field_name.add_theme_color_override("font_color", Color("#f3dcff"))
+	field_title.add_child(_field_name)
+	_field_previous = _field_button("‹", "前の異界場", -1)
+	field_title.add_child(_field_previous)
+	_field_next = _field_button("›", "次の異界場", 1)
+	field_title.add_child(_field_next)
+
+	var field_row := HBoxContainer.new()
+	field_row.add_theme_constant_override("separation", Tokens.GAP_SMALL)
+	field_body.add_child(field_row)
+	_field_value = UI.label("", &"HorizonMuted")
+	_field_value.name = "OtherworldValue"
+	_field_value.add_theme_font_size_override("font_size", 16)
+	_field_value.add_theme_color_override("font_color", Color("#f3dcff"))
+	_field_value.size_flags_horizontal = SIZE_EXPAND_FILL
+	field_row.add_child(_field_value)
+	_field_break = UI.label("", &"HorizonMuted")
+	_field_break.name = "OtherworldBreak"
+	_field_break.add_theme_font_size_override("font_size", 15)
+	_field_break.add_theme_color_override("font_color", Color("#f3dcff"))
+	field_body.add_child(_field_break)
+	_field_gauge = ProgressBar.new()
+	_field_gauge.custom_minimum_size = Vector2(58, 8)
+	_field_gauge.size_flags_vertical = SIZE_SHRINK_CENTER
+	_field_gauge.show_percentage = false
+	_field_gauge.mouse_filter = MOUSE_FILTER_IGNORE
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color("#d8a7ff")
+	fill.set_corner_radius_all(3)
+	_field_gauge.add_theme_stylebox_override("fill", fill)
+	var track: StyleBoxFlat = fill.duplicate()
+	track.bg_color = Tokens.OTHERWORLD.darkened(0.18)
+	_field_gauge.add_theme_stylebox_override("background", track)
+	field_row.add_child(_field_gauge)
+	_field_panel.hide()
+
+
+func _build_rail() -> void:
+	var feedback := _panel(4)
+	_page.add_child(feedback)
+	var line := HBoxContainer.new()
+	feedback.add_child(line)
+	_status = _trimmed("戦闘準備中", &"HorizonMuted")
+	_status.size_flags_horizontal = SIZE_EXPAND_FILL
+	line.add_child(_status)
+	_notice = _trimmed("", &"HorizonNegative")
+	_notice.size_flags_horizontal = SIZE_EXPAND_FILL
+	line.add_child(_notice)
+	_notice.hide()
+	var help := UI.label("方向キー・Tab  移動   /   決定   /   Esc  戻る", &"HorizonMuted")
+	help.add_theme_font_size_override("font_size", 14)
+	line.add_child(help)
+
+	_rail = Control.new()
+	_rail.name = "CommandRail"
+	_rail.custom_minimum_size.y = 180
+	_rail.mouse_filter = MOUSE_FILTER_IGNORE
+	_page.add_child(_rail)
+	_palette = _panel(7)
+	_palette.name = "CommandPalette"
+	_palette.minimum_size_changed.connect(func() -> void:
+		_rail.custom_minimum_size.y = _palette.get_combined_minimum_size().y
+		_position_palette()
+	)
+	_rail.add_child(_palette)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 3)
+	_palette.add_child(body)
+	_actor = _trimmed("", &"HorizonSection")
+	body.add_child(_actor)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("v_separation", 4)
+	grid.add_theme_constant_override("h_separation", Tokens.GAP_SMALL)
+	body.add_child(grid)
+	for kind: String in COMMANDS:
+		var button := UI.button(COMMANDS[kind])
+		button.name = "Command_" + kind
+		button.size_flags_horizontal = SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 17)
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		button.pressed.connect(_choose_kind.bind(kind))
+		grid.add_child(button)
+		_buttons[kind] = button
+	_palette.hide()
+
+	_choices_panel = _panel(7)
+	_choices_panel.name = "CommandChoices"
+	_rail.add_child(_choices_panel)
+	var choices_body := VBoxContainer.new()
+	choices_body.add_theme_constant_override("separation", 3)
+	_choices_panel.add_child(choices_body)
+	var heading := HBoxContainer.new()
+	choices_body.add_child(heading)
+	_choices_heading = _trimmed("", &"HorizonSection")
+	_choices_heading.size_flags_horizontal = SIZE_EXPAND_FILL
+	heading.add_child(_choices_heading)
+	_back = UI.button("戻る")
+	_back.name = "Back"
+	_back.pressed.connect(cancel_selection)
+	heading.add_child(_back)
+	_choices_scroll = ScrollContainer.new()
+	_choices_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_choices_scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	_choices_scroll.follow_focus = true
+	choices_body.add_child(_choices_scroll)
+	_choices = VBoxContainer.new()
+	_choices.add_theme_constant_override("separation", 3)
+	_choices.size_flags_horizontal = SIZE_EXPAND_FILL
+	_choices_scroll.add_child(_choices)
+	_choices_panel.hide()
+	_rail.hide()
+
+
+func _update_theme() -> void:
+	theme = Tokens.shared(size.x < 1400.0)
+
+
+func show_snapshot(snapshot: Dictionary, effect: Dictionary = {}, fx: Dictionary = {}) -> void:
+	_snapshot = snapshot
+	_stage.present(snapshot, effect, fx)
+	_encounter.text = BattleText.NAMES.get(snapshot["encounter_name"], snapshot["encounter_name"])
+	_encounter.tooltip_text = _encounter.text
+	_round.text = "第%dラウンド" % snapshot["round"]
+	_clear(_order)
+	var turns: Array = snapshot["turn_order"]
+	var actor: Variant = snapshot["actor_id"]
+	if actor != null:
+		_add_turn(actor, true)
+	for id: String in turns:
+		if id != actor:
+			_add_turn(id, false)
+	if _order.get_child_count() == 0:
+		_order.add_child(UI.label("—", &"HorizonMuted"))
+
+	var lynx: Dictionary = snapshot.get("lynx", {})
+	_field_ids.clear()
+	for id: String in snapshot["enemy_order"]:
+		if lynx.get("field_id_by_enemy", {}).has(id) and not snapshot["units"][id]["ko"]:
+			_field_ids.append(id)
+	_update_field()
+	_update_cards(lynx.get("party", {}))
+	_position_palette()
+
+
+func _field_button(caption: String, description: String, direction: int) -> Button:
+	var button := UI.button(caption)
+	button.name = "FieldPrevious" if direction < 0 else "FieldNext"
+	button.custom_minimum_size.y = 24
+	button.tooltip_text = description
+	button.accessibility_name = description
+	button.pressed.connect(_step_field.bind(direction))
+	return button
+
+
+func _step_field(direction: int) -> void:
+	if _field_ids.size() > 1:
+		_selected_field = _field_ids[posmod(_field_ids.find(_selected_field) + direction, _field_ids.size())]
+		_update_field()
+
+
+func _update_field() -> void:
+	_field_panel.visible = not _field_ids.is_empty()
+	if _field_ids.is_empty():
+		_selected_field = ""
+		return
+	if _selected_field not in _field_ids:
+		_selected_field = _field_ids[0]
+	var multiple := _field_ids.size() > 1
+	_field_previous.visible = multiple
+	_field_next.visible = multiple
+	var prefix := "異界場 %d/%d" % [_field_ids.find(_selected_field) + 1, _field_ids.size()] if multiple else "異界場"
+	_field_name.text = "%s　%s" % [prefix, _unit_name(_selected_field)]
+	_field_name.tooltip_text = _field_name.text
+
+	var lynx: Dictionary = _snapshot["lynx"]
+	var field: Dictionary = lynx["fields"][lynx["field_id_by_enemy"][_selected_field]]
+	var broken: bool = field["state"] == "broken"
+	_field_value.text = "%d / %d" % [field["current"], field["maximum"]]
+	_field_gauge.visible = not broken
+	_field_gauge.max_value = field["maximum"]
+	_field_gauge.value = field["current"]
+	_field_break.visible = broken
+	_field_break.text = "法則ブレイク　残り%dラウンド" % field["break_rounds_remaining"]
+
+
+func _add_turn(id: String, acting: bool) -> void:
+	var chip := _panel(1, Tokens.OCEAN_BLUE if acting else Tokens.IVORY)
+	var contents := HBoxContainer.new()
+	contents.add_theme_constant_override("separation", 4)
+	chip.add_child(contents)
+	var info: Dictionary = _snapshot["units"][id]
+	contents.add_child(Stage.portrait(_stage.art_for_unit(id, info), Vector2(25, 29)))
+	var label := UI.label(("▶ " if acting else "") + _unit_name(id), &"HorizonMuted")
+	label.add_theme_font_size_override("font_size", 15)
+	if acting:
+		label.add_theme_color_override("font_color", Color.WHITE)
+	contents.add_child(label)
+	chip.tooltip_text = label.text
+	_order.add_child(chip)
+
+
+func _update_cards(links: Dictionary) -> void:
+	_clear(_cards)
+	for id: Variant in _snapshot["active_slots"]:
+		if id == null:
+			continue
+		var unit: Dictionary = _snapshot["units"][id]
+		var link: Dictionary = links.get(id, {})
+		var acting: bool = id == _snapshot["actor_id"] and _snapshot["phase"] == "awaiting_command"
+		var card := _panel(6, Tokens.HOVER if acting else Tokens.SURFACE)
+		card.name = "Status_" + str(id).validate_node_name()
+		card.size_flags_horizontal = SIZE_EXPAND_FILL
+		_cards.add_child(card)
+		var group := HBoxContainer.new()
+		group.add_theme_constant_override("separation", 4)
+		card.add_child(group)
+		group.add_child(Stage.portrait(_stage.party_art(id), Vector2(38, 48)))
+		var body := VBoxContainer.new()
+		body.size_flags_horizontal = SIZE_EXPAND_FILL
+		body.add_theme_constant_override("separation", 1)
+		group.add_child(body)
+		var title := _trimmed(("▶ " if acting else "") + _unit_name(id), &"HorizonSection")
+		title.tooltip_text = _unit_name(id)
+		body.add_child(title)
+		var caption := "操作中" if acting else ""
+		if unit["ko"]:
+			caption = "戦闘不能"
+		elif unit["guarding"]:
+			caption = caption + ("  /  " if not caption.is_empty() else "") + "防御中"
+		var companion: Variant = unit["lynx_name"]
+		var lynx_name := "" if companion == null else str(BattleText.NAMES.get(companion, companion))
+		var descriptors: PackedStringArray = []
+		if not lynx_name.is_empty():
+			descriptors.append(lynx_name)
+		if not caption.is_empty():
+			descriptors.append(caption)
+		var state := _trimmed("  /  ".join(descriptors), &"HorizonNegative" if unit["ko"] else &"HorizonMuted")
+		state.tooltip_text = state.text
+		state.add_theme_font_size_override("font_size", 15)
+		body.add_child(state)
+		_add_gauge(body, UI.GaugeKind.HP, unit["hp"], unit["max_hp"])
+		_add_gauge(body, UI.GaugeKind.AP, unit["ap"], unit["max_ap"])
+		_add_gauge(body, UI.GaugeKind.LINK, link.get("link_gauge", 0), link.get("link_gauge_max", 0))
+
+
+func _add_gauge(parent: VBoxContainer, kind: UI.GaugeKind, current: int, maximum: int) -> void:
+	var gauge := UI.gauge(kind, current, maximum)
+	gauge.caption.add_theme_font_size_override("font_size", 15)
+	gauge.value_label.add_theme_font_size_override("font_size", 15)
+	parent.add_child(gauge)
+
+
+func show_progress(title := "Resolving action") -> void:
+	_token += 1
+	_request = {}
+	_option = {}
+	_kind = ""
+	_palette.hide()
+	_choices_panel.hide()
+	_rail.hide()
+	_status.text = _text(title)
+	_stage.highlight([], false)
+
+
+func add_log(message: String) -> void:
+	_status.text = message
+	_status.tooltip_text = message
+
+
+func show_notice(message: String) -> void:
+	_notice.text = _text(message)
+	_notice.tooltip_text = _notice.text
+	_notice.visible = not message.is_empty()
+
+
+func show_request(request: Dictionary) -> void:
+	_token += 1
+	_request = request
+	_kind = ""
+	_option = {}
+	_status.text = "%sの手番" % _unit_name(request["actor_id"])
+	_status.tooltip_text = _status.text
+	_actor.text = _status.text
+	_actor.tooltip_text = _actor.text
+	_status.text = "コマンドを選択"
+	_rail.show()
+	_palette.show()
+	_choices_panel.hide()
+	for kind: String in _buttons:
+		var candidates := _matching(kind)
+		var button := _buttons[kind]
+		var catalog := _is_list(kind)
+		var enabled := candidates.any(func(option: Dictionary) -> bool: return option["enabled"])
+		var reason := "候補なし" if candidates.is_empty() else _reason(candidates[0])
+		button.disabled = not enabled and (not catalog or candidates.is_empty())
+		button.text = COMMANDS[kind] + ((" · " + reason) if button.disabled else "")
+		button.tooltip_text = reason if button.disabled else COMMANDS[kind]
+	_position_palette()
+	_focus_command()
+
+
+func _position_palette() -> void:
+	if not is_instance_valid(_stage) or _request.is_empty():
+		return
+	var left := _stage.actor_x(_request["actor_id"]) - MENU_WIDTH * 0.50
+	var x := clampf(left, _rail.size.x * 0.50, maxf(_rail.size.x * 0.50, _rail.size.x - MENU_WIDTH))
+	_palette.position = Vector2(x, 0)
+	_palette.size = Vector2(MENU_WIDTH, _rail.size.y)
+	_choices_panel.position = Vector2(0.0, 0.0)
+	_choices_panel.size = Vector2(_rail.size.x * 0.50 - 4.0, _rail.size.y)
+
+
+func cancel_selection() -> bool:
+	if is_instance_valid(_result_view):
+		return _result_view.leave_scroll()
+	if _kind.is_empty() or _request.is_empty():
+		return false
+	if not _option.is_empty() and _is_list(_kind):
+		_show_group(_option["option_id"])
+	else:
+		var from := _kind
+		_kind = ""
+		_option = {}
+		_choices_panel.hide()
+		_stage.highlight([], false)
+		_focus_command(from)
+	return true
+
+
+func _choose_kind(kind: String) -> void:
+	if _request.is_empty() or _buttons[kind].disabled:
+		return
+	show_notice("")
+	_kind = kind
+	if _is_list(kind):
+		_show_group()
+	else:
+		_choose_option(_matching(kind)[0], _token)
+
+
+func _show_group(previous := "") -> void:
+	_option = {}
+	_stage.highlight([], false)
+	_prepare_choices(COMMANDS[_kind])
+	var focus: Button
+	for option: Dictionary in _matching(_kind):
+		var text := _option_text(option)
+		if not option["enabled"]:
+			text += "  ·  " + _reason(option)
+		var button := _choice("Option_" + str(option["option_id"]), text, _choose_option.bind(option, _token))
+		button.disabled = not option["enabled"]
+		if not button.disabled and (focus == null or option["option_id"] == previous):
+			focus = button
+	(focus if focus != null else _back).grab_focus()
+
+
+func _choose_option(option: Dictionary, token: int) -> void:
+	if token != _token or _request.is_empty() or not option["enabled"]:
+		return
+	if option["target_mode"] == "none":
+		_send(option, null, token)
+		return
+	_option = option
+	var selectable: bool = option["target_mode"] == "choose_one"
+	var heading := "交代する味方" if option["kind"] == "swap" else "対象を選択"
+	_prepare_choices(heading + "  /  " + _option_text(option) if selectable else "決定  /  " + _option_text(option))
+	_stage.highlight(option["target_ids"], selectable)
+	var focus: Button
+	if selectable:
+		for id: String in option["target_ids"]:
+			var unit: Dictionary = _snapshot["units"][id]
+			var text := "%s  /  HP %d / %d" % [_unit_name(id), unit["hp"], unit["max_hp"]]
+			if unit["ko"]:
+				text += "  戦闘不能"
+			var target := _choice("Target_" + id, text, _pick_target.bind(id, token))
+			if focus == null:
+				focus = target
+	else:
+		var targets: PackedStringArray = []
+		for id: String in option["target_ids"]:
+			targets.append(_unit_name(id))
+		focus = _choice("Confirm", "決定  " + "、".join(targets), _send.bind(option, null, token))
+	(focus if focus != null else _back).grab_focus()
+
+
+func _pick_target(id: String, token := -1) -> void:
+	if (token == -1 or token == _token) and _option.get("target_mode") == "choose_one" and id in _option["target_ids"]:
+		_send(_option, id, _token)
+
+
+func _send(option: Dictionary, target: Variant, token: int) -> void:
+	if _request.is_empty() or token != _token:
+		return
+	intent_selected.emit(_request["request_id"], option["option_id"], target)
+
+
+func _prepare_choices(text: String) -> void:
+	_clear(_choices)
+	_choices_heading.text = text
+	_choices_heading.tooltip_text = text
+	_choices_panel.show()
+	_choices_scroll.scroll_vertical = 0
+
+
+func _choice(id: String, text: String, callback: Callable) -> Button:
+	var button := UI.row(text)
+	button.toggle_mode = false
+	button.name = id.validate_node_name()
+	button.pressed.connect(callback)
+	_choices.add_child(button)
+	return button
+
+
+func _focus_command(preferred := "") -> void:
+	if _buttons.has(preferred) and not _buttons[preferred].disabled:
+		_buttons[preferred].grab_focus()
+		return
+	for button: Button in _buttons.values():
+		if not button.disabled:
+			button.grab_focus()
+			return
+
+
+func _matching(kind: String) -> Array:
+	return _request["options"].filter(func(option: Dictionary) -> bool:
+		return option["kind"] == kind or (kind == "art" and option["kind"] == "link_art"))
+
+
+func _is_list(kind: String) -> bool:
+	return kind in ["art", "item"]
+
+
+func _option_text(option: Dictionary) -> String:
+	var text := _text(option["label"])
+	if option["kind"] == "link_art":
+		text += "  ·  リンクアーツ / LINK %d" % option["link_gauge_cost"]
+	if option["kind"] in ["art", "link_art", "item"] or option["ap_cost"] > 0:
+		text += "  ·  AP %d" % option["ap_cost"]
+	if option["item_count"] != null:
+		text += "  ·  在庫 %d" % option["item_count"]
+	return text
+
+
+func _reason(option: Dictionary) -> String:
+	return REASONS.get(option["reason"], "使用不可")
+
+
+func _unit_name(id: String) -> String:
+	return Field.unit_name(_snapshot, id, true)
+
+
+func show_result(result: Dictionary) -> void:
+	if is_instance_valid(_result_view):
+		return
+	if result["outcome"] == "victory":
+		_projection = _read_current_victory(result)
+	_result_view = Result.new()
+	_result_view.name = "BattleResult"
+	add_child(_result_view)
+	_layout_result()
+	# Retain the battlefield and bring the party into the space beside the result.
+	_page.mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED
+	for control: Control in _page.get_children():
+		if control != _stage:
+			control.hide()
+	_stage.show_result_party()
+	_layout_backdrop()
+	_result_view.exit_selected.connect(_select_exit.bind(result))
+	_result_view.cancel_selected.connect(_cancel_unavailable_result)
+	_result_view.present(result, _projection, _catalogs, _stage)
+
+
+
+
+func _layout_backdrop() -> void:
+	# Align the published prototype floor with the feet of the active sprites.
+	if is_instance_valid(_result_view):
+		_backdrop.offset_bottom = 0.0
+	else:
+		var floor := _stage.get_global_rect().end.y - get_global_rect().position.y
+		_backdrop.offset_bottom = minf(0.0, (floor - 18.0) / 0.71 - size.y)
+
+
+func _layout_result() -> void:
+	if not is_instance_valid(_result_view):
+		return
+	var edge := 14.0
+	var left := size.x * (0.25 if size.x >= 1400.0 else 0.075)
+	_result_view.position = Vector2(left, edge)
+	_result_view.size = Vector2(size.x - left - edge, size.y - edge * 2.0)
+
+
+func _read_current_victory(result: Dictionary) -> Dictionary:
+	if _screen == null or _screen.get_ref() != get_parent() or get_parent().is_queued_for_deletion() \
+		or not is_inside_tree() or not _read_result.is_valid() or result["battle_id"] != _identity["battle_id"] \
+		or result["attempt"] != _identity["attempt"]:
+		return {}
+	var view: Dictionary = _read_result.call(_identity.duplicate())
+	if view.get("outcome") != "victory":
+		return {}
+	for key: String in IDENTITY:
+		if view.get(key) != _identity[key]:
+			return {}
+	return view
+
+
+func _select_exit(action: String, result: Dictionary) -> void:
+	if result["outcome"] == "victory":
+		var current := _read_current_victory(result)
+		if current.is_empty() or not is_same(current, _projection):
+			_result_view.show_return_unavailable("戦闘結果を確認できません。戦闘を中止できます。")
+			return
+	exit_selected.emit(action)
+
+
+func _cancel_unavailable_result() -> void:
+	var source := get_parent() as Control
+	if source == null or source.is_queued_for_deletion() or not source.is_visible_in_tree():
+		return
+	if _cancel_battle.is_valid():
+		_cancel_battle.call()
+	else:
+		# BattlePort treats removal of its current screen as an interrupted battle.
+		source.queue_free()
+
+
+func set_exit_status(locked: bool, message: String, action := "") -> void:
+	if is_instance_valid(_result_view):
+		var caption := _text(message)
+		if message == "Result accepted." and _projection.get("kind") == "fixed":
+			caption = "イベントを再開します。"
+		_result_view.set_exit_status(locked, caption, action)
+
+
+func _panel(vertical_pad: int, fill := Tokens.SURFACE) -> PanelContainer:
+	var panel := UI.panel()
+	var style: StyleBoxFlat = Tokens.shared().get_stylebox("panel", "PanelContainer").duplicate()
+	style.bg_color = fill
+	style.content_margin_top = vertical_pad
+	style.content_margin_bottom = vertical_pad
+	panel.add_theme_stylebox_override("panel", style)
+	return panel
+
+
+func _trimmed(text: String, style: StringName) -> Label:
+	var label := UI.label(text, style)
+	label.mouse_filter = MOUSE_FILTER_PASS
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	return label
+
+
+func _text(message: String) -> String:
+	return BattleText.UI.get(message, message)
+
+
+func _clear(parent: Node) -> void:
+	for child in parent.get_children():
+		parent.remove_child(child)
+		child.queue_free()
