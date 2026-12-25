@@ -37,6 +37,8 @@ name="Web"
 platform="Web"
 runnable=true
 export_filter="all_resources"
+include_filter=""
+exclude_filter=""
 
 [preset.0.options]
 variant/thread_support=false
