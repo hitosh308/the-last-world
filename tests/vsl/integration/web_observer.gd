@@ -1,5 +1,5 @@
 extends Node
-## Read-only observations for Playwright. The staged project alone installs this autoload.
+## Observations and the native contract test seed for Playwright. Installed only in the staged project.
 
 const Launch := preload("res://src/game/vsl/launch.gd")
 
@@ -12,6 +12,14 @@ func _ready() -> void:
 		_window = JavaScriptBridge.get_interface("window")
 		_callback = JavaScriptBridge.create_callback(_observe)
 		_window.vslContractObserve = _callback
+		get_tree().scene_changed.connect(_seed_battle)
+
+
+func _seed_battle() -> void:
+	var game := get_tree().current_scene as Launch
+	# Match launch_integration.gd. Manual play of the verification build keeps its normal RNG.
+	if game != null and game.startup_error == null and _window.vslContractSeed == 17:
+		game._runner._rng.seed = 17
 
 
 func _observe(_args: Array) -> void:

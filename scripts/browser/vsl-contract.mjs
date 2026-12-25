@@ -88,10 +88,12 @@ async function press(page, id) {
     step = "click " + id;
     await page.bringToFront();
     const find = (state) => state.buttons?.find(({ id: name, text }) => name === id || text.startsWith(id));
+    await wait(page, find, step);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const button = find(await wait(page, find, step));
     const box = await page.locator("canvas").boundingBox();
     assert.ok(box);
-    log(`click ${button.text}`);
+    log(`click ${button.text} (${button.x.toFixed(3)}, ${button.y.toFixed(3)})`);
     await page.mouse.click(box.x + button.x * box.width, box.y + button.y * box.height);
 }
 
@@ -220,6 +222,7 @@ try {
     });
     log("Chromium " + browser.version());
     const context = await browser.newContext({ viewport: { width: 1120, height: 704 } });
+    await context.addInitScript(() => { window.vslContractSeed = 17; });
     const release = await go(context, "/release/" + vsl);
     await release.waitForFunction(() => window.theLastWorldVslSave?.version === 1
         && window.theLastWorldSave?.version === 1);
@@ -242,7 +245,9 @@ try {
     await wait(legacy, (s) => s.legacy_trial && s.legacy_ready, "boot PROTO-006");
     await press(legacy, "SaveMenu");
     for (let generation = 1; generation <= 2; generation += 1) {
-        await press(legacy, "Save to manual slot");
+        await wait(legacy, (s) => s.buttons?.some((b) => b.text === "Save to manual slot"),
+            "legacy manual save menu");
+        await enter(legacy);
         await until(() => pair(legacy, "legacy", "manual"),
             ({ primary }) => primary && JSON.parse(primary).generation === generation,
             "legacy manual generation " + generation);
@@ -310,7 +315,10 @@ try {
     await reopened.close();
     log("PASS: same-origin tabs, overwrite confirmation, conflict, pair preservation and recreation");
 
-    await press(legacy, "Save to manual slot");
+    await legacy.bringToFront();
+    await wait(legacy, (s) => s.buttons?.some((b) => b.text === "Save to manual slot"),
+        "legacy manual save menu");
+    await enter(legacy);
     await until(() => pair(legacy, "legacy", "manual"),
         ({ primary }) => primary && JSON.parse(primary).generation === 3, "legacy writes after VSL play");
     assert.deepEqual(await pairs(legacy, "vsl"), [winner, published]);

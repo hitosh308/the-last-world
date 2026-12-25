@@ -7,7 +7,7 @@
 | 出力／ジョブ | 内容 |
 | --- | --- |
 | `build/web/`・Web build | 既存ブリッジと `indexed_db_vsl.js` を HTML から相対パスで読み込む。`data/vsl/` 配下の JSON を Web の同梱対象に追加した。現時点の正式マニフェストの欠落は `?mode=vsl` で診断される。 |
-| `build/vsl-web/`・Chromium (VSL integration) | 別の作業コピーで PR #39 の架空マニフェスト、JSON・リソースと読み取り専用の観測用 autoload を同梱する。プロジェクトの実起動入口を通り、観測用コードは状態、画面表示、ボタン位置の取得に使う。 |
+| `build/vsl-web/`・Chromium (VSL integration) | 別の作業コピーで PR #39 の架空マニフェスト、JSON・リソースとテスト用の観測 autoload を同梱する。プロジェクトの実起動入口を通り、観測用コードは状態、画面表示、ボタン位置の取得と、Playwright が指定した場合の戦闘シード設定に使う。 |
 | Linux／Windows ネイティブ | 既存回帰に VSL の独立・実ポート・起動・保存隔離ランナーを追加した。VSL の各実行は専用データディレクトリを使う。既存 `save/run.gd` は XDG のユーザーデータパスを検査するため Linux で実行する。Windows でも実ルートの保存・隔離を検証する。 |
 | CI アーティファクト | 既存の `proto-002-web` に正式 Web 出力、`vsl-002b-06-verification` に検証用 Web 出力、ブラウザログと画像を保存する。Windows の VSL テストログは `vsl-002b-06-windows-tests`。Linux 集約は VSL の Chromium ジョブの成功も要求する。 |
 
@@ -68,5 +68,6 @@ Windows 11 実機のウィンドウ表示とキーボード、空白のあるパ
 | Cloud Linux、Godot 4.8 headless | `./scripts/check.sh` の既存 Lynx 統合 E03 で、同じシードによる再戦時のスナップショット一致と、操作結果・イベント列の一致が失敗。空の XDG プロファイルでも再現し、基準 SHA の別 worktree の `tests/lynx/integration/run.gd` でも同じ2件を再現した。 | PR CI #119 の Linux／Windows は成功。Cloud での不一致の原因は未確定。 |
 | Cloud Chromium `156.0.8078.79` | VSL 保存 Web プローブの実 IndexedDB 29件は成功。`VSL_SAVE_WEB_DIR` を設定した実 Godot プローブで `window.vslSaveProbe` の15秒待機がタイムアウトした。ログは `build/local-vsl-save-browser.log`。 | PR CI #119 の Chromium `161.0.8219.4` では同プローブ9件が成功。ローカルでの起動時間超過の原因は未確定。 |
 | PR CI #119、ローカル Chromium | 新規 VSL 試遊の PROTO-006 保存メニューで、Playwright の待機が非同期読み取りを完了する前にボタン座標を渡し、`Input.dispatchMouseEvent: Invalid parameters`。 | 読み取り結果を受け取ってから画面を操作するよう検証コードを修正。 [CI ジョブログ](https://github.com/hitosh308/the-last-world/actions/runs/51703071102/job/159829084638) |
+| PR CI #120、Chromium `161.0.8219.4` | 固定戦の石像に Attack を5回選択し、石像の HP 12/64 の場面から敗北した。Cloud Chromium 156 では PROTO-006 の動的メニューを表示直後にクリックすると保存枠が空のままだった。 | CI の固定戦は既存ネイティブ通し検証と同じシード 17 を、検証ビルドの自動操作時に指定する。手動試遊の乱数は通常どおり。既存メニューの既定フォーカスには Enter を送る。 [CI ジョブログ](https://github.com/hitosh308/the-last-world/actions/runs/51703492874/job/159830461741) |
 
 過去の Chromium では、main CI #88 の初回 `fixed-victory` が期待した勝利に対し敗北。PR #39 の Cloud Chromium 156 では「炎の弧」の演出表示待ち、Reedmarch の下側の道で移動待ちが発生した。各事象は、同一コミットの再実行が成功した場合も根本原因未確定として扱う。 [VSL-002B の障害記録](../vsl-002b/delivery.md) · [PR #39 の検証記録](https://github.com/hitosh308/the-last-world/pull/39)
