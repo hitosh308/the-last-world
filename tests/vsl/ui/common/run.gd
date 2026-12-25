@@ -27,6 +27,7 @@ func _run() -> void:
 	await _check_sizes_and_roster()
 	await _check_personal()
 	await _check_modal_and_input()
+	await _check_removed_focus_target()
 	await _check_notifications()
 	print("UI-IMP-01: %d checks, %d failures" % [_checks, _failures])
 	quit(0 if _failures == 0 else 1)
@@ -178,6 +179,28 @@ func _check_modal_and_input() -> void:
 	_check(_demo.result_label.text == "変更を取り消しました。" and _demo.navigation.depth() == 1,
 		"Escape only cancels the top modal")
 
+
+func _check_removed_focus_target() -> void:
+	var nav: Control = _demo.navigation
+	for queued in [false, true]:
+		var page := Parts.panel()
+		var buttons := VBoxContainer.new()
+		page.add_child(buttons)
+		var original := Parts.button("元の項目")
+		buttons.add_child(original)
+		var fallback := Parts.button("次の有効な項目")
+		buttons.add_child(fallback)
+		nav.push(page, original)
+		nav.push(Parts.panel(), null, true)
+		if queued:
+			original.queue_free()
+		else:
+			original.free()
+		nav.pop()
+		_check(nav.top() == page and _viewport.gui_get_focus_owner() == fallback,
+			"return falls back when both entry refs disappear (deferred=%s)" % queued)
+		nav.pop()
+		await _layout()
 
 func _check_notifications() -> void:
 	var nav: Control = _demo.navigation

@@ -14,8 +14,8 @@ const POINTER_BUTTONS := [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MI
 class Route extends RefCounted:
 	var layer: Control
 	var view: Control
-	var initial_focus: Control
-	var return_focus: Control
+	var initial_focus: WeakRef
+	var return_focus: WeakRef
 	var modal: bool
 	var cancel_allowed: bool
 
@@ -46,8 +46,9 @@ func push(view: Control, initial_focus: Control = null, modal := false, cancel_a
 		return false
 	var route := Route.new()
 	route.view = view
-	route.initial_focus = initial_focus
-	route.return_focus = return_focus if return_focus != null else get_viewport().gui_get_focus_owner()
+	route.initial_focus = weakref(initial_focus)
+	var entry := return_focus if return_focus != null else get_viewport().gui_get_focus_owner()
+	route.return_focus = weakref(entry)
 	route.modal = modal
 	route.cancel_allowed = cancel_allowed
 	route.layer = Control.new()
@@ -59,7 +60,7 @@ func push(view: Control, initial_focus: Control = null, modal := false, cancel_a
 	add_child(route.layer)
 	route.layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_update_layers()
-	_restore_focus(route, route.initial_focus)
+	_restore_focus(route, initial_focus)
 	depth_changed.emit(depth())
 	return true
 
@@ -73,9 +74,9 @@ func pop(reason: StringName = &"closed") -> bool:
 	_deactivate(route)
 	_update_layers()
 	if _routes.is_empty():
-		_restore_external_focus(route.return_focus)
+		_restore_external_focus(_focus_target(route.return_focus))
 	else:
-		_restore_focus(_routes.back(), route.return_focus)
+		_restore_focus(_routes.back(), _focus_target(route.return_focus))
 	depth_changed.emit(depth())
 	route_closed.emit(route.view, reason)
 	return true
@@ -90,7 +91,7 @@ func close_all(reason: StringName = &"preempted") -> void:
 	_prepare_transition()
 	for route: Route in closed:
 		_deactivate(route)
-	_restore_external_focus(closed.front().return_focus)
+	_restore_external_focus(_focus_target(closed.front().return_focus))
 	depth_changed.emit(0)
 	closed.reverse()
 	for route: Route in closed:
@@ -207,20 +208,22 @@ func _restore_external_focus(candidate: Control) -> void:
 func _restore_focus(route: Route, candidate: Control) -> void:
 	if _can_focus(candidate, route.view):
 		candidate.grab_focus()
-	elif _can_focus(route.initial_focus, route.view):
-		route.initial_focus.grab_focus()
-	else:
-		var controls: Array[Control] = []
-		_collect_focusable(route.view, controls)
-		if not controls.is_empty():
-			controls.front().grab_focus()
+		return
+	var initial := _focus_target(route.initial_focus)
+	if _can_focus(initial, route.view):
+		initial.grab_focus()
+		return
+	var controls: Array[Control] = []
+	_collect_focusable(route.view, controls)
+	if not controls.is_empty():
+		controls.front().grab_focus()
 
 
 func _move_focus(action: StringName) -> void:
 	var focused := get_viewport().gui_get_focus_owner()
 	var route: Route = _routes.back()
 	if not _can_focus(focused, route.view):
-		_restore_focus(route, route.initial_focus)
+		_restore_focus(route, _focus_target(route.initial_focus))
 		return
 	if DIRECTIONS.has(action):
 		var neighbor := focused.find_valid_focus_neighbor(DIRECTIONS[action])
@@ -242,8 +245,13 @@ func _collect_focusable(node: Node, controls: Array[Control]) -> void:
 		_collect_focusable(child, controls)
 
 
+func _focus_target(reference: WeakRef) -> Control:
+	return reference.get_ref() as Control if reference != null else null
+
+
 func _can_focus(control: Control, scope: Control = null) -> bool:
-	return is_instance_valid(control) and control.is_visible_in_tree() and control.can_process() \
+	return is_instance_valid(control) and not control.is_queued_for_deletion() \
+		and control.is_visible_in_tree() and control.can_process() \
 		and (scope == null or control == scope or scope.is_ancestor_of(control)) \
 		and control.get_focus_mode_with_override() == Control.FOCUS_ALL \
 		and (not control is BaseButton or not (control as BaseButton).disabled)
