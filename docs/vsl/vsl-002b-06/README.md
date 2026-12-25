@@ -25,6 +25,8 @@ npm ci --prefix scripts/browser
 node scripts/browser/vsl-contract.mjs
 ```
 
+VSL のネイティブ検証だけを実行する場合は `./scripts/check.sh vsl-test`、PowerShell では `.\scripts\check.ps1 -Mode VslTest` を使う。
+
 既設 Chromium を使う場合は `BROWSER_EXECUTABLE` を設定する。検証スクリプトはループバックの一時ポートで両出力を配信し、一時ブラウザコンテキストを使う。結果は `build/vsl-browser/`、ビルドログは `build/vsl-web-import.log` と `build/vsl-web-export.log`、ネイティブログは `build/tests-vsl-*.log` に出る。検証用 Web の手動操作には `python3 -m http.server 8766 --bind 127.0.0.1 --directory build/vsl-web` を実行し、専用ブラウザプロファイルで `http://127.0.0.1:8766/?mode=vsl` を開く。正式配布と試遊用のオリジンは分ける。
 
 ## Windows 11 実機受入
@@ -57,3 +59,14 @@ finally {
 6. Windows と Godot の版、DPI・画面サイズ、入力、上書き確認、再起動後ロード、敗北からの復旧結果、ログを記録する。架空 fixture の SE は無音なので実機の音声出力は音源を含む承認済みのビルドで確認する。
 
 Windows 11 実機のウィンドウ表示とキーボード、空白のあるパス、VS Code F5、物理音声、手動操作での再起動後ロードと敗北復旧は未確認。Windows の GitHub Actions はヘッドレス検証を行う。
+
+
+## 検証中に記録した失敗
+
+| 環境 | 条件とログ | 状態 |
+| --- | --- | --- |
+| Cloud Linux、Godot 4.8 headless | `./scripts/check.sh` の既存 Lynx 統合 E03 で、同じシードによる再戦時のスナップショット一致と、操作結果・イベント列の一致が失敗。空の XDG プロファイルでも再現し、基準 SHA の別 worktree の `tests/lynx/integration/run.gd` でも同じ2件を再現した。 | PR CI #119 の Linux／Windows は成功。Cloud での不一致の原因は未確定。 |
+| Cloud Chromium `156.0.8078.79` | VSL 保存 Web プローブの実 IndexedDB 29件は成功。`VSL_SAVE_WEB_DIR` を設定した実 Godot プローブで `window.vslSaveProbe` の15秒待機がタイムアウトした。ログは `build/local-vsl-save-browser.log`。 | PR CI #119 の Chromium `161.0.8219.4` では同プローブ9件が成功。ローカルでの起動時間超過の原因は未確定。 |
+| PR CI #119、ローカル Chromium | 新規 VSL 試遊の PROTO-006 保存メニューで、Playwright の待機が非同期読み取りを完了する前にボタン座標を渡し、`Input.dispatchMouseEvent: Invalid parameters`。 | 読み取り結果を受け取ってから画面を操作するよう検証コードを修正。 [CI ジョブログ](https://github.com/hitosh308/the-last-world/actions/runs/51703071102/job/159829084638) |
+
+過去の Chromium では、main CI #88 の初回 `fixed-victory` が期待した勝利に対し敗北。PR #39 の Cloud Chromium 156 では「炎の弧」の演出表示待ち、Reedmarch の下側の道で移動待ちが発生した。各事象は、同一コミットの再実行が成功した場合も根本原因未確定として扱う。 [VSL-002B の障害記録](../vsl-002b/delivery.md) · [PR #39 の検証記録](https://github.com/hitosh308/the-last-world/pull/39)

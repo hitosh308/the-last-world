@@ -3,18 +3,19 @@ extends Node
 
 const Launch := preload("res://src/game/vsl/launch.gd")
 
+var _window: JavaScriptObject
 var _callback: JavaScriptObject
 
 
 func _ready() -> void:
 	if OS.has_feature("web"):
+		_window = JavaScriptBridge.get_interface("window")
 		_callback = JavaScriptBridge.create_callback(_observe)
-		JavaScriptBridge.get_interface("window").vslContractObserve = _callback
+		_window.vslContractObserve = _callback
 
 
-func _observe(args: Array) -> void:
-	if args.size() == 1:
-		args[0].call("call", null, JSON.stringify(_frame()))
+func _observe(_args: Array) -> void:
+	_window.vslContractFrame = JSON.stringify(_frame())
 
 
 func _frame() -> Dictionary:

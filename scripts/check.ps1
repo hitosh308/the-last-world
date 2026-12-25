@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Test', 'Web', 'VslWeb')]
+    [ValidateSet('Test', 'VslTest', 'Web', 'VslWeb')]
     [string]$Mode = 'Test'
 )
 
@@ -57,7 +57,7 @@ function Invoke-VslSuite {
     if ($Suite -eq 'contracts/boot') {
         $errors = $errors -cnotmatch '^ERROR: \[invalid_launch_options\] mode$'
     }
-    $summary = $lines -cmatch '^(VSL .*: [1-9][0-9]* passed, 0 failed(, [0-9]+ total)?|VSL NATIVE ISOLATION: PASS|PASS: native boot [a-z0-9-]+)$'
+    $summary = $lines -cmatch '^(VSL .*: [1-9][0-9]* passed, 0 failed(, [0-9]+ total)?|PASS: native boot [a-z0-9-]+)$'
     if ($code -ne 0 -or $errors -or -not $summary) {
         throw "VSL suite failed: $Label"
     }
@@ -92,6 +92,9 @@ if ($Mode -eq 'Test') {
         if ($testExit -ne 0) { exit $testExit }
         if ($testLines -match '^(SCRIPT )?ERROR:') { exit 1 }
     }
+}
+
+if ($Mode -in 'Test', 'VslTest') {
     Invoke-VslSuite 'contracts/run' 'contracts'
     Invoke-VslSuite 'events/run' 'events'
     Invoke-VslSuite 'battle/run' 'battle'

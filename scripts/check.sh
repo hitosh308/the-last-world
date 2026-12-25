@@ -5,8 +5,8 @@ root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 godot="${GODOT_BIN:-godot}"
 mode="${1:-test}"
 
-if [[ "$mode" != test && "$mode" != web && "$mode" != vsl-web ]]; then
-    echo "Usage: $0 [test|web|vsl-web]" >&2
+if [[ "$mode" != test && "$mode" != vsl-test && "$mode" != web && "$mode" != vsl-web ]]; then
+    echo "Usage: $0 [test|vsl-test|web|vsl-web]" >&2
     exit 2
 fi
 
@@ -42,7 +42,7 @@ run_vsl() (
     if [[ -n "$errors" ]]; then
         return 1
     fi
-    grep -Eq '^(VSL .*: [1-9][0-9]* passed, 0 failed(, [0-9]+ total)?|VSL NATIVE ISOLATION: PASS|PASS: native boot [a-z0-9-]+)$' "$log"
+    grep -Eq '^(VSL .*: [1-9][0-9]* passed, 0 failed(, [0-9]+ total)?|PASS: native boot [a-z0-9-]+)$' "$log"
 )
 
 if [[ "$mode" == test ]]; then
@@ -70,6 +70,9 @@ if [[ "$mode" == test ]]; then
             exit 1
         fi
     done
+fi
+
+if [[ "$mode" == test || "$mode" == vsl-test ]]; then
     run_vsl contracts/run contracts
     run_vsl events/run events
     run_vsl battle/run battle

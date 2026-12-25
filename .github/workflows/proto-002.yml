@@ -238,6 +238,7 @@ jobs:
       - *restore-chromium
       - *install-chromium
       - name: Export VSL fixture Web build
+        id: vsl-web
         run: ./scripts/check.sh vsl-web 2>&1 | tee build/export-vsl-web.log
       - name: Run VSL IndexedDB and Godot save contracts
         run: |
@@ -246,6 +247,7 @@ jobs:
           export BROWSER_EXECUTABLE="$(cd scripts/browser && node --input-type=module -e 'import { chromium } from "playwright"; console.log(chromium.executablePath())')"
           node tests/vsl/save/chromium.mjs 2>&1 | tee build/vsl-save-browser.log
       - name: Play VSL and verify both Web builds
+        if: ${{ !cancelled() && steps.vsl-web.outcome == 'success' }}
         run: node scripts/browser/vsl-contract.mjs 2>&1 | tee build/vsl-contract-browser.log
       - name: Upload VSL fixture build and browser evidence
         if: ${{ !cancelled() }}

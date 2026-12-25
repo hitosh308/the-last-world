@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
@@ -45,25 +46,29 @@ function log(message) {
 }
 
 function observe() {
-    return new Promise((resolve) => {
-        if (window.vslContractObserve) window.vslContractObserve((value) => resolve(JSON.parse(value)));
-        else resolve({});
-    });
+    if (!window.vslContractObserve) return {};
+    window.vslContractObserve();
+    return JSON.parse(window.vslContractFrame || "{}");
 }
 
-async function wait(page, predicate, description, timeout = 45_000) {
+async function until(read, predicate, description, timeout = 45_000) {
     step = description;
-    const result = await page.waitForFunction(async (source) => {
-        if (!window.vslContractObserve) return false;
-        const frame = await new Promise((resolve) => window.vslContractObserve(
-            (value) => resolve(JSON.parse(value))));
-        return eval(source)(frame) ? frame : false;
-    }, predicate.toString(), { timeout, polling: 50 });
-    return result.jsonValue();
+    const deadline = Date.now() + timeout;
+    let sample;
+    do {
+        sample = await read();
+        if (predicate(sample)) return sample;
+        await delay(50);
+    } while (Date.now() < deadline);
+    assert.fail(`Timed out: ${description}. Last reading: ${JSON.stringify(sample)}`);
+}
+
+function wait(page, predicate, description, timeout) {
+    return until(() => page.evaluate(observe), predicate, description, timeout);
 }
 
 async function capture(page, name) {
-    await page.screenshot({ path: join(evidence, name + ".png"), timeout: 5000 });
+    await page.screenshot({ path: join(evidence, name + ".png"), timeout: 10000 });
 }
 
 async function go(context, path) {
@@ -82,13 +87,8 @@ async function go(context, path) {
 async function press(page, id) {
     step = "click " + id;
     await page.bringToFront();
-    const result = await page.waitForFunction(async (key) => {
-        if (!window.vslContractObserve) return false;
-        const state = await new Promise((resolve) => window.vslContractObserve(
-            (value) => resolve(JSON.parse(value))));
-        return state.buttons?.find(({ id, text }) => id === key || text.startsWith(key)) || false;
-    }, id, { timeout: 45_000, polling: 50 });
-    const button = await result.jsonValue();
+    const find = (state) => state.buttons?.find(({ id: name, text }) => name === id || text.startsWith(id));
+    const button = find(await wait(page, find, step));
     const box = await page.locator("canvas").boundingBox();
     assert.ok(box);
     log(`click ${button.text}`);
@@ -243,11 +243,9 @@ try {
     await press(legacy, "SaveMenu");
     for (let generation = 1; generation <= 2; generation += 1) {
         await press(legacy, "Save to manual slot");
-        await legacy.waitForFunction(async (generation) => {
-            const pair = await new Promise((resolve) => window.theLastWorldSave.request(
-                "read", "manual", "null", "null", (value) => resolve(JSON.parse(value).pair)));
-            return pair?.primary && JSON.parse(pair.primary).generation === generation;
-        }, generation);
+        await until(() => pair(legacy, "legacy", "manual"),
+            ({ primary }) => primary && JSON.parse(primary).generation === generation,
+            "legacy manual generation " + generation);
     }
     const legacyManual = await pair(legacy, "legacy", "manual");
     assert.equal((await storage(legacy, "legacy", "auto", empty, legacyManual)).status, "ok");
@@ -313,11 +311,8 @@ try {
     log("PASS: same-origin tabs, overwrite confirmation, conflict, pair preservation and recreation");
 
     await press(legacy, "Save to manual slot");
-    await legacy.waitForFunction(async () => {
-        const reply = await new Promise((resolve) => window.theLastWorldSave.request(
-            "read", "manual", "null", "null", (value) => resolve(JSON.parse(value))));
-        return reply.pair?.primary && JSON.parse(reply.pair.primary).generation === 3;
-    });
+    await until(() => pair(legacy, "legacy", "manual"),
+        ({ primary }) => primary && JSON.parse(primary).generation === 3, "legacy writes after VSL play");
     assert.deepEqual(await pairs(legacy, "vsl"), [winner, published]);
     assert.deepEqual(await pair(legacy, "legacy", "auto"), legacyBefore[1]);
     assert.deepEqual((await legacy.evaluate(() => indexedDB.databases())).map(({ name }) => name)
