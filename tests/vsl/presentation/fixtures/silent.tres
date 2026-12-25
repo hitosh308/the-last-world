@@ -1,0 +1,5 @@
+[gd_resource type="AudioStreamWAV" format=3]
+
+[resource]
+mix_rate = 8000
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0)
