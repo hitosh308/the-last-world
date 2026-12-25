@@ -16,6 +16,19 @@ class DelayedRead extends Demo.Save:
 		return await super.load(slot)
 
 
+class GatedRead extends Demo.Save:
+	signal release_read
+	var hold := false
+	var waiting := false
+
+	func load(slot: String) -> Dictionary:
+		if hold:
+			waiting = true
+			await release_read
+			waiting = false
+		return await super.load(slot)
+
+
 class DeferredWrite extends Demo.Save:
 	var writes := 0
 
@@ -158,6 +171,7 @@ func _run() -> void:
 	_check(demo.host.snapshot()["location"] == saved["candidate"]["location"], "RunHost reloaded persisted landing")
 	var bundle: Dictionary = Demo.Loader.load(Demo.MANIFEST)["bundle"]
 	await _title_and_delayed(bundle)
+	await _discard_late_reads(bundle)
 	await _chronology(bundle)
 	_party_layout()
 	demo.queue_free()
@@ -233,6 +247,111 @@ func _title_and_delayed(bundle: Dictionary) -> void:
 	_check(replacement.navigation.top() == title and not title.resume.disabled and title.status.text.is_empty(),
 		"Old async slot notification cannot alter a replacement route")
 	replacement.queue_free()
+
+
+func _discard_late_reads(bundle: Dictionary) -> void:
+	var world := Demo.World.new()
+	var host := Demo.Host.new(bundle, world)
+	var party := Demo.Party.new(host, bundle)
+	var writer := Demo.Save.new(bundle, host)
+	var reader := GatedRead.new(bundle, host)
+	var runner := Demo.Runner.new(host, bundle, party, null, null, writer, world)
+	var ports := Demo.Ports.new(bundle, host, party, runner, writer, reader)
+	var flow: Demo.Flow = Demo.FLOW_SCENE.instantiate()
+	root.add_child(flow)
+	flow.bind(ports)
+	var arrivals: Array[bool] = []
+	flow.run_ready.connect(func(restored: bool) -> void: arrivals.append(restored))
+
+	reader.hold = true
+	flow.open_title()
+	var title: WeakRef = weakref(flow.navigation.top())
+	_check(reader.waiting, "Hold the title slot read before preemption")
+	flow.navigation.close_all(&"quit")
+	await process_frame
+	_check(title.get_ref() == null, "Title is freed before storage replies")
+	reader.hold = false
+	reader.release_read.emit()
+	_check(not ports.busy and flow.navigation.depth() == 0 and arrivals.is_empty(),
+		"Late title reply after quit does not reopen or start the game")
+
+	flow.open_title()
+	var current: Demo.Flow.Title = flow.navigation.top()
+	reader.hold = true
+	current.resume.pressed.emit()
+	var slots: WeakRef = weakref(flow.navigation.top())
+	_check(reader.waiting, "Hold the slot screen read before preemption")
+	flow.navigation.close_all(&"preempted")
+	await process_frame
+	_check(slots.get_ref() == null, "Slot screen is freed before storage replies")
+	reader.hold = false
+	reader.release_read.emit()
+	_check(not ports.busy and flow.open_title() and arrivals.is_empty(),
+		"Late slot reply leaves a reopened title usable")
+
+	current = flow.navigation.top()
+	reader.hold = true
+	current.new_game.pressed.emit()
+	_check(reader.waiting, "Hold the new game result before closing the title")
+	flow.navigation.close_all(&"preempted")
+	await process_frame
+	reader.hold = false
+	reader.release_read.emit()
+	_check(not host.snapshot().is_empty() and arrivals.is_empty() and flow.open_title(),
+		"New game initializes the host without notifying a closed title")
+
+	current = flow.navigation.top()
+	reader.hold = true
+	current.resume.pressed.emit()
+	reader.hold = false
+	reader.release_read.emit()
+	var load_view: Demo.Flow.Slots = flow.navigation.top()
+	var cover := Control.new()
+	reader.hold = true
+	load_view.auto_saved.emit()
+	flow.navigation.push(cover)
+	flow.navigation.pop()
+	await process_frame
+	_check(not reader.waiting and flow.navigation.top() == load_view,
+		"A deferred autosave refresh cannot cross a route activation")
+	reader.hold = false
+	reader.release_read.emit()
+
+	reader.hold = true
+	load_view.action.pressed.emit()
+	_check(reader.waiting, "Hold the load result before destroying its screen")
+	flow.navigation.close_all(&"preempted")
+	await process_frame
+	reader.hold = false
+	reader.release_read.emit()
+	_check(not ports.busy and host.snapshot()["checkpoint_id"] == "goal"
+		and flow.navigation.depth() == 0 and arrivals.is_empty(),
+		"Preempted load still adopts the save without notifying the retired screen owner")
+
+	flow.open_menu()
+	var menu: Demo.Flow.Menu = flow.navigation.top()
+	menu.save.pressed.emit()
+	var save_view: Demo.Flow.Slots = flow.navigation.top()
+	save_view.action.pressed.emit()
+	var confirm: Demo.Flow.Confirm = flow.navigation.top()
+	reader.hold = true
+	confirm.confirm_button.pressed.emit()
+	_check(reader.waiting, "Hold the list refresh after a completed save")
+	flow.navigation.close_all(&"preempted")
+	await process_frame
+	reader.hold = false
+	reader.release_read.emit()
+	_check(not ports.busy and flow.navigation.depth() == 0 and arrivals.is_empty(),
+		"Late refresh after a save cannot restore focus to a freed screen")
+
+	reader.hold = true
+	flow.open_title()
+	_check(reader.waiting, "Hold a read while the entire flow exits")
+	flow.queue_free()
+	await process_frame
+	reader.hold = false
+	reader.release_read.emit()
+	_check(not ports.busy and arrivals.is_empty(), "Storage can settle after the flow is freed")
 
 
 func _chronology(source: Dictionary) -> void:

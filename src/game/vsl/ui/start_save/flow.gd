@@ -159,7 +159,7 @@ func _open_slots(saving: bool, entry: Control, title_entry: bool) -> void:
 	route.view.set_autosave(_ports.autosave_state())
 	_ports.autosave_changed.connect(route.view.set_autosave)
 	route.view.auto_retry.pressed.connect(_ports.retry_autosave)
-	route.view.auto_saved.connect(func() -> void: _read_slots.call_deferred(route, false))
+	route.view.auto_saved.connect(_queue_autosave_refresh.bind(route))
 	route.view.selected.connect(_select_slot.bind(route))
 	route.view.refresh.pressed.connect(_read_slots.bind(route, false))
 	route.view.back.pressed.connect(navigation.request_cancel)
@@ -174,17 +174,30 @@ func _select_slot(slot: String, route: SlotRoute) -> void:
 		_render(route)
 
 
-func _read_slots(route: SlotRoute, first: bool) -> void:
-	if _busy or navigation.top() != route.view:
-		return
+func _queue_autosave_refresh(route: SlotRoute) -> void:
+	var ticket := navigation.expect_notice(route.view, &"autosave_refresh")
+	if ticket != 0:
+		_refresh_after_autosave.call_deferred(route, ticket)
+
+
+func _refresh_after_autosave(route: SlotRoute, ticket: int) -> void:
+	if navigation.consume_notice(route.view, &"autosave_refresh", ticket):
+		_read_slots(route, false)
+
+
+func _read_slots(route: SlotRoute, first: bool) -> bool:
+	if _busy:
+		return false
+	var ticket := navigation.expect_notice(route.view, &"read_slots")
+	if ticket == 0:
+		return false
 	_busy = true
 	route.receipts = {"auto": {"status": "busy"}, "manual": {"status": "busy"}}
 	_render(route)
-	var ticket := navigation.expect_notice(route.view, &"read_slots")
 	var receipts := await _ports.read_slots()
 	_busy = false
 	if not navigation.consume_notice(route.view, &"read_slots", ticket):
-		return
+		return false
 	route.receipts = receipts
 	if first and not route.saving and receipts["auto"]["status"] not in Ports.LOADABLE:
 		if receipts["manual"]["status"] in Ports.LOADABLE:
@@ -192,6 +205,7 @@ func _read_slots(route: SlotRoute, first: bool) -> void:
 	_render(route)
 	if first or get_viewport().gui_get_focus_owner() == null:
 		route.view.rows[route.slot].grab_focus()
+	return true
 
 
 func _render(route: SlotRoute) -> void:
@@ -278,7 +292,8 @@ func _execute(route: SlotRoute, slot: String, receipt: Dictionary, candidate: Di
 	_show_result(route, reply, "保存" if route.saving else "ロード")
 	if reply["status"] in ["saved", "concurrent_write", "corrupt", "incompatible_content",
 			"unsupported_version", "wrong_build", "empty"]:
-		await _read_slots(route, false)
+		if not await _read_slots(route, false):
+			return
 	if navigation.top() == route.view:
 		var focus: Button = route.view.rows[route.slot] if route.view.action.disabled else route.view.action
 		focus.grab_focus()

@@ -44,11 +44,11 @@ run_vsl() (
     if [[ -n "$errors" ]]; then
         return 1
     fi
-    if [[ "$suite" == ui/common/run ]]; then
-        grep -Fxq 'UI-IMP-01: 91 checks, 0 failures' "$log"
-        return
-    fi
-    grep -Eq '^(VSL .*: [1-9][0-9]* passed, 0 failed(, [0-9]+ total)?|PASS: native boot [a-z0-9-]+)$' "$log"
+    case "$suite" in
+        ui/common/run) grep -Fxq 'UI-IMP-01: 91 checks, 0 failures' "$log" ;;
+        ui/start_save/run) grep -Eq '^UI-IMP-02: [1-9][0-9]* checks, 0 failures$' "$log" ;;
+        *) grep -Eq '^(VSL .*: [1-9][0-9]* passed, 0 failed(, [0-9]+ total)?|PASS: native boot [a-z0-9-]+)$' "$log" ;;
+    esac
 )
 
 if [[ "$mode" == test ]]; then
@@ -86,6 +86,7 @@ if [[ "$mode" == test || "$mode" == vsl-test ]]; then
         exit 1
     fi
     run_vsl ui/common/run ui-common
+    run_vsl ui/start_save/run ui-start-save
     run_vsl contracts/run contracts
     run_vsl events/run events
     run_vsl battle/run battle
