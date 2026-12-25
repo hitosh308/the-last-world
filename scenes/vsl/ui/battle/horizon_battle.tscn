@@ -1,0 +1,27 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/game/battle/battle.gd" id="1_controller"]
+[ext_resource type="Script" path="res://src/view/vsl/ui/battle/horizon_battle_view.gd" id="2_view"]
+
+[node name="HorizonBattle" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_controller")
+design_enabled = true
+battle_fx_enabled = true
+
+[node name="View" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_view")
+
+[node name="PlaybackTimer" type="Timer" parent="."]
+one_shot = true
