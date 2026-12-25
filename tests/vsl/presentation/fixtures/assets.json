@@ -221,6 +221,19 @@
       "spec_version": 1,
       "revision": 1,
       "rights_ref": "silent technical fixture"
+    },
+    {
+      "id": "fixture_relief",
+      "kind": "portrait",
+      "res_path": "res://tests/vsl/presentation/fixtures/expression.tres",
+      "spec_version": 1,
+      "revision": 1,
+      "rights_ref": "fictional UI-IMP-04-C test fixture",
+      "size_px": [
+        120,
+        180
+      ],
+      "portrait_character_id": "nagi"
     }
   ]
 }

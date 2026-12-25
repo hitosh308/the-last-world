@@ -12,7 +12,7 @@
     "npcs": "res://tests/vsl/contracts/fixtures/npcs.json",
     "lynxes": "res://tests/vsl/contracts/fixtures/lynxes.json",
     "events": "res://tests/vsl/events/fixtures/events.json",
-    "dialogues": "res://tests/vsl/contracts/fixtures/dialogues.json",
+    "dialogues": "res://tests/vsl/presentation/fixtures/dialogues.json",
     "enemies": "res://tests/vsl/contracts/fixtures/enemies.json",
     "encounters": "res://tests/vsl/contracts/fixtures/encounters.json",
     "encounter_tables": "res://tests/vsl/contracts/fixtures/encounter_tables.json",

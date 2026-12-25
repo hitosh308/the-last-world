@@ -19,6 +19,7 @@ func _initialize() -> void:
 	_check(loaded["error"] == null, "Load and link the complete fixture: %s" % [loaded["error"]])
 	if loaded["error"] == null:
 		_data(loaded["bundle"])
+		_portraits()
 		_host(loaded["bundle"])
 		_ports(loaded["bundle"])
 	_options()
@@ -54,8 +55,8 @@ func _write_json(value: Variant) -> String:
 	return path
 
 
-func _mutated_table(kind: String, mutate: Callable) -> Dictionary:
-	var manifest := _read(FIXTURE)
+func _mutated_table(kind: String, mutate: Callable, fixture := FIXTURE) -> Dictionary:
+	var manifest := _read(fixture)
 	var source := _read(manifest["tables"][kind])
 	mutate.call(source)
 	manifest["tables"][kind] = _write_json(source)
@@ -141,6 +142,37 @@ func _data(bundle: Dictionary) -> void:
 	equipment["map_drops"]["missing"] = {"trail_coat": 1}
 	manifest["catalogs"]["equipment"] = _write_json(equipment)
 	_code(Loader.load(_write_json(manifest)), "invalid_reference", "Equipment map drop reference", "map_drops.missing")
+
+
+func _portraits() -> void:
+	var fixture := "res://tests/vsl/presentation/fixtures/manifest.json"
+	for test in [
+		["unregistered", "Unknown portrait", 0],
+		["memory", "Expected kind portrait", 0],
+		["fixture_relief", "must declare speaker ito", 0],
+		["portrait", "must declare speaker ito", 0],
+		["fixture_relief", "Only companion pages", 4],
+		["fixture_relief", "Only companion pages", 6],
+		[null, "Expected id", 0],
+	]:
+		var asset_id: Variant = test[0]
+		var page_index: int = test[2]
+		var result := _mutated_table("dialogues", func(table: Dictionary) -> void:
+			var page: Dictionary = table["records"][1]["pages"][page_index]
+			if page_index == 0:
+				page["speaker_id"] = "ito"
+			page["portrait_asset_id"] = asset_id, fixture)
+		var code := "invalid_record" if page_index != 0 or asset_id == null else "invalid_reference"
+		_code(result, code, test[1], ".pages[%d].portrait_asset_id" % page_index)
+		_check(result["error"] is Dictionary and test[1] in result["error"]["message"],
+			"Diagnose the portrait reference: %s" % test[1])
+
+	_code(_mutated_table("assets", func(table: Dictionary) -> void:
+		table["records"][0]["portrait_character_id"] = "nagi"),
+		"invalid_record", "Character ownership is only accepted on portrait assets", ".portrait_character_id")
+	_code(_mutated_table("assets", func(table: Dictionary) -> void:
+		table["records"][2]["portrait_character_id"] = "missing"),
+		"invalid_reference", "Portrait owner must refer to a registered character", ".portrait_character_id")
 
 
 func _host(bundle: Dictionary) -> void:

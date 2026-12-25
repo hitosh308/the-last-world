@@ -42,7 +42,8 @@ const SCHEMAS := {
 	"assets": {"kind": IMAGE_KINDS + ["bgm", "se", "font"], "res_path": "path",
 		"spec_version": "positive", "revision": "positive", "rights_ref": "text",
 		"size_px?": "positive_pair", "frames?": "frames", "clips?": "clips",
-		"default_frame_id?": "id", "caption?": "string", "loop?": "bool", "fallback_font_id?": "id"},
+		"default_frame_id?": "id", "caption?": "string", "loop?": "bool", "fallback_font_id?": "id",
+		"portrait_character_id?": "id"},
 	"cues": {"kind": ["visual", "audio", "combined"], "duration_ms": "positive",
 		"visual_asset_id?": "id", "se_asset_id?": "id", "clip_id?": "id"},
 	"checkpoints": {"map_id": "id", "spawn_id": "id", "conditions": "array",
@@ -557,6 +558,12 @@ func _safe_spawn(map: Dictionary, coords: Array, path: String) -> bool:
 
 func _asset(row: Dictionary, path: String) -> bool:
 	var kind: String = row["kind"]
+	if row.has("portrait_character_id"):
+		var field := path + ".portrait_character_id"
+		if kind != "portrait":
+			return _fail("invalid_record", field, "Only portraits can declare a character.")
+		if not _known(_tables["characters"], row["portrait_character_id"], field, "character"):
+			return false
 	var image := kind in IMAGE_KINDS
 	var resource_type := "Texture2D" if image else ("Font" if kind == "font" else "AudioStream")
 	if not exact_path_case(row["res_path"], true) or not ResourceLoader.exists(row["res_path"], resource_type):
@@ -642,12 +649,31 @@ func _cue(row: Dictionary, path: String) -> bool:
 	return true
 
 
+static func dialogue_portrait_override_error(page: Dictionary, assets: Dictionary, path: String) -> Variant:
+	if not page.has("portrait_asset_id"):
+		return null
+	if page["speaker_kind"] != "companion":
+		return error("invalid_record", path, "Only companion pages can specify a portrait.")
+	var id: Variant = page["portrait_asset_id"]
+	if not valid_id(id):
+		return error("invalid_record", path, "Expected a portrait asset ID.")
+	var asset: Variant = assets.get(id)
+	if asset == null:
+		return error("invalid_reference", path, "Unknown portrait: %s." % id)
+	if asset["kind"] != "portrait":
+		return error("invalid_reference", path, "Expected kind portrait for %s." % id)
+	if asset.get("portrait_character_id") != page["speaker_id"]:
+		return error("invalid_reference", path, "Portrait %s must declare speaker %s as its character." % [
+			id, page["speaker_id"]])
+	return null
+
+
 func _dialogue(row: Dictionary, path: String) -> bool:
 	for i in range(row["pages"].size()):
 		var page: Variant = row["pages"][i]
 		var field := "%s.pages[%d]" % [path, i]
 		if not _record(page, {"speaker_kind": ["npc", "companion", "narrator"], "text": "text",
-				"speaker_id?": "id", "se_asset_id?": "id"}, field):
+				"speaker_id?": "id", "se_asset_id?": "id", "portrait_asset_id?": "id"}, field):
 			return false
 		var kind: String = page["speaker_kind"]
 		if (kind != "narrator") != page.has("speaker_id"):
@@ -659,6 +685,9 @@ func _dialogue(row: Dictionary, path: String) -> bool:
 				return false
 			if not _tables["characters"][page["speaker_id"]].has("portrait_asset_id"):
 				return _fail("invalid_reference", field + ".speaker_id", "Companion needs a portrait.")
+		var portrait_error: Variant = dialogue_portrait_override_error(page, _tables["assets"], field + ".portrait_asset_id")
+		if portrait_error != null:
+			return _fail(portrait_error["code"], portrait_error["path"], portrait_error["message"])
 		if not _asset_refs(page, {"se_asset_id": "se"}, field):
 			return false
 	return true

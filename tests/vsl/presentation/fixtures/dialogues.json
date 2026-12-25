@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "hello",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "guide",
+          "text": "見張り台を確認してください。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "nagi",
+          "text": "行こう。"
+        }
+      ]
+    },
+    {
+      "id": "expressions",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "nagi",
+          "text": "出発しよう。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "nagi",
+          "text": "よかった！",
+          "portrait_asset_id": "fixture_relief"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "nagi",
+          "text": "先へ進もう。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "nagi",
+          "text": "間に合った！",
+          "portrait_asset_id": "fixture_relief"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "guide",
+          "text": "こちらです。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "nagi",
+          "text": "ありがとう。",
+          "portrait_asset_id": "fixture_relief"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "一行は見張り台へ向かった。"
+        }
+      ]
+    }
+  ]
+}

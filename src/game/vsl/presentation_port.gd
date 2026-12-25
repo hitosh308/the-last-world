@@ -93,6 +93,11 @@ func cancel(run_token: String) -> void:
 
 func _show_page(view: View) -> void:
 	var page: Dictionary = _pages[_page]
+	var portrait_error: Variant = Data.dialogue_portrait_override_error(
+		page, _tables["assets"], "dialogue.pages[%d].portrait_asset_id" % _page)
+	if portrait_error != null:
+		_finish("failed", portrait_error)
+		return
 	var speaker := ""
 	var portrait_id: Variant = null
 	match page["speaker_kind"]:
@@ -101,7 +106,7 @@ func _show_page(view: View) -> void:
 		"companion":
 			var character: Dictionary = _tables["characters"][page["speaker_id"]]
 			speaker = character["name"]
-			portrait_id = character.get("portrait_asset_id", "")
+			portrait_id = page.get("portrait_asset_id", character.get("portrait_asset_id", ""))
 	var portrait := _assets.resolve(portrait_id, "portrait")
 	var se := _assets.resolve(page.get("se_asset_id"), "se")
 	for result in [portrait, se]:
