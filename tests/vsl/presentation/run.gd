@@ -29,6 +29,7 @@ func _run() -> void:
 		var bundle: Dictionary = loaded["bundle"]
 		_assets(bundle)
 		_dialogue_and_cg(bundle)
+		_portrait_pages(bundle)
 		await _mouse_actions(bundle)
 		await _cue_lifecycle(bundle)
 		_runner_dialogue(bundle)
@@ -156,6 +157,55 @@ func _dialogue_and_cg(bundle: Dictionary) -> void:
 	view.free()
 	listener.free()
 
+
+
+func _portrait_pages(bundle: Dictionary) -> void:
+	var view := _surface()
+	var port := Presentation.new(bundle, view)
+	var replies: Array = []
+	port.finished.connect(_collect.bind(replies))
+	var step := {"kind": "dialogue", "dialogue_id": "expressions"}
+	port.play(step, "expressions", 0)
+	_check(view.dialogue.portrait.texture is Texture2D and view.dialogue.portrait.texture.get_size() == Vector2(144, 200),
+		"A companion page without an override resolves the legacy default")
+	var stale: Callable = port.get("_action_callback")
+	_tap(KEY_ENTER)
+	_check(view.dialogue.speaker.text == "ナギ" and view.dialogue.portrait.texture is Texture2D
+		and view.dialogue.portrait.texture.get_size() == Vector2(120, 180), "An explicit same-character portrait replaces the default")
+	port.cancel("expressions")
+	_check(view.dialogue.portrait.texture == null and replies.is_empty(), "A host cancellation clears the expression silently")
+	port.play(step, "expressions", 0)
+	stale.call("ui_accept")
+	_check(view.dialogue.body.text == "出発しよう。" and replies.is_empty(),
+		"A retired page callback cannot advance a dialogue replayed with the same token and index")
+	_tap(KEY_ENTER)
+	_tap(KEY_ENTER)
+	_check(view.dialogue.portrait.texture is Texture2D and view.dialogue.portrait.texture.get_size() == Vector2(144, 200),
+		"Omitting the override after an expression restores the default")
+	_tap(KEY_ENTER)
+	_tap(KEY_ENTER)
+	_check(view.dialogue.speaker.text == "案内人" and view.dialogue.portrait.texture == null
+		and not view.dialogue.portrait.visible, "An NPC clears the preceding companion expression")
+	_tap(KEY_ENTER)
+	_tap(KEY_ENTER)
+	_check(not view.dialogue.speaker.visible and view.dialogue.portrait.texture == null
+		and not view.dialogue.portrait.visible, "Narration clears the preceding companion expression")
+	_tap(KEY_ENTER)
+	_check(replies == [{"status": "done", "run_token": "expressions", "step_index": 0}],
+		"Completing the expression dialogue produces one correlated notification")
+
+	var copy := bundle.duplicate(true)
+	copy["tables"]["assets"]["fixture_relief"]["portrait_character_id"] = "ito"
+	port = Presentation.new(copy, view)
+	port.finished.connect(_collect.bind(replies))
+	port.play(step, "bad_expression", 1)
+	_tap(KEY_ENTER)
+	var failure: Dictionary = replies.back()
+	_check(replies.size() == 2 and failure["status"] == "failed" and failure["run_token"] == "bad_expression"
+		and failure["step_index"] == 1 and failure["error"]["path"] == "dialogue.pages[1].portrait_asset_id"
+		and not view.visible and view.dialogue.portrait.texture == null,
+		"An invalid override at playback fails the step and clears the prior page")
+	view.free()
 
 
 func _mouse_actions(bundle: Dictionary) -> void:
