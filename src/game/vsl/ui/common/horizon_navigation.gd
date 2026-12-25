@@ -31,6 +31,10 @@ func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 
 
+func _exit_tree() -> void:
+	_notices.clear()
+
+
 func depth() -> int:
 	return _routes.size()
 
@@ -152,18 +156,32 @@ func consume_input(event: InputEvent) -> bool:
 
 
 ## Each channel holds one pending reply for the current activation of the top view.
-func expect_notice(view: Control, channel: StringName) -> int:
-	if view == null or view != top():
+func expect_notice(view: Variant, channel: StringName) -> int:
+	if not _accepts_notices(view):
 		return 0
 	_next_notice += 1
 	_notices[channel] = _next_notice
 	return _next_notice
 
 
-func consume_notice(view: Control, channel: StringName, ticket: int) -> bool:
-	if view == null or view != top() or ticket <= 0 or _notices.get(channel, 0) != ticket:
+## A reply can still hold a freed Object. Validate it before any typed call.
+func consume_notice(view: Variant, channel: StringName, ticket: int) -> bool:
+	if ticket <= 0 or _notices.get(channel, 0) != ticket or not _accepts_notices(view):
 		return false
 	_notices.erase(channel)
+	return true
+
+
+func _accepts_notices(view: Variant) -> bool:
+	if not is_instance_valid(view) or _routes.is_empty() or view != _routes.back().view:
+		return false
+	if not view.is_inside_tree() or view.get_parent() != _routes.back().layer:
+		return false
+	var node: Node = view
+	while node != null:
+		if node.is_queued_for_deletion():
+			return false
+		node = node.get_parent()
 	return true
 
 
