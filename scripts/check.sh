@@ -18,9 +18,11 @@ fi
 
 mkdir -p -- "$root/build"
 touch -- "$root/build/.gdignore"
-"$godot" --headless --path "$root" --import 2>&1 | tee "$root/build/import.log"
-if grep -Eq '^(SCRIPT )?ERROR:' "$root/build/import.log"; then
-    exit 1
+if [[ "$mode" == test || "$mode" == web ]]; then
+    "$godot" --headless --path "$root" --import 2>&1 | tee "$root/build/import.log"
+    if grep -Eq '^(SCRIPT )?ERROR:' "$root/build/import.log"; then
+        exit 1
+    fi
 fi
 
 run_vsl() (
@@ -29,7 +31,7 @@ run_vsl() (
     profile="$(mktemp -d "$root/build/vsl-test.XXXXXX")"
     export XDG_DATA_HOME="$profile" VSL_TEST_PROFILE="$profile"
     log="$root/build/tests-vsl-$label.log"
-    "$godot" --headless --path "$root" --script "res://tests/vsl/$suite.gd" -- "$@" 2>&1 | tee "$log"
+    "$godot" --headless --path "$vsl_project" --script "res://tests/vsl/$suite.gd" -- "$@" 2>&1 | tee "$log"
     errors="$(grep -E '^(SCRIPT )?ERROR:' "$log" || true)"
     case "$suite" in
         presentation/run)
@@ -41,6 +43,10 @@ run_vsl() (
     esac
     if [[ -n "$errors" ]]; then
         return 1
+    fi
+    if [[ "$suite" == ui/common/run ]]; then
+        grep -Fxq 'UI-IMP-01: 91 checks, 0 failures' "$log"
+        return
     fi
     grep -Eq '^(VSL .*: [1-9][0-9]* passed, 0 failed(, [0-9]+ total)?|PASS: native boot [a-z0-9-]+)$' "$log"
 )
@@ -73,6 +79,13 @@ if [[ "$mode" == test ]]; then
 fi
 
 if [[ "$mode" == test || "$mode" == vsl-test ]]; then
+    vsl_project="$(mktemp -d "$root/build/vsl-native.XXXXXX")"
+    "$godot" --headless --path "$root" --script res://tests/vsl/integration/stage_native.gd -- "$vsl_project"
+    "$godot" --headless --path "$vsl_project" --import 2>&1 | tee "$root/build/tests-vsl-import.log"
+    if grep -Eq '^(SCRIPT )?ERROR:' "$root/build/tests-vsl-import.log"; then
+        exit 1
+    fi
+    run_vsl ui/common/run ui-common
     run_vsl contracts/run contracts
     run_vsl events/run events
     run_vsl battle/run battle

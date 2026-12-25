@@ -35,6 +35,25 @@ jobs:
         run: ./scripts/install-godot-linux.sh
       - name: Import and run tests
         run: ./scripts/check.sh
+      - name: Verify fixture tests with a production manifest present
+        run: |
+          simulated="$(mktemp -d "$RUNNER_TEMP/vsl-source.XXXXXX")"
+          git archive HEAD | tar -x -C "$simulated"
+          mkdir -p "$simulated/data/vsl"
+          manifest="$simulated/data/vsl/manifest.json"
+          printf '%s\n' '{"schema_version":0,"content_version":8675309}' > "$manifest"
+          (cd "$simulated" && ./scripts/check.sh vsl-test) 2>&1 | tee build/tests-vsl-official-present.log
+          cmp "$manifest" <(printf '%s\n' '{"schema_version":0,"content_version":8675309}')
+          "$GODOT_BIN" --headless --path "$simulated" --import > build/tests-vsl-official-direct-import.log 2>&1
+          if grep -Eq '^(SCRIPT )?ERROR:' build/tests-vsl-official-direct-import.log; then exit 1; fi
+          profile="$(mktemp -d "$RUNNER_TEMP/vsl-direct.XXXXXX")"
+          probe_exit=0
+          XDG_DATA_HOME="$profile" "$GODOT_BIN" --headless --path "$simulated" \
+            --script res://tests/vsl/contracts/boot.gd -- --probe=vsl --mode=vsl \
+            > build/tests-vsl-official-direct.log 2>&1 || probe_exit=$?
+          test "$probe_exit" -eq 1
+          grep -Fx 'FAIL: native boot vsl' build/tests-vsl-official-direct.log
+          grep -F 'res://data/vsl/manifest.json' build/tests-vsl-official-direct.log
       - name: Upload Linux verification output
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -103,6 +122,8 @@ jobs:
         run: |
           mkdir -p build
           ./scripts/check.sh web 2>&1 | tee build/export-web.log
+      - name: Verify the release PCK and measure the HORIZON font
+        run: node scripts/browser/vsl-contract-pack.mjs
       - name: Upload Web build
         id: web
         if: ${{ !cancelled() }}
@@ -112,6 +133,7 @@ jobs:
           path: |
             build/web/
             build/export-web.log
+            build/web-pck-report.json
           if-no-files-found: warn
           overwrite: true
 

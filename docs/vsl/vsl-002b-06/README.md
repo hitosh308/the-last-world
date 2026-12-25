@@ -13,6 +13,13 @@
 
 Chromium の検証では、実 PCK のディレクトリから収録ファイルを読み、正式出力に架空 fixture と観測用コードが含まれないことを照合する。同一オリジンの複数のサブパスで検証用出力を起動し、Canvas へのクリックとキーボードで操作する。障害注入では実 IndexedDB トランザクションを完了させ、Godot に返る応答を破棄する。
 
+### PR #41 のレビュー対応
+
+- Linux と Windows のチェックは UI-IMP-01 の既存ランナーを実行し、`UI-IMP-01: 91 checks, 0 failures` を照合する。ログは `build/tests-vsl-ui-common.log` に出る。
+- 正式 Web プリセットは `horizon_demo.*` を除外する。PCK の実収録一覧でデモのシーン・スクリプト・変換済みファイルの除外と、共通 Theme、部品、個人外枠、確認、ナビゲーション、フォントの残存を照合する。OFL は PCK 内と Web 出力の別添で、どちらもリポジトリの原本と照合する。`node scripts/browser/vsl-contract-pack.mjs` で `build/web-pck-report.json` に実測値が出る。
+- ネイティブ VSL テストは `build/vsl-native.*`（Windows は `build/vsl-native-*`）にソースと既存テストをコピーし、そこでインポートする。隔離プロジェクトの `data/vsl/` は空の状態から始まり、Godot の既存エディタ起動経路が従来の架空 fixture を選ぶ。各ランナーのユーザーデータも別ディレクトリを使う。
+- Linux CI は使い捨てのソースコピーに、正式位置を占めるダミーマニフェストを置いて同じ `vsl-test` を実行する。起動・通し・保存隔離の成功、マニフェストのバイト一致、同じソースを直接起動するとダミーマニフェストの検証エラーになることを確認する。ログは `build/tests-vsl-official-present.log` と `build/tests-vsl-official-direct.log` に出る。
+
 ### Linux／Chromium での再現
 
 Godot と 4.8.stable の Web テンプレートは既存 README の手順で用意する。Playwright 管理の Chromium を使う場合は、依存導入後に `(cd scripts/browser && npx playwright install chromium)` を実行する。
@@ -20,6 +27,7 @@ Godot と 4.8.stable の Web テンプレートは既存 README の手順で用�
 ```bash
 ./scripts/check.sh
 ./scripts/check.sh web
+node scripts/browser/vsl-contract-pack.mjs
 ./scripts/check.sh vsl-web
 npm ci --prefix scripts/browser
 node scripts/browser/vsl-contract.mjs

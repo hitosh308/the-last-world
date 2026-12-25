@@ -15,15 +15,17 @@ if ($LASTEXITCODE -ne 0 -or $version -ne $expectedVersion) {
 $build = Join-Path $root 'build'
 New-Item -ItemType Directory -Force -Path $build | Out-Null
 New-Item -ItemType File -Force -Path (Join-Path $build '.gdignore') | Out-Null
-# Windows PowerShell treats redirected native stderr as an ErrorRecord.
-$ErrorActionPreference = 'Continue'
-$importOutput = & $godot --headless --path $root --import 2>&1
-$importExit = $LASTEXITCODE
-$ErrorActionPreference = 'Stop'
-$importLines = $importOutput | ForEach-Object { "$_" }
-$importLines | Tee-Object -FilePath (Join-Path $build 'import.log')
-if ($importExit -ne 0) { exit $importExit }
-if ($importLines -match '^(SCRIPT )?ERROR:') { exit 1 }
+if ($Mode -in 'Test', 'Web') {
+    # Windows PowerShell treats redirected native stderr as an ErrorRecord.
+    $ErrorActionPreference = 'Continue'
+    $importOutput = & $godot --headless --path $root --import 2>&1
+    $importExit = $LASTEXITCODE
+    $ErrorActionPreference = 'Stop'
+    $importLines = $importOutput | ForEach-Object { "$_" }
+    $importLines | Tee-Object -FilePath (Join-Path $build 'import.log')
+    if ($importExit -ne 0) { exit $importExit }
+    if ($importLines -match '^(SCRIPT )?ERROR:') { exit 1 }
+}
 
 function Invoke-VslSuite {
     param([string]$Suite, [string]$Label, [string[]]$UserArgs = @())
@@ -39,7 +41,7 @@ function Invoke-VslSuite {
         $env:XDG_DATA_HOME = $profile
         $env:VSL_TEST_PROFILE = $profile
         $ErrorActionPreference = 'Continue'
-        $output = & $godot --headless --path $root --script "res://tests/vsl/$Suite.gd" -- @UserArgs 2>&1
+        $output = & $godot --headless --path $vslProject --script "res://tests/vsl/$Suite.gd" -- @UserArgs 2>&1
         $code = $LASTEXITCODE
     }
     finally {
@@ -57,7 +59,11 @@ function Invoke-VslSuite {
     if ($Suite -eq 'contracts/boot') {
         $errors = $errors -cnotmatch '^ERROR: \[invalid_launch_options\] mode$'
     }
-    $summary = $lines -cmatch '^(VSL .*: [1-9][0-9]* passed, 0 failed(, [0-9]+ total)?|PASS: native boot [a-z0-9-]+)$'
+    $summary = if ($Suite -eq 'ui/common/run') {
+        $lines -ccontains 'UI-IMP-01: 91 checks, 0 failures'
+    } else {
+        $lines -cmatch '^(VSL .*: [1-9][0-9]* passed, 0 failed(, [0-9]+ total)?|PASS: native boot [a-z0-9-]+)$'
+    }
     if ($code -ne 0 -or $errors -or -not $summary) {
         throw "VSL suite failed: $Label"
     }
@@ -95,6 +101,20 @@ if ($Mode -eq 'Test') {
 }
 
 if ($Mode -in 'Test', 'VslTest') {
+    $vslProject = Join-Path $build ("vsl-native-" + [guid]::NewGuid())
+    New-Item -ItemType Directory -Path $vslProject | Out-Null
+    & $godot --headless --path $root --script res://tests/vsl/integration/stage_native.gd -- $vslProject
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    $ErrorActionPreference = 'Continue'
+    $fixtureImport = & $godot --headless --path $vslProject --import 2>&1
+    $fixtureImportExit = $LASTEXITCODE
+    $ErrorActionPreference = 'Stop'
+    $fixtureImportLines = $fixtureImport | ForEach-Object { "$_" }
+    $fixtureImportLines | Tee-Object -FilePath (Join-Path $build 'tests-vsl-import.log')
+    if ($fixtureImportExit -ne 0) { exit $fixtureImportExit }
+    if ($fixtureImportLines -match '^(SCRIPT )?ERROR:') { exit 1 }
+
+    Invoke-VslSuite 'ui/common/run' 'ui-common'
     Invoke-VslSuite 'contracts/run' 'contracts'
     Invoke-VslSuite 'events/run' 'events'
     Invoke-VslSuite 'battle/run' 'battle'

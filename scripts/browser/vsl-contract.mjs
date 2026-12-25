@@ -5,6 +5,7 @@ import { extname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { readPck, verifyRelease } from "./vsl-contract-pack.mjs";
 
 const build = fileURLToPath(new URL("../../build/", import.meta.url));
 const evidence = join(build, "vsl-browser");
@@ -225,10 +226,8 @@ try {
     await release.waitForFunction(() => window.theLastWorldVslSave?.version === 1
         && window.theLastWorldSave?.version === 1);
     assert.equal(await release.evaluate(() => typeof window.vslContractObserve), "undefined");
-    const releasePack = await inventory("web");
-    const fixturePack = await inventory("vsl-web");
-    assert.ok(![...releasePack.keys()].some((path) => path.startsWith("tests/vsl/")),
-        "The release PCK excludes VSL fixtures and the test observer");
+    const { pack: releasePack } = await verifyRelease(build);
+    const fixturePack = await readPck(join(build, "vsl-web", "index.pck"));
     const manifest = "data/vsl/manifest.json";
     assert.equal(JSON.parse(fixturePack.get(manifest)).content_version, 999001);
     assert.ok(fixturePack.has("tests/vsl/integration/web_observer.gd.remap"));
@@ -371,30 +370,6 @@ try {
     await browser?.close();
     server.close();
     await writeFile(join(evidence, "browser.log"), events.join("\n") + "\n");
-}
-
-// Godot 4.8 Web exports use PCK v4 with a plain, end-of-file directory.
-async function inventory(directory) {
-    const pack = await readFile(join(build, directory, "index.pck"));
-    assert.equal(pack.toString("ascii", 0, 4), "GDPC");
-    assert.equal(pack.readUInt32LE(4), 4);
-    const fileBase = Number(pack.readBigUInt64LE(24));
-    let cursor = Number(pack.readBigUInt64LE(32));
-    const count = pack.readUInt32LE(cursor);
-    cursor += 4;
-    const files = new Map();
-    for (let i = 0; i < count; i += 1) {
-        const length = pack.readUInt32LE(cursor);
-        cursor += 4;
-        const path = pack.toString("utf8", cursor, cursor + length).replace(/\0+$/, "").replace(/^res:\/\//, "");
-        cursor += length;
-        const offset = fileBase + Number(pack.readBigUInt64LE(cursor));
-        const size = Number(pack.readBigUInt64LE(cursor + 8));
-        assert.ok(offset + size <= pack.length, "PCK entry is in bounds");
-        cursor += 36; // Offset, size, digest and flags.
-        files.set(path, pack.subarray(offset, offset + size));
-    }
-    return files;
 }
 
 async function expectDiagnostic(page, expression) {

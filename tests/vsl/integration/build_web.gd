@@ -1,6 +1,7 @@
 extends SceneTree
 ## Stage a separate project so the fixture can occupy the runtime manifest path.
 
+const FixtureProject := preload("res://tests/vsl/integration/fixture_project.gd")
 const MANIFEST := "tests/vsl/contracts/fixtures/launch/manifest.json"
 const OBSERVER := "tests/vsl/integration/web_observer.gd"
 const FIXTURES := [
@@ -34,12 +35,12 @@ func _build() -> void:
 		quit(1)
 		return
 	for bridge: String in BRIDGES:
-		err = _copy_file(root.path_join("assets/save").path_join(bridge), site.path_join(bridge))
+		err = FixtureProject.copy_file(root.path_join("assets/save").path_join(bridge), site.path_join(bridge))
 		if err != OK:
 			printerr("Cannot copy %s: %s" % [bridge, error_string(err)])
 			quit(1)
 			return
-	err = _copy_file(root.path_join("assets/fonts/OFL-NotoSansJP.txt"), site.path_join("OFL-NotoSansJP.txt"))
+	err = FixtureProject.copy_file(root.path_join("assets/fonts/OFL-NotoSansJP.txt"), site.path_join("OFL-NotoSansJP.txt"))
 	if err != OK:
 		printerr("Cannot copy font license: %s" % error_string(err))
 		quit(1)
@@ -55,15 +56,13 @@ func _build() -> void:
 
 
 func _stage_project(root: String, stage: String) -> Error:
-	for directory: String in ["assets", "data", "scenes", "src"] + FIXTURES:
-		var err := _copy_tree(root, stage, directory)
-		if err != OK:
-			return err
-	for file: String in ["project.godot", OBSERVER]:
-		var err := _copy_file(root.path_join(file), stage.path_join(file))
-		if err != OK:
-			return err
-	var err := _copy_file(root.path_join(MANIFEST), stage.path_join("data/vsl/manifest.json"))
+	var err := FixtureProject.create(root, stage, FIXTURES)
+	if err != OK:
+		return err
+	err = FixtureProject.copy_file(root.path_join(OBSERVER), stage.path_join(OBSERVER))
+	if err != OK:
+		return err
+	err = FixtureProject.copy_file(root.path_join(MANIFEST), stage.path_join("data/vsl/manifest.json"))
 	if err != OK:
 		return err
 
@@ -88,27 +87,6 @@ func _stage_project(root: String, stage: String) -> Error:
 	var excludes: String = presets.get_value("preset.0", "exclude_filter")
 	presets.set_value("preset.0", "exclude_filter", excludes.replace("tests/*,", ""))
 	return presets.save(stage.path_join("export_presets.cfg"))
-
-
-func _copy_tree(root: String, stage: String, relative: String) -> Error:
-	var source := root.path_join(relative)
-	for file in DirAccess.get_files_at(source):
-		var path := relative.path_join(file)
-		var err := _copy_file(root.path_join(path), stage.path_join(path))
-		if err != OK:
-			return err
-	for directory in DirAccess.get_directories_at(source):
-		var path := relative.path_join(directory)
-		if path != "data/vsl":
-			var err := _copy_tree(root, stage, path)
-			if err != OK:
-				return err
-	return OK
-
-
-func _copy_file(source: String, target: String) -> Error:
-	var err := DirAccess.make_dir_recursive_absolute(target.get_base_dir())
-	return DirAccess.copy_absolute(source, target) if err == OK else err
 
 
 func _godot(stage: String, args: Array[String], log_path: String) -> bool:
