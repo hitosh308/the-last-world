@@ -8,10 +8,39 @@ const Loot := preload("res://src/domain/equipment/loot.gd")
 const Growth := preload("res://src/domain/lynx/growth_domain.gd")
 const LynxParty := preload("res://src/game/battle_integration/lynx_party.gd")
 const BattleAttempt := preload("res://src/game/battle_integration/battle_attempt.gd")
+const Session := preload("res://src/domain/battle/battle_session.gd")
+const ResultProjection := preload("res://src/game/vsl/battle_result_projection.gd")
 const CHANNEL := "battle"
 const EXIT_FIELDS := ["battle_id", "attempt", "request_id", "action"]
 
 signal interrupted(run_token: String)
+signal result_ready(view: Dictionary, source: Control)
+
+
+# BattleAttempt's session factory lets VSL observe the terminal advance before playback.
+class ObservedSession extends RefCounted:
+	var _session: Session
+	var _on_victory: Callable
+
+	func _init(session: Session, on_victory: Callable) -> void:
+		_session = session
+		_on_victory = on_victory
+
+	func get_snapshot() -> Dictionary:
+		return _session.get_snapshot()
+
+	func get_result() -> Variant:
+		return _session.get_result()
+
+	func submit(intent: Dictionary) -> Dictionary:
+		return _session.submit(intent)
+
+	func advance() -> Dictionary:
+		var reply := _session.advance()
+		if reply["ok"] and reply["snapshot"]["outcome"] == "victory" and _on_victory.is_valid():
+			_on_victory.call(self, _session.get_result())
+		return reply
+
 
 var _host: Host
 var _bundle: Dictionary
@@ -25,6 +54,7 @@ var _recipients := {}
 var _loot := {}
 var _scene: Control
 var _session: RefCounted
+var _victory := {}
 var _pending_exit := {}
 var _encounter_serial := 0
 var _entry_token := ""
@@ -103,7 +133,7 @@ func finish(exit_request: Dictionary, source: Object) -> Dictionary:
 		return _error("operation_locked", "battle.exit", "A battle exit is already being processed.")
 	if (exit_request.get("battle_id") != _request["battle_id"]
 			or not exit_request.get("attempt") is int or exit_request["attempt"] != _request["attempt"]
-			or exit_request.get("run_token", _request["run_token"]) != _request["run_token"]
+			or not _matches_exit_owner(exit_request)
 			or not exit_request.get("request_id") is int or exit_request["request_id"] <= _last_exit_id):
 		return _error("stale_notification", "battle.exit", "The exit identity or request number is stale.")
 
@@ -123,11 +153,22 @@ func finish(exit_request: Dictionary, source: Object) -> Dictionary:
 	return transition
 
 
+## Read the active victory projection. The caller supplies all four identity fields.
+func get_result_view(identity: Dictionary, source: Object) -> Dictionary:
+	if _victory.is_empty() or not is_instance_valid(source) or source != _scene or source.is_queued_for_deletion():
+		return {}
+	var expected: Dictionary = _victory["identity"]
+	if not _matches_result_identity(identity, expected) or _host.snapshot()["revision"] != expected["base_revision"]:
+		return {}
+	return _victory["view"]
+
+
 ## Acknowledge fixed victory after staging it. Terminal returns and restores require a host commit.
 ## If a restore failed after changing ownership, pass the replacement battle/event token.
 func complete_exit(exit_request: Dictionary, source: Control, error: Variant = null, resume_token := "") -> Dictionary:
 	if (_processing or not is_instance_valid(source) or source != _scene or source.is_queued_for_deletion()
 			or _pending_exit.is_empty()
+			or not _matches_exit_owner(exit_request)
 			or not _same_exit(exit_request, _pending_exit["exit"])):
 		return _error("stale_notification", "battle.exit", "There is no matching exit awaiting a reply.")
 	var status: String = _pending_exit["status"]
@@ -244,10 +285,18 @@ func _token_matches_kind(token: String, kind: String) -> bool:
 
 func _prepare_attempt(start: Dictionary, seed_value: int, extension: Dictionary, loot: Dictionary) -> Dictionary:
 	var prepared := BattleAttempt.prepare(start, _bundle["catalogs"]["battle"], seed_value, extension,
-		Callable(), Callable(), loot)
+		_create_session, Callable(), loot)
 	if prepared["error"] != null:
 		prepared["error"] = _normalize_error(prepared["error"])
 	return prepared
+
+
+func _create_session(start: Dictionary, catalog: Dictionary, context: Dictionary, rules: Dictionary,
+		roll: Callable) -> Dictionary:
+	var created := Session.create_lynx(start, catalog, context, rules, roll)
+	if created["error"] == null:
+		created["session"] = ObservedSession.new(created["session"], _capture_victory)
+	return created
 
 
 func _expect(request: Dictionary, source: Control) -> Dictionary:
@@ -261,8 +310,33 @@ func _expect(request: Dictionary, source: Control) -> Dictionary:
 func _bind(attempt: BattleAttempt) -> void:
 	_scene = attempt.scene
 	_session = attempt.session
+	_victory = {}
 	_last_exit_id = 0
 	_scene.tree_exiting.connect(_on_screen_closed.bind(_scene), CONNECT_ONE_SHOT)
+
+
+func _capture_victory(session: ObservedSession, result: Dictionary) -> void:
+	if (session != _session or not _victory.is_empty() or not is_instance_valid(_scene)
+			or _scene.is_queued_for_deletion() or _host.snapshot()["revision"] != _request["base_revision"]
+			or result.get("battle_id") != _request["battle_id"] or result.get("attempt") != _request["attempt"]):
+		return
+	var identity := {"battle_id": _request["battle_id"], "attempt": _request["attempt"],
+		"run_token": _request["run_token"], "base_revision": _request["base_revision"]}
+	var candidate := _prepare_return(result)
+	Data.freeze(candidate)
+	var view := {}
+	if candidate["error"] == null:
+		view = ResultProjection.build(identity, _request["kind"], _growth, candidate, _bundle["catalogs"])
+	_victory = {"identity": identity, "result": result, "candidate": candidate, "view": view}
+	if not view.is_empty():
+		_publish_result.call_deferred(identity, weakref(_scene))
+
+
+func _publish_result(identity: Dictionary, sender: WeakRef) -> void:
+	var source: Variant = sender.get_ref()
+	var view := get_result_view(identity, source)
+	if not view.is_empty():
+		result_ready.emit(view, source)
 
 
 func _prepare_exit(action: Variant, result: Variant) -> Dictionary:
@@ -273,30 +347,44 @@ func _prepare_exit(action: Variant, result: Variant) -> Dictionary:
 		return _error("invalid_exit_action", "action", "The session does not allow this exit.")
 	var outcome: Variant = result.get("outcome")
 	if outcome in ["victory", "escaped"] and result["available_actions"] == ["return"] and action == "return":
-		var catalogs: Dictionary = _bundle["catalogs"]
-		var formation: Dictionary = catalogs["battle"]["formations"][_request["formation_id"]]
+		var formation: Dictionary = _bundle["catalogs"]["battle"]["formations"][_request["formation_id"]]
 		if outcome == "escaped" and not formation["escape_allowed"]:
 			return _error("escape_forbidden", "result.outcome", "This formation does not permit escape.")
-		var candidate := Growth.prepare_battle_return(_growth, catalogs["growth"], catalogs["battle"], _start,
-			_extension["context"], _recipients, result, _loot, _recover_on_victory)
+		var candidate: Dictionary
+		if outcome == "victory" or not _victory.is_empty():
+			if (_victory.is_empty() or not _matches_result_identity(_request, _victory["identity"])
+					or result != _victory["result"]):
+				return _error("result_apply_failed", "result", "The result does not match the prepared victory.")
+			candidate = _victory["candidate"]
+		else:
+			candidate = _prepare_return(result)
 		if candidate["error"] != null:
-			return {"error": _normalize_error(candidate["error"])}
-		var growth: Dictionary = candidate["state"]
-		if not Data.has_living_member(growth):
-			if not _promote_reserve(growth):
-				return _error("result_apply_failed", "growth.active_slots", "No living reserve can replace a knocked-out front-line member.")
-			var checked := Growth.validate_state(growth, catalogs["growth"], catalogs["battle"])
-			if checked["error"] != null:
-				return {"error": _normalize_error(checked["error"])}
-		_stage_exit(outcome, action, growth)
+			return {"error": candidate["error"]}
+		_stage_exit(outcome, action, candidate["state"])
 		return _transition(outcome, outcome).merged({"candidate": candidate})
-	if outcome == "defeat" and result["available_actions"] == ["retry", "load_checkpoint"]:
+	if _victory.is_empty() and outcome == "defeat" and result["available_actions"] == ["retry", "load_checkpoint"]:
 		if action == "retry":
 			return _retry()
 		if action == "load_checkpoint":
 			_stage_exit("restore_requested", action)
 			return _transition("restore_requested", "defeat")
 	return _error("invalid_exit_action", "action", "The outcome and exit action do not match.")
+
+
+func _prepare_return(result: Dictionary) -> Dictionary:
+	var catalogs: Dictionary = _bundle["catalogs"]
+	var candidate := Growth.prepare_battle_return(_growth, catalogs["growth"], catalogs["battle"], _start,
+		_extension["context"], _recipients, result, _loot, _recover_on_victory)
+	if candidate["error"] != null:
+		return {"error": _normalize_error(candidate["error"])}
+	var growth: Dictionary = candidate["state"]
+	if not Data.has_living_member(growth):
+		if not _promote_reserve(growth):
+			return _error("result_apply_failed", "growth.active_slots", "No living reserve can replace a knocked-out front-line member.")
+		var checked := Growth.validate_state(growth, catalogs["growth"], catalogs["battle"])
+		if checked["error"] != null:
+			return {"error": _normalize_error(checked["error"])}
+	return candidate
 
 
 # BD-BATTLE-RETURN-01: the caller has confirmed every occupied slot is knocked out.
@@ -317,8 +405,9 @@ static func _promote_reserve(growth: Dictionary) -> bool:
 
 
 func _stage_exit(status: String, action: String, growth: Variant = null) -> void:
+	# Victory is already frozen. Keep a snapshot for the existing mutable escape response.
 	_pending_exit = {"status": status, "exit": _exit_identity(action),
-		"growth": growth.duplicate(true) if growth is Dictionary else null}
+		"growth": growth.duplicate(true) if status == "escaped" else growth}
 
 
 func _transition(status: String, outcome: String) -> Dictionary:
@@ -355,6 +444,19 @@ func _exit_identity(action: String) -> Dictionary:
 		"request_id": _last_exit_id, "action": action}
 
 
+func _matches_exit_owner(exit: Dictionary) -> bool:
+	var revision: Variant = exit.get("base_revision", _request["base_revision"])
+	return (revision is int and revision == _request["base_revision"]
+		and exit.get("run_token", _request["run_token"]) == _request["run_token"])
+
+
+static func _matches_result_identity(identity: Dictionary, expected: Dictionary) -> bool:
+	return (identity.get("battle_id") == expected["battle_id"]
+		and identity.get("attempt") is int and identity["attempt"] == expected["attempt"]
+		and identity.get("run_token") == expected["run_token"]
+		and identity.get("base_revision") is int and identity["base_revision"] == expected["base_revision"])
+
+
 func _reject_current(exit: Dictionary, source: Control, error: Dictionary) -> Dictionary:
 	var expected := _expect(_request, source)
 	if expected["error"] != null:
@@ -366,8 +468,11 @@ func _reject_current(exit: Dictionary, source: Control, error: Dictionary) -> Di
 func _on_operation_closed(token: String) -> void:
 	if token == _reservation.get("run_token"):
 		_reservation.clear()
-	if token == _request.get("run_token") and _pending_exit.is_empty():
-		_clear_battle()
+	if token == _request.get("run_token"):
+		if _pending_exit.is_empty():
+			_clear_battle()
+		else:
+			_victory = {}
 
 
 func _on_screen_closed(source: Control) -> void:
@@ -390,6 +495,7 @@ func _clear_battle() -> void:
 	_extension = {}
 	_recipients = {}
 	_loot = {}
+	_victory = {}
 	_pending_exit.clear()
 	if is_instance_valid(scene):
 		scene.hide()
@@ -397,8 +503,13 @@ func _clear_battle() -> void:
 
 
 # The caller displays the scene and forwards exit_requested to finish once.
-static func _attempt_view(attempt: BattleAttempt) -> Dictionary:
-	return {"scene": attempt.scene, "battle": attempt}
+func _attempt_view(attempt: BattleAttempt) -> Dictionary:
+	return {"scene": attempt.scene, "battle": attempt,
+		"get_result_view": _read_attempt_result.bind(weakref(attempt.scene))}
+
+
+func _read_attempt_result(identity: Dictionary, sender: WeakRef) -> Dictionary:
+	return get_result_view(identity, sender.get_ref())
 
 
 static func _same_exit(left: Dictionary, right: Dictionary) -> bool:
