@@ -65,8 +65,11 @@ func _frame() -> Dictionary:
 
 func _buttons(node: Node, result: Array[Dictionary]) -> void:
 	if node is Button and node.is_visible_in_tree() and not node.disabled:
-		var viewport_size := get_viewport().get_visible_rect().size
-		var center: Vector2 = (node.get_global_transform_with_canvas() * (node.size / 2.0)) / viewport_size
+		var window_size := Vector2(DisplayServer.window_get_size())
+		var viewport_point: Vector2 = node.get_global_transform_with_canvas() * (node.size / 2.0)
+		# Apply the same viewport stretch and letterboxing that Godot inverts for mouse input.
+		var canvas_point := get_viewport().get_final_transform() * viewport_point
+		var center := canvas_point / window_size
 		result.append({"id": str(node.name), "text": node.text, "x": center.x, "y": center.y})
 	for child in node.get_children():
 		_buttons(child, result)

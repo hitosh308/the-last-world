@@ -347,6 +347,7 @@ try {
         };
     });
     const limited = await go(denied, route + vsl);
+    assert.equal(await limited.evaluate(() => devicePixelRatio), 2);
     await press(limited, "New");
     await wait(limited, (s) => s.auto.includes("save_unavailable") && s.location.startsWith("glade"),
         "IndexedDB denial preserves exploration at 800×600 DPR 2");
