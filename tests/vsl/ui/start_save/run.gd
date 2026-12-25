@@ -67,11 +67,18 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var path := ProjectSettings.globalize_path("user://")
-	var profile := OS.get_environment("XDG_DATA_HOME")
-	if (profile.is_empty() or not path.begins_with(profile.path_join("godot/app_userdata/"))
-			or DirAccess.dir_exists_absolute("user://vsl")):
-		printerr("Use a fresh absolute XDG_DATA_HOME.")
+	var path := ProjectSettings.globalize_path("user://").replace("\\", "/").simplify_path()
+	var profile := OS.get_environment("VSL_TEST_PROFILE")
+	if profile.is_empty():
+		profile = OS.get_environment("XDG_DATA_HOME")
+	profile = profile.replace("\\", "/").simplify_path()
+	var userdata := profile.path_join("godot/app_userdata") + "/"
+	if OS.get_name() == "Windows":
+		path = path.to_lower()
+		userdata = userdata.to_lower()
+	if (not profile.is_absolute_path() or not path.begins_with(userdata)
+			or DirAccess.dir_exists_absolute("user://vsl") or FileAccess.file_exists("user://vsl")):
+		printerr("Use a fresh Godot data profile. Set VSL_TEST_PROFILE to its absolute path.")
 		quit(2)
 		return
 	var demo: Demo = SCENE.instantiate()
