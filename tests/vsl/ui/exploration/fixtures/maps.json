@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "glade",
+      "label": "広場",
+      "width_cells": 32,
+      "height_cells": 20,
+      "terrain_layers": [
+        {
+          "id": "floor",
+          "tileset_asset_id": "tile",
+          "tiles": [
+            ["edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge"],
+            ["edge", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "edge"],
+            ["edge", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "edge"],
+            ["edge", "accent", "accent", "accent", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "edge"],
+            ["edge", "accent", "accent", "accent", "accent", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "path", "path", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "edge"],
+            ["edge", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "path", "path", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "edge"],
+            ["edge", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "path", "path", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "edge"],
+            ["edge", "path", "path", "path", "path", "path", "path", "path", "path", "edge", "path", "path", "path", "path", "path", "path", "path", "path", "path", "path", "path", "path", "path", "path", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "edge"],
+            ["edge", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "path", "path", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "edge"],
+            ["edge", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "path", "path", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "edge"],
+            ["edge", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "path", "path", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "edge"],
+            ["edge", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "path", "path", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "edge"],
+            ["edge", "accent", "accent", "accent", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "path", "path", "plain", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "edge"],
+            ["edge", "accent", "accent", "accent", "accent", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "path", "path", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "accent", "edge"],
+            ["edge", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "path", "path", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "edge"],
+            ["edge", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "edge"],
+            ["edge", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "edge"],
+            ["edge", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "edge"],
+            ["edge", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "accent", "plain", "plain", "plain", "accent", "accent", "plain", "plain", "plain", "edge"],
+            ["edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge"]
+          ]
+        }
+      ],
+      "collision": [
+        [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+      ],
+      "spawns": [
+        {
+          "id": "start",
+          "cell": [
+            6,
+            7
+          ],
+          "facing": "south"
+        }
+      ],
+      "placements": [
+        {
+          "id": "guide",
+          "cell": [
+            7,
+            7
+          ],
+          "kind": "npc",
+          "npc_id": "guide"
+        },
+        {
+          "id": "gate",
+          "cell": [
+            8,
+            7
+          ],
+          "kind": "activation"
+        }
+      ],
+      "state_targets": [],
+      "encounter_table_id": "glade_walk"
+    },
+    {
+      "id": "lookout",
+      "label": "見張り台",
+      "width_cells": 32,
+      "height_cells": 20,
+      "terrain_layers": [
+        {
+          "id": "floor",
+          "tileset_asset_id": "tile",
+          "tiles": [
+            ["lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge"],
+            ["lookout_edge", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_edge"],
+            ["lookout_edge", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_edge"],
+            ["lookout_edge", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_edge"],
+            ["lookout_edge", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_path", "lookout_path", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_edge"],
+            ["lookout_edge", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_path", "lookout_path", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_edge"],
+            ["lookout_edge", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_path", "lookout_path", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_edge"],
+            ["lookout_edge", "lookout_path", "lookout_path", "lookout_path", "lookout_path", "lookout_path", "lookout_path", "lookout_path", "lookout_path", "lookout_edge", "lookout_path", "lookout_path", "lookout_path", "lookout_path", "lookout_path", "lookout_path", "lookout_path", "lookout_path", "lookout_path", "lookout_path", "lookout_path", "lookout_path", "lookout_path", "lookout_path", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_edge"],
+            ["lookout_edge", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_path", "lookout_path", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_edge"],
+            ["lookout_edge", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_path", "lookout_path", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_edge"],
+            ["lookout_edge", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_path", "lookout_path", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_edge"],
+            ["lookout_edge", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_path", "lookout_path", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_edge"],
+            ["lookout_edge", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_path", "lookout_path", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_edge"],
+            ["lookout_edge", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_path", "lookout_path", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_accent", "lookout_edge"],
+            ["lookout_edge", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_path", "lookout_path", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_edge"],
+            ["lookout_edge", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_edge"],
+            ["lookout_edge", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_edge"],
+            ["lookout_edge", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_edge"],
+            ["lookout_edge", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_accent", "lookout_accent", "lookout_plain", "lookout_plain", "lookout_plain", "lookout_edge"],
+            ["lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge", "lookout_edge"]
+          ]
+        }
+      ],
+      "collision": [
+        [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
+        [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+      ],
+      "spawns": [
+        {
+          "id": "arrival",
+          "cell": [
+            6,
+            7
+          ],
+          "facing": "south"
+        },
+        {
+          "id": "goal",
+          "cell": [
+            9,
+            8
+          ],
+          "facing": "south"
+        }
+      ],
+      "placements": [
+        {
+          "id": "guard",
+          "cell": [
+            8,
+            7
+          ],
+          "kind": "activation"
+        }
+      ],
+      "state_targets": [
+        {
+          "id": "guard_state",
+          "default_variant_id": "waiting",
+          "variants": [
+            {
+              "id": "waiting",
+              "placement_overrides": [],
+              "collision_overrides": []
+            },
+            {
+              "id": "cleared",
+              "placement_overrides": [
+                {
+                  "placement_id": "guard",
+                  "enabled": false
+                }
+              ],
+              "collision_overrides": [
+                {
+                  "cell": [
+                    9,
+                    7
+                  ],
+                  "blocked": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

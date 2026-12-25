@@ -1,0 +1,164 @@
+extends SceneTree
+
+const Coordinates := preload("res://src/view/vsl/ui/exploration/world_coordinates.gd")
+const Art := preload("res://src/view/vsl/ui/exploration/world_art.gd")
+const Fixture := preload("res://tests/vsl/ui/exploration/fixture.gd")
+const Scene := preload("res://tests/vsl/ui/exploration/fixture.tscn")
+
+var _checks := 0
+var _failures := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	_coordinates()
+	var game: Fixture = Scene.instantiate()
+	root.add_child(game)
+	_check(game.failure == null, "Fixture content loads through ContentLoader")
+	if game.failure == null:
+		_art(game)
+		await _explore(game)
+	game.free()
+	print("UI-IMP-03: %d checks, %d failures" % [_checks, _failures])
+	quit(0 if _failures == 0 else 1)
+
+
+func _coordinates() -> void:
+	var coords := Coordinates.new()
+	for item: Array in [[Vector2(1920, 1080), 1.0, 4], [Vector2(1120, 704), 1.0, 2],
+			[Vector2(1024, 768), 1.0, 2], [Vector2(1120, 704), 2.0, 4], [Vector2(320, 240), 1.0, 2.0 / 3.0]]:
+		var density: float = item[1]
+		var transform := Transform2D(0.0, Vector2.ONE * density, 0.0, Vector2(11, 7))
+		coords.fit(item[0], transform)
+		var pixels: Rect2 = transform * coords.fitted_rect
+		_check(pixels.size.is_equal_approx(Vector2(Coordinates.SIZE) * float(item[2])),
+			"Uses the largest fitting integer scale in drawable pixels, or nearest downscale below 1×")
+		_check(pixels.position.is_equal_approx(pixels.position.floor()), "Drawable origin uses whole device pixels")
+		coords.follow(Vector2i(36, 28), Vector2(14.75, 13.125))
+		var center := coords.logical_to_local(Vector2(15.5, 13.5))
+		_check(coords.local_to_cell(center) == Vector2i(15, 13), "Cue center maps back to the same logical cell")
+		_check(coords.local_to_cell(coords.fitted_rect.end) == null, "Exclusive right and bottom bounds reject a hit")
+	coords.follow(Vector2i(36, 28), Vector2(35.999, 27.999))
+	_check(coords.camera_origin == Vector2(384, 402), "Camera clamps at far map edges")
+	coords.follow(Vector2i(4, 3), Vector2(0.5, 0.5))
+	_check(coords.camera_origin == Vector2(-192, -99), "A smaller map is centered in the 480×270 field")
+	_check(coords.local_to_cell(coords.fitted_rect.position) == null, "Small-map padding has no logical cell")
+	_check(coords.local_to_cell(coords.logical_to_local(Vector2(3.5, 2.5))) == Vector2i(3, 2),
+		"Small-map padding is included in both transforms")
+
+
+func _art(game: Fixture) -> void:
+	var art := Art.new(game.bundle)
+	var actor := art.get_asset("actor", "actor_sprite")
+	_check(actor["frames"]["plain"]["rect"].size == Vector2(48, 48), "Actor atlas resolves native 48px cells")
+	_check(actor["frames"]["plain"]["anchor"] == Vector2(24, 44), "Actor source foot anchors are retained")
+	_check(Art.clip_frame(actor, "walk_east", 110.0) == "stride", "Walk selects frames by clip durations")
+	_check(Art.clip_frame(actor, "walk_east", 210.0) == "plain", "Walk cycles")
+	_check(art.get_asset("tile", "tileset")["frames"]["plain"]["rect"].size == Vector2(24, 24), "Tile atlas resolves a 24px region")
+	var bad_bundle: Dictionary = Fixture.Loader.load("res://tests/vsl/contracts/fixtures/manifest.json")["bundle"]
+	var invalid := Art.new(bad_bundle)
+	var issues: Array = []
+	invalid.issue_detected.connect(issues.append)
+	_check(invalid.get_asset("tile", "tileset").is_empty(), "A legacy 4px fixture cannot be silently stretched")
+	invalid.get_asset("tile", "tileset")
+	_check(issues.size() == 1 and issues[0]["code"] == "invalid_frame_size", "Invalid asset is reported once")
+
+
+func _explore(game: Fixture) -> void:
+	await process_frame
+	var view = game.h2
+	var start: Array = game.probe()["feet"]
+	_check(game.probe()["hud"] and game.probe()["target"].ends_with("案内人と話す"), "Near eligible NPC shows a talk prompt")
+	_check(view._hp.value_label.text.contains("20") and view._ap.value_label.text.contains("4"),
+		"Leader gauge reads committed values")
+	var wrong: Vector2 = view.cell_to_viewport(Vector2(8.5, 7.5))
+	_click(wrong)
+	await _frames(3)
+	_check(not game.host.locked(), "Clicking the unavailable gate cannot activate a neighboring target")
+	var guide: Vector2 = view.cell_to_viewport(Vector2(7.5, 7.5))
+	_check(view.viewport_to_cell(guide) == Vector2i(7, 7), "Presentation point and mouse cell agree in the hosted Control")
+	_click(guide)
+	await _frames(3)
+	_check(game.probe()["dialogue"] and game.host.locked() and not game.probe()["hud"],
+		"Clicking the exact projected NPC cell opens real PresentationPort dialogue and hides HUD")
+	Input.action_press("ui_right")
+	await _frames(4)
+	_check(game.probe()["feet"] == start, "Input polling cannot move the player during dialogue")
+	game.presentation.action_requested.emit("ui_accept")
+	game.presentation.action_requested.emit("ui_accept")
+	_check(game.probe()["cg"], "Dialogue advances to the existing CG")
+	game.presentation.action_requested.emit("ui_accept")
+	await _frames(3)
+	_check(game.probe()["hud"] and game.probe()["target"].is_empty(), "HUD returns and spent target disappears")
+	_check(game.probe()["feet"] == start, "Held direction across dialogue close stays blocked")
+	Input.action_release("ui_right")
+	await _frames(2)
+	game.controller.tick(Vector2i.RIGHT, 4.0, false)
+	_check(is_equal_approx(float(game.probe()["feet"][0]), 9.0), "Blocked cell stops motion at the existing collision edge")
+	_check(game.probe()["target"].contains("調べる"), "Gate becomes actionable after dialogue and approach")
+	game.controller.tick(Vector2i.ZERO, 0.0, true)
+	await _frames(3)
+	_check(game.probe()["map"] == "lookout" and view._region.text == "見張り台", "Travel refreshes region and projection")
+	_check(game.probe()["feet"] == start, "Travel uses the destination spawn")
+	game.controller.tick(Vector2i.RIGHT, 1.5, false)
+	game.controller.tick(Vector2i.ZERO, 0.0, true)
+	await _frames(3)
+	_check(game.probe()["battle"] and not game.probe()["hud"], "Fixed encounter owns input and hides H2")
+	var guard: Vector2 = view.cell_to_viewport(Vector2(8.5, 7.5))
+	game.nav.top().confirm_button.pressed.emit()
+	_check(game.presentation.effect.visible, "Victory triggers the existing targeted visual cue")
+	var effect: Sprite2D = game.presentation.effect
+	var effect_center := effect.get_global_transform_with_canvas() * (effect.texture.get_size() / 2.0)
+	_check(effect_center.is_equal_approx(guard), "Actual cue sprite is centered at the same parent viewport point as the hit cell")
+	game.presentation.cue_finished.emit()
+	await _frames(3)
+	_check(game.probe()["feet"] == [9.5, 8.5] and game.probe()["hud"], "Victory commits the new spawn and returns to H2")
+	_check(view._hp.value_label.text.begins_with("17 /") and view._ap.value_label.text.begins_with("3 /"),
+		"Victory refreshes committed HP and AP")
+	_check(not game.probe()["objective"] and game.probe()["target"].is_empty(), "Absent objective and disabled target leave no HUD rows")
+	game.restore_saved()
+	await _frames(3)
+	_check(game.probe()["map"] == "glade" and game.probe()["feet"] == start and game.probe()["hp"] == 20
+		and game.probe()["objective"], "Host load replaces location, projection, resource values and objective")
+	game._open_menu()
+	Input.action_press("ui_right")
+	await _frames(4)
+	_check(game.probe()["menu"] and not game.probe()["hud"] and game.probe()["feet"] == start,
+		"Menu ownership blocks motion with no RunHost operation lock")
+	game.nav.request_cancel()
+	await _frames(4)
+	_check(game.probe()["feet"] == start, "Closing a modal gates already-held motion")
+	Input.action_release("ui_right")
+	await _frames(2)
+	Input.action_press("ui_up")
+	await _frames(4)
+	Input.action_release("ui_up")
+	_check(game.probe()["feet"][1] < start[1], "A fresh direction moves after release")
+	_check(game.issues.is_empty(), "All diagnostic render assets resolve under their declared kinds")
+
+
+func _click(point: Vector2) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = point
+	event.pressed = true
+	root.push_input(event, true)
+	event = event.duplicate()
+	event.pressed = false
+	root.push_input(event, true)
+
+
+func _frames(count: int) -> void:
+	for frame in range(count):
+		await physics_frame
+	await process_frame
+
+
+func _check(ok: bool, label: String) -> void:
+	_checks += 1
+	if not ok:
+		_failures += 1
+		printerr("FAIL: " + label)
