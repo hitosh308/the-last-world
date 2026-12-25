@@ -17,6 +17,7 @@ Chromium の検証では、実 PCK のディレクトリから収録ファイル
 
 - Linux と Windows のチェックは UI-IMP-01 の既存ランナーを実行し、`UI-IMP-01: 91 checks, 0 failures` を照合する。ログは `build/tests-vsl-ui-common.log` に出る。
 - 正式 Web プリセットは `horizon_demo.*` を除外する。PCK の実収録一覧でデモのシーン・スクリプト・変換済みファイルの除外と、共通 Theme、部品、個人外枠、確認、ナビゲーション、フォントの残存を照合する。OFL は PCK 内と Web 出力の別添で、どちらもリポジトリの原本と照合する。`node scripts/browser/vsl-contract-pack.mjs` で `build/web-pck-report.json` に実測値が出る。
+- 追加フォントの PCK 収録データは 4,365,797 バイト、インポート情報は 169 バイトで、合計 4,365,966 バイト（約 4.16 MiB）。この値は圧縮転送前の PCK 内の実収録ペイロードで、PCK ディレクトリの管理領域とアラインメントを除く。
 - ネイティブ VSL テストは `build/vsl-native.*`（Windows は `build/vsl-native-*`）にソースと既存テストをコピーし、そこでインポートする。隔離プロジェクトの `data/vsl/` は空の状態から始まり、Godot の既存エディタ起動経路が従来の架空 fixture を選ぶ。各ランナーのユーザーデータも別ディレクトリを使う。
 - Linux CI は使い捨てのソースコピーに、正式位置を占めるダミーマニフェストを置いて同じ `vsl-test` を実行する。起動・通し・保存隔離の成功、マニフェストのバイト一致、同じソースを直接起動するとダミーマニフェストの検証エラーになることを確認する。ログは `build/tests-vsl-official-present.log` と `build/tests-vsl-official-direct.log` に出る。
 
