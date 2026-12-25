@@ -28,6 +28,7 @@ var _auto_confirmed_at := 0
 var _pending := {}
 var _sequence := 0
 var _initial_state_staged := false
+var _disposed := false
 
 
 func _init(bundle: Dictionary, host: Host, party: Host.PartyService, runner: Runner,
@@ -42,8 +43,16 @@ func _init(bundle: Dictionary, host: Host, party: Host.PartyService, runner: Run
 	_runner.save_finished.connect(_on_autosave)
 
 
+## Retire replies before releasing the ports with their owning scene.
+func dispose() -> void:
+	_disposed = true
+	_runner.save_finished.disconnect(_on_autosave)
+	_reader.invalidate_pending()
+	_save.invalidate_pending()
+
+
 func can_open_menu() -> bool:
-	return not busy and not _initial_state_staged and not _host.locked() and not _host.snapshot().is_empty()
+	return not _disposed and not busy and not _initial_state_staged and not _host.locked() and not _host.snapshot().is_empty()
 
 
 func party_view() -> Dictionary:
@@ -71,13 +80,15 @@ func party_view() -> Dictionary:
 
 
 func read_slots() -> Dictionary:
-	if busy or _host.locked():
+	if _disposed or busy or _host.locked():
 		var blocked := _blocked()
 		return {"auto": blocked, "manual": blocked}
 	busy = true
 	var slots := {}
 	for slot: String in SLOTS:
 		slots[slot] = await _reader.load(slot)
+		if _disposed:
+			return {"auto": _blocked(), "manual": _blocked()}
 	busy = false
 	return slots
 
@@ -91,10 +102,12 @@ func map_label(receipt: Dictionary) -> String:
 
 
 func start_new() -> Dictionary:
-	if busy or _host.locked() or (not _host.snapshot().is_empty() and not _initial_state_staged):
+	if _disposed or busy or _host.locked() or (not _host.snapshot().is_empty() and not _initial_state_staged):
 		return _blocked()
 	busy = true
 	var auto := await _reader.load("auto")
+	if _disposed:
+		return _blocked()
 	var started := {"error": null} if _initial_state_staged else _host.initialize(_party)
 	if started["error"] == null:
 		_initial_state_staged = false
@@ -105,7 +118,7 @@ func start_new() -> Dictionary:
 
 
 func load_slot(slot: String, expected: Dictionary) -> Dictionary:
-	if busy or _host.locked() or slot not in SLOTS:
+	if _disposed or busy or _host.locked() or slot not in SLOTS:
 		return _blocked()
 	busy = true
 	var lock := {}
@@ -115,22 +128,22 @@ func load_slot(slot: String, expected: Dictionary) -> Dictionary:
 			busy = false
 			return _blocked()
 	var reply := await _reader.load(slot)
-	if reply["status"] in LOADABLE:
+	if not _disposed and reply["status"] in LOADABLE:
 		if reply["expected"] != expected:
 			reply = Codec.failure("concurrent_write", "slot_changed")
 		else:
 			var auto := reply if slot == "auto" else await _reader.load("auto")
-			reply = _adopt(reply, lock)
+			reply = _blocked() if _disposed else _adopt(reply, lock)
 			if reply["status"] in LOADABLE:
 				_initial_state_staged = false
 				var preserve: bool = _auto_expected != null and _auto_expected == auto.get("expected")
 				_configure_auto(auto, slot == "auto" or preserve)
 				_runner.remember_recovery(_host.snapshot())
 				_pending = {}
-	if not lock.is_empty() and reply["status"] not in LOADABLE:
+	if not lock.is_empty() and (_disposed or reply["status"] not in LOADABLE):
 		_host.release(lock["base_revision"], lock["run_token"])
 	busy = false
-	return reply
+	return _blocked() if _disposed else reply
 
 
 func _adopt(reply: Dictionary, lock: Dictionary) -> Dictionary:
@@ -155,7 +168,7 @@ func _commit_load(reply: Dictionary, lock: Dictionary) -> Dictionary:
 
 
 func capture_manual() -> Dictionary:
-	return _blocked() if busy or not _pending.is_empty() else _save.capture_manual()
+	return _blocked() if _disposed or busy or not _pending.is_empty() else _save.capture_manual()
 
 
 func pending_manual() -> String:
@@ -163,7 +176,7 @@ func pending_manual() -> String:
 
 
 func write_manual(receipt: Dictionary, candidate: Dictionary) -> Dictionary:
-	if busy or _host.locked() or not _pending.is_empty() or receipt.get("status") not in WRITABLE:
+	if _disposed or busy or _host.locked() or not _pending.is_empty() or receipt.get("status") not in WRITABLE:
 		return _blocked()
 	_pending = {"candidate": candidate, "expected": receipt["expected"],
 		"status": "retryable", "auto_results": _auto_results}
@@ -171,7 +184,7 @@ func write_manual(receipt: Dictionary, candidate: Dictionary) -> Dictionary:
 
 
 func retry_manual() -> Dictionary:
-	if busy or _host.locked() or _pending.is_empty():
+	if _disposed or busy or _host.locked() or _pending.is_empty():
 		return _blocked()
 	busy = true
 	var reply: Dictionary
@@ -186,6 +199,8 @@ func retry_manual() -> Dictionary:
 		_sequence += 1
 		_pending["token"] = "horizon-manual-%d-%d" % [get_instance_id(), _sequence]
 		reply = await _save.save("manual", _pending["candidate"], _pending["expected"], _pending["token"])
+	if _disposed:
+		return _blocked()
 	match reply["status"]:
 		"saved":
 			# Readback verifies the old write, not a new checkpoint. In particular,
@@ -213,7 +228,7 @@ func autosave_state() -> Dictionary:
 
 
 func retry_autosave() -> void:
-	if busy or _host.locked() or not _auto_retry or _auto_retrying:
+	if _disposed or busy or _host.locked() or not _auto_retry or _auto_retrying:
 		return
 	_auto_retrying = true
 	autosave_changed.emit(autosave_state())

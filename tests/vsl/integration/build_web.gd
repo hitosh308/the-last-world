@@ -6,6 +6,7 @@ const MANIFEST := "tests/vsl/contracts/fixtures/launch/manifest.json"
 const OBSERVER := "tests/vsl/integration/web_observer.gd"
 const FIXTURES := [
 	"tests/vsl/contracts/fixtures", "tests/vsl/events/fixtures", "tests/vsl/presentation/fixtures",
+	"tests/vsl/ui/exploration/fixtures",
 ]
 const BRIDGES := ["indexed_db.js", "indexed_db_vsl.js"]
 
