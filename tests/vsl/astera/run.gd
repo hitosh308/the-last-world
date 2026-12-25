@@ -1,0 +1,385 @@
+extends "res://tests/vsl/battle/run.gd"
+## Walk the shipped 02 map/event tables with real controller, runner and battle ports.
+## Only the source-dependent catalogs, presentation and checkpoints are fixtures.
+
+const Controller := preload("res://src/game/vsl/exploration_controller.gd")
+const Runner := preload("res://src/game/vsl/event_runner.gd")
+const World := preload("res://src/game/vsl/world_projection.gd")
+const Coordinates := preload("res://src/view/vsl/ui/exploration/world_coordinates.gd")
+const Canvas := preload("res://src/view/vsl/ui/exploration/world_canvas.gd")
+const Saves := preload("res://src/data/vsl/save_service.gd")
+const HARBOR := "astera_harbor"
+const ALLEY := "astera_backstreet"
+const FIXED := "astera_black_beast"
+const VICTORY_KEY := "fixed:astera_quay_beast"
+const CARDINALS := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+
+
+class Route extends RefCounted:
+	var host: Host
+	var runner: Runner
+	var controller: Controller
+	var presentation := Mocks.Presentation.new()
+	var saves: Saves
+	var battle_starts := []
+	var failures := []
+	var writes := []
+	var encounter_rolls := 0
+
+	func roll() -> float:
+		encounter_rolls += 1
+		return 0.0
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() != 2:
+		printerr("Expected the route and boundary fixture manifest paths.")
+		quit(1)
+		return
+	for i in range(args.size()):
+		var loaded := Loader.load(args[i])
+		_check(loaded["error"] == null, "ContentLoader validates fixture %d: %s" % [i, loaded["error"]])
+		if loaded["error"] != null:
+			continue
+		if i == 0:
+			_check_map_data(loaded["bundle"])
+		await _playthrough(loaded["bundle"], i == 1)
+	await process_frame
+	print("ASTERA 02: %d passed, %d failed" % [_passed, _failed])
+	quit(1 if _failed else 0)
+
+
+func _check_map_data(bundle: Dictionary) -> void:
+	var tables: Dictionary = bundle["tables"]
+	var battle_steps := []
+	for event: Dictionary in tables["events"].values():
+		for step: Dictionary in event["steps"]:
+			if step["kind"] == "battle":
+				battle_steps.append(step["encounter_id"])
+	_check(tables["encounter_tables"].is_empty() and tables["encounters"].keys() == [FIXED]
+		and battle_steps == [FIXED], "Zero random encounters; exactly one fixed encounter and step")
+	var map: Dictionary = tables["maps"][HARBOR]
+	var shore: Array = map["terrain_layers"][1]["tiles"]
+	var cliff: Array = map["terrain_layers"][2]["tiles"]
+	var stairs: Array = map["terrain_layers"][3]["tiles"]
+	var matches := true
+	var wall_cells := true
+	for y in range(shore.size()):
+		for x in range(shore[y].size()):
+			var mask := _shore_mask(shore[y][x])
+			matches = matches and mask not in [6, 9]
+			if x + 1 < shore[y].size():
+				matches = matches and ((mask & 10) >> 1) == (_shore_mask(shore[y][x + 1]) & 5)
+			if y + 1 < shore.size():
+				matches = matches and ((mask & 12) >> 2) == (_shore_mask(shore[y + 1][x]) & 3)
+			if mask != 15 or cliff[y][x] != null:
+				wall_cells = wall_cells and map["collision"][y][x]
+			if cliff[y][x] != null:
+				wall_cells = wall_cells and cliff[y][x] == "mask_03" and mask == 15
+				wall_cells = wall_cells and _shore_mask(shore[y - 1][x]) == 15 and _shore_mask(shore[y + 1][x]) == 15
+	_check(matches and wall_cells, "Shore corner masks agree along adjacent edges; water and cliff faces block")
+	for x in [16, 17]:
+		_check([stairs[4][x], stairs[5][x], stairs[6][x]] == ["top_landing", "tread", "bottom_landing"]
+			and cliff[5][x] == null and not map["collision"][5][x], "Stair joins the two elevations at x=%d" % x)
+	_check(Coordinates.SIZE == Vector2i(480, 270) and Coordinates.TILE == 24 and Coordinates.ACTOR == 48,
+		"H2 raster, terrain tile and actor cell use the existing dimensions")
+	for id in ["astera_actor_kai", "astera_actor_lux", "astera_npc_mina", "astera_npc_npc_child_red",
+			"astera_pose_kai_carry_rescue_r2", "astera_pose_soldier_abduction_r2"]:
+		_check(tables["assets"][id]["frames"].all(func(frame: Dictionary) -> bool:
+			return Vector2i(frame["rect_px"][2], frame["rect_px"][3]) == Vector2i(48, 48) \
+				and Data.cell_key(frame["anchor_px"]) == Vector2i(24, 40)),
+			"Approved 48 px frame and ground anchor: " + id)
+	_check(Canvas._feet_order({"id": "player", "feet": Vector2(4.5, 7.5)},
+			{"id": "bakery", "feet": Vector2(4.5, 8.5)})
+		and Canvas._feet_order({"id": "bakery", "feet": Vector2(4.5, 8.5)},
+			{"id": "player", "feet": Vector2(4.5, 9.5)}),
+		"Building and actor sort by feet on both sides of the placement")
+
+
+static func _shore_mask(frame: Variant) -> int:
+	return 15 if frame == null else int(frame.trim_prefix("mask_"))
+
+
+func _new_route(bundle: Dictionary) -> Route:
+	var rig := Route.new()
+	var world := World.new()
+	rig.host = Host.new(bundle, world)
+	var party := Party.new(rig.host, bundle)
+	var initial := rig.host.initialize(party)
+	_check(initial["error"] == null, "Initialize real party and run: %s" % [initial["error"]])
+	if initial["error"] != null:
+		return null
+	rig.saves = Saves.new(bundle, rig.host)
+	rig.runner = Runner.new(rig.host, bundle, party, rig.presentation, Port.new(rig.host, bundle), rig.saves, world)
+	# Capture the arrays directly to avoid signal closures retaining the whole rig.
+	rig.runner.battle_started.connect(_record_battle.bind(rig.battle_starts))
+	rig.runner.step_failed.connect(rig.failures.append)
+	rig.runner.save_finished.connect(rig.writes.append)
+	rig.controller = Controller.new()
+	rig.controller.automatic_input = false
+	rig.controller.configure(rig.host, rig.runner, bundle, false, rig.roll)
+	root.add_child(rig.controller)
+	rig.controller.tick(Vector2i.ZERO, 0.0, false)
+	return rig
+
+
+static func _record_battle(request: Dictionary, attempt: Dictionary, list: Array) -> void:
+	list.append({"request": request, "battle": attempt["battle"]})
+
+
+func _playthrough(bundle: Dictionary, boundaries: bool) -> void:
+	var rig := _new_route(bundle)
+	if rig == null:
+		return
+	if boundaries:
+		var blank := await rig.saves.load("auto")
+		rig.runner.configure_autosave("auto", blank["expected"], rig.saves.reconcile)
+	if _check_opening_and_morning(rig) and _reach_evacuation(rig, boundaries):
+		rig.runner.remember_recovery(rig.host.snapshot())
+		if _check_fixed(rig, boundaries) and _finish_route(rig):
+			_check(rig.encounter_rolls == 0 and rig.battle_starts.size() == (3 if boundaries else 1),
+				"No random encounter rolls; fixed counts match the route and explicit retries")
+			_check(rig.host.snapshot()["completed_event_ids"].size() == bundle["tables"]["events"].size(),
+				"Reach dawn with every route event completed")
+			if boundaries:
+				await _check_resume(rig, bundle)
+			else:
+				_check(rig.writes.is_empty() and rig.saves.capture_manual()["status"] == "save_unavailable",
+					"Route contains no approved saves or autosaves")
+	rig.controller.free()
+
+
+func _check_opening_and_morning(rig: Route) -> bool:
+	_press_at(rig, Vector2i(11, 6))
+	_check(not rig.host.locked() and not World.walkable(rig.host.projection(), Vector2i(11, 5)),
+		"Out-of-order door interaction leaves the exit closed")
+	if not _event(rig, Vector2i(3, 3), "vs_s00_window"):
+		return false
+	_check(rig.host.projection()["placements"]["receiver"]["asset_id"] == "astera_opening_receiver_on",
+		"Receiver switches to the approved lit asset")
+	return (_event(rig, Vector2i(11, 6), "vs_s00_receiver_and_knock")
+		and _contact(rig, Vector2i(11, 5), "vs_s00_to_bakery")
+		and _event(rig, Vector2i(4, 9), "vs_s01_bakery")
+		and _event(rig, Vector2i(8, 9), "vs_s01_mina")
+		and _event(rig, Vector2i(2, 10), "vs_s01_enter_alley")
+		and _event(rig, Vector2i(16, 3), "vs_s01_leave_alley")
+		and _event(rig, Vector2i(19, 4), "vs_s01_lighthouse")
+		and _event(rig, Vector2i(21, 15), "vs_s01_sightseeing_boat"))
+
+
+func _reach_evacuation(rig: Route, boundaries: bool) -> bool:
+	var before := rig.host.projection()
+	_check(not before["placements"]["astera_quay_beast"]["enabled"]
+		and not before["placements"]["upper_alley"]["enabled"], "Combat and alley return are initially unavailable")
+	if not _event(rig, Vector2i(24, 15), "vs_s02_black_ship"):
+		return false
+	var frame := rig.host.projection()
+	_check(not World.walkable(frame, Vector2i(16, 5)) and not World.walkable(frame, Vector2i(17, 5))
+		and frame["placements"]["stair_rail"]["enabled"], "Emergency closure projects both stair collision and rail")
+	if not _walk(rig, Vector2i(16, 6)):
+		return false
+	rig.controller.tick(Vector2i.UP, 4.0, false)
+	_check(_cell(rig) == Vector2i(16, 6), "Swept movement stops at a closed stair")
+	if not _event(rig, Vector2i(11, 11), "vs_s02_evacuation"):
+		return false
+	_check(rig.writes.is_empty() and rig.host.snapshot()["checkpoint_id"] ==
+		("fixture_evacuation" if boundaries else "astera_entry"), "Evacuation does not autosave")
+	return true
+
+
+func _check_fixed(rig: Route, boundaries: bool) -> bool:
+	if not _press_at(rig, Vector2i(17, 11)):
+		return false
+	var before := rig.host.snapshot()
+	if not _check_battle_start(rig, 1):
+		return false
+	var battle: RefCounted = rig.battle_starts.back()["battle"]
+	if boundaries:
+		_check(_play(battle.session, [], "guard").get("outcome") == "defeat", "Guarding loses the fixture fight")
+		var source: Control = battle.scene
+		_check(rig.runner.battle_exit(_exit(battle, "retry", 1), source)["error"] == null
+			and rig.host.snapshot() == before, "Defeat retry keeps exploration, ledgers and vitals unchanged")
+		if not _check_battle_start(rig, 2):
+			return false
+		var retry: RefCounted = rig.battle_starts.back()["battle"]
+		_check(retry.start == battle.start.merged({"attempt": 2}, true) and retry.seed == battle.seed
+			and retry.loot_context == battle.loot_context, "Retry preserves battle identity, party and both seeds")
+		_check(rig.runner.battle_exit(_exit(battle, "retry", 2), source)["error"] != null,
+			"Reject old battle screen after retry")
+		_check(_play(retry.session, [], "guard").get("outcome") == "defeat", "Retried fixture fight reaches defeat")
+		_check(rig.runner.battle_exit(_exit(retry, "load_checkpoint", 1), retry.scene)["error"] == null
+			and _cell(rig) == Vector2i(11, 12) and not rig.host.locked()
+			and rig.host.snapshot()["claimed_reward_ids"].is_empty(), "Defeat restores the fixture recovery point without rewards")
+		if not _press_at(rig, Vector2i(17, 11)) or not _check_battle_start(rig, 3):
+			return false
+		battle = rig.battle_starts.back()["battle"]
+		before = rig.host.snapshot()
+	var result := _play(battle.session, [], "attack")
+	_check(result.get("outcome") == "victory" and rig.host.snapshot() == before,
+		"Battle victory remains staged until the event finishes")
+	var source: Control = battle.scene
+	var request := _exit(battle, "return", 1)
+	_check(rig.runner.battle_exit(request, source)["error"] == null, "Return from the real fixed battle")
+	if boundaries:
+		if rig.presentation.calls.is_empty():
+			_check(false, "Reach the fixture post-battle step")
+			return false
+		var pending: Dictionary = rig.presentation.calls.back()
+		_check(pending["step"].get("dialogue_id") == "fixture_after_battle" and rig.host.snapshot() == before,
+			"Battle growth and fixture reward both wait for post-battle presentation")
+		rig.presentation.complete(pending["run_token"], pending["step_index"], "failed",
+			Data.error("fixture_failure", "after_battle", "Injected presentation failure."))
+		_check(rig.failures.size() == 1 and rig.host.locked() and rig.host.snapshot() == before,
+			"Post-battle failure leaves the committed state intact")
+		_check(rig.runner.battle_exit(request, source)["error"] != null, "Reject duplicate battle return")
+		var replacement := Mocks.Presentation.new()
+		_check(rig.runner.retry_step(replacement), "Resume at the failed step with a replacement presentation port")
+		rig.presentation = replacement
+		_complete_presentation(rig)
+	var live := rig.host.snapshot()
+	_check(live["revision"] == before["revision"] + 1 and live["claimed_reward_ids"].has(VICTORY_KEY)
+		and live["growth"]["members"]["astera_kai"]["exp"] == 20
+		and live["growth"]["inventory"].get("salve", 0) == (1 if boundaries else 0),
+		"Fixed ledger, EXP and fixture reward commit exactly once")
+	_check(rig.writes.is_empty() and World.walkable(rig.host.projection(), Vector2i(26, 12)),
+		"Battle return opens the bridge without a save")
+	var starts := rig.battle_starts.size()
+	_press_at(rig, Vector2i(17, 11))
+	_check(rig.battle_starts.size() == starts and rig.host.snapshot() == live, "Completed fixed encounter cannot start again")
+	return live["completed_event_ids"].has("vs_s02_black_beast")
+
+
+func _check_battle_start(rig: Route, expected: int) -> bool:
+	var valid := rig.battle_starts.size() == expected and rig.host.locked()
+	if valid:
+		var request: Dictionary = rig.battle_starts.back()["request"]
+		valid = request["kind"] == "fixed" and request["encounter_id"] == FIXED
+	_check(valid, "Real BattlePort received fixed battle attempt %d" % expected)
+	return valid
+
+
+func _finish_route(rig: Route) -> bool:
+	if not _contact(rig, Vector2i(26, 12), "vs_s02_bridge"):
+		return false
+	rig.controller.tick(Vector2i.RIGHT, 4.0, false)
+	var frame := rig.host.projection()
+	_check(_cell(rig) == Vector2i(26, 12) and not frame["placements"]["mina"]["enabled"]
+		and frame["placements"]["bridge_edge"]["asset_id"] == "astera_event_bridge_broken",
+		"Broken bridge blocks movement, swaps art and removes Mina in the same commit")
+	if not _event(rig, Vector2i(13, 14), "vs_s03_rescue_child"):
+		return false
+	frame = rig.host.projection()
+	_check(not frame["placements"]["child_trapped"]["enabled"] and frame["placements"]["child_red"]["enabled"]
+		and frame["placements"]["upper_alley"]["enabled"], "Rescue reveals child and enables the known alley return")
+	return (_event(rig, Vector2i(14, 8), "vs_s03_return_alley")
+		and rig.host.snapshot()["location"]["map_id"] == ALLEY
+		and _event(rig, Vector2i(1, 7), "vs_s03_return_bakery")
+		and _event(rig, Vector2i(3, 10), "vs_s03_dawn"))
+
+
+func _check_resume(rig: Route, bundle: Dictionary) -> void:
+	_check(rig.writes.size() == 1 and rig.writes[0]["status"] == "saved", "Dawn fixture commits one autosave")
+	var captured := rig.saves.capture_manual()
+	var empty := await rig.saves.load("manual")
+	if captured["status"] != "ok" or empty["status"] != "empty":
+		_check(false, "Capture eligible fixture manual save")
+		return
+	var manual := await rig.saves.save("manual", captured["candidate"], empty["expected"], "astera-fixture-manual")
+	_check(manual["status"] == "saved", "Write eligible fixture manual save")
+	for slot in ["auto", "manual"]:
+		var resumed := _new_route(bundle)
+		if resumed == null:
+			return
+		var loaded := await resumed.saves.load(slot)
+		_check(loaded["status"] == "ok" and loaded["generation"] == 1, "Read isolated fixture %s slot" % slot)
+		if loaded["status"] == "ok":
+			var acquired := resumed.host.acquire("load", resumed.host.snapshot()["revision"])
+			var commit := resumed.host.commit(acquired["base_revision"], acquired["run_token"], loaded["candidate"])
+			var live := resumed.host.snapshot()
+			_check(commit["error"] == null and live["scenario_node_id"] == "vs_s03_complete"
+				and live["growth"] == rig.host.snapshot()["growth"]
+				and live["claimed_reward_ids"] == rig.host.snapshot()["claimed_reward_ids"]
+				and live["completed_event_ids"] == rig.host.snapshot()["completed_event_ids"],
+				"Restore route, vitals and both ledgers into a fresh RunHost")
+			_press_at(resumed, Vector2i(17, 11))
+			_check(resumed.battle_starts.is_empty() and resumed.host.snapshot()["growth"] == live["growth"],
+				"Resumed exploration cannot replay the fixed reward")
+		resumed.controller.free()
+
+
+func _event(rig: Route, approach: Vector2i, event_id: String) -> bool:
+	if not _press_at(rig, approach):
+		return false
+	_complete_presentation(rig)
+	return _assert_completed(rig, event_id)
+
+
+func _contact(rig: Route, approach: Vector2i, event_id: String) -> bool:
+	return _walk(rig, approach) and _assert_completed(rig, event_id)
+
+
+func _assert_completed(rig: Route, event_id: String) -> bool:
+	var live := rig.host.snapshot()
+	var completed: bool = not rig.host.locked() and live["completed_event_ids"].has(event_id)
+	_check(completed, "%s at %s %s (node %s)" % [
+		event_id, live["location"]["map_id"], _cell(rig), live["scenario_node_id"]])
+	return completed
+
+
+func _press_at(rig: Route, approach: Vector2i) -> bool:
+	if not _walk(rig, approach):
+		return false
+	rig.controller.tick(Vector2i.ZERO, 0.0, false)
+	rig.controller.tick(Vector2i.ZERO, 0.0, true)
+	rig.controller.tick(Vector2i.ZERO, 0.0, false)
+	return true
+
+
+func _complete_presentation(rig: Route) -> void:
+	if rig.host.locked() and not rig.presentation.calls.is_empty():
+		var call: Dictionary = rig.presentation.calls.back()
+		rig.presentation.complete(call["run_token"], call["step_index"])
+
+
+static func _cell(rig: Route) -> Vector2i:
+	return State.location_cell(rig.host.snapshot()["location"])
+
+
+func _walk(rig: Route, goal: Vector2i) -> bool:
+	var start := _cell(rig)
+	var previous := {start: start}
+	var queue: Array[Vector2i] = [start]
+	var frame := rig.host.projection()
+	var index := 0
+	while index < queue.size() and not previous.has(goal):
+		var cell := queue[index]
+		index += 1
+		for direction: Vector2i in CARDINALS:
+			var neighbor := cell + direction
+			if World.walkable(frame, neighbor) and not previous.has(neighbor):
+				previous[neighbor] = cell
+				queue.append(neighbor)
+	if not previous.has(goal):
+		_check(false, "Unreachable approach %s from %s" % [goal, start])
+		return false
+	var path: Array[Vector2i] = []
+	var here := goal
+	while here != start:
+		path.push_front(here)
+		here = previous[here]
+	var map_id: String = frame["map"]["id"]
+	# Release any pending arrival before taking a real movement tick.
+	rig.controller.tick(Vector2i.ZERO, 0.0, false)
+	for next: Vector2i in path:
+		var position: Array = rig.host.snapshot()["location"]["position_cell"]
+		var direction := next - here
+		var displacement := Vector2(next) + Vector2(0.5, 0.5) - Vector2(position[0], position[1])
+		rig.controller.tick(direction, displacement.dot(Vector2(direction)), false)
+		here = _cell(rig)
+		if next == goal and rig.host.snapshot()["location"]["map_id"] != map_id:
+			return true
+		if here != next:
+			_check(false, "Controller did not reach %s from %s on %s" % [next, start, map_id])
+			return false
+	return true

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "astera_kai",
+      "name": "カイ",
+      "battle_character_id": "astera_kai",
+      "growth_character_id": "astera_kai",
+      "sprite_asset_id": "astera_actor_kai",
+      "portrait_asset_id": "astera_portrait_kai_neutral",
+      "battle_sprite_asset_id": "astera_battle_kai_ready"
+    }
+  ]
+}
