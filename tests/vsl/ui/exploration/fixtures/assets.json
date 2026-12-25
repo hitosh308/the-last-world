@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "actor",
+      "kind": "actor_sprite",
+      "res_path": "res://tests/vsl/ui/exploration/fixtures/diagnostic-actors.png",
+      "spec_version": 1,
+      "revision": 1,
+      "rights_ref": "test fixture texture",
+      "size_px": [
+        96,
+        48
+      ],
+      "frames": [
+        {
+          "id": "plain",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            44
+          ]
+        },
+        {
+          "id": "stride",
+          "rect_px": [
+            48,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            44
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "idle_north",
+          "frames": [
+            {
+              "frame_id": "plain",
+              "duration_ms": 100
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "idle_east",
+          "frames": [
+            {
+              "frame_id": "plain",
+              "duration_ms": 100
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "idle_south",
+          "frames": [
+            {
+              "frame_id": "plain",
+              "duration_ms": 100
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "idle_west",
+          "frames": [
+            {
+              "frame_id": "plain",
+              "duration_ms": 100
+            }
+          ],
+          "loop": false
+        },
+        {
+          "id": "walk_north",
+          "frames": [
+            {
+              "frame_id": "plain",
+              "duration_ms": 100
+            },
+            {
+              "frame_id": "stride",
+              "duration_ms": 100
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "walk_east",
+          "frames": [
+            {
+              "frame_id": "plain",
+              "duration_ms": 100
+            },
+            {
+              "frame_id": "stride",
+              "duration_ms": 100
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "walk_south",
+          "frames": [
+            {
+              "frame_id": "plain",
+              "duration_ms": 100
+            },
+            {
+              "frame_id": "stride",
+              "duration_ms": 100
+            }
+          ],
+          "loop": true
+        },
+        {
+          "id": "walk_west",
+          "frames": [
+            {
+              "frame_id": "plain",
+              "duration_ms": 100
+            },
+            {
+              "frame_id": "stride",
+              "duration_ms": 100
+            }
+          ],
+          "loop": true
+        }
+      ]
+    },
+    {
+      "id": "tile",
+      "kind": "tileset",
+      "res_path": "res://tests/vsl/ui/exploration/fixtures/diagnostic-tiles.png",
+      "spec_version": 1,
+      "revision": 1,
+      "rights_ref": "test fixture texture",
+      "size_px": [
+        192,
+        24
+      ],
+      "frames": [
+        {
+          "id": "plain",
+          "rect_px": [
+            0,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "accent",
+          "rect_px": [
+            24,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "path",
+          "rect_px": [
+            48,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "edge",
+          "rect_px": [
+            72,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "lookout_plain",
+          "rect_px": [
+            96,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "lookout_accent",
+          "rect_px": [
+            120,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "lookout_path",
+          "rect_px": [
+            144,
+            0,
+            24,
+            24
+          ]
+        },
+        {
+          "id": "lookout_edge",
+          "rect_px": [
+            168,
+            0,
+            24,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "portrait",
+      "kind": "portrait",
+      "res_path": "res://tests/vsl/contracts/fixtures/pixel.tres",
+      "spec_version": 1,
+      "revision": 1,
+      "rights_ref": "test fixture texture",
+      "size_px": [
+        4,
+        4
+      ]
+    },
+    {
+      "id": "memory",
+      "kind": "cg",
+      "res_path": "res://tests/vsl/contracts/fixtures/pixel.tres",
+      "spec_version": 1,
+      "revision": 1,
+      "rights_ref": "test fixture texture",
+      "size_px": [
+        4,
+        4
+      ]
+    },
+    {
+      "id": "sparkle",
+      "kind": "effect_texture",
+      "res_path": "res://tests/vsl/contracts/fixtures/pixel.tres",
+      "spec_version": 1,
+      "revision": 1,
+      "rights_ref": "test fixture texture",
+      "size_px": [
+        4,
+        4
+      ]
+    }
+  ]
+}
