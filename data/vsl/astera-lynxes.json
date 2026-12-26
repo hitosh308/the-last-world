@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "astera_lux",
+      "species_id": "astera_lux",
+      "sprite_asset_id": "astera_actor_lux",
+      "battle_sprite_asset_id": "astera_battle_lux_hover"
+    }
+  ]
+}

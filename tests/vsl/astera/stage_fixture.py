@@ -16,18 +16,13 @@ def write(path, value):
 
 def stage(directory):
     fixture = "res://tests/vsl/astera/fixtures"
-    manifest = read("data/vsl/astera-manifest.json")
+    manifest = read("data/vsl/manifest.json")
     tables = manifest["tables"]
-    connections = read("docs/vsl/vsl-004b-01/asset-connections.json")
-    tables["assets"] = write(directory / "assets.json", {
-        "schema_version": 1,
-        "records": connections["asset_defs"],
-    })
-    for table in ("cues", "party_presets"):
-        tables[table] = f"{fixture}/{table}.json"
+    tables["party_presets"] = f"{fixture}/party_presets.json"
     tables["lynxes"] = "res://tests/vsl/contracts/fixtures/lynxes.json"
+    tables["arts"] = "res://data/vsl/astera-empty.json"
     for catalog, source in manifest["catalogs"].items():
-        name = Path(source).name.removeprefix("astera-")
+        name = Path(source).name.removeprefix("astera-g1-")
         manifest["catalogs"][catalog] = f"{fixture}/{name}"
 
     checkpoints = read(Path("tests/vsl/astera/fixtures/checkpoints.json"))
@@ -35,30 +30,31 @@ def stage(directory):
         "schema_version": 1,
         "records": checkpoints["records"][:1],
     })
-    write(directory / "manifest.json", manifest)
-
-    for table in ("checkpoints", "rewards", "dialogues"):
-        tables[table] = f"{fixture}/{table}.json"
-
-    # These synthetic save and reward cases exercise boundaries without proposing
-    # any of the test values for the official route.
-    maps = read(tables["maps"].removeprefix("res://"))
-    harbor = next(row for row in maps["records"] if row["id"] == "astera_harbor")
-    harbor["spawns"].append({"id": "fixture_evacuation", "cell": [11, 12], "facing": "east"})
-    tables["maps"] = write(directory / "maps.json", maps)
 
     events = read(tables["events"].removeprefix("res://"))
     by_id = {row["id"]: row["steps"] for row in events["records"]}
-    by_id["vs_s02_evacuation"].extend([
-        {"kind": "travel", "map_id": "astera_harbor", "spawn_id": "fixture_evacuation"},
-        {"kind": "set_checkpoint", "checkpoint_id": "fixture_evacuation"},
-    ])
-    by_id["vs_s02_black_beast"][1:1] = [
+    for steps in by_id.values():
+        steps[:] = [step for step in steps if step["kind"] != "set_checkpoint"]
+    tables["events"] = write(directory / "route-events.json", events)
+    write(directory / "manifest.json", manifest)
+
+    # The fault-injection pass substitutes explicit test-only checkpoints and rewards.
+    for table in ("checkpoints", "rewards"):
+        tables[table] = f"{fixture}/{table}.json"
+    dialogue = read(tables["dialogues"].removeprefix("res://"))
+    dialogue["records"] += read(Path("tests/vsl/astera/fixtures/dialogues.json"))["records"]
+    tables["dialogues"] = write(directory / "dialogues.json", dialogue)
+
+    evac = by_id["vs_s02_evacuation"]
+    evac.append({"kind": "set_checkpoint", "checkpoint_id": "fixture_evacuation"})
+    encounter = by_id["vs_s02_black_beast"]
+    battle_index = next(i for i, step in enumerate(encounter) if step["kind"] == "battle")
+    encounter[battle_index + 1:battle_index + 1] = [
         {"kind": "grant_reward", "reward_id": "fixture_beast_reward"},
         {"kind": "dialogue", "dialogue_id": "fixture_after_battle"},
     ]
     by_id["vs_s03_dawn"].extend([
-        {"kind": "travel", "map_id": "astera_harbor", "spawn_id": "bakery_lane"},
+        {"kind": "travel", "map_id": "astera_harbor", "spawn_id": "dawn"},
         {"kind": "set_checkpoint", "checkpoint_id": "fixture_dawn"},
     ])
     tables["events"] = write(directory / "events.json", events)

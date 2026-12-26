@@ -18,9 +18,11 @@ func _initialize() -> void:
 func _build() -> void:
 	var root := ProjectSettings.globalize_path("res://")
 	var build := root.path_join("build")
-	var stage := build.path_join("vsl-web-stage-%d" % OS.get_process_id())
-	var site := build.path_join("vsl-web")
-	var err := _stage_project(root, stage)
+	var official := "--astera" in OS.get_cmdline_user_args()
+	var name := "astera-browser-web" if official else "vsl-web"
+	var stage := build.path_join("%s-stage-%d" % [name, OS.get_process_id()])
+	var site := build.path_join(name)
+	var err := _stage_project(root, stage, official)
 	if err != OK:
 		printerr("Fixture staging failed at %s: %s" % [stage, error_string(err)])
 		quit(1)
@@ -30,9 +32,9 @@ func _build() -> void:
 		printerr("Cannot create %s: %s" % [site, error_string(err)])
 		quit(1)
 		return
-	if not _godot(stage, ["--import"], build.path_join("vsl-web-import.log")) \
+	if not _godot(stage, ["--import"], build.path_join(name + "-import.log")) \
 			or not _godot(stage, ["--export-release", "Web", site.path_join("index.html")],
-			build.path_join("vsl-web-export.log")):
+			build.path_join(name + "-export.log")):
 		quit(1)
 		return
 	for bridge: String in BRIDGES:
@@ -52,20 +54,22 @@ func _build() -> void:
 			printerr("Missing or empty fixture Web file: " + artifact)
 			quit(1)
 			return
-	print("VSL fixture Web: " + site)
+	print("VSL browser verification Web: " + site)
 	quit()
 
 
-func _stage_project(root: String, stage: String) -> Error:
-	var err := FixtureProject.create(root, stage, FIXTURES)
+func _stage_project(root: String, stage: String, official: bool) -> Error:
+	var inputs := ["data/vsl"] if official else FIXTURES
+	var err := FixtureProject.create(root, stage, inputs)
 	if err != OK:
 		return err
 	err = FixtureProject.copy_file(root.path_join(OBSERVER), stage.path_join(OBSERVER))
 	if err != OK:
 		return err
-	err = FixtureProject.copy_file(root.path_join(MANIFEST), stage.path_join("data/vsl/manifest.json"))
-	if err != OK:
-		return err
+	if not official:
+		err = FixtureProject.copy_file(root.path_join(MANIFEST), stage.path_join("data/vsl/manifest.json"))
+		if err != OK:
+			return err
 
 	var project := ConfigFile.new()
 	var project_path := stage.path_join("project.godot")
@@ -82,7 +86,7 @@ func _stage_project(root: String, stage: String) -> Error:
 	if err != OK:
 		return err
 	var includes: String = presets.get_value("preset.0", "include_filter")
-	for directory: String in FIXTURES:
+	for directory: String in ([] if official else FIXTURES):
 		includes += "," + directory + "/*.json"
 	presets.set_value("preset.0", "include_filter", includes)
 	var excludes: String = presets.get_value("preset.0", "exclude_filter")

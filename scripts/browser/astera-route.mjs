@@ -1,0 +1,365 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { extname, join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const build = fileURLToPath(new URL("../../build/", import.meta.url));
+const output = join(build, "astera-browser");
+const mime = { ".html": "text/html", ".js": "text/javascript", ".pck": "application/octet-stream",
+    ".wasm": "application/wasm", ".png": "image/png" };
+const server = createServer(async (request, response) => {
+    const match = /^\/([\w.-]*)$/.exec(new URL(request.url, "http://localhost").pathname);
+    const file = match?.[1] || "index.html";
+    try {
+        assert.ok(match && mime[extname(file)]);
+        const bytes = await readFile(join(build, "astera-browser-web", file));
+        response.writeHead(200, { "Content-Type": mime[extname(file)] }).end(bytes);
+    } catch {
+        response.writeHead(404).end();
+    }
+});
+const matrix = [
+    [1120, 704, 1], [1120, 704, 2], [1920, 1080, 1],
+    [1920, 1080, 2], [1024, 768, 1], [1024, 768, 2],
+];
+const directions = [[1, 0, "ArrowRight"], [-1, 0, "ArrowLeft"], [0, 1, "ArrowDown"], [0, -1, "ArrowUp"]];
+const started = "vs_s02_evacuated";
+const complete = "vs_s03_complete";
+const cell = frame => frame.state.location.position_cell.map(Math.floor);
+
+function observe() {
+    window.vslContractObserve?.();
+    return JSON.parse(window.vslContractFrame || "{}");
+}
+
+function pathTo(frame, goal) {
+    const origin = cell(frame);
+    const paths = new Map([[origin.toString(), []]]);
+    const queue = [origin];
+    for (const point of queue) {
+        const path = paths.get(point.toString());
+        if (point.toString() === goal.toString()) return path;
+        for (const [dx, dy, key] of directions) {
+            const next = [point[0] + dx, point[1] + dy];
+            if (frame.collision[next[1]]?.[next[0]] === false && !paths.has(next.toString())) {
+                queue.push(next);
+                paths.set(next.toString(), [...path, { point: next, key }]);
+            }
+        }
+    }
+    assert.fail(`No walkable route from ${origin} to ${goal} on ${frame.location}`);
+}
+
+async function play(browser, origin, [width, height, dpr]) {
+    const id = `${width}x${height}-dpr${dpr}`;
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr });
+    const page = await context.newPage();
+    const log = [];
+    const errors = [];
+    const screens = new Set();
+    const out = join(output, id);
+    await mkdir(out, { recursive: true });
+    const record = (message) => {
+        log.push(message);
+        console.log(`[${id}] ${message}`);
+    };
+    let checkpoint;
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("console", message => {
+        if (message.type() === "error" && !/favicon|AudioContext/.test(message.text())) errors.push(message.text());
+    });
+    const wait = async (predicate, message, arg) => {
+        checkpoint = message;
+        const deadline = performance.now() + 45000;
+        do {
+            const frame = await page.evaluate(observe);
+            if (predicate(frame, arg)) return frame;
+            await delay(60);
+        } while (performance.now() < deadline);
+        assert.fail("Timed out: " + message);
+    };
+    const capture = async (name) => {
+        if (!screens.has(name)) {
+            screens.add(name);
+            await page.screenshot({ path: join(out, name + ".png"), timeout: 20000 });
+        }
+    };
+    const click = async (point, label) => {
+        const canvas = page.locator("canvas");
+        const box = await canvas.boundingBox();
+        assert.ok(box && point.every(n => n > 0 && n < 1), `Visible pointer coordinates for ${label}: ${point}`);
+        const coords = [box.x + box.width * point[0], box.y + box.height * point[1]];
+        const input = await page.evaluate(() => ({
+            focus: document.hasFocus(), active: document.activeElement?.tagName,
+            viewport: [innerWidth, innerHeight], dpr: devicePixelRatio,
+        }));
+        assert.equal(input.focus, true, "The game tab has focus");
+        if (label !== "はじめから") assert.equal(input.active, "CANVAS");
+        record(`click ${label} css=${coords.map(n => n.toFixed(1))} canvas=${[box.width, box.height]} ${JSON.stringify(input)}`);
+        await page.mouse.click(...coords);
+    };
+    const button = async (text) => {
+        const f = await wait((f, t) => f.buttons?.some(b => b.text.startsWith(t)), "button " + text, text);
+        const b = f.buttons.find(b => b.text.startsWith(text));
+        await click([b.x, b.y], text);
+    };
+    const enter = () => page.keyboard.press("Enter", { delay: 35 });
+    const ready = () => wait(f => f.input_ready && !f.locked, "exploration accepts input");
+    async function walk(x, y, contact = false) {
+        const origin = (await ready()).location;
+        for (let segment = 0; segment < 140; segment++) {
+            const frame = await ready();
+            if (contact && frame.location !== origin) return;
+            const path = pathTo(frame, [x, y]);
+            if (!path.length) return;
+            const key = path[0].key;
+            let end = 1;
+            while (end < path.length && path[end].key === key) end++;
+            const goal = path[end - 1].point;
+            const axis = key === "ArrowRight" || key === "ArrowLeft" ? 0 : 1;
+            const positive = key === "ArrowRight" || key === "ArrowDown";
+            checkpoint = "walk " + goal;
+            // Use short taps at turns. An 8-megapixel software-rendered canvas
+            // can delay delivery of a key release after a continuous hold.
+            if (end <= 2 && !(contact && end === path.length)) {
+                await page.keyboard.press(key, { delay: 66 });
+                await delay(25);
+                continue;
+            }
+            await page.keyboard.down(key);
+            try {
+                await page.waitForFunction(([axis, positive, goal, endContact]) => {
+                    window.vslContractObserveMotion();
+                    const [position, locked] = JSON.parse(window.vslContractMotion);
+                    const p = position[axis];
+                    return (endContact && locked) || (Number.isFinite(p)
+                        && (positive ? p >= goal[axis] + 0.15 : p <= goal[axis] + 0.85));
+                }, [axis, positive, goal, contact && end === path.length], { timeout: 30000 });
+            } finally {
+                await page.keyboard.up(key);
+            }
+            if (contact) {
+                const arrived = await page.evaluate(observe);
+                if (arrived.locked || arrived.location !== origin) return;
+            }
+        }
+        assert.fail(`Cannot reach ${x},${y}`);
+    }
+    async function interact(id, x, y, keyboard = false) {
+        await walk(x, y);
+        let f = await ready();
+        for (let nudge = 0; f.target !== id && nudge < 6; nudge++) {
+            const target = f.placements[id]?.cell;
+            assert.ok(target, "The projected interaction target exists: " + id);
+            const [dx, dy] = target.map((n, axis) => n + 0.5 - f.state.location.position_cell[axis]);
+            const key = Math.abs(dx) > Math.abs(dy)
+                ? dx > 0 ? "ArrowRight" : "ArrowLeft"
+                : dy > 0 ? "ArrowDown" : "ArrowUp";
+            await page.keyboard.press(key, { delay: 90 });
+            f = await ready();
+        }
+        assert.equal(f.target, id, "The player is within range of the interaction");
+        if (keyboard) await enter();
+        else await click(f.target_point, id);
+        await wait(f => f.locked, "first input accepted for " + id);
+    }
+    let presentationRetries = 0;
+    async function finishEvent(node) {
+        for (let advance = 0; advance < 35; advance++) {
+            const f = await wait((f, node) => (f.input_ready && f.state.scenario_node_id === node)
+                || f.cg || f.page >= 0 || f.battle || f.pose || f.retry_step, "step toward " + node, node);
+            if (f.retry_step) {
+                assert.equal(process.env.ASTERA_DEFEAT, "1");
+                assert.equal(f.event, "vs_s02_bridge");
+                assert.equal(++presentationRetries, 1);
+                await capture("07-retry");
+                await button("再試行");
+                await wait(f => !f.retry_step, "presentation retry accepted");
+            } else if (f.pose) {
+                if (f.cue === "astera_cue_abduction_east") {
+                    await wait(f => f.pose && f.cue_remaining <= 0.71, "soldier carries Mina");
+                    await capture("07-abduction");
+                }
+                if (f.pose === "child_trapped") await capture("08-rescue");
+                await wait(f => !f.pose, "pose cleanup");
+            } else if (f.cg || f.page >= 0) {
+                if (f.cg) await capture(f.event === "vs_s00_window" ? "02-cg01" : "05-cg02");
+                if (f.portrait) await capture("04-d2-companion");
+                if (f.dialogue === "ミナお姉ちゃん！") await capture("06-d2-npc");
+                await enter();
+                await wait((f, [index, page, event]) => f.event !== event || f.step !== index || f.page !== page,
+                    "presentation acknowledges advance", [f.step, f.page, f.event]);
+            } else {
+                return f;
+            }
+        }
+        assert.fail("Too many presentation pages toward " + node);
+    }
+    async function sayAt(target, x, y, node, keyboard = false) {
+        await interact(target, x, y, keyboard);
+        return finishEvent(node);
+    }
+    async function nextTurn(previous, action) {
+        return wait((f, previous) => f.battle_request && f.battle_request !== previous
+            || f.buttons?.some(b => ["再戦", "つづける"].includes(b.text)), "battle acknowledges " + action, previous);
+    }
+    async function win() {
+        let bandage = true;
+        for (let turn = 0; turn < 8; turn++) {
+            const frame = await wait(f => f.buttons?.some(b => ["アーツ", "再戦", "つづける"].includes(b.text)),
+                "battle command or result");
+            if (frame.buttons.some(b => b.text === "つづける")) return;
+            assert.ok(frame.battle_request, `Unexpected defeat before victory: Kai ${frame.battle_hp}, beast ${frame.beast_hp}`);
+            record(`battle command ${frame.battle_request} Kai HP=${frame.battle_hp} beast HP=${frame.beast_hp}`);
+            if (turn === 0) await capture("09-bt3");
+            if (bandage && frame.battle_hp <= 35 && frame.beast_hp > 28) {
+                await button("アイテム");
+                await button("応急包帯");
+                await button("カイ");
+                bandage = false;
+                await nextTurn(frame.battle_request, "bandage");
+            } else {
+                await button("アーツ");
+                await button("ルクス照準・工具斬り");
+                await button("黒い獣  /");
+                await nextTurn(frame.battle_request, "aimed cut");
+            }
+        }
+        assert.fail("Battle did not reach victory");
+    }
+    async function defeat() {
+        for (let i = 0; i < 8; i++) {
+            const f = await wait(f => f.buttons?.some(b => ["防御", "再戦"].includes(b.text)), "guard or defeat");
+            if (f.buttons.some(b => b.text === "再戦")) return;
+            await button("防御");
+            await nextTurn(f.battle_request, "guard");
+        }
+        assert.fail("Guard-only play did not reach defeat");
+    }
+    async function readSlot(slot) {
+        return page.evaluate(slot => new Promise(resolve => window.theLastWorldVslSave.request(
+            "read", slot, null, null, value => resolve(JSON.parse(value).pair))), slot);
+    }
+    const begin = performance.now();
+    const segmentTimes = {};
+    try {
+        if (process.env.ASTERA_DEFEAT === "1") {
+            await page.addInitScript(() => { window.vslAsteraRetry = true; });
+        }
+        await page.goto(origin + "/?mode=vsl");
+        await page.bringToFront();
+        const title = await wait(f => f.buttons?.some(b => b.text === "はじめから"), "T3 title");
+        assert.equal(Math.round(title.ui_width), width);
+        await capture("01-t3");
+        await button("はじめから");
+        await sayAt("fogged_window", 3, 3, "vs_s00_window_seen");
+        await sayAt("lab_door", 11, 6, "vs_s00_exit_ready");
+        await walk(11, 5, true);
+        await finishEvent("vs_s01_morning");
+        segmentTimes.S00 = (performance.now() - begin) / 1000;
+        await capture("03-h2-harbor");
+        await sayAt("bakery", 4, 9, "vs_s01_bakery_seen");
+        await sayAt("mina", 8, 9, "vs_s01_mina_met");
+        await sayAt("bakery_alley", 2, 10, "vs_s01_in_alley");
+        await sayAt("east_exit", 16, 3, "vs_s01_upper_lane", true);
+        await sayAt("white_lever", 19, 4, "vs_s01_lights_on");
+        await sayAt("keeper_terminal", 21, 4, "vs_s01_lighthouse_seen");
+        await sayAt("boat_view", 21, 15, "vs_s01_boat_seen");
+        segmentTimes.S01 = (performance.now() - begin) / 1000 - segmentTimes.S00;
+        await sayAt("seaward_view", 24, 15, "vs_s02_ship_seen");
+        await sayAt("white_lever", 19, 4, "vs_s02_lights_cut");
+        await sayAt("port_worker", 11, 11, started);
+        await wait(f => f.auto?.reason === "saved", "evacuation autosave");
+        await interact("astera_quay_beast", 17, 11);
+        await finishEvent("vs_s02_beast_cleared");
+        let explicitRestarts = 0;
+        if (process.env.ASTERA_DEFEAT === "1") {
+            await defeat();
+            await capture("10-defeat");
+            await button("再戦");
+            await wait(f => f.battle_attempt === 2, "retry mounts attempt 2");
+            await defeat();
+            await button("保存地点");
+            const recovered = await wait(f => f.input_ready && f.state.scenario_node_id === "vs_s02_evacuated", "load recovery");
+            assert.deepEqual(recovered.state.claimed_reward_ids, {});
+            assert.deepEqual(cell(recovered), [10, 12]);
+            await interact("astera_quay_beast", 17, 11);
+            await finishEvent("vs_s02_beast_cleared");
+            explicitRestarts = 1;
+        }
+        await win();
+        await wait(f => f.buttons?.every(b => b.text !== "成長演出をスキップ"), "growth animation reaches final values");
+        await capture("11-r1-r2");
+        await button("つづける");
+        const cleared = await finishEvent("vs_s02_beast_cleared");
+        assert.equal(cleared.state.encounter_serial, 1 + explicitRestarts);
+        assert.equal(cleared.state.growth.members.astera_kai.exp, 20);
+        assert.equal(Object.keys(cleared.state.growth.equipment_instances).length, 1);
+        assert.deepEqual(Object.keys(cleared.state.claimed_reward_ids), ["fixed:astera_quay_beast"]);
+        await walk(26, 12, true);
+        await finishEvent("vs_s03_bridge_closed");
+        assert.equal(presentationRetries, process.env.ASTERA_DEFEAT === "1" ? 1 : 0);
+        segmentTimes.S02 = (performance.now() - begin) / 1000 - segmentTimes.S00 - segmentTimes.S01;
+        await sayAt("child_trapped", 26, 12, "vs_s03_child_rescued");
+        await sayAt("upper_alley", 14, 9, "vs_s03_in_alley");
+        await sayAt("west_exit", 1, 7, "vs_s03_back_at_bakery");
+        await sayAt("yui", 5, 5, "vs_s03_dawn_ready");
+        const done = await sayAt("dawn", 5, 10, complete);
+        segmentTimes.S03 = (performance.now() - begin) / 1000 - segmentTimes.S00 - segmentTimes.S01 - segmentTimes.S02;
+        assert.equal(Object.keys(done.state.completed_event_ids).length, 20);
+        assert.deepEqual(done.state.claimed_reward_ids, cleared.state.claimed_reward_ids);
+        await capture("12-dawn");
+        await wait(asyncFrame => asyncFrame.auto?.reason === "saved", "dawn autosave");
+        await button("メニュー");
+        await button("セーブ");
+        await button("保存する");
+        await wait(f => f.status.includes("保存完了"), "manual save confirmed");
+        await capture("13-save");
+        for (const slot of ["auto", "manual"]) {
+            const pair = await readSlot(slot);
+            const envelope = JSON.parse(pair.primary);
+            assert.equal(envelope.scenario_node_id, complete);
+            assert.equal(envelope.generation, slot === "auto" ? 2 : 1);
+            assert.deepEqual(envelope.claimed_reward_ids, ["fixed:astera_quay_beast"]);
+            await page.reload();
+            await button("つづきから");
+            await button(slot === "auto" ? "オートセーブ" : "01");
+            await button("ロードする");
+            const restored = await wait((f, node) => f.input_ready && f.state.scenario_node_id === node, "restart " + slot, complete);
+            assert.deepEqual(restored.state.growth, done.state.growth);
+            assert.deepEqual(restored.state.claimed_reward_ids, done.state.claimed_reward_ids);
+        }
+        assert.deepEqual(errors, []);
+        record("PASS scripted input only " + JSON.stringify(segmentTimes));
+    } catch (error) {
+        await capture("failure").catch(() => {});
+        const frame = await page.evaluate(observe).catch(() => ({}));
+        record(`FAIL ${checkpoint}: ${JSON.stringify({ scene: frame.scene, target: frame.target, position: frame.state?.location,
+            event: frame.event, page: frame.page, buttons: frame.buttons, auto: frame.auto, errors })}`);
+        throw error;
+    } finally {
+        await writeFile(join(out, "run.log"), log.join("\n") + "\n");
+        await context.close();
+    }
+}
+
+await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+let browser;
+try {
+    browser = await chromium.launch({
+        executablePath: process.env.BROWSER_EXECUTABLE || undefined,
+        args: ["--enable-unsafe-swiftshader", "--no-sandbox"],
+    });
+    const selection = process.env.ASTERA_VIEWPORT;
+    const variants = matrix.filter(parts => !selection || parts.join("x") === selection);
+    assert.ok(variants.length, "Unknown ASTERA_VIEWPORT");
+    for (const entry of variants) {
+        await play(browser, `http://127.0.0.1:${server.address().port}`, entry);
+    }
+} finally {
+    await browser?.close();
+    server.close();
+}

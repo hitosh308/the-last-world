@@ -3,75 +3,87 @@
   "records": [
     {
       "id": "vs_s00_opening",
-      "label": "導入"
+      "label": "曇った窓を調べる"
     },
     {
       "id": "vs_s00_window_seen",
-      "label": "曇った窓"
+      "label": "受信灯の先にある金属の扉へ"
     },
     {
       "id": "vs_s00_exit_ready",
-      "label": "受信ランプと扉"
+      "label": "扉の先へ"
     },
     {
       "id": "vs_s01_morning",
-      "label": "朝の港"
+      "label": "パン屋のトコを訪ねる"
     },
     {
       "id": "vs_s01_bakery_seen",
-      "label": "パン屋"
+      "label": "パン屋の東にいるミナと話す"
     },
     {
       "id": "vs_s01_mina_met",
-      "label": "カイ・ルクス・ミナ"
+      "label": "パン屋の西の角から裏道へ"
     },
     {
       "id": "vs_s01_in_alley",
-      "label": "パン屋の裏道"
+      "label": "焦げたパンの匂いを背に、東の裏木戸へ"
     },
     {
       "id": "vs_s01_upper_lane",
-      "label": "灯台への道"
+      "label": "階段を上り、灯台の白いレバーを引く"
+    },
+    {
+      "id": "vs_s01_lights_on",
+      "label": "白いレバーの南東にある保守端末を確認する"
     },
     {
       "id": "vs_s01_lighthouse_seen",
-      "label": "灯台"
+      "label": "階段を下り、南の波止場で抽選を確認する"
     },
     {
       "id": "vs_s01_boat_seen",
-      "label": "見学船"
+      "label": "埠頭の東端で沖を見る"
     },
     {
       "id": "vs_s02_ship_seen",
-      "label": "黒い船"
+      "label": "白いレバーを押し込み、誘導灯を消す"
+    },
+    {
+      "id": "vs_s02_lights_cut",
+      "label": "階段を下り、昇降機の前の作業員へ"
     },
     {
       "id": "vs_s02_evacuated",
-      "label": "避難誘導"
+      "label": "東にある荷車を止める"
     },
     {
       "id": "vs_s02_beast_cleared",
-      "label": "黒い獣との固定戦"
+      "label": "東の橋にいるミナのもとへ"
     },
     {
       "id": "vs_s03_bridge_closed",
-      "label": "橋での連れ去り"
+      "label": "橋板に挟まれた赤い帽子の子を助ける"
     },
     {
       "id": "vs_s03_child_rescued",
-      "label": "赤帽の子の救助"
+      "label": "北西へ進み、朝通った裏道を戻る"
     },
     {
       "id": "vs_s03_in_alley",
-      "label": "裏道を戻る"
+      "label": "裏道を西に抜け、トコのパン屋へ"
     },
     {
       "id": "vs_s03_back_at_bakery",
-      "label": "パン屋の側へ"
+      "label": "診療所で母のユイと話す"
+    },
+    {
+      "id": "vs_s03_dawn_ready",
+      "label": "パン屋前で保守班に合流する"
     },
     {
       "id": "vs_s03_complete",
-      "label": "夜明け"
+      "label": "序章完了｜メニューから手動保存できます"
     }
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "astera_initial",
+      "kind": "initial",
+      "members": [
+        {
+          "unit_id": "astera_kai",
+          "character_id": "astera_kai",
+          "lynx_instance_id": "kai_lux",
+          "lynx_id": "astera_lux",
+          "exp": 0,
+          "hp": 68,
+          "ap": 10,
+          "active_slot": 0,
+          "equipment_slots": {
+            "weapon": null,
+            "armor": null,
+            "accessory": null
+          }
+        }
+      ],
+      "inventory": {
+        "bandage": 1
+      },
+      "equipment": []
+    }
+  ]
+}

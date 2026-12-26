@@ -6484,6 +6484,84 @@
           ]
         }
       ]
+    },
+    {
+      "id": "astera_cue_art_mina_rescue_reach",
+      "res_path": "res://assets/vsl/astera/pose/mina_rescue_reach.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_pose_mina_rescue_reach",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "pose",
+          "loop": false,
+          "frames": [
+            {
+              "frame_id": "default",
+              "duration_ms": 950
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_cue_art_mina_throw",
+      "res_path": "res://assets/vsl/astera/pose/mina_throw.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_pose_mina_throw",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        48,
+        48
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "anchor_px": [
+            24,
+            40
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "pose",
+          "loop": false,
+          "frames": [
+            {
+              "frame_id": "default",
+              "duration_ms": 950
+            }
+          ]
+        }
+      ]
     }
   ]
 }

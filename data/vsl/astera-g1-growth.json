@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "link_gauge_max": 100,
+  "sync_max": 100,
+  "stages": [
+    {
+      "min_learning": 0,
+      "inherit_capacity": 1
+    }
+  ],
+  "materials": [],
+  "characters": {
+    "astera_kai": {
+      "level_exp": [
+        0,
+        20,
+        60
+      ],
+      "growth_per_level": {
+        "max_hp": 3,
+        "physical_attack": 1
+      }
+    }
+  },
+  "species": {
+    "astera_lux": {
+      "name": "ルクス",
+      "base_job_id": "scout",
+      "stage_modifiers": [
+        {}
+      ],
+      "story_unique": true
+    }
+  },
+  "jobs": {
+    "scout": {
+      "name": "照準補助",
+      "capabilities": [],
+      "native_art_ids": [
+        "astera_aimed_cut"
+      ],
+      "link_art_candidate_ids": [],
+      "support_ids": [],
+      "native_art_min_stage": {
+        "astera_aimed_cut": 0
+      }
+    }
+  },
+  "evolutions": {},
+  "protocols": {},
+  "equipment_compatibility": {}
+}

@@ -21,3 +21,9 @@ fi
 if grep -E '^(SCRIPT )?ERROR:' "$stage/run.log"; then
     exit 1
 fi
+
+# The official route has its own content version and must write to a fresh profile.
+XDG_DATA_HOME="$root/$stage/g1-profile" "$godot" --headless --path "$root"     --script res://tests/vsl/astera/run.gd -- --g1 2>&1 | tee "$stage/g1.log"
+if grep -E '^(SCRIPT )?ERROR:' "$stage/g1.log"; then
+    exit 1
+fi

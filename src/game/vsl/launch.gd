@@ -13,6 +13,8 @@ const Flow := preload("res://src/game/vsl/ui/start_save/flow.gd")
 const StartSavePorts := preload("res://src/game/vsl/ui/start_save/ports.gd")
 const Exploration := preload("res://src/game/vsl/ui/exploration/exploration_adapter.gd")
 const BattleBinding := preload("res://src/game/vsl/ui/battle/horizon_battle_binding.gd")
+const AsteraTitle := preload("res://src/game/vsl/ui/start_save/astera_title.gd")
+const AsteraPresentation := preload("res://src/game/vsl/ui/exploration/astera_presentation.gd")
 const Confirmation := preload("res://src/view/vsl/ui/common/horizon_confirmation.gd")
 
 const SCENE := "res://scenes/vsl/exploration.tscn"
@@ -44,6 +46,7 @@ var _map_music: Variant
 var _music_id: Variant
 var _audio_available := not OS.has_feature("web")
 var _playing := false
+var _astera := false
 var _step_prompt: Confirmation
 var _pad_bindings: Dictionary[StringName, InputEventJoypadButton] = {}
 var _menu_key: InputEventKey
@@ -147,38 +150,50 @@ func _initialize() -> void:
 	var path := Loader.MANIFEST_PATH
 	var fixture: bool = OS.has_feature("editor") and options["platform"] == "native" and not FileAccess.file_exists(path)
 	var loaded := _load_content(PLAY_MANIFEST if fixture else path)
-	startup_error = loaded["error"]
-	if startup_error != null:
-		var detail := format_error(startup_error)
-		push_error(detail)
-		var prompt := Confirmation.new()
-		prompt.configure("ゲームを起動できませんでした", detail, "再試行", true)
-		prompt.cancel_button.visible = not OS.has_feature("web")
-		prompt.cancel_button.text = "終了"
-		prompt.decided.connect(func(retry: bool) -> void:
-			if retry:
-				_flow.navigation.pop()
-				_initialize()
-			else:
-				get_tree().quit())
-		_flow.navigation.push(prompt, prompt.confirm_button, false, false)
+	if loaded["error"] != null:
+		_show_startup_error(loaded["error"])
 		return
+	startup_error = null
 
 	_bundle = loaded["bundle"]
+	_astera = _bundle["tables"]["maps"].has("astera_lab")
 	var projector := World.new()
 	host = RunHost.new(_bundle, projector)
 	_party = Party.new(host, _bundle)
 	_save = _new_save_service()
 	_assets = Assets.new(_bundle)
 	_presentation = _new_presentation()
-	_runner = Runner.new(host, _bundle, _party, _presentation, Battle.new(host, _bundle), _save, projector)
+	var battles := Battle.new(host, _bundle)
+	battles.prepare_view = _prepare_battle_view
+	_runner = Runner.new(host, _bundle, _party, _presentation, battles, _save, projector)
 	_runner.presentation_timeout_ms = 300000
 	_runner.battle_started.connect(_show_battle)
 	_runner.finished.connect(_event_finished)
 	_runner.step_failed.connect(_event_failed)
 	_save_ports = StartSavePorts.new(_bundle, host, _party, _runner, _save)
 	_flow.bind(_save_ports)
-	_flow.open_title(null, Callable(), get_tree().quit)
+	if not _astera:
+		_flow.open_title(null, Callable(), get_tree().quit)
+	elif not AsteraTitle.open(_flow, Callable(), get_tree().quit):
+		_show_startup_error(Loader.Validation.error("title_unavailable", AsteraTitle.BACKGROUND,
+			"タイトルの素材を読み込めませんでした。"))
+
+
+func _show_startup_error(problem: Dictionary) -> void:
+	startup_error = problem
+	var detail := format_error(problem)
+	push_error(detail)
+	var prompt := Confirmation.new()
+	prompt.configure("ゲームを起動できませんでした", detail, "再試行", true)
+	prompt.cancel_button.visible = not OS.has_feature("web")
+	prompt.cancel_button.text = "終了"
+	prompt.decided.connect(func(retry: bool) -> void:
+		if retry:
+			_flow.navigation.pop()
+			_initialize()
+		else:
+			get_tree().quit())
+	_flow.navigation.push(prompt, prompt.confirm_button, false, false)
 
 
 func _load_content(path: String) -> Dictionary:
@@ -194,10 +209,14 @@ func _begin_exploration(restored: bool) -> void:
 		_playing = true
 		_world.show()
 		_sync_input_owner()
-		_exploration.bind(_world, _controller, host, _runner, _bundle)
+		_exploration.bind(_world, _controller, host, _runner, _bundle, _objective if _astera else Callable())
 		_exploration.set_menu_available(true, MENU_ACTION)
 		_controller.configure(host, _runner, _bundle, restored)
 	_sync_input_owner()
+
+
+func _objective(snapshot: Dictionary) -> String:
+	return _bundle["tables"]["scenario_nodes"][snapshot["scenario_node_id"]]["label"]
 
 
 func _open_menu() -> void:
@@ -224,7 +243,16 @@ func _process(_delta: float) -> void:
 
 
 func _new_presentation() -> Presentation:
-	var port := Presentation.new(_bundle, _surface, host, _world.cell_to_viewport)
+	var port: Presentation
+	if _astera:
+		port = AsteraPresentation.new(_bundle, _surface, host, _world, {
+			"astera_cue_mina_reach": {"mina": ["mina"]},
+			"astera_cue_mina_throw": {"mina": ["mina"]},
+			"astera_cue_abduction_east": {"mina": ["mina"]},
+			"astera_cue_rescue_west": {"child_trapped": ["", "child_trapped"]},
+		})
+	else:
+		port = Presentation.new(_bundle, _surface, host, _world.cell_to_viewport)
 	port.set_audio_available(_audio_available)
 	return port
 
@@ -258,15 +286,25 @@ func _event_finished(_reply: Dictionary) -> void:
 
 
 func _show_world(frame: Dictionary) -> void:
+	if _astera:
+		var tone := Color.WHITE
+		match host.snapshot()["scenario_node_id"]:
+			"vs_s03_back_at_bakery":
+				tone = Color("#a4b2d5")
+			"vs_s03_dawn_ready", "vs_s03_complete":
+				tone = Color("#f8dfd5")
+		_world.set_world_tone(tone)
 	_map_music = frame["map"].get("bgm_asset_id")
 	if not is_instance_valid(_battle_scene):
 		_set_music(_map_music)
 
 
+func _prepare_battle_view(request: Dictionary, attempt: Dictionary, frozen_growth: Dictionary) -> bool:
+	return BattleBinding.install(request, attempt, _bundle["catalogs"], _runner.cancel, _bundle, frozen_growth)
+
+
 func _show_battle(request: Dictionary, attempt: Dictionary) -> void:
 	var screen: Control = attempt["scene"]
-	if not BattleBinding.install(request, attempt, _bundle["catalogs"], _runner.cancel):
-		push_error("Unable to install the HORIZON battle view for " + request["battle_id"])
 	_battle_scene = screen
 	_sync_input_owner()
 	screen.visibility_changed.connect(_battle_hidden.bind(screen))

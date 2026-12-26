@@ -2,7 +2,7 @@
 
 [PR #50](https://github.com/hitosh308/the-last-world/pull/50) のマージを確認し、最新 main の `b5be3ca395b30a3dd2085175ade13a560f076c9a` から `codex/vsl-004b-02-astera` を作成した。同 SHA の push CI は13ジョブ成功。着手時に GitHub 上で03のブランチとPRを確認できなかったため、03の分岐元としてもこの SHA を引き継ぐ。 [基準 CI](https://github.com/hitosh308/the-last-world/actions/runs/51864478119)
 
-02 が [manifest 候補](../../../data/vsl/astera-manifest.json) とマップ・人物参照・進行・固定遭遇データを所有する。AssetDef と CueDef は03が担当し、候補 manifest は `data/vsl/astera-assets.json` と `data/vsl/astera-cues.json` を参照する。素材ID・フレームは #50 の [接続一覧](../vsl-004b-01/asset-connections.json) を使用する。残る正規カタログ・地点・初期編成のパスも候補 manifest に明示した。
+02 が [02 時点の manifest 候補](https://github.com/hitosh308/the-last-world/blob/ca7640e73892677e0149f27934b534b2314e7ea2/data/vsl/astera-manifest.json) とマップ・人物参照・進行・固定遭遇データを所有する。AssetDef と CueDef は03が担当し、候補 manifest は `data/vsl/astera-assets.json` と `data/vsl/astera-cues.json` を参照する。素材ID・フレームは #50 の [接続一覧](../vsl-004b-01/asset-connections.json) を使用する。残る正規カタログ・地点・初期編成のパスも候補 manifest に明示した。
 
 標準 VSL 起動は `res://data/vsl/manifest.json` の存在を検出する。04 の有効化までは `astera-manifest.json` を専用入口で読み、統合時に承認済みの全テーブルと照合して標準名へ切り替える。04 では `content_version` と正式保存の互換方針も確定する。 [起動契約](../vsl-002b/runtime-events.md#起動)
 

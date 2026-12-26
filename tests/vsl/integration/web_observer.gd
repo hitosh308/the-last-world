@@ -6,6 +6,7 @@ const Flow := preload("res://src/game/vsl/ui/start_save/flow.gd")
 
 var _window: JavaScriptObject
 var _callback: JavaScriptObject
+var _motion_callback: JavaScriptObject
 
 
 func _ready() -> void:
@@ -13,18 +14,34 @@ func _ready() -> void:
 		_window = JavaScriptBridge.get_interface("window")
 		_callback = JavaScriptBridge.create_callback(_observe)
 		_window.vslContractObserve = _callback
+		_motion_callback = JavaScriptBridge.create_callback(_observe_motion)
+		_window.vslContractObserveMotion = _motion_callback
 		get_tree().scene_changed.connect(_seed_battle)
 
 
 func _seed_battle() -> void:
 	var game := get_tree().current_scene as Launch
 	# Match launch_integration.gd. Manual play of the verification build keeps its normal RNG.
-	if game != null and game.startup_error == null and _window.vslContractSeed == 17:
+	if game == null or game.startup_error != null:
+		return
+	if _window.vslContractSeed == 17:
 		game._runner._rng.seed = 17
+	if game._astera and _window.vslAsteraRetry == true:
+		# Inject a missing pose binding in the first presenter only. Launch's real
+		# retry handler creates the replacement and receives the original step again.
+		game._presentation._replacements.erase("astera_cue_abduction_east")
 
 
 func _observe(_args: Array) -> void:
 	_window.vslContractFrame = JSON.stringify(_frame())
+
+
+func _observe_motion(_args: Array) -> void:
+	var game := get_tree().current_scene as Launch
+	if game == null or game.host == null:
+		return
+	var location: Dictionary = game.host.snapshot().get("location", {})
+	_window.vslContractMotion = JSON.stringify([location.get("position_cell", []), game.host.locked()])
 
 
 func _frame() -> Dictionary:
@@ -52,6 +69,8 @@ func _frame() -> Dictionary:
 		var point := _normalize(center)
 		screen_point = [point.x, point.y]
 	var battle := game._battle_scene
+	var battle_snapshot: Dictionary = battle._snapshot if is_instance_valid(battle) else {}
+	var battle_request: Variant = battle_snapshot.get("request")
 	var state := game.host.snapshot() if game.host != null else {}
 	var projection := game.host.projection() if not state.is_empty() else {}
 	frame.merge({
@@ -71,6 +90,20 @@ func _frame() -> Dictionary:
 		"effect": surface.effect.visible,
 		"battle": is_instance_valid(battle),
 		"state": state,
+		"collision": projection.get("collision", []) if game._astera else [],
+		"placements": projection.get("interaction_targets", {}) if game._astera else {},
+		"pose": game._world._world._pose.get("target", "") if game._astera else "",
+		"event": str(game._runner._event.get("id", "")) if game._runner != null else "",
+		"step": game._runner._step_index if game._runner != null else -1,
+		"page": game._presentation._page if surface.dialogue.visible else -1,
+		"cue": game._runner._event["steps"][game._runner._step_index].get("cue_id", "")
+			if surface.timer.time_left > 0 and game._runner._step_index < game._runner._event.get("steps", []).size() else "",
+		"retry_step": is_instance_valid(game._step_prompt),
+		"cue_remaining": surface.timer.time_left,
+		"battle_attempt": battle_snapshot.get("attempt", 0),
+		"battle_request": battle_request["request_id"] if battle_request is Dictionary else "",
+		"battle_hp": battle_snapshot.get("units", {}).get("astera_kai", {}).get("hp"),
+		"beast_hp": battle_snapshot.get("units", {}).get("enemy_first", {}).get("hp"),
 		"guard": projection.get("placements", {}).get("guard", {}).get("enabled"),
 		"goal_blocked": projection["collision"][1][3] if state.get("location", {}).get("map_id") == "lookout" else null,
 	})

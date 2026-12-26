@@ -42,6 +42,8 @@ class ObservedSession extends RefCounted:
 		return reply
 
 
+var prepare_view: Callable
+
 var _host: Host
 var _bundle: Dictionary
 var _recover_on_victory: bool
@@ -107,6 +109,10 @@ func begin(request: Dictionary, frozen_growth: Dictionary, bundle: Dictionary) -
 	if prepared["error"] != null:
 		return prepared
 	var attempt: BattleAttempt = prepared["attempt"]
+	var issue: Variant = _prepare_view(request, attempt, growth)
+	if issue != null:
+		attempt.scene.free()
+		return {"attempt": null, "error": issue}
 	var expected := _expect(request, attempt.scene)
 	if expected["error"] != null:
 		attempt.scene.free()
@@ -424,7 +430,12 @@ func _retry() -> Dictionary:
 	if prepared["error"] != null:
 		return prepared
 	var next: BattleAttempt = prepared["attempt"]
-	var expected := _expect(_request, next.scene)
+	var next_request := _request.merged({"attempt": next_start["attempt"]}, true)
+	var issue: Variant = _prepare_view(next_request, next, _growth)
+	if issue != null:
+		next.scene.free()
+		return {"error": issue}
+	var expected := _expect(next_request, next.scene)
 	if expected["error"] != null:
 		next.scene.free()
 		return expected
@@ -506,6 +517,12 @@ func _clear_battle() -> void:
 func _attempt_view(attempt: BattleAttempt) -> Dictionary:
 	return {"scene": attempt.scene, "battle": attempt,
 		"get_result_view": _read_attempt_result.bind(weakref(attempt.scene))}
+
+
+func _prepare_view(request: Dictionary, attempt: BattleAttempt, growth: Dictionary) -> Variant:
+	if prepare_view.is_valid() and not prepare_view.call(request.duplicate(true), _attempt_view(attempt), growth):
+		return Data.error("battle_view_unavailable", "battle.view", "戦闘画面の素材を準備できませんでした。")
+	return null
 
 
 func _read_attempt_result(identity: Dictionary, sender: WeakRef) -> Dictionary:

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "link_gauge_max": 100,
+  "sync_max": 100,
+  "gauge_gain": {
+    "base_by_kind": {
+      "attack": 4,
+      "guard": 8,
+      "art": 4
+    },
+    "effective_bonus": 0
+  },
+  "mandatory_break_formations": [],
+  "art_interference": {
+    "astera_aimed_cut": {
+      "channel": "impact",
+      "power": 12
+    }
+  },
+  "link_arts": {},
+  "supports": {},
+  "enemy_actions": {
+    "astera_swollen_slam": {
+      "name": "膨張した前脚",
+      "target": {
+        "side": "opponent",
+        "scope": "single",
+        "condition": "alive"
+      },
+      "ap_cost": 0,
+      "effect": {
+        "kind": "damage",
+        "channel": "physical",
+        "power": 1.85,
+        "hit_rate": 1.0,
+        "modifiers": {}
+      }
+    }
+  },
+  "enemies": {
+    "astera_black_beast": {
+      "learning": 4,
+      "sync": 3,
+      "field": {
+        "maximum": 12,
+        "break_rounds": 2,
+        "affinity_percent": {
+          "impact": 100
+        },
+        "dependent_action_id": "astera_swollen_slam"
+      }
+    }
+  }
+}

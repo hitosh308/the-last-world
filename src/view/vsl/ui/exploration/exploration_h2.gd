@@ -89,6 +89,14 @@ func show_pose(map_id: String, placement_id: String, hidden: Array, frames: Arra
 	_world.show_pose(map_id, placement_id, hidden, frames, timer)
 
 
+func show_guidance(timer: Timer) -> bool:
+	return _world.show_guidance(timer)
+
+
+func clear_guidance() -> void:
+	_world.clear_guidance()
+
+
 func clear_pose() -> void:
 	_world.clear_pose()
 
@@ -100,6 +108,10 @@ func show_world(frame: Dictionary) -> void:
 
 func show_position(location: Dictionary, speed: float, reset: bool) -> void:
 	_world.show_position(location, speed, reset)
+
+
+func set_world_tone(tone: Color) -> void:
+	_world.self_modulate = tone
 
 
 func stop_walk() -> void:

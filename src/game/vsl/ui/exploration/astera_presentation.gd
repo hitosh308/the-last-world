@@ -2,11 +2,16 @@ extends "res://src/game/vsl/presentation_port.gd"
 ## Draw pose cues in H2's native pixel canvas. The existing port owns the timer and receipt.
 
 const H2 := preload("res://src/view/vsl/ui/exploration/exploration_h2.gd")
-const POSE_ASSETS := ["astera_cue_art_abduction", "astera_cue_art_rescue"]
+const POSE_ASSETS := [
+	"astera_cue_art_abduction", "astera_cue_art_rescue",
+	"astera_cue_art_mina_rescue_reach", "astera_cue_art_mina_throw",
+]
+const RATE := 22050
 
 var _world: WeakRef
 var _replacements: Dictionary
 var _showing_pose := false
+var _blackout: ColorRect
 
 
 func _init(bundle: Dictionary, surface: View, host: Host, world: H2, replacements: Dictionary) -> void:
@@ -17,8 +22,28 @@ func _init(bundle: Dictionary, surface: View, host: Host, world: H2, replacement
 
 func _show_cue(view: View, step: Dictionary) -> void:
 	var cue: Dictionary = _tables["cues"].get(step.get("cue_id"), {})
+	if cue.get("id") == "astera_glow":
+		var harbor: H2 = _world.get_ref()
+		if harbor == null or not harbor.show_guidance(view.timer):
+			_fail("invalid_projection", "cue.target_placement_id", "誘導灯を表示できませんでした。")
+			return
+		view.show_cue(cue["duration_ms"], null, [], false, Callable())
+		_showing_pose = true
+		return
+	if cue.get("id") == "astera_bakery_bell":
+		_blackout = ColorRect.new()
+		_blackout.color = Color("#080a0c")
+		_blackout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		view.add_child(_blackout)
+		_blackout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		view.show_cue(cue["duration_ms"], null, [], false, Callable())
+		if _audio_available:
+			view.play_se(_opening_sound(true))
+		return
 	if cue.get("visual_asset_id") not in POSE_ASSETS:
 		super(view, step)
+		if cue.get("id") == "astera_receive_pulse" and _audio_available and not _token.is_empty():
+			view.play_se(_opening_sound(false))
 		return
 
 	var pose := _assets.resolve(cue["visual_asset_id"], "effect_texture")
@@ -48,10 +73,34 @@ func _show_cue(view: View, step: Dictionary) -> void:
 	_fail("invalid_reference", "cue.clip_id", "The approved pose clip is absent.")
 
 
+# Short, synthesized Foley. The bell's onset follows the blackout.
+static func _opening_sound(bell: bool) -> AudioStreamWAV:
+	var pcm := PackedByteArray()
+	var count := roundi(RATE * (0.92 if bell else 0.18))
+	pcm.resize(count * 2)
+	for i in count:
+		var time := float(i) / RATE - (0.13 if bell else 0.0)
+		if time < 0.0:
+			continue
+		var attack := minf(time * 900.0, 1.0)
+		var wave := (sin(TAU * 834.0 * time) + 0.45 * sin(TAU * 2138.0 * time)) * exp(-6.0 * time) if bell 			else (sin(TAU * 128.0 * time) + 0.5 * sin(TAU * 313.0 * time)) * exp(-34.0 * time)
+		pcm.encode_s16(i * 2, roundi(wave * attack * 6800.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = RATE
+	stream.data = pcm
+	return stream
+
+
 func _clear() -> void:
+	if is_instance_valid(_blackout):
+		_blackout.hide()
+		_blackout.queue_free()
+		_blackout = null
 	if _showing_pose:
 		var world: H2 = _world.get_ref()
 		if world != null:
 			world.clear_pose()
+			world.clear_guidance()
 		_showing_pose = false
 	super()

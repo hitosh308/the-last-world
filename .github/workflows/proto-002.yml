@@ -35,6 +35,12 @@ jobs:
         run: ./scripts/install-godot-linux.sh
       - name: Import and run tests
         run: ./scripts/check.sh
+      - name: Verify the production Astera VSL entry and contract suites
+        run: |
+          export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/astera.XXXXXX")"
+          "$GODOT_BIN" --headless --path . --script res://tests/vsl/contracts/boot.gd -- --probe=astera --mode=vsl
+          ./scripts/check-astera.sh 2>&1 | tee build/tests-astera-02.log
+          "$GODOT_BIN" --headless --path . --max-fps 60 res://tests/vsl/astera-presentation/fixture.tscn -- --self-test 2>&1 | tee build/tests-astera-03.log
       - name: Verify fixture tests with a production manifest present
         run: |
           simulated="$(mktemp -d "$RUNNER_TEMP/vsl-source.XXXXXX")"
@@ -124,6 +130,18 @@ jobs:
           ./scripts/check.sh web 2>&1 | tee build/export-web.log
       - name: Verify the release PCK and measure the HORIZON font
         run: node scripts/browser/vsl-contract-pack.mjs
+      - name: Package the Astera G1 Web build
+        run: |
+          cp docs/vsl/vsl-004b-04/README.md build/web/G1-README.md
+          cp assets/vsl/astera/RIGHTS.json build/web/ASTERA-RIGHTS.json
+          (cd build/web && zip -q -9 ../THE-LAST-WORLD-G1-Web.zip ./*)
+          unzip -tq build/THE-LAST-WORLD-G1-Web.zip
+      - name: Upload Astera G1 Web ZIP
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: THE-LAST-WORLD-G1-Web
+          path: build/THE-LAST-WORLD-G1-Web.zip
+          if-no-files-found: error
       - name: Upload Web build
         id: web
         if: ${{ !cancelled() }}
@@ -291,9 +309,45 @@ jobs:
           if-no-files-found: warn
           overwrite: true
 
+  chromium-astera:
+    name: Chromium (Astera ${{ matrix.size }} DPR ${{ matrix.dpr }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [1920x1080, 1120x704, 1024x768]
+        dpr: [1, 2]
+    defaults:
+      run:
+        shell: bash
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: *browser-path
+      ASTERA_VIEWPORT: "${{ matrix.size }}x${{ matrix.dpr }}"
+      ASTERA_DEFEAT: "${{ matrix.size == '1120x704' && matrix.dpr == 1 && '1' || '0' }}"
+    steps:
+      - *checkout
+      - *configure-godot
+      - *install-godot
+      - *restore-chromium
+      - *install-chromium
+      - name: Export production-route verification build
+        run: ./scripts/check.sh astera-web
+      - name: Play the production Astera route in Chromium
+        run: node scripts/browser/astera-route.mjs
+      - name: Upload Astera screenshots and input logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: astera-g1-${{ matrix.size }}-dpr${{ matrix.dpr }}
+          path: |
+            build/astera-browser/
+            build/astera-browser-web-*.log
+          if-no-files-found: error
+
   linux-web:
     name: Linux import, tests and Web browser
-    needs: [linux-tests, battle-fixtures, web-build, chromium, chromium-battle-design, chromium-vsl]
+    needs: [linux-tests, battle-fixtures, web-build, chromium, chromium-battle-design, chromium-vsl, chromium-astera]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -320,11 +374,12 @@ jobs:
           CHROMIUM_RESULT: ${{ needs.chromium.result }}
           BATTLE_DESIGN_RESULT: ${{ needs.chromium-battle-design.result }}
           VSL_RESULT: ${{ needs.chromium-vsl.result }}
+          ASTERA_RESULT: ${{ needs.chromium-astera.result }}
         run: |
-          printf 'Linux: %s\nBattle fixtures: %s\nWeb: %s\nChromium: %s\nChromium battle design: %s\nChromium VSL: %s\n' \
-            "$LINUX_RESULT" "$FIXTURE_RESULT" "$WEB_RESULT" "$CHROMIUM_RESULT" "$BATTLE_DESIGN_RESULT" "$VSL_RESULT"
+          printf 'Linux: %s\nBattle fixtures: %s\nWeb: %s\nChromium: %s\nChromium battle design: %s\nChromium VSL: %s\nChromium Astera: %s\n' \
+            "$LINUX_RESULT" "$FIXTURE_RESULT" "$WEB_RESULT" "$CHROMIUM_RESULT" "$BATTLE_DESIGN_RESULT" "$VSL_RESULT" "$ASTERA_RESULT"
           [[ "$LINUX_RESULT" == success && "$FIXTURE_RESULT" == success && "$WEB_RESULT" == success \
-            && "$CHROMIUM_RESULT" == success && "$BATTLE_DESIGN_RESULT" == success && "$VSL_RESULT" == success ]]
+            && "$CHROMIUM_RESULT" == success && "$BATTLE_DESIGN_RESULT" == success && "$VSL_RESULT" == success && "$ASTERA_RESULT" == success ]]
 
   windows-tests:
     name: Windows PowerShell import and tests
