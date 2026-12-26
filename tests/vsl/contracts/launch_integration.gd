@@ -400,7 +400,12 @@ func _open(variant := {}, drop_save_reply := false) -> Launch:
 		game.set("variant_bundle", variant)
 		game.set("drop_save_reply", drop_save_reply)
 	root.add_child(game)
-	await process_frame
+	var deadline := Time.get_ticks_msec() + 10000
+	while game._publisher.visible and Time.get_ticks_msec() < deadline:
+		await process_frame
+	var title := game._flow.navigation.top() as Launch.Flow.Title
+	_check(not game._publisher.visible and title != null and not title.new_game.disabled,
+		"Startup finishes before title input")
 	_check(game.startup_error == null, "Root loads content and constructs its real ports")
 	game._runner._rng.seed = 17
 	return game

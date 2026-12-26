@@ -93,6 +93,7 @@ if [[ "$mode" == test || "$mode" == vsl-test ]]; then
     run_vsl ui/dialogue/run ui-dialogue
     run_vsl ui/battle/run ui-battle
     run_vsl contracts/run contracts
+    run_vsl publisher/run publisher
     run_vsl events/run events
     run_vsl battle/run battle
     run_vsl battle/runner_contract battle-runner
