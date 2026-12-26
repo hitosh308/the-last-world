@@ -1,4 +1,5 @@
 name: PROTO-002 through PROTO-007D
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('Full CI · {0}', inputs.target_sha) || format('Regular CI · {0}', github.ref_name) }}
 
 on:
   push:
@@ -6,8 +7,18 @@ on:
   pull_request:
     branches: [main]
 
+  workflow_dispatch:
+    inputs:
+      target_sha:
+        description: Full 40-character commit SHA to verify
+        required: true
+        type: string
+
 permissions:
   contents: read
+
+env:
+  TARGET_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.target_sha || github.sha }}
 
 jobs:
   linux-tests:
@@ -18,10 +29,22 @@ jobs:
       run:
         shell: bash
     steps:
+      - &validate-target
+        name: Validate target SHA
+        shell: bash
+        env:
+          DISPATCH_SHA: ${{ inputs.target_sha }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$DISPATCH_SHA" =~ ^[0-9a-fA-F]{40}$ ]] || {
+              echo "::error::target_sha must be a full commit SHA"
+              exit 1
+            }
+          fi
       - &checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ env.TARGET_SHA }}
           persist-credentials: false
       - &configure-godot
         name: Configure Godot paths
@@ -30,9 +53,9 @@ jobs:
             "GODOT_TOOLCHAIN_DIR=$RUNNER_TEMP/godot-4.8" \
             "XDG_DATA_HOME=$RUNNER_TEMP/godot-data" \
             "GODOT_BIN=$RUNNER_TEMP/godot-4.8/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
-      - &install-godot
-        name: Install verified Godot and Web templates
-        run: ./scripts/install-godot-linux.sh
+      - &install-engine
+        name: Install verified Godot
+        run: ./scripts/install-godot-linux.sh --engine-only
       - name: Import and run tests
         run: ./scripts/check.sh
       - name: Verify the production Astera VSL entry and contract suites
@@ -81,9 +104,10 @@ jobs:
     outputs:
       artifact-id: ${{ steps.fixtures.outputs.artifact-id }}
     steps:
+      - *validate-target
       - *checkout
       - *configure-godot
-      - *install-godot
+      - *install-engine
       - name: Import Godot project for battle regressions
         run: |
           mkdir -p build
@@ -121,9 +145,12 @@ jobs:
     outputs:
       artifact-id: ${{ steps.web.outputs.artifact-id }}
     steps:
+      - *validate-target
       - *checkout
       - *configure-godot
-      - *install-godot
+      - &install-godot
+        name: Install verified Godot and Web templates
+        run: ./scripts/install-godot-linux.sh
       - name: Export Web release
         run: |
           mkdir -p build
@@ -171,6 +198,7 @@ jobs:
       SHARD: ${{ matrix.shard }}
       PLAYWRIGHT_BROWSERS_PATH: &browser-path ${{ github.workspace }}/build/playwright-browsers
     steps:
+      - *validate-target
       - *checkout
       - &download-web
         name: Download Web build
@@ -193,10 +221,11 @@ jobs:
           key: playwright-chromium-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/browser/package-lock.json') }}
       - &install-chromium
         name: Install browser test dependencies
+        id: browser-deps
         working-directory: scripts/browser
         run: |
           npm ci
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Save Playwright Chromium
         if: matrix.shard == 'smoke' && steps.chromium-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
@@ -245,6 +274,7 @@ jobs:
       SHARD: battle-design
       PLAYWRIGHT_BROWSERS_PATH: *browser-path
     steps:
+      - *validate-target
       - *checkout
       - *download-web
       - *verify-web
@@ -259,9 +289,62 @@ jobs:
       - *run-chromium
       - *upload-chromium
 
+  vsl-web-build:
+    name: VSL fixture Web build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      artifact-id: ${{ steps.web.outputs.artifact-id }}
+    steps:
+      - *validate-target
+      - *checkout
+      - *configure-godot
+      - *install-godot
+      - name: Export VSL fixture Web build
+        shell: bash
+        run: |
+          mkdir -p build
+          ./scripts/check.sh vsl-web 2>&1 | tee build/export-vsl-web.log
+      - name: Upload VSL fixture Web build
+        id: web
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: vsl-fixture-web-${{ env.TARGET_SHA }}
+          path: |
+            build/vsl-web/
+            build/*vsl-web*.log
+          if-no-files-found: error
+          overwrite: true
+
+  astera-web-build:
+    name: Astera verification Web build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      artifact-id: ${{ steps.web.outputs.artifact-id }}
+    steps:
+      - *validate-target
+      - *checkout
+      - *configure-godot
+      - *install-godot
+      - name: Export Astera verification Web build
+        run: ./scripts/check.sh astera-web
+      - name: Upload Astera verification Web build
+        id: web
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: astera-verification-web-${{ env.TARGET_SHA }}
+          path: |
+            build/astera-browser-web/
+            build/astera-browser-web-*.log
+          if-no-files-found: error
+          overwrite: true
+
   chromium-vsl:
     name: Chromium (VSL ${{ matrix.suite }})
-    needs: web-build
+    needs: [web-build, vsl-web-build]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
@@ -275,16 +358,22 @@ jobs:
       PLAYWRIGHT_BROWSERS_PATH: *browser-path
       VSL_BROWSER_SUITE: ${{ matrix.suite }}
     steps:
+      - *validate-target
       - *checkout
       - *download-web
       - *verify-web
+      - name: Download VSL fixture Web build
+        id: fixture-web
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.vsl-web-build.outputs.artifact-id }}
+          path: build
       - *configure-godot
-      - *install-godot
+      - name: Install verified Godot and Web templates for the save probe
+        if: matrix.suite == 'integration'
+        run: ./scripts/install-godot-linux.sh
       - *restore-chromium
       - *install-chromium
-      - name: Export VSL fixture Web build
-        id: vsl-web
-        run: ./scripts/check.sh vsl-web 2>&1 | tee build/export-vsl-web.log
       - name: Run VSL IndexedDB and Godot save contracts
         if: ${{ matrix.suite == 'integration' }}
         run: |
@@ -293,15 +382,14 @@ jobs:
           export BROWSER_EXECUTABLE="$(cd scripts/browser && node --input-type=module -e 'import { chromium } from "playwright"; console.log(chromium.executablePath())')"
           node tests/vsl/save/chromium.mjs 2>&1 | tee build/vsl-save-browser.log
       - name: Play VSL and verify both Web builds
-        if: ${{ !cancelled() && steps.vsl-web.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.fixture-web.outcome == 'success' && steps.browser-deps.outcome == 'success' }}
         run: node scripts/browser/vsl-contract.mjs 2>&1 | tee build/vsl-contract-browser.log
-      - name: Upload VSL fixture build and browser evidence
+      - name: Upload VSL browser evidence
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ${{ matrix.suite == 'integration' && 'vsl-002b-06-verification' || format('ui-imp-08-vsl-{0}', matrix.suite) }}
           path: |
-            build/vsl-web/
             build/vsl-browser/
             build/*vsl*.log
             build/vsl-save-web-probe.*/import.log
@@ -311,6 +399,7 @@ jobs:
 
   chromium-astera:
     name: Chromium (Astera ${{ matrix.size }} DPR ${{ matrix.dpr }})
+    needs: astera-web-build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
@@ -323,31 +412,63 @@ jobs:
         shell: bash
     env:
       PLAYWRIGHT_BROWSERS_PATH: *browser-path
+      ASTERA_ROUTE: ${{ matrix.size == '1120x704' && matrix.dpr == 1 && 'full' || (github.event_name == 'workflow_dispatch' && 'full-with-layout' || 'smoke') }}
       ASTERA_VIEWPORT: "${{ matrix.size }}x${{ matrix.dpr }}"
       ASTERA_DEFEAT: "${{ matrix.size == '1120x704' && matrix.dpr == 1 && '1' || '0' }}"
     steps:
+      - *validate-target
       - *checkout
-      - *configure-godot
-      - *install-godot
+      - &download-astera
+        name: Download Astera verification Web build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.astera-web-build.outputs.artifact-id }}
+          path: build
       - *restore-chromium
       - *install-chromium
-      - name: Export production-route verification build
-        run: ./scripts/check.sh astera-web
-      - name: Play the production Astera route in Chromium
+      - name: Verify the Astera route and layout
         run: node scripts/browser/astera-route.mjs
       - name: Upload Astera screenshots and input logs
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: astera-g1-${{ matrix.size }}-dpr${{ matrix.dpr }}
-          path: |
-            build/astera-browser/
-            build/astera-browser-web-*.log
+          path: build/astera-browser/
           if-no-files-found: error
+
+  chromium-publisher:
+    name: Chromium (publisher)
+    needs: [web-build, astera-web-build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: *browser-path
+      PUBLISHER_IMAGE: official
+      PUBLISHER_RELEASE_DIR: ${{ github.workspace }}/build/web
+    steps:
+      - *validate-target
+      - *checkout
+      - *download-web
+      - *download-astera
+      - *restore-chromium
+      - *install-chromium
+      - name: Verify publisher logo and title handoff
+        shell: bash
+        run: node scripts/browser/publisher.mjs 2>&1 | tee build/browser-publisher.log
+      - name: Upload publisher verification output
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: proto-002-part-chromium-publisher
+          path: |
+            build/publisher-browser/
+            build/browser-publisher.log
+          if-no-files-found: error
+          overwrite: true
 
   linux-web:
     name: Linux import, tests and Web browser
-    needs: [linux-tests, battle-fixtures, web-build, chromium, chromium-battle-design, chromium-vsl, chromium-astera]
+    needs: [linux-tests, battle-fixtures, web-build, vsl-web-build, astera-web-build, chromium, chromium-battle-design, chromium-vsl, chromium-astera, chromium-publisher]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -368,18 +489,9 @@ jobs:
       - name: Require Linux, Web and all Chromium checks to pass
         if: ${{ !cancelled() }}
         env:
-          LINUX_RESULT: ${{ needs.linux-tests.result }}
-          FIXTURE_RESULT: ${{ needs.battle-fixtures.result }}
-          WEB_RESULT: ${{ needs.web-build.result }}
-          CHROMIUM_RESULT: ${{ needs.chromium.result }}
-          BATTLE_DESIGN_RESULT: ${{ needs.chromium-battle-design.result }}
-          VSL_RESULT: ${{ needs.chromium-vsl.result }}
-          ASTERA_RESULT: ${{ needs.chromium-astera.result }}
+          JOB_RESULTS: ${{ toJSON(needs.*.result) }}
         run: |
-          printf 'Linux: %s\nBattle fixtures: %s\nWeb: %s\nChromium: %s\nChromium battle design: %s\nChromium VSL: %s\nChromium Astera: %s\n' \
-            "$LINUX_RESULT" "$FIXTURE_RESULT" "$WEB_RESULT" "$CHROMIUM_RESULT" "$BATTLE_DESIGN_RESULT" "$VSL_RESULT" "$ASTERA_RESULT"
-          [[ "$LINUX_RESULT" == success && "$FIXTURE_RESULT" == success && "$WEB_RESULT" == success \
-            && "$CHROMIUM_RESULT" == success && "$BATTLE_DESIGN_RESULT" == success && "$VSL_RESULT" == success && "$ASTERA_RESULT" == success ]]
+          jq -e 'length == 10 and all(.[]; . == "success")' <<< "$JOB_RESULTS"
 
   windows-tests:
     name: Windows PowerShell import and tests
@@ -389,6 +501,7 @@ jobs:
       run:
         shell: powershell
     steps:
+      - *validate-target
       - *checkout
       - name: Install verified Godot
         run: |
