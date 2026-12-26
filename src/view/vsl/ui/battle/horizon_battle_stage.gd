@@ -94,6 +94,36 @@ func lynx_icon(id: String) -> Texture2D:
 	return astera_art.lynx_pose(id, {}).get("texture")
 
 
+func result_portraits(id: String, has_lynx: bool) -> Array[TextureRect]:
+	var person := unit_icon(id, party_art(id), Vector2.ZERO)
+	var companion := _picture(Vector2.ZERO)
+	if astera_art != null and astera_art.illustrated:
+		if _result_outcome == "victory" and astera_art.has_illustrated_unit(id):
+			# Display bounds measured from the alpha of the registered battle PNGs.
+			person.texture = _crop_result_art(astera_art.illustration("kai_victory")["texture"],
+				Rect2(159, 76, 414, 488))
+		if _result_outcome == "victory" and astera_art.has_illustrated_lynx(id):
+			companion.texture = _crop_result_art(astera_art.illustration("lux_victory")["texture"],
+				Rect2(135, 43, 263, 281))
+		companion.texture_filter = TEXTURE_FILTER_LINEAR
+	if person.texture == null:
+		person = portrait(party_art(id), Vector2.ZERO)
+	var pictures: Array[TextureRect] = [person]
+	if has_lynx:
+		if companion.texture == null:
+			companion.texture = lynx_icon(id)
+		pictures.append(companion)
+	return pictures
+
+
+static func _crop_result_art(source: Texture2D, region: Rect2) -> AtlasTexture:
+	var texture := AtlasTexture.new()
+	texture.atlas = source
+	texture.region = region
+	texture.filter_clip = true
+	return texture
+
+
 static func portrait(index: int, extent: Vector2) -> TextureRect:
 	var texture := AtlasTexture.new()
 	texture.atlas = ATLAS
@@ -139,18 +169,38 @@ func _layout() -> void:
 		return
 	_units.clear()
 	var party: Array = _snapshot["active_slots"].filter(func(id: Variant) -> bool: return id != null)
-	if astera_art != null and astera_art.illustrated:
-		if _result_pose:
-			_place_illustrated(party, Vector2(0.0, minf(size.x, _result_space)), true)
-		else:
-			_place_illustrated(_snapshot["enemy_order"], size.x * Vector2(0.025, 0.455), false)
-			_place_illustrated(party, size.x * Vector2(0.485, 0.985), true)
-	elif _result_pose:
-		_place_side(party, 0.0, 0.25 if size.x >= 1368.0 else 0.075)
+	if _result_pose:
+		_place_result_party(party)
+	elif astera_art != null and astera_art.illustrated:
+		_place_illustrated(_snapshot["enemy_order"], size.x * Vector2(0.025, 0.455), false)
+		_place_illustrated(party, size.x * Vector2(0.485, 0.985), true)
 	else:
 		_place_side(_snapshot["enemy_order"], 0.035, 0.41)
 		_place_side(party, 0.535, 0.44)
 	queue_redraw()
+
+
+func _place_result_party(ids: Array) -> void:
+	if ids.is_empty() or _result_space <= 0.0:
+		return
+	var lane := minf(size.x, _result_space)
+	var ground := size.y * 0.77
+	var illustrated := astera_art != null and astera_art.illustrated
+	for index in ids.size():
+		# For additional allies, stagger the portraits toward the rear of the left lane.
+		var depth := float(index) / maxi(1, ids.size() - 1)
+		var width := lane * (0.82 - depth * 0.30)
+		var height := minf(width * 1.07, size.y * 0.70)
+		var center := lane * (0.62 - depth * 0.18)
+		var bottom := ground - depth * minf(size.y * 0.32, lane * 0.87)
+		if not illustrated and ids.size() > 1:
+			var column := index % 2
+			var row := floori(index * 0.5)
+			center = lane * (0.29 + column * 0.52)
+			width = lane * 0.59
+			height = minf(width * 1.4, size.y * 0.42)
+			bottom = ground - (1 - row) * height * 0.8 + column * height * 0.2
+		_units[ids[index]] = Rect2(center - width * 0.5, bottom - height, width, height)
 
 
 func _place_illustrated(ids: Array, lanes: Vector2, party: bool) -> void:
@@ -160,16 +210,10 @@ func _place_illustrated(ids: Array, lanes: Vector2, party: bool) -> void:
 	var width := pitch - minf(28.0, pitch * 0.13)
 	var ground := minf(size.y * 0.96, size.y - 27.0)
 	var height := minf(330.0, size.y * 0.72)
-	if _result_pose:
-		ground = size.y * 0.79
-		height = minf(480.0, size.y * 0.66)
-		width *= 0.67  # Leave room for Lux beside the result portrait.
 	for i in ids.size():
 		var x := lanes.x + pitch * (i + 0.5)
-		if party and ids.size() == 1 and not _result_pose:
+		if party and ids.size() == 1:
 			x = size.x * 0.755
-		if _result_pose:
-			x += pitch * 0.10
 		var bottom := ground - (i % 2) * minf(24.0, width * 0.09)
 		# Use the neutral stance as the reference for every pose.
 		var stance := Vector2(448, 480) if party else Vector2(679, 439)
@@ -184,8 +228,8 @@ func _place_side(ids: Array, offset: float, width: float) -> void:
 	var left := size.x * (offset + width * 0.5) - stride * ids.size() * 0.5
 	var height := minf(196.0, size.y * 0.74)
 	for index in ids.size():
-		var bottom := size.y * (0.77 if _result_pose else 0.90)
-		if astera_art != null and not _result_pose:
+		var bottom := size.y * 0.90
+		if astera_art != null:
 			bottom = minf(bottom, size.y - 26.0)
 		var top := bottom - height - (index % 2) * minf(22.0, size.y * 0.09)
 		_units[ids[index]] = Rect2(left + index * stride, top, stride, height)
@@ -260,7 +304,7 @@ func _leaving_beast(id: String) -> bool:
 
 
 func _lux_ground(bounds: Rect2) -> Vector2:
-	var offset := 0.52 if _result_pose else 0.39
+	var offset := 0.48 if _result_pose else 0.39
 	return Vector2(bounds.get_center().x - bounds.size.x * offset, bounds.end.y)
 
 
@@ -291,7 +335,8 @@ func _draw_illustrated_actor(id: String, bounds: Rect2) -> void:
 	_draw_art(picture, foot + Vector2(shift, 0), scale, tint)
 	if not beast:
 		var lux := astera_art.illustrated_lynx(id, effect, _result_outcome)
-		_draw_art(lux, _lux_ground(bounds), scale * 0.82)
+		var companion_scale := 0.68 if _result_pose else 0.82
+		_draw_art(lux, _lux_ground(bounds), scale * companion_scale)
 		if unit["guarding"] and not _result_pose:
 			var cart := astera_art.cart(effect.get("motion") == "damage")
 			_draw_art(cart, foot + Vector2(bounds.size.x * 0.23, 4),

@@ -14,6 +14,7 @@ var _event: Dictionary
 var _mode := "battle"
 var _count := 4
 var _measurement_time := 0.0
+var _hold_growth := false
 
 
 func _ready() -> void:
@@ -21,6 +22,7 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		_mode = JavaScriptBridge.eval("new URLSearchParams(location.search).get('case') || 'battle'")
 		_count = int(JavaScriptBridge.eval("new URLSearchParams(location.search).get('count') || '4'"))
+		_hold_growth = JavaScriptBridge.eval("new URLSearchParams(location.search).has('hold_growth')")
 	elif args.size() >= 2:
 		_mode = args[0]
 		_count = int(args[1])
@@ -28,11 +30,11 @@ func _ready() -> void:
 	var interactive := _mode == "ci"
 	if interactive:
 		_mode = "both"
-		if OS.has_feature("web"):
-			# Use the same logical canvas size as the integrated HORIZON screens.
-			var dpr := float(JavaScriptBridge.eval("window.devicePixelRatio"))
-			get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-			get_window().content_scale_size = Vector2i((Vector2(get_window().size) / dpr).round())
+	if OS.has_feature("web"):
+		# Use the same logical canvas size at DPR 1 and 2, as in the integrated HORIZON screens.
+		var dpr := float(JavaScriptBridge.eval("window.devicePixelRatio"))
+		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+		get_window().content_scale_size = Vector2i((Vector2(get_window().size) / dpr).round())
 
 	var catalogs := _catalogs()
 	var projection := _victory()
@@ -86,6 +88,9 @@ func _ready() -> void:
 
 func _show_victory() -> void:
 	_view.show_result(Identity.merged({"outcome": "victory", "available_actions": ["return"]}))
+	if _hold_growth:
+		var tween: Tween = _view.get_node("BattleResult").get("_tween")
+		tween.pause()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -119,6 +124,9 @@ func _measure(node: Node, state: Dictionary) -> void:
 		if node is Label:
 			info["text"] = node.text
 			info["min_w"] = node.get_minimum_size().x
+		if node is Label or node is Button:
+			info["font_size"] = node.get_theme_font_size("font_size")
+			info["text"] = node.text
 		if node is BaseButton:
 			info["disabled"] = node.disabled
 		state["nodes"][str(node.name)] = info
@@ -203,9 +211,13 @@ func _catalogs() -> Dictionary:
 	for i in NAMES.size():
 		characters["party_%d" % i] = {"name": NAMES[i]}
 		species["lynx_%d" % i] = {"name": COMPANIONS[i]}
+	if _mode == "long":
+		characters["party_0"]["name"] = "第七研究区画・遠征調査隊の主任観測員ローワン"
+		species["lynx_0"]["name"] = "長距離同調試験用リンクス・シンダー"
 	species["spare"] = {"name": "スパーク"}
 	return {"battle": {"characters": characters}, "growth": {"species": species}, "equipment": {
-		"definitions": {"coat": {"label": "旅の上着"}, "guard": {"label": "水路の守護具"}},
+		"definitions": {"coat": {"label": "旅の上着"}, "guard": {"label":
+			"第七研究区画の遠征調査で使用した長距離用の水路の守護具" if _mode == "long" else "水路の守護具"}},
 		"affixes": {"defense": {"label": "守り"}},
 	}}
 

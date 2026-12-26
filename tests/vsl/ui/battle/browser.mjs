@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
@@ -13,8 +13,10 @@ const browser = await chromium.launch({
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 });
 let checked = 0;
+const measurements = [];
+const matrix = [1, 2].flatMap((dpr) => [[1920, 1080, dpr], [1120, 704, dpr], [1024, 768, dpr]]);
 
-async function fixture(mode, count, width, height, dpr = 1) {
+async function fixture(mode, count, width, height, dpr = 1, holdGrowth = false) {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: dpr });
     const errors = [];
     page.on('pageerror', (error) => errors.push(String(error)));
@@ -26,19 +28,24 @@ async function fixture(mode, count, width, height, dpr = 1) {
     const url = new URL(base);
     url.searchParams.set('case', mode);
     url.searchParams.set('count', count);
+    if (holdGrowth) url.searchParams.set('hold_growth', '');
     await page.goto(url.href);
     await page.waitForFunction(() => window.horizonBattle?.nodes?.CommandPalette
         || window.horizonBattle?.nodes?.BattleResult || window.horizonBattle?.nodes?.Combatants, null, { timeout: 30_000 });
-    await page.waitForFunction(({ mode, count }) => {
+    await page.waitForFunction(({ mode, count, holdGrowth }) => {
         const state = window.horizonBattle;
         if (['battle', 'fields'].includes(mode)) return !!state?.nodes?.Command_attack?.w;
         if (mode === 'missing') return !!state?.nodes?.CancelBattle?.w;
+        if (holdGrowth) return !!state?.nodes?.SkipGrowth?.w;
         if (mode === 'fx') return state?.nodes?.Combatants?.h > 0;
         if (['defeat', 'escaped'].includes(mode)) return !!state?.nodes?.BattleResult?.w;
         return !!state?.nodes?.['Growth_party_' + (count - 1)]?.w
             && state.text.some((text) => text.includes('人物EXP +140'));
-    }, { mode, count });
+    }, { mode, count, holdGrowth });
     assert.equal(await page.evaluate(() => devicePixelRatio), dpr);
+    const canvas = await page.locator('canvas').evaluate((node) =>
+        [node.clientWidth, node.clientHeight, node.width, node.height]);
+    assert.deepEqual(canvas, [width, height, width * dpr, height * dpr]);
     return { page, errors, label: `${mode}-${count}-${width}x${height}-dpr${dpr}` };
 }
 
@@ -91,7 +98,7 @@ function fieldText(state, name, expected) {
 }
 
 try {
-    for (const [width, height, dpr] of [[1920, 1080, 1], [1120, 704, 1], [1024, 768, 1], [1120, 704, 2]]) {
+    for (const [width, height, dpr] of matrix) {
         const test = await fixture('battle', 4, width, height, dpr);
         const state = await model(test.page);
         const palette = state.nodes.CommandPalette;
@@ -116,8 +123,26 @@ try {
 
         const result = await fixture('both', 4, width, height, dpr);
         const growth = await model(result.page);
-        for (let i = 0; i < 4; i++) inBounds(growth.nodes['Growth_party_' + i], growth, 'growth row');
-        inBounds(growth.nodes.Exit_return, growth, 'return');
+        const panel = growth.nodes.BattleResult;
+        const button = growth.nodes.Exit_return;
+        inBounds(panel, growth, 'result panel');
+        let rowBottom = panel.y;
+        for (let i = 0; i < 4; i++) {
+            const row = growth.nodes['Growth_party_' + i];
+            inBounds(row, growth, 'growth row');
+            assert.ok(row.y >= rowBottom && row.y + row.h <= button.y);
+            rowBottom = row.y + row.h;
+            const art = growth.nodes['PairArt_party_' + i];
+            assert.ok(art.w >= 74 && art.h >= 64 && art.x >= row.x);
+        }
+        inBounds(button, growth, 'return');
+        assert.equal(button.text, 'つづける');
+        assert.ok(Math.abs((button.x + button.w / 2) - (panel.x + panel.w / 2)) <= 1);
+        assert.ok(Math.abs(button.w / growth.width - 0.271) < 0.01);
+        assert.ok(growth.nodes.LootScroll.y < growth.nodes.GrowthDetailScroll.y);
+        assert.ok(growth.nodes.GrowthDetailScroll.scroll_max > 0, 'Long growth detail scrolls');
+        measurements.push({ width, height, dpr, panel, button,
+            title: growth.nodes.ResultTitle, outcome: growth.nodes.ResultOutcome });
         assert.ok(growth.nodes.LootScroll.scroll_max > 0, 'Only loot list scrolls for 20 drops');
         assert.ok(growth.text.some((text) => text.includes('LEVEL UP!  Lv 8 → 10')));
         assert.ok(growth.text.some((text) => text.includes('VERSION UP!  Ver. 1 → 3')));
@@ -142,7 +167,7 @@ try {
         await capture(result);
     }
     for (const [mode, count] of [['battle', 1], ['battle', 2], ['battle', 3], ['none', 1], ['level', 2],
-        ['version', 3], ['capped', 4], ['fixed', 4], ['escaped', 2], ['defeat', 4], ['fx', 4]]) {
+        ['version', 3], ['capped', 4], ['fixed', 4], ['escaped', 2], ['defeat', 4], ['fx', 4], ['long', 4]]) {
         const test = await fixture(mode, count, 1120, 704);
         const state = await model(test.page);
         const has = (value) => state.text.some((text) => text.includes(value));
@@ -152,6 +177,12 @@ try {
             assert.equal(has('VERSION UP!'), ['version', 'fixed'].includes(mode));
         }
         if (mode === 'fixed') assert.ok(has('イベント完了時に確定'));
+        if (mode === 'long') {
+            const name = state.nodes.SelectedGrowthName;
+            assert.equal(name.text, '第七研究区画・遠征調査隊の主任観測員ローワン   /   長距離同調試験用リンクス・シンダー');
+            assert.ok(name.h > name.font_size * 2 && name.w <= state.nodes.GrowthDetailScroll.w);
+            assert.ok(has('第七研究区画の遠征調査で使用した長距離用の水路の守護具'));
+        }
         if (mode === 'capped') assert.ok(has('戦利品なし') && state.text.includes('+0pt'));
         if (mode === 'escaped') assert.ok(!has('人物EXP') && state.nodes.Exit_return);
         if (mode === 'defeat') assert.ok(state.nodes.Exit_retry && state.nodes.Exit_load_checkpoint);
@@ -160,6 +191,20 @@ try {
         }
         await capture(test);
     }
+
+    const skipped = await fixture('both', 4, 1024, 768, 2, true);
+    const beforeSkip = await model(skipped.page);
+    assert.ok(beforeSkip.text.includes('人物EXP +0   学習データ +0   シンクロ +0pt'));
+    await click(skipped.page, 'SkipGrowth');
+    await skipped.page.waitForFunction(() => !window.horizonBattle.nodes.SkipGrowth
+        && window.horizonBattle.text.some((text) => text.includes('人物EXP +140')));
+    await waitFocus(skipped.page, 'Exit_return');
+    assert.deepEqual((await model(skipped.page)).event, {});
+    await click(skipped.page, 'Exit_return');
+    await skipped.page.waitForFunction(() => window.horizonBattle.event?.action === 'return'
+        && window.horizonBattle.nodes.Exit_return?.disabled);
+    skipped.label = 'skipped-and-return-1024x768-dpr2';
+    await capture(skipped);
 
     const missing = await fixture('missing', 4, 1120, 704);
     await waitFocus(missing.page, 'CancelBattle');
@@ -206,6 +251,7 @@ try {
     await unpaired.page.waitForFunction(() => window.horizonBattle.text.includes('スパーク（ペア未編成）'));
     assert.ok((await model(unpaired.page)).text.includes('VERSION UP!  Ver. 0 → 2'));
     await capture(unpaired);
+    await writeFile(path.join(output, 'measurements.json'), JSON.stringify(measurements, null, 2) + '\n');
     console.log(`HORIZON CHROMIUM: ${checked} captured layouts plus input and scrolling checks`);
 } finally {
     await browser.close();

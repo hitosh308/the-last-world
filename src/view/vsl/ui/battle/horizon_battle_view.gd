@@ -699,6 +699,7 @@ func show_result(result: Dictionary) -> void:
 	for control: Control in _page.get_children():
 		if control != _stage:
 			control.hide()
+	_backdrop.self_modulate = Color("#d7dfeb")
 	_stage.show_result_party(result["outcome"])
 	_layout_backdrop()
 	_result_view.exit_selected.connect(_select_exit.bind(result))
@@ -726,12 +727,14 @@ func _layout_backdrop() -> void:
 func _layout_result() -> void:
 	if not is_instance_valid(_result_view):
 		return
-	var edge := 14.0
-	var left := size.x * (0.25 if size.x >= 1400.0 else 0.075)
-	_result_view.position = Vector2(left, edge)
-	_result_view.size = Vector2(size.x - left - edge, size.y - edge * 2.0)
-	if astera_art != null and astera_art.illustrated:
-		_stage.set_result_space(left + global_position.x - _stage.global_position.x - 5.0)
+	var right := maxf(12.0, roundf(size.x * 0.014))
+	var wide := smoothstep(1024.0, 1720.0, size.x)
+	var left := roundf(size.x * lerpf(0.18, 0.262, wide))
+	var top := roundf(size.y * lerpf(0.034, 0.0903, wide))
+	_result_view.apply_viewport_size(size)
+	_result_view.position = Vector2(left, top)
+	_result_view.size = Vector2(size.x - left - right, size.y - top * 2.0)
+	_stage.set_result_space(left + global_position.x - _stage.global_position.x - 3.0)
 
 
 func _read_current_victory(result: Dictionary) -> Dictionary:
