@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -19,6 +20,20 @@ function remappedResource(pack, metadataPath) {
     return path;
 }
 
+export async function verifyPublisher(pack) {
+    const rightsPath = "assets/publisher/RIGHTS.json";
+    const logoPath = "assets/publisher/lateed-games-navy.png";
+    const rights = await readFile(new URL("../../" + rightsPath, import.meta.url));
+    assert.deepEqual(pack.get(rightsPath), rights, "The release PCK contains the publisher rights record");
+    const [record] = JSON.parse(rights).records;
+    assert.equal(record.repo_path, logoPath);
+    const logo = await readFile(new URL("../../" + logoPath, import.meta.url));
+    assert.equal(createHash("sha256").update(logo).digest("hex"), record.sha256, "The publisher PNG matches its approved hash");
+
+    const resource = remappedResource(pack, logoPath + ".import");
+    return { source: logoPath, sha256: record.sha256, resource, textureBytes: pack.get(resource).length, rights: rightsPath };
+}
+
 export async function verifyRelease(build) {
     const site = join(build, "web");
     const packPath = join(site, "index.pck");
@@ -28,6 +43,7 @@ export async function verifyRelease(build) {
         [], "The release PCK excludes the HORIZON demo, VSL fixtures and test observer",
     );
 
+    const publisher = await verifyPublisher(pack);
     const components = Object.fromEntries(commonScripts.map((path) => {
         const remap = path + ".gd.remap";
         return [remap, remappedResource(pack, remap)];
@@ -53,6 +69,7 @@ export async function verifyRelease(build) {
             packedFiles: pack.size,
             prohibitedEntries: [],
             components,
+            publisher,
             font: {
                 source: fontPath,
                 resource: fontResource,

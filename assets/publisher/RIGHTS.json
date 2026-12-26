@@ -1,0 +1,20 @@
+{
+  "scope": "PUB-002 for THE LAST WORLD",
+  "credit": "LATEED GAMES",
+  "owner_decision_date_jst": "2026-12-26",
+  "owner_approved_uses": {
+    "commercial_use": true,
+    "inclusion_and_distribution_with_the_game": true,
+    "registration_in_the_public_github_repository": true
+  },
+  "notice": "The owner approval covers the listed asset for PUB-002. The approval does not grant a general license for standalone redistribution or other uses of the LATEED GAMES brand.",
+  "records": [
+    {
+      "asset_id": "lateed_games_logo_navy",
+      "repo_path": "assets/publisher/lateed-games-navy.png",
+      "original_filename": "LATEED_GAMES_logo_navy.png",
+      "origin": "Official navy PNG supplied and approved by the project owner",
+      "sha256": "5b99e301e3cec7fe706e676c3136f84393dcb11b015a300f7e59f64d95bb99b6"
+    }
+  ]
+}
