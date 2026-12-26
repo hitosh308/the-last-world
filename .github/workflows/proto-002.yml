@@ -366,6 +366,7 @@ jobs:
             build/horizon-battle-web/
             build/horizon-battle-web.manifest
             build/horizon-battle-web-logs/
+          include-hidden-files: true
           if-no-files-found: error
           overwrite: true
 
