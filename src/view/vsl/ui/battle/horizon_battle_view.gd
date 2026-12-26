@@ -21,6 +21,7 @@ const REASONS := {
 	"escape_forbidden": "逃走不可",
 }
 const MENU_WIDTH := 350.0
+const STATUS_COLUMNS := 4
 const PAD_INPUT := {
 	JOY_BUTTON_DPAD_UP: &"ui_up", JOY_BUTTON_DPAD_DOWN: &"ui_down",
 	JOY_BUTTON_DPAD_LEFT: &"ui_left", JOY_BUTTON_DPAD_RIGHT: &"ui_right",
@@ -408,7 +409,15 @@ func _add_turn(id: String, acting: bool) -> void:
 
 func _update_cards(links: Dictionary) -> void:
 	_clear(_cards)
-	for id: Variant in _snapshot["active_slots"]:
+	var active_slots: Array = _snapshot["active_slots"]
+	for index in STATUS_COLUMNS:
+		# Empty positions still reserve a quarter. Card contents must not widen a column.
+		var slot := Control.new()
+		slot.size_flags_horizontal = SIZE_EXPAND_FILL
+		slot.mouse_filter = MOUSE_FILTER_IGNORE
+		slot.clip_contents = true
+		_cards.add_child(slot)
+		var id: Variant = active_slots[index] if index < active_slots.size() else null
 		if id == null:
 			continue
 		var unit: Dictionary = _snapshot["units"][id]
@@ -416,8 +425,11 @@ func _update_cards(links: Dictionary) -> void:
 		var acting: bool = id == _snapshot["actor_id"] and _snapshot["phase"] == "awaiting_command"
 		var card := _panel(6, Tokens.HOVER if acting else Tokens.SURFACE)
 		card.name = "Status_" + str(id).validate_node_name()
-		card.size_flags_horizontal = SIZE_EXPAND_FILL
-		_cards.add_child(card)
+		slot.add_child(card)
+		card.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		var fit_height := func() -> void:
+			slot.custom_minimum_size.y = card.get_combined_minimum_size().y
+		card.minimum_size_changed.connect(fit_height)
 		var group := HBoxContainer.new()
 		group.add_theme_constant_override("separation", 4)
 		card.add_child(group)
@@ -448,11 +460,14 @@ func _update_cards(links: Dictionary) -> void:
 		_add_gauge(body, UI.GaugeKind.HP, unit["hp"], unit["max_hp"])
 		_add_gauge(body, UI.GaugeKind.AP, unit["ap"], unit["max_ap"])
 		_add_gauge(body, UI.GaugeKind.LINK, link.get("link_gauge", 0), link.get("link_gauge_max", 0))
+		fit_height.call()
 
 
 func _add_gauge(parent: VBoxContainer, kind: UI.GaugeKind, current: int, maximum: int) -> void:
 	var gauge := UI.gauge(kind, current, maximum)
 	gauge.caption.add_theme_font_size_override("font_size", 15)
+	gauge.caption.custom_minimum_size.x = 34
+	gauge.track.custom_minimum_size.x = 20
 	gauge.value_label.add_theme_font_size_override("font_size", 15)
 	parent.add_child(gauge)
 

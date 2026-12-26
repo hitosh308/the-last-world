@@ -9,10 +9,13 @@ func _run() -> void:
 	_runner_script = load(RUNNER_PATH)
 	var duo := Fixture.load_bundle("duo")
 	var five := Fixture.load_bundle("five")
+	var solo := Fixture.load_bundle("initial")
 	var losing := Fixture.load_bundle("initial", true)
-	_check(duo["error"] == null and five["error"] == null and losing["error"] == null, "Load battle UI fixtures")
+	_check(duo["error"] == null and five["error"] == null and solo["error"] == null
+		and losing["error"] == null, "Load battle UI fixtures")
 	if _failed == 0:
 		await _play_ui(_projection_bundle(five["bundle"]))
+		await _solo_status(solo["bundle"])
 		_random_return(duo["bundle"], "escaped")
 		_fixed_continuation(duo["bundle"])
 		_fixed_continuation(five["bundle"], true)
@@ -68,7 +71,8 @@ func _play_ui(original: Dictionary) -> void:
 	_drain(screen)
 	await process_frame
 	var roster: HBoxContainer = view.find_child("ActiveStatus", true, false)
-	_check(roster.get_child_count() == 4, "Show exactly four active status cards, excluding the standby")
+	_check(roster.get_child_count() == 4 and _status_slots_fit(roster, 4),
+		"Fit four equal status columns and exclude the standby")
 	var stage: Control = view.find_child("Combatants", true, false)
 	var palette: Control = view.find_child("CommandPalette", true, false)
 	_check(stage.get("_units").size() == 7 and stage.get("_art_by_party").size() == 5,
@@ -149,6 +153,38 @@ func _play_ui(original: Dictionary) -> void:
 		"Committed growth and equipment match the displayed candidate")
 	_check(read.call(start["request"]).is_empty(), "The result reader expires with the screen")
 	runner.shutdown()
+
+
+func _solo_status(bundle: Dictionary) -> void:
+	var rig := _integration_rig(bundle)
+	var runner: RefCounted = rig["runner"]
+	_check(runner.start_random("wild_wisp"), "Start a solo battle")
+	var screen: Control = rig["started"][0]["attempt"]["scene"]
+	root.add_child(screen)
+	_drain(screen)
+	await process_frame
+	await process_frame
+	var roster: HBoxContainer = screen.find_child("ActiveStatus", true, false)
+	_check(_status_slots_fit(roster, 1), "Keep the solo status card at one quarter of the roster")
+	runner.shutdown()
+
+
+func _status_slots_fit(roster: HBoxContainer, occupied: int) -> bool:
+	if roster.get_child_count() != 4:
+		return false
+	var quarter := (roster.size.x - 3 * roster.get_theme_constant("separation")) / 4.0
+	if quarter <= 0.0:
+		return false
+	var cards := 0
+	for slot: Control in roster.get_children():
+		if absf(slot.size.x - quarter) > 1.0 or slot.get_child_count() > 1:
+			return false
+		if slot.get_child_count() == 1:
+			var card: Control = slot.get_child(0)
+			if not is_equal_approx(card.size.x, slot.size.x):
+				return false
+			cards += 1
+	return cards == occupied
 
 
 func _defeat_buttons(bundle: Dictionary) -> void:
