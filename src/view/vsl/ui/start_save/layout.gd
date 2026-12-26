@@ -4,6 +4,26 @@ const Parts := preload("res://src/view/vsl/ui/common/horizon_components.gd")
 const Tokens := preload("res://src/view/vsl/ui/common/horizon_theme.gd")
 
 
+class ChartMark extends Control:
+	func _draw() -> void:
+		var origin := size * Vector2(0.73, 0.5)
+		var ink := Color(Tokens.BORDER, 0.46)
+		draw_line(Vector2(0, origin.y), Vector2(size.x, origin.y), ink, 1.0, true)
+		draw_line(origin - Vector2(0, 20), origin + Vector2(0, 20), ink, 1.0, true)
+		draw_arc(origin, 15, 0, TAU, 32, ink, 1.0, true)
+		draw_arc(origin, 10, 0, TAU, 24, ink, 1.0, true)
+		draw_circle(origin, 2, Tokens.BORDER, true, -1, true)
+
+
+static func chart_mark() -> Control:
+	var mark := ChartMark.new()
+	mark.custom_minimum_size = Vector2(86, 42)
+	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.resized.connect(mark.queue_redraw)
+	return mark
+
+
 static func heading(text: String, style: StringName = &"HorizonSection") -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", Tokens.GAP_SMALL)
@@ -13,7 +33,9 @@ static func heading(text: String, style: StringName = &"HorizonSection") -> HBox
 	accent.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(accent)
-	row.add_child(Parts.label(text, style))
+	var title := Parts.label(text, style)
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(title)
 	return row
 
 

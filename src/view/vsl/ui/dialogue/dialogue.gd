@@ -8,9 +8,9 @@ const Tokens := preload("res://src/view/vsl/ui/common/horizon_theme.gd")
 
 var portrait := TextureRect.new()
 var speaker := Components.label("", &"HorizonSection")
-var body := Components.label("", &"HorizonSection", true)
+var body := Components.label("", &"HorizonDialogueText", true)
 var scroll := ScrollContainer.new()
-var advance := Components.button("")
+var advance := Components.button("", true)
 var back := Components.button("取消")
 var _name_plate := PanelContainer.new()
 var _actions := HBoxContainer.new()
@@ -18,16 +18,21 @@ var _last := false
 
 
 func _ready() -> void:
+	var shadow := Panel.new()
+	var shadow_box := StyleBoxFlat.new()
+	shadow_box.bg_color = Color("#18253570")
+	shadow_box.set_corner_radius_all(9)
+	shadow.add_theme_stylebox_override(&"panel", shadow_box)
+	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shadow)
+	shadow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shadow.offset_left = 2
+	shadow.offset_top = 5
+	shadow.offset_right = 2
+	shadow.offset_bottom = 5
 	var card := Panel.new()
-	var border := StyleBoxFlat.new()
-	border.bg_color = Tokens.SURFACE
-	border.border_color = Tokens.BORDER
-	border.set_border_width_all(3)
-	border.set_corner_radius_all(16)
-	border.shadow_color = Color("#23364965")
-	border.shadow_size = 5
-	border.shadow_offset = Vector2(0, 3)
-	card.add_theme_stylebox_override(&"panel", border)
+	card.add_theme_stylebox_override(&"panel", Tokens.plaque(
+		Tokens.PAPER_HIGHLIGHT, Tokens.IVORY, Tokens.BRASS_DEEP, Vector4.ZERO))
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(card)
 	card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -37,16 +42,8 @@ func _ready() -> void:
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(portrait)
 
-	var name_style := StyleBoxFlat.new()
-	name_style.bg_color = Tokens.OCEAN_BLUE
-	name_style.border_color = Tokens.BORDER
-	name_style.border_width_top = 2
-	name_style.set_corner_radius_all(10)
-	name_style.content_margin_left = 16
-	name_style.content_margin_right = 16
-	name_style.content_margin_top = 2
-	name_style.content_margin_bottom = 3
-	_name_plate.add_theme_stylebox_override(&"panel", name_style)
+	_name_plate.add_theme_stylebox_override(&"panel", Tokens.plaque(
+		Tokens.OCEAN_BLUE, Tokens.BLUE_DEEP, Tokens.BRASS_DEEP, Vector4(16, 3, 16, 3)))
 	_name_plate.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_name_plate)
 	_name_plate.add_child(speaker)
@@ -60,6 +57,7 @@ func _ready() -> void:
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	body.language = "ja"
+	body.add_theme_constant_override(&"line_spacing", 8)
 	scroll.get_v_scroll_bar().changed.connect(_update_advance)
 	scroll.get_v_scroll_bar().value_changed.connect(func(_value): _update_advance())
 
@@ -80,7 +78,7 @@ func show_page(name_text: String, body_text: String, texture: Texture2D, last: b
 	_name_plate.visible = not name_text.is_empty()
 	speaker.visible = _name_plate.visible
 	body.text = body_text
-	portrait.texture = texture
+	portrait.texture = Components.trim_art(texture) if texture is CompressedTexture2D else texture
 	portrait.visible = texture != null
 	back.visible = cancellable
 	_last = last
@@ -113,28 +111,36 @@ func _has_more_body() -> bool:
 
 
 func _update_advance() -> void:
-	advance.text = "閉じる  ▶" if _last and not _has_more_body() else "次へ  ▶"
+	if _has_more_body():
+		advance.text = "続きを読む  ▾"
+	else:
+		advance.text = "閉じる  ▶" if _last else "次へ  ▶"
 
 
 func _layout() -> void:
-	var inset := clampf(size.x * 0.027, 16.0, 42.0)
-	var portrait_width := minf(size.x * 0.24, size.y * 1.12)
-	portrait.position = Vector2(6, -size.y * 0.4)
-	portrait.size = Vector2(portrait_width, size.y * 1.4 - 4.0)
-
-	var text_left := portrait_width + inset if portrait.visible else inset
+	var inset := clampf(size.x * 0.028, 17.0, 44.0)
+	var portrait_slot := 0.0
+	if portrait.visible and portrait.texture != null:
+		var art_size := portrait.texture.get_size()
+		var fitted := minf(size.x * 0.22 / art_size.x, size.y * 1.43 / art_size.y)
+		portrait.size = art_size * fitted
+		portrait.position = Vector2(9, size.y - portrait.size.y - 3.0)
+		portrait_slot = portrait.size.x + 9.0
+	body.add_theme_font_size_override(&"font_size", clampi(roundi(size.x * 0.024), 24, 37))
+	speaker.add_theme_font_size_override(&"font_size", clampi(roundi(size.x * 0.016), 20, 27))
+	var text_left := portrait_slot + inset
 	var right := size.x - inset
 	var actions_size := _actions.get_combined_minimum_size()
 	_actions.size = actions_size
-	_actions.position = Vector2(right - actions_size.x, size.y - actions_size.y - 8.0)
+	_actions.position = Vector2(right - actions_size.x, size.y - actions_size.y - 11.0)
 	var name_height := _name_plate.get_combined_minimum_size().y
-	_name_plate.position = Vector2(text_left - 8.0, -name_height * 0.42)
+	_name_plate.position = Vector2(text_left, -name_height * 0.41)
 	var name_font := speaker.get_theme_font(&"font")
 	var title_width := name_font.get_string_size(speaker.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
 		speaker.get_theme_font_size(&"font_size")).x
 	var name_width := clampf(title_width + 32.0, 96.0, maxf(96.0, (right - text_left) * 0.45))
 	_name_plate.size = Vector2(name_width, name_height)
-	var body_top := name_height * 0.58 + 6.0 if _name_plate.visible else 10.0
+	var body_top := name_height * 0.59 + 7.0 if _name_plate.visible else 12.0
 	scroll.position = Vector2(text_left, body_top)
 	scroll.size = Vector2(maxf(0.0, right - text_left),
-		maxf(0.0, _actions.position.y - body_top - 3.0))
+		maxf(0.0, _actions.position.y - body_top - 5.0))

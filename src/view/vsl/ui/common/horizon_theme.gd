@@ -23,6 +23,11 @@ const OTHERWORLD := Color("#7553a2")
 const POSITIVE := Color("#286b4e")
 const ON_SELECTION := Color.WHITE
 const SCRIM := Color("#111f2bb8")
+const BRASS_LIGHT := Color("#d8ba87")
+const BRASS_DEEP := Color("#795532")
+const BLUE_DEEP := Color("#164052")
+const PAPER_HIGHLIGHT := Color("#fff9ed")
+const PAPER_EDGE := Color("#e7d5b7")
 
 const GAP_SMALL := 8
 const GAP := 16
@@ -37,6 +42,8 @@ const TITLE_SIZE := 36
 const JAPANESE_FONT := preload("res://src/view/vsl/ui/common/fonts/NotoSansJP.woff2")
 
 static var _themes: Dictionary[bool, Theme] = {}
+static var _faces: Dictionary = {}
+static var _cursor: Texture2D
 
 
 static func shared(compact := false) -> Theme:
@@ -59,17 +66,23 @@ static func _build(compact: bool) -> Theme:
 	result.set_color(&"font_color", &"Label", INK_NAVY)
 	_label(result, &"HorizonMuted", MUTED, small_size)
 	_label(result, &"HorizonSection", INK_NAVY, section_size, 600)
+	_label(result, &"HorizonDialogueText", INK_NAVY, body_size, 530)
+	_label(result, &"HorizonValue", INK_NAVY, small_size, 620)
 	_label(result, &"HorizonTitle", INK_NAVY, title_size, 650)
 	_label(result, &"HorizonPositive", POSITIVE, body_size, 600)
 	_label(result, &"HorizonNegative", ERROR, body_size, 600)
 	_label(result, &"HorizonWarningText", WARNING, body_size)
 	_label(result, &"HorizonErrorText", ERROR, body_size)
 
+	# Battle and result panels duplicate this base box as StyleBoxFlat and
+	# adjust its padding at runtime. Decorative panels opt into a variation.
 	result.set_stylebox(&"panel", &"PanelContainer", _box(SURFACE, BORDER, PAD, 8))
 	_panel(result, &"HorizonPage", _box(IVORY, IVORY, PAGE_PAD, 0, 0))
-	_panel(result, &"HorizonWarning", _box(WARNING_SURFACE, WARNING, GAP, 6))
-	_panel(result, &"HorizonError", _box(ERROR_SURFACE, ERROR, GAP, 6))
-	_panel(result, &"HorizonStandby", _box(DISABLED, BORDER, PAD, 8))
+	_panel(result, &"HorizonPaper", plaque(PAPER_HIGHLIGHT, IVORY, BORDER, Vector4(PAD, PAD, PAD, PAD)))
+	_panel(result, &"HorizonBadge", plaque(OCEAN_BLUE, BLUE_DEEP, BRASS_LIGHT, Vector4(14, 2, 14, 3)))
+	_panel(result, &"HorizonWarning", plaque(WARNING_SURFACE, Color("#f2ddba"), WARNING, Vector4(GAP, GAP, GAP, GAP)))
+	_panel(result, &"HorizonError", plaque(ERROR_SURFACE, Color("#eed1d3"), ERROR, Vector4(GAP, GAP, GAP, GAP)))
+	_panel(result, &"HorizonStandby", plaque(DISABLED, Color("#dfd7c8"), BORDER, Vector4(PAD, PAD, PAD, PAD)))
 	for container in [&"VBoxContainer", &"HBoxContainer"]:
 		result.set_constant(&"separation", container, GAP)
 
@@ -80,11 +93,16 @@ static func _build(compact: bool) -> Theme:
 	_buttons(result, &"HorizonRow", SURFACE, INK_NAVY, BORDER, outline)
 	_buttons(result, &"HorizonTab", IVORY, INK_NAVY, BORDER, outline)
 	_buttons(result, &"HorizonPair", SURFACE, INK_NAVY, BORDER, outline)
-	result.set_stylebox(&"pressed", &"HorizonPair", _box(HOVER, OCEAN_BLUE, GAP, 6, 2))
-	result.set_stylebox(&"background", &"ProgressBar", _box(DISABLED, BORDER, 0, 4))
+	result.set_stylebox(&"pressed", &"HorizonPair", plaque(HOVER, Color("#c8dde3"), OCEAN_BLUE, Vector4(GAP, 8, GAP, 8)))
+	_buttons(result, &"HorizonNav", SURFACE, INK_NAVY, BRASS_DEEP, outline)
+	_buttons(result, &"HorizonNavActive", OCEAN_BLUE, ON_SELECTION, BRASS_DEEP, outline)
+	result.set_stylebox(&"background", &"ProgressBar", _box(Color("#ded5c2"), BRASS_DEEP, 0, 3))
 	for token in [[&"HorizonHP", HP], [&"HorizonAP", AP], [&"HorizonLINK", LINK]]:
 		result.set_type_variation(token[0], &"ProgressBar")
-		result.set_stylebox(&"fill", token[0], _box(token[1], token[1], 0, 4, 0))
+		var fill: Color = token[1]
+		var style := _box(fill, fill.lightened(0.24), 0, 3)
+		style.border_width_bottom = 0
+		result.set_stylebox(&"fill", token[0], style)
 
 	result.set_stylebox(&"scroll", &"VScrollBar", _box(IVORY, IVORY, 4, 4))
 	result.set_stylebox(&"grabber", &"VScrollBar", _box(BORDER, BORDER, 4, 4))
@@ -104,7 +122,7 @@ static func _label(result: Theme, style: StringName, color: Color, size: int, we
 		result.set_font(&"font", style, font)
 
 
-static func _panel(result: Theme, style: StringName, box: StyleBoxFlat) -> void:
+static func _panel(result: Theme, style: StringName, box: StyleBox) -> void:
 	result.set_type_variation(style, &"PanelContainer")
 	result.set_stylebox(&"panel", style, box)
 
@@ -113,26 +131,62 @@ static func _buttons(result: Theme, style: StringName, normal: Color, text: Colo
 		outline: StyleBoxFlat) -> void:
 	if style != &"Button":
 		result.set_type_variation(style, &"Button")
-	result.set_stylebox(&"normal", style, _box(normal, border, GAP, 6))
-	result.set_stylebox(&"hover", style, _box(HOVER, OCEAN_BLUE, GAP, 6))
-	var pressed := _box(OCEAN_BLUE, OCEAN_BLUE, GAP, 6)
-	var hover_pressed := _box(INK_NAVY, OCEAN_BLUE, GAP, 6)
-	if style in [&"HorizonTab", &"HorizonRow"]:
-		for box in [pressed, hover_pressed]:
-			box.border_color = ON_SELECTION
-			box.set_border_width_all(0)
-			box.border_width_bottom = 4
-	result.set_stylebox(&"pressed", style, pressed)
-	result.set_stylebox(&"hover_pressed", style, hover_pressed)
-	result.set_stylebox(&"disabled", style, _box(DISABLED, BORDER, GAP, 6))
+	var inset := Vector4(GAP, 8, GAP, 8)
+	var active := text == ON_SELECTION
+	var top := OCEAN_BLUE.lightened(0.12) if active else PAPER_HIGHLIGHT
+	var bottom := BLUE_DEEP if active else PAPER_EDGE
+	result.set_stylebox(&"normal", style, plaque(top, bottom, border, inset))
+	var hover_top := Color("#427f96") if active else Color("#f6f7ee")
+	var hover_bottom := OCEAN_BLUE if active else Color("#d5e4e4")
+	result.set_stylebox(&"hover", style, plaque(hover_top, hover_bottom, OCEAN_BLUE, inset))
+	result.set_stylebox(&"pressed", style, plaque(OCEAN_BLUE, BLUE_DEEP, BRASS_DEEP, inset))
+	result.set_stylebox(&"hover_pressed", style, plaque(Color("#36758b"), BLUE_DEEP, FOCUS, inset))
+	result.set_stylebox(&"disabled", style, plaque(Color("#ede8dc"), Color("#dcd6c8"), Color("#a6977e"), inset))
 	result.set_stylebox(&"focus", style, outline)
 	result.set_color(&"font_color", style, text)
 	result.set_color(&"font_focus_color", style, text)
-	result.set_color(&"font_hover_color", style, INK_NAVY)
+	result.set_color(&"font_hover_color", style, text)
 	result.set_color(&"font_pressed_color", style, ON_SELECTION)
 	result.set_color(&"font_hover_pressed_color", style, ON_SELECTION)
 	result.set_color(&"font_disabled_color", style, DISABLED_TEXT)
 	result.set_constant(&"align_to_largest_stylebox", style, 1)
+	if style in [&"HorizonNav", &"HorizonNavActive"]:
+		result.set_constant(&"h_separation", style, 9)
+		result.set_constant(&"icon_max_width", style, 14)
+
+
+## An eight-sided nine-patch with an inner keyline. The corner geometry keeps
+## its logical size as panels resize and is rasterized at twice that density.
+static func plaque(top: Color, bottom: Color, edge: Color, content: Vector4) -> StyleBoxTexture:
+	var key := [top, bottom, edge]
+	if not _faces.has(key):
+		var source := '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">' \
+			+ '<defs><linearGradient id="face" x2="0%%" y2="100%%"><stop stop-color="#%s"/><stop offset="1" stop-color="#%s"/></linearGradient></defs>' % [top.to_html(false), bottom.to_html(false)] \
+			+ '<path fill="#%s" d="M8 0H40L48 8V40L40 48H8L0 40V8Z"/>' % edge.to_html(false) \
+			+ '<path fill="#%s" d="M9 2H39L46 9V39L39 46H9L2 39V9Z"/>' % BRASS_LIGHT.to_html(false) \
+			+ '<path fill="url(#face)" d="M10 3H38L45 10V38L38 45H10L3 38V10Z"/>' \
+			+ '<path fill="none" stroke="#ffffff" stroke-opacity="0.32" d="M5.5 12V10L10 5.5H38L42.5 10V12"/></svg>'
+		var image := Image.new()
+		image.load_svg_from_string(source, 2.0)
+		image.resize(48, 48, Image.INTERPOLATE_LANCZOS)
+		_faces[key] = ImageTexture.create_from_image(image)
+	var style := StyleBoxTexture.new()
+	style.texture = _faces[key]
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		style.set_texture_margin(side, 11)
+	style.set_content_margin(SIDE_LEFT, content.x)
+	style.set_content_margin(SIDE_TOP, content.y)
+	style.set_content_margin(SIDE_RIGHT, content.z)
+	style.set_content_margin(SIDE_BOTTOM, content.w)
+	return style
+
+
+static func nav_cursor() -> Texture2D:
+	if _cursor == null:
+		var image := Image.new()
+		image.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="14" height="16"><path fill="#fff9ed" d="M3 2l8 6-8 6z"/></svg>')
+		_cursor = ImageTexture.create_from_image(image)
+	return _cursor
 
 
 static func _box(bg: Color, border: Color, inset: int, radius: int, width := 1) -> StyleBoxFlat:

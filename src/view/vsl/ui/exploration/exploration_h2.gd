@@ -10,7 +10,7 @@ signal menu_requested
 signal asset_issue(issue: Dictionary)
 
 
-const PANEL_PAD := 10
+const PANEL_PAD := 12
 const ICON_SIZE := 22
 const HUD_GAP := 8
 
@@ -41,7 +41,7 @@ class HudIcon extends Control:
 				draw_circle(center, 2, ThemeTokens.SURFACE, true, -1, true)
 			Kind.MENU:
 				for offset: int in [-5, 0, 5]:
-					draw_line(center + Vector2(-7, offset), center + Vector2(7, offset), ink, 2, true)
+					draw_line(center + Vector2(-7, offset), center + Vector2(7 if offset == 0 else 5, offset), ink, 2, true)
 
 
 var coordinates := Coordinates.new()
@@ -70,10 +70,9 @@ var _layout_size := Vector2.ZERO
 func _ready() -> void:
 	_world.coordinates = coordinates
 	_world_surface.texture = $WorldPixels.get_texture()
-	_build_hud()
+	_layout()
 	resized.connect(_layout)
 	get_viewport().size_changed.connect(_layout)
-	_layout()
 
 
 func _process(_delta: float) -> void:
@@ -202,10 +201,13 @@ func _layout() -> void:
 	_hud.size = region.size
 	var compact := (_pixel_transform * region).size.x < 1400.0 or size.x < 1400.0
 	_hud.theme = ThemeTokens.shared(compact)
+	if _region_card == null:
+		# Build controls with their final theme so initial layout measures them only once.
+		_build_hud()
 	var margin := float(HUD_GAP if compact else 12)
 	var half := region.size.x / 2.0
-	var region_width := clampf(region.size.x * 0.17, 142.0, 284.0)
-	var lead_width := clampf(region.size.x * 0.20, 172.0, 340.0)
+	var region_width := clampf(region.size.x * 0.162, 142.0, 284.0)
+	var lead_width := clampf(region.size.x * 0.177, 172.0, 310.0)
 	var context_width := minf(half, 288.0)
 	_objective_width = clampf(region.size.x * 0.25, 190.0, 384.0)
 	_place(_region_card, Vector2.ZERO, Vector2.ZERO, Rect2(margin, margin, region_width, 0))
@@ -235,13 +237,13 @@ func _fit_objective() -> void:
 
 
 func _build_hud() -> void:
-	_region_card = _plate(22, &"RegionName")
+	_region_card = _plate(&"RegionName")
 	_region = _one_line("", &"HorizonSection")
 	_region.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_region_card.add_child(_icon_row(HudIcon.Kind.PIN, _region))
 	_hud.add_child(_region_card)
 
-	_objective_card = _plate(14, &"Objective")
+	_objective_card = _plate(&"Objective")
 	_objective_scroll = ScrollContainer.new()
 	_objective_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_objective_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -251,7 +253,7 @@ func _build_hud() -> void:
 	_objective_card.add_child(_icon_row(HudIcon.Kind.OBJECTIVE, _objective_scroll))
 	_hud.add_child(_objective_card)
 
-	_leader_card = _plate(14, &"Leader")
+	_leader_card = _plate(&"Leader")
 	var vitals := VBoxContainer.new()
 	vitals.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vitals.add_theme_constant_override(&"separation", 2)
@@ -265,7 +267,7 @@ func _build_hud() -> void:
 	_leader_card.add_child(vitals)
 	_hud.add_child(_leader_card)
 
-	_context_card = _plate(14, &"InteractionHint")
+	_context_card = _plate(&"InteractionHint")
 	_context = _one_line("", &"")
 	_context.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_context_card.add_child(_context)
@@ -276,9 +278,10 @@ func _build_hud() -> void:
 	_menu.add_theme_color_override(&"font_color", ThemeTokens.INK_NAVY)
 	_menu.add_theme_color_override(&"font_hover_color", ThemeTokens.INK_NAVY)
 	_menu.add_theme_color_override(&"font_pressed_color", ThemeTokens.INK_NAVY)
-	_menu.add_theme_stylebox_override(&"normal", _plate_box(22, ThemeTokens.SURFACE, 35))
-	_menu.add_theme_stylebox_override(&"hover", _plate_box(22, ThemeTokens.HOVER, 35))
-	_menu.add_theme_stylebox_override(&"pressed", _plate_box(22, ThemeTokens.IVORY, 35))
+	_menu.add_theme_stylebox_override(&"normal", _plate_box(38))
+	_menu.add_theme_stylebox_override(&"hover", ThemeTokens.plaque(
+		ThemeTokens.HOVER, Color("#c8dee4"), ThemeTokens.OCEAN_BLUE, Vector4(38, 6, PANEL_PAD, 6)))
+	_menu.add_theme_stylebox_override(&"pressed", _plate_box(38))
 	var menu_icon := _icon(HudIcon.Kind.MENU)
 	_menu.add_child(menu_icon)
 	menu_icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
@@ -293,8 +296,8 @@ static func _vital(kind: Components.GaugeKind) -> Components.Gauge:
 	var gauge := Components.gauge(kind, 0, 0)
 	gauge.caption.custom_minimum_size.x = 26
 	gauge.caption.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	gauge.value_label.add_theme_color_override(&"font_color", ThemeTokens.INK_NAVY)
-	gauge.track.custom_minimum_size.y = 7
+	gauge.value_label.theme_type_variation = &"HorizonValue"
+	gauge.track.custom_minimum_size.y = 9
 	var reading := VBoxContainer.new()
 	reading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	reading.add_theme_constant_override(&"separation", 0)
@@ -326,26 +329,16 @@ static func _icon_row(kind: HudIcon.Kind, content: Control) -> HBoxContainer:
 	return row
 
 
-static func _plate(radius: int, node_name: StringName) -> PanelContainer:
+static func _plate(node_name: StringName) -> PanelContainer:
 	var plate := Components.panel()
 	plate.name = node_name
-	plate.add_theme_stylebox_override(&"panel", _plate_box(radius, ThemeTokens.SURFACE, PANEL_PAD))
+	plate.add_theme_stylebox_override(&"panel", _plate_box(PANEL_PAD))
 	return plate
 
 
-static func _plate_box(radius: int, color: Color, leading: int) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = color
-	box.border_color = ThemeTokens.BORDER
-	box.set_border_width_all(2)
-	box.set_corner_radius_all(radius)
-	box.shadow_color = Color(ThemeTokens.INK_NAVY, 0.95)
-	box.shadow_size = 2
-	box.content_margin_left = leading
-	box.content_margin_right = PANEL_PAD
-	box.content_margin_top = 6
-	box.content_margin_bottom = 6
-	return box
+static func _plate_box(leading: int) -> StyleBoxTexture:
+	return ThemeTokens.plaque(ThemeTokens.PAPER_HIGHLIGHT, ThemeTokens.PAPER_EDGE,
+		ThemeTokens.BRASS_DEEP, Vector4(leading, 6, PANEL_PAD, 6))
 
 
 static func _one_line(value: String, style: StringName) -> Label:

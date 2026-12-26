@@ -28,6 +28,8 @@ var status: Label
 var rows: Dictionary[String, Button] = {}
 var _heading: Label
 var _state: Label
+var _state_badge: PanelContainer
+var _op_panel: PanelContainer
 var _details: Label
 
 
@@ -41,6 +43,7 @@ func build(save_mode: bool) -> void:
 	body.add_child(header)
 	header.add_child(Layout.heading("セーブ" if save_mode else "ロード", &"HorizonTitle"))
 	header.add_child(Parts.label("保存枠を選択してください。", &"HorizonMuted", true))
+	header.add_child(Layout.chart_mark())
 	body.add_child(Layout.rule())
 	var columns := HBoxContainer.new()
 	columns.size_flags_vertical = SIZE_EXPAND_FILL
@@ -52,6 +55,7 @@ func build(save_mode: bool) -> void:
 	columns.add_child(left)
 	columns.add_child(Layout.rule(true))
 	var group := ButtonGroup.new()
+	left.add_child(Layout.heading("自動保存"))
 	_add_row(left, "auto", group)
 	auto_status = Parts.label("", &"HorizonMuted", true)
 	left.add_child(auto_status)
@@ -64,7 +68,7 @@ func build(save_mode: bool) -> void:
 	refresh = Parts.button("保存枠を確認")
 	left.add_child(refresh)
 
-	var details_panel := Parts.panel()
+	var details_panel := Parts.panel(&"HorizonPaper")
 	details_panel.size_flags_horizontal = SIZE_EXPAND_FILL
 	details_panel.size_flags_stretch_ratio = 52
 	columns.add_child(details_panel)
@@ -74,26 +78,40 @@ func build(save_mode: bool) -> void:
 	_heading = title.get_child(1) as Label
 	details.add_child(title)
 	details.add_child(Layout.rule())
-	_state = Parts.label("", &"", true)
+	_state_badge = Parts.panel(&"HorizonPaper")
+	_state_badge.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	_state = Parts.label("", &"HorizonValue")
+	_state_badge.add_child(_state)
+	details.add_child(_state_badge)
+	var details_scroll := ScrollContainer.new()
+	details_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	details_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	_details = Parts.label("", &"HorizonSection", true)
-	_details.size_flags_vertical = SIZE_EXPAND_FILL
-	details.add_child(_state)
-	details.add_child(_details)
+	_details.add_theme_constant_override(&"line_spacing", 11)
+	details_scroll.add_child(_details)
+	details.add_child(details_scroll)
 	var actions := HBoxContainer.new()
 	details.add_child(actions)
 	action = Parts.button("保存する" if save_mode else "ロードする", true)
 	action.size_flags_horizontal = SIZE_EXPAND_FILL
+	action.size_flags_stretch_ratio = 1.65
+	action.custom_minimum_size.y = 52
 	actions.add_child(action)
 	back = Parts.button("戻る")
+	back.custom_minimum_size.x = 110
+	back.size_flags_horizontal = SIZE_EXPAND_FILL
 	actions.add_child(back)
 	status = Parts.label("", &"", true)
-	status.custom_minimum_size.y = 36
-	body.add_child(status)
+	status.custom_minimum_size.y = 24
+	_op_panel = Parts.panel(&"HorizonPaper")
+	_op_panel.add_child(status)
+	body.add_child(_op_panel)
 
 
 func _add_row(parent: VBoxContainer, slot: String, group: ButtonGroup) -> void:
 	var row := Parts.row(NAMES[slot])
-	row.custom_minimum_size.y = 70
+	row.custom_minimum_size.y = 68 if slot == "auto" else 60
+	row.add_theme_font_size_override(&"font_size", 22)
 	row.button_group = group
 	row.pressed.connect(func() -> void: selected.emit(slot))
 	parent.add_child(row)
@@ -133,16 +151,20 @@ func render(slot: String, receipts: Dictionary, maps: Dictionary, busy: bool, av
 			row.text += "  /  " + location
 		row.tooltip_text = row.text
 		row.set_pressed_no_signal(key == slot)
+		row.icon = Layout.Tokens.nav_cursor() if key == slot else null
 		row.disabled = busy
 	var selected_receipt: Dictionary = receipts.get(slot, {})
 	_heading.text = NAMES[slot] + (" 01" if slot == "manual" else "")
 	var code: String = selected_receipt.get("status", "unconfirmed")
 	_state.text = state_name(code)
 	_state.theme_type_variation = _style(code)
+	_state_badge.theme_type_variation = _panel_style(code)
 	var location: String = maps[slot]
 	_details.text = "再開地点  %s\n保存世代  %d" % [location, selected_receipt["generation"]] if not location.is_empty() else ""
 	if code == "recovered":
 		_details.text += "\nバックアップから再開できます。"
+	if code == "empty":
+		_details.text = "保存データはありません。"
 	if code == "corrupt":
 		_details.text = "保存データを読み取れません。"
 	if code in ["unsupported_version", "incompatible_content", "wrong_build"]:
@@ -153,10 +175,20 @@ func render(slot: String, receipts: Dictionary, maps: Dictionary, busy: bool, av
 	back.disabled = busy
 	auto_retry.disabled = busy or _auto_waiting
 	status.theme_type_variation = _style(operation_status)
+	_op_panel.theme_type_variation = _panel_style(operation_status)
 
 
 static func state_name(code: String) -> String:
 	return STATES.get(code, "失敗")
+
+
+static func _panel_style(code: String) -> StringName:
+	match _style(code):
+		&"HorizonErrorText":
+			return &"HorizonError"
+		&"HorizonWarningText":
+			return &"HorizonWarning"
+	return &"HorizonPaper"
 
 
 static func _style(code: String) -> StringName:

@@ -93,6 +93,10 @@ func _run() -> void:
 	_check(flow.open_menu(demo.open_menu), "Open M2")
 	var menu: Demo.Flow.Menu = nav.top()
 	_check(menu.active.get_child_count() == 1 and menu.standby.get_child_count() == 0, "Actual starting roster")
+	var face := menu.get_theme_stylebox(&"normal", &"Button") as StyleBoxTexture
+	var edge := face.texture.get_image().get_pixel(24, 0)
+	_check(edge.r > edge.g + 0.04 and edge.g > edge.b + 0.04,
+		"Rasterized bevel keeps its warm brass edge")
 	menu.save.grab_focus()
 	menu.save.pressed.emit()
 	var view: Demo.Flow.Slots = nav.top()
