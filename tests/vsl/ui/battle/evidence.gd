@@ -2,6 +2,7 @@ extends Control
 ## Deterministic display fixtures for layout, interaction and image capture. See run.gd for real game state.
 
 const View := preload("res://src/view/vsl/ui/battle/horizon_battle_view.gd")
+const Components := preload("res://src/view/vsl/ui/common/horizon_components.gd")
 const Data := preload("res://src/data/vsl/content_validation.gd")
 const Identity := {"battle_id": "evidence", "attempt": 1, "run_token": "fixture", "base_revision": 0}
 const NAMES := ["ローワン", "ミラ", "レナ", "トマ", "セラ"]
@@ -24,6 +25,14 @@ func _ready() -> void:
 		_mode = args[0]
 		_count = int(args[1])
 	_count = clampi(_count, 1, 4)
+	var interactive := _mode == "ci"
+	if interactive:
+		_mode = "both"
+		if OS.has_feature("web"):
+			# Use the same logical canvas size as the integrated HORIZON screens.
+			var dpr := float(JavaScriptBridge.eval("window.devicePixelRatio"))
+			get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+			get_window().content_scale_size = Vector2i((Vector2(get_window().size) / dpr).round())
 
 	var catalogs := _catalogs()
 	var projection := _victory()
@@ -42,11 +51,16 @@ func _ready() -> void:
 	_view.intent_selected.connect(func(request_id: String, option_id: String, target: Variant) -> void:
 		_event = {"request": request_id, "option": option_id, "target": target}
 		_view.show_progress()
+		if interactive:
+			_show_victory()
 	)
 	_view.exit_selected.connect(func(action: String) -> void:
 		_event = {"action": action}
 		_view.set_exit_status(true, "要求を送信しました")
 	)
+	if interactive:
+		_view.show_request(snapshot["request"])
+		return
 	match _mode:
 		"battle", "fields":
 			_view.show_request(snapshot["request"])
@@ -67,7 +81,11 @@ func _ready() -> void:
 			_view.show_result(Identity.merged({"outcome": "escaped", "available_actions": ["return"]}))
 		_:
 			_view.show_progress("Encounter complete")
-			_view.show_result(Identity.merged({"outcome": "victory", "available_actions": ["return"]}))
+			_show_victory()
+
+
+func _show_victory() -> void:
+	_view.show_result(Identity.merged({"outcome": "victory", "available_actions": ["return"]}))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -84,7 +102,7 @@ func _process(delta: float) -> void:
 	_measurement_time = 0.0
 	var focus := get_viewport().gui_get_focus_owner()
 	var state := {"width": _view.size.x, "height": _view.size.y, "event": _event,
-		"focus": str(focus.name) if focus != null else "", "nodes": {}, "text": []}
+		"focus": str(focus.name) if focus != null else "", "nodes": {}, "text": [], "gauges": {}}
 	_measure(_view, state)
 	JavaScriptBridge.eval("window.horizonBattle = " + JSON.stringify(state))
 
@@ -93,8 +111,7 @@ func _measure(node: Node, state: Dictionary) -> void:
 	if node is Control and not node.is_visible_in_tree():
 		return
 	if node is Control and not str(node.name).begins_with("@"):
-		var rect: Rect2 = node.get_global_rect()
-		var info := {"x": rect.position.x, "y": rect.position.y, "w": rect.size.x, "h": rect.size.y}
+		var info := _rect(node)
 		if node is ScrollContainer:
 			var scroll: VScrollBar = node.get_v_scroll_bar()
 			info["scroll"] = node.scroll_vertical
@@ -105,10 +122,24 @@ func _measure(node: Node, state: Dictionary) -> void:
 		if node is BaseButton:
 			info["disabled"] = node.disabled
 		state["nodes"][str(node.name)] = info
+	if node is Components.Gauge:
+		var card := node.get_parent().get_parent().get_parent()
+		if str(card.name).begins_with("Status_"):
+			var gauges: Dictionary = state["gauges"].get_or_add(str(card.name), {})
+			var fill := node.track.get_theme_stylebox("fill") as StyleBoxFlat
+			gauges[node.caption.text] = _rect(node).merged({
+				"track": _rect(node.track), "fill": fill.bg_color.to_html(false) if fill != null else "",
+				"value": node.value_label.text, "fraction": node.track.ratio,
+			})
 	if node is Label:
 		state["text"].append(node.text)
 	for child: Node in node.get_children():
 		_measure(child, state)
+
+
+static func _rect(control: Control) -> Dictionary:
+	var rect := control.get_global_rect()
+	return {"x": rect.position.x, "y": rect.position.y, "w": rect.size.x, "h": rect.size.y}
 
 
 func _battle() -> Dictionary:

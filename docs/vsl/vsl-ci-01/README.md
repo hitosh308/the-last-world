@@ -23,11 +23,40 @@ gh workflow run proto-002.yml --ref codex/vsl-ci-01 -f target_sha=<40桁のコ�
 | VSL の UI・イベント・保存・復旧・従来版との分離 | integration、wide、compact の全3ジョブと IndexedDB/Godot 保存プローブ | 同左 |
 | アステラ序章の通し試験 | 1120×704 DPR 1。勝利・成長、敗北・再戦・復旧、演出再試行、手動／自動保存の再起動ロードを含む | 同じ試験を含め、従来の3解像度×DPR 1/2 全6条件 |
 | アステラ残り5条件の主要画面・入力 | 1024×768 DPR 1/2、1120×704 DPR 2、1920×1080 DPR 1/2 で、タイトル、冒頭 CG、対話、港、保存メニュー。論理幅・キャンバスの CSS サイズと実ピクセル・ボタン座標、キーボード移動、クリック、メニューによる移動抑止と復帰を検証 | 同じ短時間検証を通し試験の前半に組み込む |
+| HORIZON 戦闘・戦闘リザルト（レビュー追加） | 全6条件で4人の戦闘表示と勝利リザルトを実描画・操作。HP/AP欄の4等分とコマンドの2列×3段を実測 | 同左。従来の6条件の通し試験も実行 |
 | 起動ロゴ | 既存ネイティブ検証と配布 PCK 照合に加え、Chromium で6条件の配置・縦横比、タイトル移行、入力、再読込・保存枠確認遅延を検証 | 同左 |
 
 配布用 Web、Astera 経路観測用 Web、VSL fixture 用 Web を用途別に一度ずつ生成する。各消費ジョブは同じランで払い出したアーティファクト ID を指定する。IndexedDB 保存プローブは独立した入口を持ち integration のみで生成する。テスト用 Web のビルドログは各生成ジョブの成果物に、シナリオの証跡は各ブラウザジョブの成果物に収録する。
 
 既存のチェック名、権限と依存バージョンの固定、使用する Godot 配布物の SHA-512 照合を維持する。Linux 集約チェックは依存ジョブすべての結果が `success` の場合に合格する。Windows は従来どおり独立したチェックとして判定する。
+
+
+## 戦闘とリザルトの証跡
+
+UI-IMP-05 の4人用 fixture を既存の専用 Web エクスポートで一度生成し、全6ジョブで共有する。Chromium の実キャンバスで6条件の CSS サイズ・DPR、4人分の等幅 HP/AP カードとゲージ描画、6コマンドの座標と文字描画を検査する。キー操作で攻撃の対象選択と取消を行い、クリックで攻撃と対象を選ぶ。UI が発行した要求を fixture が受け、決定的な勝利投影を実際のリザルト画面に渡す。4人の成長行、成長詳細と戦利品の領域、勝利パネル、帰還ボタンを検査し、スクロールと帰還操作まで確認する。戦闘セッション・報酬確定・復旧の検証は従来のネイティブ回帰とアステラ通し試験で実行する。
+
+各ランの `astera-g1-<解像度>-dpr<DPR>` 成果物に、`battle-layout/battle-4.png`、`result-4.png`、`layout.json` を保存する。PNG は Chromium の実ピクセル解像度。ファイルは条件別のディレクトリに収録する。
+
+```sh
+site="$(bash tests/vsl/ui/battle/build_evidence.sh)"
+mkdir -p build/horizon-battle-web
+cp "$site/"* build/horizon-battle-web/
+npm ci --prefix scripts/browser
+ASTERA_BATTLE_LAYOUT=1 node scripts/browser/astera-route.mjs
+```
+
+## 共有 Web の照合
+
+各ビルドジョブはチェックアウトした `HEAD` が `TARGET_SHA` と一致することを確認し、用途と Web ディレクトリ内の全ファイルの SHA-256 をマニフェストに記録する。通常 CI の `TARGET_SHA` は push の SHA または PR の GitHub マージ SHA、完全 CI は入力された SHA。各消費ジョブは同一ラン内の生成ジョブが返すアーティファクト ID を使用し、固定済み download-artifact v8 で ZIP の SHA-256 不一致をエラーにする。展開後にもチェックアウト、用途、ファイル一覧と内容の SHA-256 が一致した場合にブラウザ検証へ進む。マニフェストと照合結果は各ランの成果物とジョブログに残る。
+
+| 用途 | 出力 | 消費ジョブ |
+| --- | --- | --- |
+| `release` | `build/web` | 従来 Chromium、battle-design、VSL、publisher |
+| `vsl-fixture` | `build/vsl-web` | VSL integration、wide、compact |
+| `astera-verification` | `build/astera-browser-web` | Astera 全6条件、publisher |
+| `horizon-battle-layout` | `build/horizon-battle-web` | Astera 全6条件の戦闘・リザルト |
+
+配布用 PCK では従来の同梱検証がテスト専用ファイルの除外も確認する。正式 ZIP の検査と Godot 配布物の SHA-512 照合を継続する。
 
 ## 時間比較
 

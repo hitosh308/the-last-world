@@ -5,12 +5,15 @@ import { extname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { verifyBattleLayout } from "./astera-battle-layout.mjs";
 
 const build = fileURLToPath(new URL("../../build/", import.meta.url));
 const route = process.env.ASTERA_ROUTE ?? "full";
 assert.ok(["full", "full-with-layout", "smoke"].includes(route), "Unknown ASTERA_ROUTE");
 const smoke = route === "smoke";
 const checkLayout = route !== "full";
+const battleLayoutOnly = process.env.ASTERA_BATTLE_LAYOUT === "1";
+const site = battleLayoutOnly ? "horizon-battle-web" : "astera-browser-web";
 const output = smoke ? join(build, "astera-browser", "smoke") : join(build, "astera-browser");
 const mime = { ".html": "text/html", ".js": "text/javascript", ".pck": "application/octet-stream",
     ".wasm": "application/wasm", ".png": "image/png" };
@@ -19,7 +22,7 @@ const server = createServer(async (request, response) => {
     const file = match?.[1] || "index.html";
     try {
         assert.ok(match && mime[extname(file)]);
-        const bytes = await readFile(join(build, "astera-browser-web", file));
+        const bytes = await readFile(join(build, site, file));
         response.writeHead(200, { "Content-Type": mime[extname(file)] }).end(bytes);
     } catch {
         response.writeHead(404).end();
@@ -403,8 +406,15 @@ try {
     const selection = process.env.ASTERA_VIEWPORT;
     const variants = matrix.filter(parts => !selection || parts.join("x") === selection);
     assert.ok(variants.length, "Unknown ASTERA_VIEWPORT");
+    const origin = `http://127.0.0.1:${server.address().port}`;
     for (const entry of variants) {
-        await play(browser, `http://127.0.0.1:${server.address().port}`, entry);
+        if (battleLayoutOnly) {
+            const [width, height, dpr] = entry;
+            await verifyBattleLayout(browser, origin, { width, height, dpr },
+                join(build, "astera-browser", `${width}x${height}-dpr${dpr}`, "battle-layout"));
+        } else {
+            await play(browser, origin, entry);
+        }
     }
 } finally {
     await browser?.close();

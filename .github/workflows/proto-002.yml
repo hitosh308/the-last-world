@@ -169,6 +169,8 @@ jobs:
           name: THE-LAST-WORLD-G1-Web
           path: build/THE-LAST-WORLD-G1-Web.zip
           if-no-files-found: error
+      - name: Record release Web source, purpose and hashes
+        run: bash scripts/ci-web-build.sh record release
       - name: Upload Web build
         id: web
         if: ${{ !cancelled() }}
@@ -177,6 +179,7 @@ jobs:
           name: proto-002-part-web
           path: |
             build/web/
+            build/web.manifest
             build/export-web.log
             build/web-pck-report.json
           if-no-files-found: warn
@@ -205,13 +208,11 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           artifact-ids: ${{ needs.web-build.outputs.artifact-id }}
+          digest-mismatch: error
           path: build
       - &verify-web
-        name: Verify Web files
-        run: |
-          for file in index.html index.js index.pck index.wasm indexed_db.js indexed_db_vsl.js; do
-            test -s "build/web/$file"
-          done
+        name: Verify release Web source, purpose and hashes
+        run: bash scripts/ci-web-build.sh verify release
       - &restore-chromium
         name: Restore Playwright Chromium
         id: chromium-cache
@@ -305,6 +306,8 @@ jobs:
         run: |
           mkdir -p build
           ./scripts/check.sh vsl-web 2>&1 | tee build/export-vsl-web.log
+      - name: Record VSL fixture Web source, purpose and hashes
+        run: bash scripts/ci-web-build.sh record vsl-fixture
       - name: Upload VSL fixture Web build
         id: web
         if: ${{ !cancelled() }}
@@ -313,6 +316,7 @@ jobs:
           name: vsl-fixture-web-${{ env.TARGET_SHA }}
           path: |
             build/vsl-web/
+            build/vsl-web.manifest
             build/*vsl-web*.log
           if-no-files-found: error
           overwrite: true
@@ -323,6 +327,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       artifact-id: ${{ steps.web.outputs.artifact-id }}
+      battle-artifact-id: ${{ steps.battle-web.outputs.artifact-id }}
     steps:
       - *validate-target
       - *checkout
@@ -330,6 +335,8 @@ jobs:
       - *install-godot
       - name: Export Astera verification Web build
         run: ./scripts/check.sh astera-web
+      - name: Record Astera Web source, purpose and hashes
+        run: bash scripts/ci-web-build.sh record astera-verification
       - name: Upload Astera verification Web build
         id: web
         if: ${{ !cancelled() }}
@@ -338,7 +345,27 @@ jobs:
           name: astera-verification-web-${{ env.TARGET_SHA }}
           path: |
             build/astera-browser-web/
+            build/astera-browser-web.manifest
             build/astera-browser-web-*.log
+          if-no-files-found: error
+          overwrite: true
+      - name: Export HORIZON battle layout fixture once
+        shell: bash
+        run: |
+          site="$(bash tests/vsl/ui/battle/build_evidence.sh)"
+          mv "$site" build/horizon-battle-web
+          mkdir -p build/horizon-battle-web-logs
+          cp "${site%/web}"/{import,export}.log build/horizon-battle-web-logs/
+          bash scripts/ci-web-build.sh record horizon-battle-layout
+      - name: Upload HORIZON battle layout fixture
+        id: battle-web
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: horizon-battle-layout-web-${{ env.TARGET_SHA }}
+          path: |
+            build/horizon-battle-web/
+            build/horizon-battle-web.manifest
+            build/horizon-battle-web-logs/
           if-no-files-found: error
           overwrite: true
 
@@ -363,11 +390,14 @@ jobs:
       - *download-web
       - *verify-web
       - name: Download VSL fixture Web build
-        id: fixture-web
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           artifact-ids: ${{ needs.vsl-web-build.outputs.artifact-id }}
+          digest-mismatch: error
           path: build
+      - name: Verify VSL fixture Web source, purpose and hashes
+        id: fixture-web
+        run: bash scripts/ci-web-build.sh verify vsl-fixture
       - *configure-godot
       - name: Install verified Godot and Web templates for the save probe
         if: matrix.suite == 'integration'
@@ -423,10 +453,28 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           artifact-ids: ${{ needs.astera-web-build.outputs.artifact-id }}
+          digest-mismatch: error
           path: build
+      - &verify-astera
+        name: Verify Astera Web source, purpose and hashes
+        id: astera-web-verified
+        run: bash scripts/ci-web-build.sh verify astera-verification
       - *restore-chromium
       - *install-chromium
+      - name: Download HORIZON battle layout fixture
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.astera-web-build.outputs.battle-artifact-id }}
+          digest-mismatch: error
+          path: build
+      - name: Verify HORIZON battle Web source, purpose and hashes
+        run: bash scripts/ci-web-build.sh verify horizon-battle-layout
+      - name: Verify the four-slot battle and its result in Chromium
+        env:
+          ASTERA_BATTLE_LAYOUT: "1"
+        run: node scripts/browser/astera-route.mjs
       - name: Verify the Astera route and layout
+        if: ${{ !cancelled() && steps.astera-web-verified.outcome == 'success' && steps.browser-deps.outcome == 'success' }}
         run: node scripts/browser/astera-route.mjs
       - name: Upload Astera screenshots and input logs
         if: ${{ !cancelled() }}
@@ -449,7 +497,9 @@ jobs:
       - *validate-target
       - *checkout
       - *download-web
+      - *verify-web
       - *download-astera
+      - *verify-astera
       - *restore-chromium
       - *install-chromium
       - name: Verify publisher logo and title handoff
