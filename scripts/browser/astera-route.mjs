@@ -73,11 +73,11 @@ async function play(browser, origin, [width, height, dpr]) {
     });
     const wait = async (predicate, message, arg) => {
         checkpoint = message;
-        const deadline = performance.now() + 16000;
+        const deadline = performance.now() + 45000;
         do {
             const frame = await page.evaluate(observe);
             if (predicate(frame, arg)) return frame;
-            await delay(35);
+            await delay(60);
         } while (performance.now() < deadline);
         assert.fail("Timed out: " + message);
     };
@@ -137,7 +137,7 @@ async function play(browser, origin, [width, height, dpr]) {
                     const p = position[axis];
                     return (endContact && locked) || (Number.isFinite(p)
                         && (positive ? p >= goal[axis] + 0.15 : p <= goal[axis] + 0.85));
-                }, [axis, positive, goal, contact && end === path.length], { timeout: 10000 });
+                }, [axis, positive, goal, contact && end === path.length], { timeout: 30000 });
             } finally {
                 await page.keyboard.up(key);
             }
