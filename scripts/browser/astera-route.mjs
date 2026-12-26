@@ -5,9 +5,16 @@ import { extname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { verifyBattleLayout } from "./astera-battle-layout.mjs";
 
 const build = fileURLToPath(new URL("../../build/", import.meta.url));
-const output = join(build, "astera-browser");
+const route = process.env.ASTERA_ROUTE ?? "full";
+assert.ok(["full", "full-with-layout", "smoke"].includes(route), "Unknown ASTERA_ROUTE");
+const smoke = route === "smoke";
+const checkLayout = route !== "full";
+const battleLayoutOnly = process.env.ASTERA_BATTLE_LAYOUT === "1";
+const site = battleLayoutOnly ? "horizon-battle-web" : "astera-browser-web";
+const output = smoke ? join(build, "astera-browser", "smoke") : join(build, "astera-browser");
 const mime = { ".html": "text/html", ".js": "text/javascript", ".pck": "application/octet-stream",
     ".wasm": "application/wasm", ".png": "image/png" };
 const server = createServer(async (request, response) => {
@@ -15,7 +22,7 @@ const server = createServer(async (request, response) => {
     const file = match?.[1] || "index.html";
     try {
         assert.ok(match && mime[extname(file)]);
-        const bytes = await readFile(join(build, "astera-browser-web", file));
+        const bytes = await readFile(join(build, site, file));
         response.writeHead(200, { "Content-Type": mime[extname(file)] }).end(bytes);
     } catch {
         response.writeHead(404).end();
@@ -101,6 +108,17 @@ async function play(browser, origin, [width, height, dpr]) {
         record(`click ${label} css=${coords.map(n => n.toFixed(1))} canvas=${[box.width, box.height]} ${JSON.stringify(input)}`);
         await page.mouse.click(...coords);
     };
+    const layout = async (frame) => {
+        assert.equal(Math.round(frame.ui_width), width, "UI uses the logical viewport width");
+        const canvas = await page.locator("canvas").evaluate(node => {
+            const rect = node.getBoundingClientRect();
+            return [rect.x, rect.y, rect.width, rect.height, node.width, node.height, devicePixelRatio];
+        });
+        assert.deepEqual(canvas, [0, 0, width, height, width * dpr, height * dpr, dpr]);
+        for (const { text, x, y } of frame.buttons) {
+            assert.ok(x > 0 && x < 1 && y > 0 && y < 1, `Visible button center for ${text}: ${[x, y]}`);
+        }
+    };
     const button = async (text) => {
         const f = await wait((f, t) => f.buttons?.some(b => b.text.startsWith(t)), "button " + text, text);
         const b = f.buttons.find(b => b.text.startsWith(text));
@@ -167,6 +185,8 @@ async function play(browser, origin, [width, height, dpr]) {
         await wait(f => f.locked, "first input accepted for " + id);
     }
     let presentationRetries = 0;
+    let openingCgChecked = false;
+    let openingLayoutPending = checkLayout;
     async function finishEvent(node) {
         for (let advance = 0; advance < 35; advance++) {
             const f = await wait((f, node) => (f.input_ready && f.state.scenario_node_id === node)
@@ -187,6 +207,14 @@ async function play(browser, origin, [width, height, dpr]) {
                 await wait(f => !f.pose, "pose cleanup");
             } else if (f.cg || f.page >= 0) {
                 if (f.cg) await capture(f.event === "vs_s00_window" ? "02-cg01" : "05-cg02");
+                if (openingLayoutPending && f.cg && !openingCgChecked) {
+                    await layout(f);
+                    openingCgChecked = true;
+                }
+                if (openingLayoutPending && f.page >= 0 && f.dialogue && !screens.has("04-dialogue")) {
+                    await layout(f);
+                    await capture("04-dialogue");
+                }
                 if (f.portrait) await capture("04-d2-companion");
                 if (f.dialogue === "ミナお姉ちゃん！") await capture("06-d2-npc");
                 await enter();
@@ -253,6 +281,7 @@ async function play(browser, origin, [width, height, dpr]) {
         await page.bringToFront();
         const title = await wait(f => f.buttons?.some(b => b.text === "はじめから"), "T3 title");
         assert.equal(Math.round(title.ui_width), width);
+        if (checkLayout) await layout(title);
         await capture("01-t3");
         await button("はじめから");
         await sayAt("fogged_window", 3, 3, "vs_s00_window_seen");
@@ -262,6 +291,27 @@ async function play(browser, origin, [width, height, dpr]) {
         segmentTimes.S00 = (performance.now() - begin) / 1000;
         await capture("03-h2-harbor");
         await sayAt("bakery", 4, 9, "vs_s01_bakery_seen");
+        if (checkLayout) {
+            assert.ok(openingCgChecked && screens.has("04-dialogue"), "CG and dialogue were checked");
+            const harbor = await ready();
+            assert.equal(harbor.location, "astera_harbor");
+            await layout(harbor);
+            await button("メニュー");
+            const menu = await wait(f => f.buttons?.some(b => b.text === "ロード"), "save/load menu");
+            await layout(menu);
+            await capture("05-menu");
+            await page.keyboard.press("ArrowRight", { delay: 200 });
+            assert.deepEqual((await page.evaluate(observe)).state.location, harbor.state.location,
+                "The modal blocks field movement");
+            await page.keyboard.press("Escape");
+            await ready();
+            openingLayoutPending = false;
+            record("PASS Astera title, CG, dialogue, harbor and menu layout and input");
+        }
+        if (smoke) {
+            assert.deepEqual(errors, []);
+            return;
+        }
         await sayAt("mina", 8, 9, "vs_s01_mina_met");
         await sayAt("bakery_alley", 2, 10, "vs_s01_in_alley");
         await sayAt("east_exit", 16, 3, "vs_s01_upper_lane", true);
@@ -356,8 +406,15 @@ try {
     const selection = process.env.ASTERA_VIEWPORT;
     const variants = matrix.filter(parts => !selection || parts.join("x") === selection);
     assert.ok(variants.length, "Unknown ASTERA_VIEWPORT");
+    const origin = `http://127.0.0.1:${server.address().port}`;
     for (const entry of variants) {
-        await play(browser, `http://127.0.0.1:${server.address().port}`, entry);
+        if (battleLayoutOnly) {
+            const [width, height, dpr] = entry;
+            await verifyBattleLayout(browser, origin, { width, height, dpr },
+                join(build, "astera-browser", `${width}x${height}-dpr${dpr}`, "battle-layout"));
+        } else {
+            await play(browser, origin, entry);
+        }
     }
 } finally {
     await browser?.close();
