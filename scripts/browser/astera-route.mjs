@@ -109,8 +109,10 @@ async function play(browser, origin, [width, height, dpr]) {
     const enter = () => page.keyboard.press("Enter", { delay: 35 });
     const ready = () => wait(f => f.input_ready && !f.locked, "exploration accepts input");
     async function walk(x, y, contact = false) {
+        const origin = (await ready()).location;
         for (let segment = 0; segment < 140; segment++) {
             const frame = await ready();
+            if (contact && frame.location !== origin) return;
             const path = pathTo(frame, [x, y]);
             if (!path.length) return;
             const key = path[0].key;
@@ -139,7 +141,10 @@ async function play(browser, origin, [width, height, dpr]) {
             } finally {
                 await page.keyboard.up(key);
             }
-            if (contact && (await page.evaluate(observe)).locked) return;
+            if (contact) {
+                const arrived = await page.evaluate(observe);
+                if (arrived.locked || arrived.location !== origin) return;
+            }
         }
         assert.fail(`Cannot reach ${x},${y}`);
     }
