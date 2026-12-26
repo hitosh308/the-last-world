@@ -16,6 +16,8 @@ const BattleBinding := preload("res://src/game/vsl/ui/battle/horizon_battle_bind
 const AsteraTitle := preload("res://src/game/vsl/ui/start_save/astera_title.gd")
 const AsteraPresentation := preload("res://src/game/vsl/ui/exploration/astera_presentation.gd")
 const Confirmation := preload("res://src/view/vsl/ui/common/horizon_confirmation.gd")
+const Publisher := preload("res://src/view/vsl/ui/publisher/splash.gd")
+const PUBLISHER_SCENE := preload("res://scenes/vsl/ui/publisher/splash.tscn")
 
 const SCENE := "res://scenes/vsl/exploration.tscn"
 const MODE := Loader.Validation.BUILD_ID
@@ -48,6 +50,7 @@ var _audio_available := not OS.has_feature("web")
 var _playing := false
 var _astera := false
 var _step_prompt: Confirmation
+var _publisher: Publisher
 var _pad_bindings: Dictionary[StringName, InputEventJoypadButton] = {}
 var _menu_key: InputEventKey
 var _window: Window
@@ -129,7 +132,17 @@ func _ready() -> void:
 	_surface.visibility_changed.connect(_sync_input_owner)
 	_exploration.menu_requested.connect(_open_menu)
 	_controller.world_changed.connect(_show_world)
+	_publisher = PUBLISHER_SCENE.instantiate()
+	$Interface.add_child(_publisher)
+	if _publisher.visible:
+		# Keep the covered title out of the renderer while its save-slot check runs.
+		_flow.modulate.a = 0.0
+		_publisher.revealing_title.connect(_reveal_title, CONNECT_ONE_SHOT)
 	_initialize()
+
+
+func _reveal_title() -> void:
+	_flow.modulate.a = 1.0
 
 
 func _resize_viewport() -> void:
@@ -180,6 +193,8 @@ func _initialize() -> void:
 
 
 func _show_startup_error(problem: Dictionary) -> void:
+	_publisher.dismiss()
+	_reveal_title()
 	startup_error = problem
 	var detail := format_error(problem)
 	push_error(detail)
@@ -327,6 +342,12 @@ func _battle_closed(screen: Control) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _publisher != null and _publisher.consume_input(event):
+		get_viewport().set_input_as_handled()
+		# Keep navigation's route-transition release tracking in sync.
+		if event.is_released():
+			_flow.consume_input(event)
+		return
 	if not _audio_available and event.is_pressed() and (event is InputEventKey or event is InputEventMouseButton
 			or event is InputEventScreenTouch or event is InputEventJoypadButton):
 		_audio_available = true

@@ -126,6 +126,7 @@ if ($Mode -in 'Test', 'VslTest') {
     Invoke-VslSuite 'ui/battle/run' 'ui-battle'
     Invoke-VslSuite 'ui/start_save/run' 'ui-start-save'
     Invoke-VslSuite 'contracts/run' 'contracts'
+    Invoke-VslSuite 'publisher/run' 'publisher'
     Invoke-VslSuite 'events/run' 'events'
     Invoke-VslSuite 'battle/run' 'battle'
     Invoke-VslSuite 'battle/runner_contract' 'battle-runner'

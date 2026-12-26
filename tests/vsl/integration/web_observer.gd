@@ -68,6 +68,10 @@ func _frame() -> Dictionary:
 		var center: Vector2 = game._world.cell_to_viewport(Vector2(cell[0] + 0.5, cell[1] + 0.5))
 		var point := _normalize(center)
 		screen_point = [point.x, point.y]
+	var title_point := _button_center(top.new_game) if top is Flow.Title else Vector2.ZERO
+	var splash := game._publisher
+	if splash.visible:
+		buttons.clear()
 	var battle := game._battle_scene
 	var battle_snapshot: Dictionary = battle._snapshot if is_instance_valid(battle) else {}
 	var battle_request: Variant = battle_snapshot.get("request")
@@ -84,6 +88,19 @@ func _frame() -> Dictionary:
 		"locked": game.host != null and game.host.locked(),
 		"input_ready": game._exploration._world_has_input and not game._exploration._release_required,
 		"audio_available": game._audio_available,
+		"music_playing": game._music.playing,
+		"publisher": {
+			"visible": splash.visible,
+			"elapsed": (splash._hidden_at if splash._hidden_at >= 0 else Time.get_ticks_msec()) - splash._started_at
+			if splash._started_at >= 0 else -1,
+		"paused": splash._hidden_at >= 0,
+			"logo": splash._logo.texture != null,
+			"logo_alpha": splash._logo.modulate.a,
+			"alpha": splash.modulate.a,
+			"skip": splash._skip_at,
+			"title_fade": splash._title_fade_at - splash._started_at if splash._title_fade_at >= 0 else -1,
+			"new_game_point": [title_point.x, title_point.y] if top is Flow.Title else [],
+		},
 		"dialogue": surface.dialogue.body.text,
 		"portrait": surface.dialogue.portrait.texture != null,
 		"cg": surface.cg.picture.texture != null,
@@ -112,11 +129,14 @@ func _frame() -> Dictionary:
 
 func _buttons(node: Node, result: Array[Dictionary]) -> void:
 	if node is Button and node.is_visible_in_tree() and node.can_process() and not node.disabled:
-		var viewport_point: Vector2 = node.get_global_transform_with_canvas() * (node.size / 2.0)
-		var center := _normalize(viewport_point)
+		var center := _button_center(node)
 		result.append({"id": str(node.name), "text": node.text, "x": center.x, "y": center.y})
 	for child in node.get_children():
 		_buttons(child, result)
+
+
+func _button_center(button: Button) -> Vector2:
+	return _normalize(button.get_global_transform_with_canvas() * (button.size / 2.0))
 
 
 func _normalize(viewport_point: Vector2) -> Vector2:
