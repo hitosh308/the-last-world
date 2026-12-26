@@ -8,7 +8,7 @@
 
 ## 自動検証
 
-Linux のリポジトリルートで実行する。ブラウザテストは観測用 Web ビルドを起動する。`PUBLISHER_RELEASE_DIR` を指定すると、素材の同梱判定を別途生成した配布用 PCK に対して行う。
+Linux のリポジトリルートで実行する。ブラウザテストは観測用 Web ビルドを起動する。画面比較に使う起動ではロゴ全表示フレームを固定し、時間計測は通常起動で行う。`PUBLISHER_RELEASE_DIR` を指定すると、素材の同梱判定を別途生成した配布用 PCK に対して行う。
 
 ```sh
 ./scripts/check.sh
@@ -21,7 +21,8 @@ PUBLISHER_IMAGE=official PUBLISHER_RELEASE_DIR="$PWD/build/web" \
 
 - 正式素材を配置する前のフォールバック検証は `PUBLISHER_IMAGE=missing` で実行する。
 - `PUBLISHER_IMAGE=fixture` は 330×200、単色 `#F1BA47` のテスト PNG 専用。背景色、幅・高さ制限、縦横比、中央配置を6通りの実ピクセルで検査する。
-- 実際のタブ非表示を確認するには、ウィンドウ環境のある Chromium で `PUBLISHER_HEADED=1` を追加する。
+- 実際のタブ非表示を確認するには、Node.js 22 以上とウィンドウ環境のある Chromium で `PUBLISHER_HEADED=1` を追加する。`PUBLISHER_CASE=background` でこの確認だけを実行できる。
+- サイズを絞る場合は、例として `PUBLISHER_CASE=matrix PUBLISHER_VIEWPORT=1920x1080x2` を指定する。
 - ブラウザ証跡は `build/publisher-browser/` に出力される。Windows CI のヘッドレス検証では `scripts/check.ps1` が同じネイティブテストを実行する。
 
 ## Windows 実機でのオーナー確認

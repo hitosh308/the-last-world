@@ -24,6 +24,13 @@ func _seed_battle() -> void:
 	# Match launch_integration.gd. Manual play of the verification build keeps its normal RNG.
 	if game == null or game.startup_error != null:
 		return
+	if _window.vslPublisherCapture == true and game._publisher.visible:
+		# Hold a real rendered frame for pixel comparisons without racing the fade.
+		# The timed browser checks use a separate load without this setting.
+		var start := Time.get_ticks_msec()
+		game._publisher.set_process(false)
+		game._publisher._advance(start)
+		game._publisher._advance(start + Launch.Publisher.FADE_IN_MS)
 	if _window.vslContractSeed == 17:
 		game._runner._rng.seed = 17
 	if game._astera and _window.vslAsteraRetry == true:
