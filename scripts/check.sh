@@ -5,8 +5,8 @@ root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 godot="${GODOT_BIN:-godot}"
 mode="${1:-test}"
 
-if [[ "$mode" != test && "$mode" != vsl-test && "$mode" != web && "$mode" != vsl-web ]]; then
-    echo "Usage: $0 [test|vsl-test|web|vsl-web]" >&2
+if [[ "$mode" != test && "$mode" != vsl-test && "$mode" != web && "$mode" != vsl-web && "$mode" != astera-web ]]; then
+    echo "Usage: $0 [test|vsl-test|web|vsl-web|astera-web]" >&2
     exit 2
 fi
 
@@ -113,6 +113,8 @@ if [[ "$mode" == test || "$mode" == vsl-test ]]; then
     run_vsl integration/native_isolation native-isolation
 elif [[ "$mode" == vsl-web ]]; then
     "$godot" --headless --path "$root" --script res://tests/vsl/integration/build_web.gd
+elif [[ "$mode" == astera-web ]]; then
+    "$godot" --headless --path "$root" --script res://tests/vsl/integration/build_web.gd -- --astera
 else
     mkdir -p -- "$root/build/web"
     "$godot" --headless --path "$root" --export-release Web "$root/build/web/index.html"

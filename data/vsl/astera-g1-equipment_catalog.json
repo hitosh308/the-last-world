@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "definitions": {
+    "astera_beast_fragment": {
+      "label": "黒い外殻片",
+      "type": "accessory",
+      "rarity": "common",
+      "base_modifiers": {
+        "art_resistance": 1
+      },
+      "job_ids": [],
+      "affix_ids": []
+    }
+  },
+  "affixes": {},
+  "map_drops": {},
+  "enemy_drops": {
+    "astera_black_beast": {
+      "astera_beast_fragment": 100
+    }
+  }
+}

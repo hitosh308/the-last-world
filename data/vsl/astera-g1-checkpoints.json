@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "astera_entry",
+      "map_id": "astera_lab",
+      "spawn_id": "entry",
+      "conditions": [],
+      "allow_manual": false,
+      "autosave_on_reach": false
+    },
+    {
+      "id": "astera_g1_evacuation",
+      "map_id": "astera_harbor",
+      "spawn_id": "evacuation",
+      "conditions": [
+        {
+          "kind": "event_completed",
+          "event_id": "vs_s02_evacuation"
+        }
+      ],
+      "allow_manual": true,
+      "autosave_on_reach": true
+    },
+    {
+      "id": "astera_g1_dawn",
+      "map_id": "astera_harbor",
+      "spawn_id": "dawn",
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s03_complete"
+        }
+      ],
+      "allow_manual": true,
+      "autosave_on_reach": true
+    }
+  ]
+}

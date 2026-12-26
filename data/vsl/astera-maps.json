@@ -129,21 +129,21 @@
           "tileset_asset_id": "astera_terrain_astella_terrain",
           "tiles": [
             ["water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a"],
-            ["water_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a"],
-            ["water_a", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a"],
+            ["water_a", "pavement_cream_a", "pavement_cream_c", "grass", "grass", "grass", "grass", "grass", "grass", "grass", "grass", "pavement_cream_b", "pavement_cream_a", "grass", "grass", "grass", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a"],
+            ["water_a", "pavement_cream_a", "pavement_cream_a", "grass", "grass", "grass", "grass", "grass", "grass", "grass", "grass", "pavement_cream_c", "pavement_cream_b", "grass", "grass", "grass", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a"],
             ["water_a", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a"],
             ["water_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a"],
             ["water_a", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_cream_a", "pavement_cream_a", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a"],
-            ["water_a", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a"],
-            ["water_a", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a"],
-            ["water_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a"],
-            ["water_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "water_a", "water_a", "water_a", "water_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "water_a"],
-            ["water_a", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "water_a", "water_a", "water_a", "water_a", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "water_a"],
-            ["water_a", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "water_a", "water_a", "water_a", "water_a", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "water_a"],
-            ["water_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "dock_wood", "dock_wood", "water_a", "water_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "water_a"],
+            ["water_a", "pavement_cream_a", "pavement_cream_a", "pavement_moss", "pavement_moss", "pavement_moss", "pavement_moss", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_moss", "pavement_moss", "pavement_moss", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a"],
+            ["water_a", "pavement_cream_b", "pavement_cream_a", "pavement_moss", "pavement_moss", "pavement_moss", "pavement_moss", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_moss", "pavement_moss", "pavement_moss", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a"],
+            ["water_a", "pavement_cream_c", "pavement_cream_b", "pavement_moss", "pavement_moss", "pavement_moss", "pavement_moss", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_moss", "pavement_moss", "pavement_moss", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a"],
+            ["water_a", "pavement_cream_a", "pavement_cream_b", "pavement_cream_b", "pavement_cream_b", "pavement_cream_b", "pavement_cream_b", "pavement_cream_b", "pavement_cream_b", "pavement_cream_b", "pavement_cream_b", "pavement_cream_b", "pavement_cream_b", "pavement_cream_b", "pavement_cream_b", "pavement_cream_b", "pavement_cream_b", "pavement_cream_b", "pavement_cream_b", "pavement_cream_b", "pavement_cream_b", "pavement_cream_b", "pavement_cream_b", "pavement_cream_b", "pavement_cream_a", "water_a", "water_a", "water_a", "water_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "water_a"],
+            ["water_a", "pavement_cream_a", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_cream_c", "pavement_cream_b", "water_a", "water_a", "water_a", "water_a", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "water_a"],
+            ["water_a", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "dock_wood", "dock_wood", "dock_wood", "dock_wood", "dock_wood", "dock_wood", "dock_wood", "dock_wood", "dock_wood", "pavement_cream_c", "water_a", "water_a", "water_a", "water_a", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "water_a"],
+            ["water_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "dock_wood", "dock_wood", "dock_wood", "dock_wood", "dock_wood", "dock_wood", "dock_wood", "dock_wood", "dock_wood", "pavement_cream_a", "dock_wood", "dock_wood", "water_a", "water_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "water_a"],
             ["water_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "dock_wood", "dock_wood", "water_a", "water_a", "water_a", "water_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "water_a"],
             ["water_a", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "dock_wood", "dock_wood", "water_a", "water_a", "water_a", "water_a", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "water_a"],
-            ["water_a", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "dock_wood", "dock_wood", "water_a", "water_a", "water_a", "water_a", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "water_a"],
+            ["water_a", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "dock_wood", "dock_wood", "dock_wood", "dock_wood", "dock_wood", "water_a", "water_a", "water_a", "water_a", "pavement_cream_b", "pavement_cream_a", "pavement_cream_a", "pavement_cream_c", "water_a"],
             ["water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a"],
             ["water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a"],
             ["water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a", "water_a"]
@@ -253,20 +253,20 @@
       "collision": [
         [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true],
         [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true],
-        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, false, false, false, false, false, true, true, true, true, true, true, true, true, true],
-        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, false, false, false, false, false, true, true, true, true, true, true, true, true, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, false, false, true, true, false, true, true, true, true, true, true, true, true, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, true, true, false, false, false, false, false, true, true, true, true, true, true, true, true, true],
         [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true],
         [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true],
-        [true, false, true, true, true, true, true, false, false, false, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true],
+        [true, false, true, true, true, true, true, true, false, false, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true],
         [true, false, true, true, true, true, true, true, false, false, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true],
         [true, false, true, true, true, true, true, false, true, false, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true],
-        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, false, false, false, false, true],
-        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, true, true, true, true, false, false, false, false, true],
-        [true, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, false, false, false, false, true],
-        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, false, false, false, false, true],
-        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, false, false, false, false, true],
-        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, false, false, false, false, true],
-        [true, false, false, false, false, false, false, false, false, false, false, false, true, true, true, false, false, false, false, false, false, false, false, true, false, true, true, true, true, false, false, false, false, true],
+        [true, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, true, false, false, false, false, false, true, true, true, true, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, false, false, true, false, true],
+        [true, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, true, true, true, true, true, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, true, true, true, true, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, false, true, true, true, false, false, true, false, false, false, false, false, true, false, true, true, true, true, false, false, false, false, true],
         [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true],
         [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true],
         [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
@@ -285,6 +285,21 @@
         {
           "id": "bakery_lane",
           "cell": [2, 11],
+          "facing": "east"
+        },
+        {
+          "id": "lever_emergency",
+          "cell": [19, 4],
+          "facing": "north"
+        },
+        {
+          "id": "evacuation",
+          "cell": [10, 12],
+          "facing": "east"
+        },
+        {
+          "id": "dawn",
+          "cell": [5, 10],
           "facing": "east"
         }
       ],
@@ -322,7 +337,7 @@
         },
         {
           "id": "lighthouse",
-          "cell": [19, 3],
+          "cell": [20, 2],
           "kind": "object",
           "asset_id": "astera_map_lighthouse_h2_r1"
         },
@@ -409,32 +424,201 @@
         },
         {
           "id": "rubble",
-          "cell": [13, 15],
+          "cell": [13, 10],
           "kind": "object",
           "asset_id": "astera_event_rubble"
         },
         {
           "id": "child_trapped",
-          "cell": [13, 15],
+          "cell": [27, 12],
           "kind": "object",
           "asset_id": "astera_pose_child_trapped"
         },
         {
           "id": "child_red",
-          "cell": [14, 15],
+          "cell": [24, 12],
           "kind": "npc",
           "npc_id": "astera_child_red",
           "facing": "south"
         },
         {
           "id": "upper_alley",
-          "cell": [14, 8],
+          "cell": [14, 9],
           "kind": "activation"
         },
         {
           "id": "dawn",
-          "cell": [3, 10],
+          "cell": [5, 10],
           "kind": "activation"
+        },
+        {
+          "id": "white_lever",
+          "cell": [19, 3],
+          "kind": "object",
+          "asset_id": "astera_object_lever_white"
+        },
+        {
+          "id": "keeper_terminal",
+          "cell": [21, 4],
+          "kind": "object",
+          "asset_id": "astera_event_maintenance_terminal"
+        },
+        {
+          "id": "hatch",
+          "cell": [19, 2],
+          "kind": "object",
+          "asset_id": "astera_event_hatch_closed"
+        },
+        {
+          "id": "toko",
+          "cell": [5, 8],
+          "kind": "npc",
+          "npc_id": "astera_toko"
+        },
+        {
+          "id": "morning_child",
+          "cell": [6, 9],
+          "kind": "npc",
+          "npc_id": "astera_child_red",
+          "facing": "west"
+        },
+        {
+          "id": "toko_bread",
+          "cell": [5, 9],
+          "kind": "object",
+          "asset_id": "astera_event_bread_bag"
+        },
+        {
+          "id": "lift",
+          "cell": [8, 12],
+          "kind": "object",
+          "asset_id": "astera_event_lift_closed"
+        },
+        {
+          "id": "flag",
+          "cell": [20, 14],
+          "kind": "object",
+          "asset_id": "astera_object_flag_lamp"
+        },
+        {
+          "id": "skiff",
+          "cell": [29, 13],
+          "kind": "object",
+          "asset_id": "astera_event_black_skiff"
+        },
+        {
+          "id": "stake",
+          "cell": [28, 12],
+          "kind": "object",
+          "asset_id": "astera_event_black_stake"
+        },
+        {
+          "id": "map_tube",
+          "cell": [26, 12],
+          "kind": "object",
+          "asset_id": "astera_event_map_tube"
+        },
+        {
+          "id": "pier_breach",
+          "cell": [28, 13],
+          "kind": "object",
+          "asset_id": "astera_event_bridge_broken"
+        },
+        {
+          "id": "guide_inner",
+          "cell": [24, 17],
+          "kind": "object",
+          "asset_id": "astera_event_guidance_off"
+        },
+        {
+          "id": "guide_middle",
+          "cell": [27, 17],
+          "kind": "object",
+          "asset_id": "astera_event_guidance_off"
+        },
+        {
+          "id": "guide_outer",
+          "cell": [30, 16],
+          "kind": "object",
+          "asset_id": "astera_event_guidance_off"
+        },
+        {
+          "id": "west_flowers",
+          "cell": [3, 8],
+          "kind": "object",
+          "asset_id": "astera_object_flowerbed"
+        },
+        {
+          "id": "solar_house",
+          "cell": [11, 6],
+          "kind": "object",
+          "asset_id": "astera_object_house_solar"
+        },
+        {
+          "id": "planter_lamp",
+          "cell": [7, 6],
+          "kind": "object",
+          "asset_id": "astera_map_planter_low"
+        },
+        {
+          "id": "crane",
+          "cell": [31, 11],
+          "kind": "object",
+          "asset_id": "astera_object_cargo_crane"
+        },
+        {
+          "id": "quay_crates",
+          "cell": [19, 10],
+          "kind": "object",
+          "asset_id": "astera_object_crate_stack"
+        },
+        {
+          "id": "north_bench",
+          "cell": [15, 3],
+          "kind": "object",
+          "asset_id": "astera_object_bench"
+        },
+        {
+          "id": "north_planter",
+          "cell": [22, 2],
+          "kind": "object",
+          "asset_id": "astera_map_planter_low"
+        },
+        {
+          "id": "shed",
+          "cell": [23, 2],
+          "kind": "object",
+          "asset_id": "astera_map_utility_house"
+        },
+        {
+          "id": "cargo_cloth",
+          "cell": [22, 13],
+          "kind": "object",
+          "asset_id": "astera_map_cargo_cloth"
+        },
+        {
+          "id": "quay_rail",
+          "cell": [25, 14],
+          "kind": "object",
+          "asset_id": "astera_object_railing_vertical"
+        },
+        {
+          "id": "south_bollard",
+          "cell": [17, 15],
+          "kind": "object",
+          "asset_id": "astera_object_bollard"
+        },
+        {
+          "id": "rope",
+          "cell": [22, 16],
+          "kind": "object",
+          "asset_id": "astera_event_mooring_rope"
+        },
+        {
+          "id": "hill_gate",
+          "cell": [3, 12],
+          "kind": "object",
+          "asset_id": "astera_event_gate_closed"
         }
       ],
       "state_targets": [
@@ -662,6 +846,268 @@
               "collision_overrides": []
             }
           ]
+        },
+        {
+          "id": "child_route",
+          "default_variant_id": "bakery",
+          "variants": [
+            {
+              "id": "bakery",
+              "placement_overrides": [],
+              "collision_overrides": []
+            },
+            {
+              "id": "escort",
+              "placement_overrides": [
+                {
+                  "placement_id": "morning_child",
+                  "cell": [18, 4]
+                }
+              ],
+              "collision_overrides": [
+                {
+                  "cell": [6, 9],
+                  "blocked": false
+                },
+                {
+                  "cell": [18, 4],
+                  "blocked": true
+                }
+              ]
+            },
+            {
+              "id": "boarded",
+              "placement_overrides": [
+                {
+                  "placement_id": "morning_child",
+                  "enabled": false
+                }
+              ],
+              "collision_overrides": [
+                {
+                  "cell": [6, 9],
+                  "blocked": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "guidance",
+          "default_variant_id": "off",
+          "variants": [
+            {
+              "id": "off",
+              "placement_overrides": [],
+              "collision_overrides": []
+            },
+            {
+              "id": "lit",
+              "placement_overrides": [
+                {
+                  "placement_id": "white_lever",
+                  "asset_id": "astera_event_lever_pull"
+                },
+                {
+                  "placement_id": "guide_inner",
+                  "asset_id": "astera_event_guidance_white"
+                },
+                {
+                  "placement_id": "guide_middle",
+                  "asset_id": "astera_event_guidance_white"
+                },
+                {
+                  "placement_id": "guide_outer",
+                  "asset_id": "astera_event_guidance_white"
+                }
+              ],
+              "collision_overrides": []
+            },
+            {
+              "id": "cut",
+              "placement_overrides": [
+                {
+                  "placement_id": "white_lever",
+                  "asset_id": "astera_event_lever_push"
+                }
+              ],
+              "collision_overrides": []
+            }
+          ]
+        },
+        {
+          "id": "ship_alert",
+          "default_variant_id": "calm",
+          "variants": [
+            {
+              "id": "calm",
+              "placement_overrides": [
+                {
+                  "placement_id": "pier_breach",
+                  "enabled": false
+                }
+              ],
+              "collision_overrides": []
+            },
+            {
+              "id": "surge",
+              "placement_overrides": [
+                {
+                  "placement_id": "flag",
+                  "asset_id": "astera_event_flag_seaward"
+                },
+                {
+                  "placement_id": "hatch",
+                  "asset_id": "astera_event_hatch_open"
+                }
+              ],
+              "collision_overrides": []
+            },
+            {
+              "id": "cut",
+              "placement_overrides": [
+                {
+                  "placement_id": "flag",
+                  "asset_id": "astera_event_flag_seaward"
+                },
+                {
+                  "placement_id": "hatch",
+                  "asset_id": "astera_event_hatch_open"
+                }
+              ],
+              "collision_overrides": []
+            },
+            {
+              "id": "settled",
+              "placement_overrides": [
+                {
+                  "placement_id": "pier_breach",
+                  "enabled": false
+                },
+                {
+                  "placement_id": "hatch",
+                  "asset_id": "astera_event_hatch_open"
+                }
+              ],
+              "collision_overrides": []
+            }
+          ]
+        },
+        {
+          "id": "lift_gate",
+          "default_variant_id": "closed",
+          "variants": [
+            {
+              "id": "closed",
+              "placement_overrides": [],
+              "collision_overrides": []
+            },
+            {
+              "id": "open",
+              "placement_overrides": [
+                {
+                  "placement_id": "lift",
+                  "asset_id": "astera_event_lift_open"
+                }
+              ],
+              "collision_overrides": []
+            }
+          ]
+        },
+        {
+          "id": "bridge_props",
+          "default_variant_id": "clear",
+          "variants": [
+            {
+              "id": "clear",
+              "placement_overrides": [
+                {
+                  "placement_id": "skiff",
+                  "enabled": false
+                },
+                {
+                  "placement_id": "stake",
+                  "enabled": false
+                },
+                {
+                  "placement_id": "map_tube",
+                  "enabled": false
+                }
+              ],
+              "collision_overrides": []
+            },
+            {
+              "id": "abduction",
+              "placement_overrides": [],
+              "collision_overrides": []
+            },
+            {
+              "id": "departed",
+              "placement_overrides": [
+                {
+                  "placement_id": "skiff",
+                  "enabled": false
+                },
+                {
+                  "placement_id": "map_tube",
+                  "enabled": false
+                }
+              ],
+              "collision_overrides": []
+            }
+          ]
+        },
+        {
+          "id": "main_road",
+          "default_variant_id": "clear",
+          "variants": [
+            {
+              "id": "clear",
+              "placement_overrides": [
+                {
+                  "placement_id": "rubble",
+                  "enabled": false
+                }
+              ],
+              "collision_overrides": []
+            },
+            {
+              "id": "blocked",
+              "placement_overrides": [],
+              "collision_overrides": [
+                {
+                  "cell": [13, 10],
+                  "blocked": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hill_access",
+          "default_variant_id": "blocked",
+          "variants": [
+            {
+              "id": "blocked",
+              "placement_overrides": [],
+              "collision_overrides": [
+                {
+                  "cell": [3, 12],
+                  "blocked": true
+                }
+              ]
+            },
+            {
+              "id": "open",
+              "placement_overrides": [
+                {
+                  "placement_id": "hill_gate",
+                  "enabled": false
+                }
+              ],
+              "collision_overrides": []
+            }
+          ]
         }
       ]
     },
@@ -691,9 +1137,9 @@
       "collision": [
         [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true],
         [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true],
-        [true, true, true, true, true, false, false, false, false, false, true, true, true, false, false, false, false, true],
+        [true, true, true, true, true, false, false, false, false, false, true, true, true, false, false, false, true, true],
         [true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, true],
-        [true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, true, false, true],
+        [true, true, true, true, true, false, false, true, false, false, false, false, false, false, false, true, false, true],
         [true, true, true, true, true, false, false, true, true, true, true, true, true, false, false, false, false, true],
         [true, false, false, false, true, false, false, true, true, true, true, true, true, false, false, false, false, true],
         [true, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true],
@@ -746,6 +1192,85 @@
           "cell": [11, 2],
           "kind": "object",
           "asset_id": "astera_map_roof_gable"
+        },
+        {
+          "id": "wooden_gate",
+          "cell": [16, 2],
+          "kind": "object",
+          "asset_id": "astera_object_gate_right_open"
+        },
+        {
+          "id": "awnings",
+          "cell": [13, 2],
+          "kind": "object",
+          "asset_id": "astera_map_shop_awning"
+        },
+        {
+          "id": "alley_flowers",
+          "cell": [7, 4],
+          "kind": "object",
+          "asset_id": "astera_object_flowerbed"
+        }
+      ],
+      "state_targets": []
+    },
+    {
+      "id": "astera_clinic",
+      "label": "アステラ港・診療所",
+      "width_cells": 12,
+      "height_cells": 8,
+      "terrain_layers": [
+        {
+          "id": "floor",
+          "tileset_asset_id": "astera_terrain_astella_terrain",
+          "tiles": [
+            ["wall_limestone", "wall_limestone", "wall_limestone", "wall_limestone", "wall_limestone", "wall_limestone", "wall_limestone", "wall_limestone", "wall_limestone", "wall_limestone", "wall_limestone", "wall_limestone"],
+            ["wall_limestone", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "wall_limestone"],
+            ["wall_limestone", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "wall_limestone"],
+            ["wall_limestone", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "wall_limestone"],
+            ["wall_limestone", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "wall_limestone"],
+            ["wall_limestone", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "wall_limestone"],
+            ["wall_limestone", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "pavement_gray", "wall_limestone"],
+            ["wall_limestone", "wall_limestone", "wall_limestone", "wall_limestone", "wall_limestone", "wall_limestone", "wall_limestone", "wall_limestone", "wall_limestone", "wall_limestone", "wall_limestone", "wall_limestone"]
+          ]
+        }
+      ],
+      "collision": [
+        [true, true, true, true, true, true, true, true, true, true, true, true],
+        [true, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, true, false, false, true, false, false, false, true],
+        [true, false, false, false, false, true, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, true],
+        [true, false, false, false, false, false, false, false, false, false, false, true],
+        [true, true, true, true, true, true, true, true, true, true, true, true]
+      ],
+      "spawns": [
+        {
+          "id": "entry",
+          "cell": [5, 5],
+          "facing": "north"
+        }
+      ],
+      "placements": [
+        {
+          "id": "yui",
+          "cell": [5, 4],
+          "kind": "npc",
+          "npc_id": "astera_yui",
+          "facing": "south"
+        },
+        {
+          "id": "bed",
+          "cell": [4, 3],
+          "kind": "object",
+          "asset_id": "astera_event_clinic_bed"
+        },
+        {
+          "id": "table",
+          "cell": [7, 3],
+          "kind": "object",
+          "asset_id": "astera_event_clinic_table"
         }
       ],
       "state_targets": []

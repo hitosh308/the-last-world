@@ -54,6 +54,32 @@
       "kind": "visual",
       "duration_ms": 1100,
       "visual_asset_id": "astera_fx_ship_dark"
+    },
+    {
+      "id": "astera_cue_mina_reach",
+      "kind": "visual",
+      "duration_ms": 950,
+      "visual_asset_id": "astera_cue_art_mina_rescue_reach",
+      "clip_id": "pose"
+    },
+    {
+      "id": "astera_cue_mina_throw",
+      "kind": "visual",
+      "duration_ms": 950,
+      "visual_asset_id": "astera_cue_art_mina_throw",
+      "clip_id": "pose"
+    },
+    {
+      "id": "astera_glow",
+      "kind": "visual",
+      "duration_ms": 1560,
+      "visual_asset_id": "astera_fx_receive_pulse"
+    },
+    {
+      "id": "astera_bakery_bell",
+      "kind": "visual",
+      "duration_ms": 950,
+      "visual_asset_id": "astera_fx_receive_pulse"
     }
   ]
 }

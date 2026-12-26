@@ -71,6 +71,13 @@ func _frame() -> Dictionary:
 		"effect": surface.effect.visible,
 		"battle": is_instance_valid(battle),
 		"state": state,
+		"collision": projection.get("collision", []) if game._astera else [],
+		"placements": projection.get("interaction_targets", {}) if game._astera else {},
+		"pose": game._world._world._pose.get("target", "") if game._astera else "",
+		"event": str(game._runner._event.get("id", "")) if game._runner != null else "",
+		"step": game._runner._step_index if game._runner != null else -1,
+		"page": game._presentation._page if surface.dialogue.visible else -1,
+		"battle_attempt": battle._session.get_snapshot().get("attempt", 0) if is_instance_valid(battle) else 0,
 		"guard": projection.get("placements", {}).get("guard", {}).get("enabled"),
 		"goal_blocked": projection["collision"][1][3] if state.get("location", {}).get("map_id") == "lookout" else null,
 	})

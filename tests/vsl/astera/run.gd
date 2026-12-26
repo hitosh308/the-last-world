@@ -165,6 +165,7 @@ func _check_opening_and_morning(rig: Route) -> bool:
 		and _event(rig, Vector2i(2, 10), "vs_s01_enter_alley")
 		and _event(rig, Vector2i(16, 3), "vs_s01_leave_alley")
 		and _event(rig, Vector2i(19, 4), "vs_s01_lighthouse")
+		and _event(rig, Vector2i(21, 4), "vs_s01_terminal")
 		and _event(rig, Vector2i(21, 15), "vs_s01_sightseeing_boat"))
 
 
@@ -172,7 +173,7 @@ func _reach_evacuation(rig: Route, boundaries: bool) -> bool:
 	var before := rig.host.projection()
 	_check(not before["placements"]["astera_quay_beast"]["enabled"]
 		and not before["placements"]["upper_alley"]["enabled"], "Combat and alley return are initially unavailable")
-	if not _event(rig, Vector2i(24, 15), "vs_s02_black_ship"):
+	if not _event(rig, Vector2i(24, 15), "vs_s02_black_ship") 			or not _event(rig, Vector2i(19, 4), "vs_s02_cut_guidance") 			or not _event(rig, Vector2i(11, 11), "vs_s02_evacuation"):
 		return false
 	var frame := rig.host.projection()
 	_check(not World.walkable(frame, Vector2i(16, 5)) and not World.walkable(frame, Vector2i(17, 5))
@@ -181,8 +182,6 @@ func _reach_evacuation(rig: Route, boundaries: bool) -> bool:
 		return false
 	rig.controller.tick(Vector2i.UP, 4.0, false)
 	_check(_cell(rig) == Vector2i(16, 6), "Swept movement stops at a closed stair")
-	if not _event(rig, Vector2i(11, 11), "vs_s02_evacuation"):
-		return false
 	_check(rig.writes.is_empty() and rig.host.snapshot()["checkpoint_id"] ==
 		("fixture_evacuation" if boundaries else "astera_entry"), "Evacuation does not autosave")
 	return true
@@ -191,6 +190,7 @@ func _reach_evacuation(rig: Route, boundaries: bool) -> bool:
 func _check_fixed(rig: Route, boundaries: bool) -> bool:
 	if not _press_at(rig, Vector2i(17, 11)):
 		return false
+	_complete_presentation(rig)
 	var before := rig.host.snapshot()
 	if not _check_battle_start(rig, 1):
 		return false
@@ -209,9 +209,12 @@ func _check_fixed(rig: Route, boundaries: bool) -> bool:
 			"Reject old battle screen after retry")
 		_check(_play(retry.session, [], "guard").get("outcome") == "defeat", "Retried fixture fight reaches defeat")
 		_check(rig.runner.battle_exit(_exit(retry, "load_checkpoint", 1), retry.scene)["error"] == null
-			and _cell(rig) == Vector2i(11, 12) and not rig.host.locked()
+			and _cell(rig) == Vector2i(10, 12) and not rig.host.locked()
 			and rig.host.snapshot()["claimed_reward_ids"].is_empty(), "Defeat restores the fixture recovery point without rewards")
-		if not _press_at(rig, Vector2i(17, 11)) or not _check_battle_start(rig, 3):
+		if not _press_at(rig, Vector2i(17, 11)):
+			return false
+		_complete_presentation(rig)
+		if not _check_battle_start(rig, 3):
 			return false
 		battle = rig.battle_starts.back()["battle"]
 		before = rig.host.snapshot()
@@ -236,7 +239,7 @@ func _check_fixed(rig: Route, boundaries: bool) -> bool:
 		var replacement := Mocks.Presentation.new()
 		_check(rig.runner.retry_step(replacement), "Resume at the failed step with a replacement presentation port")
 		rig.presentation = replacement
-		_complete_presentation(rig)
+	_complete_presentation(rig)
 	var live := rig.host.snapshot()
 	_check(live["revision"] == before["revision"] + 1 and live["claimed_reward_ids"].has(VICTORY_KEY)
 		and live["growth"]["members"]["astera_kai"]["exp"] == 20
@@ -267,15 +270,16 @@ func _finish_route(rig: Route) -> bool:
 	_check(_cell(rig) == Vector2i(26, 12) and not frame["placements"]["mina"]["enabled"]
 		and frame["placements"]["bridge_edge"]["asset_id"] == "astera_event_bridge_broken",
 		"Broken bridge blocks movement, swaps art and removes Mina in the same commit")
-	if not _event(rig, Vector2i(13, 14), "vs_s03_rescue_child"):
+	if not _event(rig, Vector2i(26, 12), "vs_s03_rescue_child"):
 		return false
 	frame = rig.host.projection()
 	_check(not frame["placements"]["child_trapped"]["enabled"] and frame["placements"]["child_red"]["enabled"]
 		and frame["placements"]["upper_alley"]["enabled"], "Rescue reveals child and enables the known alley return")
-	return (_event(rig, Vector2i(14, 8), "vs_s03_return_alley")
+	return (_event(rig, Vector2i(14, 9), "vs_s03_return_alley")
 		and rig.host.snapshot()["location"]["map_id"] == ALLEY
 		and _event(rig, Vector2i(1, 7), "vs_s03_return_bakery")
-		and _event(rig, Vector2i(3, 10), "vs_s03_dawn"))
+		and _event(rig, Vector2i(5, 5), "vs_s03_clinic")
+		and _event(rig, Vector2i(5, 10), "vs_s03_dawn"))
 
 
 func _check_resume(rig: Route, bundle: Dictionary) -> void:
@@ -316,7 +320,10 @@ func _event(rig: Route, approach: Vector2i, event_id: String) -> bool:
 
 
 func _contact(rig: Route, approach: Vector2i, event_id: String) -> bool:
-	return _walk(rig, approach) and _assert_completed(rig, event_id)
+	if not _walk(rig, approach):
+		return false
+	_complete_presentation(rig)
+	return _assert_completed(rig, event_id)
 
 
 func _assert_completed(rig: Route, event_id: String) -> bool:
@@ -337,8 +344,13 @@ func _press_at(rig: Route, approach: Vector2i) -> bool:
 
 
 func _complete_presentation(rig: Route) -> void:
-	if rig.host.locked() and not rig.presentation.calls.is_empty():
+	var completed := {}
+	while rig.host.locked() and not rig.presentation.calls.is_empty():
 		var call: Dictionary = rig.presentation.calls.back()
+		var key := "%s/%d" % [call["run_token"], call["step_index"]]
+		if completed.has(key):
+			return
+		completed[key] = true
 		rig.presentation.complete(call["run_token"], call["step_index"])
 
 

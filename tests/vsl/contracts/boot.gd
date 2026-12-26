@@ -23,13 +23,13 @@ func _probe() -> void:
 	var ok := false
 	if current_scene != null:
 		match expected:
-			"vsl":
+			"vsl", "astera":
 				ok = current_scene.scene_file_path == Launch.SCENE and current_scene.startup_error == null \
 					and current_scene.host != null and current_scene.host.snapshot().is_empty() \
 					and current_scene._flow.navigation.top().new_game.is_visible_in_tree()
 				if ok:
 					current_scene._flow.navigation.top().new_game.pressed.emit()
-					ok = current_scene.host.snapshot().get("location", {}).get("map_id") == "glade"
+					ok = current_scene.host.snapshot().get("location", {}).get("map_id") == ("astera_lab" if expected == "astera" else "glade")
 			"invalid":
 				ok = current_scene.scene_file_path == path and current_scene._mode == current_scene.Mode.LOADING \
 					and current_scene._world.is_empty()

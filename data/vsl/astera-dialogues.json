@@ -1,0 +1,633 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "opening_window",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "白い光で、窓の向こうが見えない。曇ったガラスに、手袋をした少女がそっと手を当てる。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "白い向こうから、もう一つの小さな手が重なった。厚いガラス越しに指が動く。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "頭上で金属がきしんだ。扉が降りてきて、窓の光が細くなる。"
+        }
+      ]
+    },
+    {
+      "id": "bakery_morning",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_toko",
+          "text": "カイ、端っこのパン、取っといたよ。焦げたとこはあたしが食べた。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "ありがとう、トコさん。今日はずいぶん早いね。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_toko",
+          "text": "見学船の抽選日だもの。うちの孫も朝からあの赤い帽子をかぶって、港に行くって聞かなくてね。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_child_red",
+          "text": "おふね、月までいく？"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_lux",
+          "text": "見学船は沖まで。月に行く船は、もっと大きい。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_toko",
+          "text": "抽選の人で大通りがいっぱいなんだ。すまないけど、この子を港まで送ってくれないかい。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "うん。迷わない道なら、ミナが知ってる。パンはあとで一緒に食べよう。"
+        }
+      ]
+    },
+    {
+      "id": "mina_ticket",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_mina",
+          "text": "待ってた。抽選の札、あんたの分もある。それと、先に話しておくことがある。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "カイは貯金の袋を受け取った。八年かけて貯めた二人分の運賃が、一人分しか残っていない。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_mina",
+          "text": "切符、一枚買ったから"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "……誰の？"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_mina",
+          "text": "当ててみて"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "こっちは八年もかけたんだけど。せめて、どこ行きかくらい教えてくれてもいいだろ。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_mina",
+          "text": "港で話す。先にトコさんの孫を連れてって。地図の赤い線、焦げたパンの匂いがする角を曲がって、裏木戸を通る。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_child_red",
+          "text": "この線、赤い帽子とおんなじ。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "地図、また直した？"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_mina",
+          "text": "昨日ね。荷車が通れる道と、あたしたちが通れる道は違うから。パン屋の木戸は押すほう。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_lux",
+          "text": "赤い線。焦げたパン。木戸は押す。覚えた。"
+        }
+      ]
+    },
+    {
+      "id": "burnt_bread_corner",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "通りのざわめきが遠くなる。塀のすき間から、トコのかまどの焦げた匂いがした。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "ここだ。赤い線に沿っていこう。"
+        }
+      ]
+    },
+    {
+      "id": "back_gate",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "裏木戸を掌で押すと、潮の匂いが入ってきた。灯台の下で、港の作業員が朝の点検を始めている。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_child_red",
+          "text": "ぼく、白いの見たい。あそこ、毎朝ぴかぴかする。"
+        }
+      ]
+    },
+    {
+      "id": "pull_lever",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "灯台の白いレバーを手前に引く。海に向かって、誘導灯が一つずつ点いていく。"
+        }
+      ]
+    },
+    {
+      "id": "guidance",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_child_red",
+          "text": "これ、おふね、よぶやつ"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "そう。指を挟むやつでもある"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_lux",
+          "text": "数が合った。点検の記録も見ていこう。"
+        }
+      ]
+    },
+    {
+      "id": "morning_terminal",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "保守端末に点灯順を記録する。最後の灯りまで、いつもどおり。カイが腰をかがめたとき、ポケットの縫い目から小銭が落ちた。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_child_red",
+          "text": "落ちたよ。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "助かった。ここ、またほつれてる。夜になったら縫わないとな。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_lux",
+          "text": "きのうもそう言ってた。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "なら今夜こそだ。下に行こう。もうすぐ見学船の札を読む時間だ。"
+        }
+      ]
+    },
+    {
+      "id": "lottery",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_port_worker",
+          "text": "月行き見学船、当たり札はここまで。乗る人は桟橋の右へ。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "最後の番号にも、二人の札はなかった。桟橋の板が波に合わせて鳴った。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "また外れた。来年は、二枚とも当たるかな。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_mina",
+          "text": "さっきの切符ね。あんたの。見学船じゃない。本当に月まで行くやつ。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "……月に着いて、何をするんだよ。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_mina",
+          "text": "航路整備員の採用試験。今年の受験票、取ってある。あんた、灯りの並びを一度も間違えたことないじゃない。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "一人で行っても面白くないだろ"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_mina",
+          "text": "あたしのせいにするの、今年でやめてよね"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "カイが何か言いかけたとき、小さな赤い帽子が二人の間をすり抜けた。港の旗が沖を向く。"
+        }
+      ]
+    },
+    {
+      "id": "wind_changes",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_lux",
+          "text": "カイ、旗。さっきまでと向きが違う。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "旗が沖を指した。海面が、壁のように立ち上がる。"
+        }
+      ]
+    },
+    {
+      "id": "reverse_guidance",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "黒い船が水の壁から現れた。傾いた船腹に、白い布が張り付いている。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "灯台のハッチが独りでに開いた。黒い杭が次々と水を割り、白い誘導灯を沖から逆にたどってくる。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_port_worker",
+          "text": "防波堤が崩れたぞ！　白い道を切れ！"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "portrait_asset_id": "astera_portrait_kai_resolve",
+          "text": "朝のレバーだ。灯台に戻る。"
+        }
+      ]
+    },
+    {
+      "id": "push_lever",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "朝と同じ白いレバーを、今度は奥へ押し込む。白い道が消えた。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_lux",
+          "text": "止まった。……船の向きが変わる。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "黒い船が大きく横を向いた。水しぶきが灯台の窓を白く染める。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "portrait_asset_id": "astera_portrait_kai_resolve",
+          "text": "昇降機へ。あそこなら子どもたちを上へ運べる。"
+        }
+      ]
+    },
+    {
+      "id": "evacuate",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_mina",
+          "text": "子どもたちは昇降機へ！　先に乗った子は、奥に詰めて。帽子は拾わなくていい！"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_port_worker",
+          "text": "階段に柵をする。昇降機が一度上がれば、次の組も運べる。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "地面が揺れるたび、置き去りの荷車が桟橋の方へずれていく。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "portrait_asset_id": "astera_portrait_kai_resolve",
+          "text": "荷車を止めてくる。ミナ、こっちはいいから子どもを頼む。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_mina",
+          "text": "分かった。あとでここで会おう。"
+        }
+      ]
+    },
+    {
+      "id": "beast_appears",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "カイが荷車に肩を当てる。車輪が止まった瞬間、黒い獣が向こう側へ降り立った。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_lux",
+          "text": "炎を当てた。……抜けるだけだ。投影では物は焼けない。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "portrait_asset_id": "astera_portrait_kai_resolve",
+          "text": "焼かなくていい。工具はこっちにある。狙う場所を教えてくれ。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_lux",
+          "text": "前脚が膨らむ。荷車を盾にして。口が開いたら、牙の内側を照らす。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "portrait_asset_id": "astera_portrait_kai_resolve",
+          "text": "防御は荷車。アーツでお前の照準を借りる。合わせるぞ。"
+        }
+      ]
+    },
+    {
+      "id": "beast_withdraws",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "獣の牙の奥で、工具が弾けた。黒い獣は荷車を倒し、桟橋の下へ退いた。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_port_worker",
+          "text": "昇降機は上げた。……赤い帽子の子がいない。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_lux",
+          "text": "橋にひとり。ミナが手を伸ばしてる。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "portrait_asset_id": "astera_portrait_kai_resolve",
+          "text": "ミナ！　そっちに行く！"
+        }
+      ]
+    },
+    {
+      "id": "bridge_reach",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_child_red",
+          "text": "ミナお姉ちゃん！"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_mina",
+          "text": "手を出して。そう、もう片方も。引くよ。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "ミナが子どもを橋板まで引き上げた。橋の向こうに兵が立つ。兜の左角が折れている。"
+        }
+      ]
+    },
+    {
+      "id": "bridge_stake",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "兵が黒い杭を打った。橋板が音を立ててめくれる。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "兵はミナの口と鼻に呼吸器をかぶせ、抱え上げた。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_mina",
+          "text": "カイ、受け取って！"
+        }
+      ]
+    },
+    {
+      "id": "map_tube_throw",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "ミナが地図筒を投げた。カイの手に当たり、留め金が鳴った。"
+        }
+      ]
+    },
+    {
+      "id": "abduction",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "兵はミナを連れて黒い船の方へ渡った。小艇が一つ、まだ橋に寄っている。追いつける。"
+        }
+      ]
+    },
+    {
+      "id": "two_hands",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "カイは小艇に足をかけようとした。めくれた板の下から声がする。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_child_red",
+          "text": "お兄ちゃん、足が抜けないよ"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "手には地図筒。小艇へ伸びた足を、カイは橋板へ戻した。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_lux",
+          "text": "カイ、両手"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "portrait_asset_id": "astera_portrait_kai_resolve",
+          "text": "いま板を持ち上げる。足が動いたら、手前へ引くんだ。"
+        }
+      ]
+    },
+    {
+      "id": "skiff_leaves",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "地図筒を板の上に置く。カイは工具を両手で握り、重い橋板を押し上げた。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_child_red",
+          "text": "ぬけた。……お兄ちゃん。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "赤い帽子を抱えて岸へ戻る。振り向くと小艇は離れ、立ち上がった海は元に戻っていった。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_lux",
+          "text": "大通りは瓦礫で通れない。朝の木戸からなら帰れる。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "うん。まずトコさんのところへ。"
+        }
+      ]
+    },
+    {
+      "id": "return_alley",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "朝と逆向きに裏木戸を抜ける。この角を曲がれば、トコのかまどだ。"
+        }
+      ]
+    },
+    {
+      "id": "toko_return",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "裏木戸を抜けると、トコがかまどの前で待っていた。赤い帽子を見つけるなり、駆け寄ってくる。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_toko",
+          "text": "よく戻った。……カイ、あんたも手を見せて。診療所にお母さんが来てる。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_port_worker",
+          "text": "橋で拾った。朝の地図筒だろ。留め金は閉まってたよ。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "筒の中には、折り目のついた地図、月の航路整備員採用試験の受験票、小銭が一枚。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_lux",
+          "text": "保守端末に残ってる。今夜の光と同じ波形が、丘の観測所で何度も記録されてる。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "何度も？　……ミナは、あの道も地図に書き足してた。"
+        }
+      ]
+    },
+    {
+      "id": "clinic_night",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_yui",
+          "text": "手を貸して。握ったままだと巻けないでしょう。一本ずつ、指を伸ばして。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "ミナに、来年はって言った。切符を買ってくれたのに。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_yui",
+          "text": "そう。……包帯、少しきつくするね。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "ユイは包帯を結んでから、カイの手を包んだ。そのまま目を伏せて泣いた。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "窓が白む頃、丘への道の封鎖が解かれたと知らせが来る。港の保守班は誘導灯を取り外しに行くという。"
+        }
+      ]
+    },
+    {
+      "id": "dawn_wrench",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_port_worker",
+          "text": "誘導灯を外す。カイ、保守班と来られるか。固く締まったやつがまだある。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "行く。大きいレンチを持ってく。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "カイは一番下の引き出しを開ける。大きなレンチを取り出し、港の保守班の方へ向いた。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "序章　おわり"
+        }
+      ]
+    }
+  ]
+}

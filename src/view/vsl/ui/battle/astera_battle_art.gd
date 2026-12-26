@@ -10,6 +10,8 @@ const SPRITES := [
 	KAI, "astera_battle_kai_lunge", "astera_battle_kai_guard", "astera_battle_kai_deep_cut",
 	"astera_battle_kai_recoil", "astera_battle_kai_relax", BEAST, "astera_battle_beast_raise",
 	"astera_battle_beast_slam", "astera_battle_beast_swollen", "astera_battle_beast_recoil",
+	"astera_battle_beast_open_jaw", "astera_battle_beast_withdraw",
+	"astera_battle_cart_intact", "astera_battle_cart_bent",
 	LUX, "astera_battle_lux_focus", "astera_battle_lux_breath",
 ]
 const FX := [
@@ -71,10 +73,16 @@ func unit_pose(id: String, info: Dictionary, effect: Dictionary, field: Dictiona
 		elif move == "cast" and option == "attack":
 			pose = "astera_battle_kai_lunge"
 	elif base == BEAST:
-		if info["ko"] or move == "damage":
+		if info["ko"]:
+			pose = "astera_battle_beast_withdraw"
+		elif move == "damage":
 			pose = "astera_battle_beast_recoil"
+		elif move == "cast" and "噛みつき" in effect.get("text", ""):
+			pose = "astera_battle_beast_open_jaw"
 		elif move == "cast":
 			pose = "astera_battle_beast_raise" if motion > 0.30 else "astera_battle_beast_slam"
+		elif field.get("state") == "broken":
+			pose = "astera_battle_beast_open_jaw"
 		elif field.get("state") == "active" and field.get("current", 0) > 0:
 			pose = "astera_battle_beast_swollen"
 	return _art.get(pose, {})
@@ -83,11 +91,16 @@ func unit_pose(id: String, info: Dictionary, effect: Dictionary, field: Dictiona
 func lynx_pose(id: String, effect: Dictionary) -> Dictionary:
 	var pose: Variant = _lynxes.get(id)
 	if pose == LUX:
-		if str(effect.get("option_id", "")).begins_with("link_art/") and effect.get("motion") == "cast":
+		if (str(effect.get("option_id", "")).begins_with("link_art/")
+				or effect.get("option_id") == "art/astera_aimed_cut") and effect.get("motion") == "cast":
 			pose = "astera_battle_lux_focus"
 		elif effect.get("motion") == "heal":
 			pose = "astera_battle_lux_breath"
 	return _art.get(pose, {})
+
+
+func cart(bent: bool) -> Dictionary:
+	return _art["astera_battle_cart_bent" if bent else "astera_battle_cart_intact"]
 
 
 func is_beast(id: String) -> bool:

@@ -18,6 +18,27 @@ var _target := ""
 var _walking := false
 var _milliseconds := 0.0
 var _pose := {}
+var _guidance_timer: WeakRef
+const GUIDANCE_LIGHTS := ["guide_inner", "guide_middle", "guide_outer"]
+
+
+func show_guidance(timer: Timer) -> bool:
+	if not GUIDANCE_LIGHTS.all(func(id: String) -> bool: return _frame["placements"].has(id)):
+		return false
+	_guidance_timer = weakref(timer)
+	_follow()
+	set_process(true)
+	queue_redraw()
+	return true
+
+
+func clear_guidance() -> void:
+	if _guidance_timer == null:
+		return
+	_guidance_timer = null
+	set_process(not _pose.is_empty())
+	_follow()
+	queue_redraw()
 
 
 func show_pose(map_id: String, placement_id: String, hidden: Array, frames: Array, timer: Timer) -> void:
@@ -78,7 +99,11 @@ func _follow() -> void:
 	if _frame.is_empty() or _location.get("map_id") != _frame["map"]["id"]:
 		return
 	var map: Dictionary = _frame["map"]
-	coordinates.follow(Vector2i(map["width_cells"], map["height_cells"]), _feet(_location))
+	var focus := _feet(_location)
+	if _guidance_timer != null:
+		var cell: Array = _frame["placements"]["guide_middle"]["cell"]
+		focus = Vector2(cell[0], cell[1]) + Coordinates.CENTER
+	coordinates.follow(Vector2i(map["width_cells"], map["height_cells"]), focus)
 
 
 func _draw() -> void:
@@ -102,6 +127,11 @@ func _draw() -> void:
 				if not _draw_frame(asset, id, top_left):
 					draw_rect(Rect2(top_left, tile), MISSING_TERRAIN)
 
+	var lights := 0
+	if _guidance_timer != null:
+		var timer: Timer = _guidance_timer.get_ref()
+		if timer != null:
+			lights = clampi(1 + floori((timer.wait_time - timer.time_left) / 0.40), 0, GUIDANCE_LIGHTS.size())
 	var actors: Array[Dictionary] = []
 	var pose := _active_pose()
 	var hidden: Array = pose.get("hidden", [])
@@ -112,8 +142,12 @@ func _draw() -> void:
 			continue
 		var cell: Array = placement["cell"]
 		var kind := "actor_sprite" if placement["kind"] == "npc" else "map_object"
+		var asset: Variant = placement.get("asset_id")
+		var light := GUIDANCE_LIGHTS.find(placement["id"])
+		if light >= 0 and light < lights:
+			asset = "astera_event_guidance_white"
 		actors.append({"id": placement["id"], "feet": Vector2(cell[0], cell[1]) + Coordinates.CENTER,
-			"asset": placement.get("asset_id"), "kind": kind, "clip": "idle_" + placement["facing"], "ms": 0.0})
+			"asset": asset, "kind": kind, "clip": "idle_" + placement["facing"], "ms": 0.0})
 	if _location.get("map_id") == _frame["map"]["id"] and "" not in hidden:
 		actors.append({"id": "", "feet": _feet(_location), "asset": player_asset_id, "kind": "actor_sprite",
 			"clip": ("walk_" if _walking else "idle_") + _location["facing"], "ms": _milliseconds})

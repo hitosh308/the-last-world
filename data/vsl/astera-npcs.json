@@ -20,6 +20,16 @@
       "id": "astera_child_red",
       "name": "赤帽の子",
       "sprite_asset_id": "astera_npc_npc_child_red"
+    },
+    {
+      "id": "astera_toko",
+      "name": "トコ",
+      "sprite_asset_id": "astera_npc_npc_toko"
+    },
+    {
+      "id": "astera_yui",
+      "name": "ユイ",
+      "sprite_asset_id": "astera_npc_npc_yui"
     }
   ]
 }

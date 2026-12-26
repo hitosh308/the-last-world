@@ -208,7 +208,7 @@ func _draw_unit(id: String, bounds: Rect2) -> void:
 	if active or targeted:
 		draw_line(center - Vector2(width * 0.40, 0), center + Vector2(width * 0.40, 0),
 			Color("#9ceaff") if active else Color("#f7dfa4"), 3.0, true)
-	if unit["guarding"]:
+	if unit["guarding"] and astera_art == null:
 		draw_arc(center - Vector2(0, art_size.y * 0.45), width * 0.44,
 			PI, TAU, 24, Color("#ade5f7"), 2.0, true)
 	var art_rect := Rect2(center - Vector2(art_size.x * 0.5 - shift, art_size.y), art_size)
@@ -220,6 +220,9 @@ func _draw_unit(id: String, bounds: Rect2) -> void:
 		if astera_art.is_beast(id):
 			scale = clampf(minf(bounds.size.x * 1.40 / 128.0, bounds.size.y / 86.0), 1.0, 3.0)
 		art_rect = _draw_art(picture, center + Vector2(shift, 0), scale, color)
+		if party and unit["guarding"] and not _result_pose:
+			var cart_pos := center + Vector2(bounds.size.x * 0.23, 4)
+			_draw_art(astera_art.cart(effect.get("motion") == "damage"), cart_pos, scale * 0.9)
 		if active or targeted:
 			_draw_art(astera_art.fx("fx_target_ring" if targeted else "fx_focus_ring"), center, 0.85)
 	else:
@@ -239,6 +242,8 @@ func _draw_unit(id: String, bounds: Rect2) -> void:
 			if option.begins_with("link_art/"):
 				_draw_art(astera_art.fx("fx_lux_projection"), point - Vector2(0, 18), 1.0)
 			elif option.begins_with("art/"):
+				if option == "art/astera_aimed_cut":
+					_draw_art(astera_art.fx("fx_lux_projection"), point - Vector2(0, 18), 1.0)
 				_draw_art(astera_art.fx("fx_cutter_activation"), center + Vector2(-26, -22), 1.0)
 	elif party and unit["lynx_name"] != null:
 		var lynx_size := minf(38.0, bounds.size.x * 0.35)

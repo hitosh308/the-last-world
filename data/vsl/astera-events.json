@@ -18,6 +18,14 @@
       "repeat": "once",
       "steps": [
         {
+          "kind": "show_cg",
+          "asset_id": "astera_cg01_opening_r1"
+        },
+        {
+          "kind": "dialogue",
+          "dialogue_id": "opening_window"
+        },
+        {
           "kind": "set_map_state",
           "map_id": "astera_lab",
           "target_id": "receiver_power",
@@ -45,6 +53,16 @@
       ],
       "repeat": "once",
       "steps": [
+        {
+          "kind": "play_effect",
+          "cue_id": "astera_receive_pulse",
+          "target_placement_id": "receiver"
+        },
+        {
+          "kind": "play_effect",
+          "cue_id": "astera_receive_pulse",
+          "target_placement_id": "receiver"
+        },
         {
           "kind": "play_effect",
           "cue_id": "astera_receive_pulse",
@@ -79,6 +97,10 @@
       "repeat": "once",
       "steps": [
         {
+          "kind": "play_effect",
+          "cue_id": "astera_bakery_bell"
+        },
+        {
           "kind": "set_node",
           "scenario_node_id": "vs_s01_morning"
         },
@@ -106,6 +128,10 @@
       "repeat": "once",
       "steps": [
         {
+          "kind": "dialogue",
+          "dialogue_id": "bakery_morning"
+        },
+        {
           "kind": "set_node",
           "scenario_node_id": "vs_s01_bakery_seen"
         }
@@ -128,6 +154,16 @@
       "repeat": "once",
       "steps": [
         {
+          "kind": "dialogue",
+          "dialogue_id": "mina_ticket"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "astera_harbor",
+          "target_id": "child_route",
+          "variant_id": "escort"
+        },
+        {
           "kind": "set_node",
           "scenario_node_id": "vs_s01_mina_met"
         }
@@ -149,6 +185,10 @@
       ],
       "repeat": "once",
       "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "burnt_bread_corner"
+        },
         {
           "kind": "set_node",
           "scenario_node_id": "vs_s01_in_alley"
@@ -177,6 +217,10 @@
       "repeat": "once",
       "steps": [
         {
+          "kind": "dialogue",
+          "dialogue_id": "back_gate"
+        },
+        {
           "kind": "set_node",
           "scenario_node_id": "vs_s01_upper_lane"
         },
@@ -192,7 +236,7 @@
       "map_id": "astera_harbor",
       "trigger": {
         "kind": "interact",
-        "source_id": "lighthouse"
+        "source_id": "white_lever"
       },
       "priority": 0,
       "conditions": [
@@ -204,8 +248,27 @@
       "repeat": "once",
       "steps": [
         {
+          "kind": "dialogue",
+          "dialogue_id": "pull_lever"
+        },
+        {
+          "kind": "play_effect",
+          "cue_id": "astera_glow",
+          "target_placement_id": "guide_inner"
+        },
+        {
+          "kind": "dialogue",
+          "dialogue_id": "guidance"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "astera_harbor",
+          "target_id": "guidance",
+          "variant_id": "lit"
+        },
+        {
           "kind": "set_node",
-          "scenario_node_id": "vs_s01_lighthouse_seen"
+          "scenario_node_id": "vs_s01_lights_on"
         }
       ]
     },
@@ -225,6 +288,16 @@
       ],
       "repeat": "once",
       "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "lottery"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "astera_harbor",
+          "target_id": "child_route",
+          "variant_id": "boarded"
+        },
         {
           "kind": "set_node",
           "scenario_node_id": "vs_s01_boat_seen"
@@ -248,19 +321,36 @@
       "repeat": "once",
       "steps": [
         {
+          "kind": "dialogue",
+          "dialogue_id": "wind_changes"
+        },
+        {
+          "kind": "show_cg",
+          "asset_id": "astera_cg02_wind_r1"
+        },
+        {
           "kind": "play_effect",
           "cue_id": "astera_ship_appearance",
           "target_placement_id": "black_ship_water"
         },
         {
+          "kind": "dialogue",
+          "dialogue_id": "reverse_guidance"
+        },
+        {
           "kind": "set_map_state",
           "map_id": "astera_harbor",
-          "target_id": "upper_access",
-          "variant_id": "closed"
+          "target_id": "ship_alert",
+          "variant_id": "surge"
         },
         {
           "kind": "set_node",
           "scenario_node_id": "vs_s02_ship_seen"
+        },
+        {
+          "kind": "travel",
+          "map_id": "astera_harbor",
+          "spawn_id": "lever_emergency"
         }
       ]
     },
@@ -275,11 +365,27 @@
       "conditions": [
         {
           "kind": "scenario_node_is",
-          "scenario_node_id": "vs_s02_ship_seen"
+          "scenario_node_id": "vs_s02_lights_cut"
         }
       ],
       "repeat": "once",
       "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "evacuate"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "astera_harbor",
+          "target_id": "upper_access",
+          "variant_id": "closed"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "astera_harbor",
+          "target_id": "lift_gate",
+          "variant_id": "open"
+        },
         {
           "kind": "set_map_state",
           "map_id": "astera_harbor",
@@ -289,6 +395,15 @@
         {
           "kind": "set_node",
           "scenario_node_id": "vs_s02_evacuated"
+        },
+        {
+          "kind": "travel",
+          "map_id": "astera_harbor",
+          "spawn_id": "evacuation"
+        },
+        {
+          "kind": "set_checkpoint",
+          "checkpoint_id": "astera_g1_evacuation"
         }
       ]
     },
@@ -309,9 +424,17 @@
       "repeat": "once",
       "steps": [
         {
+          "kind": "dialogue",
+          "dialogue_id": "beast_appears"
+        },
+        {
           "kind": "battle",
           "encounter_id": "astera_black_beast",
           "fixed_placement_id": "astera_quay_beast"
+        },
+        {
+          "kind": "dialogue",
+          "dialogue_id": "beast_withdraws"
         },
         {
           "kind": "set_map_state",
@@ -354,6 +477,37 @@
       "repeat": "once",
       "steps": [
         {
+          "kind": "dialogue",
+          "dialogue_id": "bridge_reach"
+        },
+        {
+          "kind": "play_effect",
+          "cue_id": "astera_cue_mina_reach",
+          "target_placement_id": "mina"
+        },
+        {
+          "kind": "dialogue",
+          "dialogue_id": "bridge_stake"
+        },
+        {
+          "kind": "play_effect",
+          "cue_id": "astera_cue_mina_throw",
+          "target_placement_id": "mina"
+        },
+        {
+          "kind": "dialogue",
+          "dialogue_id": "map_tube_throw"
+        },
+        {
+          "kind": "play_effect",
+          "cue_id": "astera_cue_abduction_east",
+          "target_placement_id": "mina"
+        },
+        {
+          "kind": "dialogue",
+          "dialogue_id": "abduction"
+        },
+        {
           "kind": "set_map_state",
           "map_id": "astera_harbor",
           "target_id": "bridge_access",
@@ -370,6 +524,12 @@
           "map_id": "astera_harbor",
           "target_id": "rescue_site",
           "variant_id": "trapped"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "astera_harbor",
+          "target_id": "bridge_props",
+          "variant_id": "abduction"
         },
         {
           "kind": "set_node",
@@ -394,6 +554,19 @@
       "repeat": "once",
       "steps": [
         {
+          "kind": "dialogue",
+          "dialogue_id": "two_hands"
+        },
+        {
+          "kind": "play_effect",
+          "cue_id": "astera_cue_rescue_west",
+          "target_placement_id": "child_trapped"
+        },
+        {
+          "kind": "dialogue",
+          "dialogue_id": "skiff_leaves"
+        },
+        {
           "kind": "set_map_state",
           "map_id": "astera_harbor",
           "target_id": "rescue_site",
@@ -404,6 +577,24 @@
           "map_id": "astera_harbor",
           "target_id": "return_access",
           "variant_id": "open"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "astera_harbor",
+          "target_id": "bridge_props",
+          "variant_id": "departed"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "astera_harbor",
+          "target_id": "ship_alert",
+          "variant_id": "settled"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "astera_harbor",
+          "target_id": "main_road",
+          "variant_id": "blocked"
         },
         {
           "kind": "set_node",
@@ -427,6 +618,10 @@
       ],
       "repeat": "once",
       "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "return_alley"
+        },
         {
           "kind": "set_node",
           "scenario_node_id": "vs_s03_in_alley"
@@ -455,13 +650,17 @@
       "repeat": "once",
       "steps": [
         {
+          "kind": "dialogue",
+          "dialogue_id": "toko_return"
+        },
+        {
           "kind": "set_node",
           "scenario_node_id": "vs_s03_back_at_bakery"
         },
         {
           "kind": "travel",
-          "map_id": "astera_harbor",
-          "spawn_id": "bakery_lane"
+          "map_id": "astera_clinic",
+          "spawn_id": "entry"
         }
       ]
     },
@@ -476,14 +675,123 @@
       "conditions": [
         {
           "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s03_dawn_ready"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "dawn_wrench"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s03_complete"
+        },
+        {
+          "kind": "set_checkpoint",
+          "checkpoint_id": "astera_g1_dawn"
+        }
+      ]
+    },
+    {
+      "id": "vs_s01_terminal",
+      "map_id": "astera_harbor",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "keeper_terminal"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s01_lights_on"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "morning_terminal"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s01_lighthouse_seen"
+        }
+      ]
+    },
+    {
+      "id": "vs_s02_cut_guidance",
+      "map_id": "astera_harbor",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "white_lever"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s02_ship_seen"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "push_lever"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "astera_harbor",
+          "target_id": "guidance",
+          "variant_id": "cut"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "astera_harbor",
+          "target_id": "ship_alert",
+          "variant_id": "cut"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s02_lights_cut"
+        }
+      ]
+    },
+    {
+      "id": "vs_s03_clinic",
+      "map_id": "astera_clinic",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "yui"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
           "scenario_node_id": "vs_s03_back_at_bakery"
         }
       ],
       "repeat": "once",
       "steps": [
         {
+          "kind": "dialogue",
+          "dialogue_id": "clinic_night"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "astera_harbor",
+          "target_id": "hill_access",
+          "variant_id": "open"
+        },
+        {
           "kind": "set_node",
-          "scenario_node_id": "vs_s03_complete"
+          "scenario_node_id": "vs_s03_dawn_ready"
+        },
+        {
+          "kind": "travel",
+          "map_id": "astera_harbor",
+          "spawn_id": "dawn"
         }
       ]
     }

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "content_version": 1,
+  "content_version": 2,
   "build_id": "vsl",
   "locale": "ja",
   "entry_checkpoint_id": "astera_entry",
@@ -14,22 +14,22 @@
     "encounters": "res://data/vsl/astera-encounters.json",
     "enemies": "res://data/vsl/astera-enemies.json",
     "scenario_nodes": "res://data/vsl/astera-scenario_nodes.json",
-    "lynxes": "res://data/vsl/astera-empty.json",
+    "lynxes": "res://data/vsl/astera-lynxes.json",
     "assets": "res://data/vsl/astera-assets.json",
     "cues": "res://data/vsl/astera-cues.json",
-    "checkpoints": "res://data/vsl/astera-checkpoints.json",
-    "party_presets": "res://data/vsl/astera-party_presets.json",
-    "dialogues": "res://data/vsl/astera-empty.json",
+    "checkpoints": "res://data/vsl/astera-g1-checkpoints.json",
+    "party_presets": "res://data/vsl/astera-g1-party_presets.json",
+    "dialogues": "res://data/vsl/astera-dialogues.json",
     "encounter_tables": "res://data/vsl/astera-empty.json",
     "equipment": "res://data/vsl/astera-empty.json",
-    "arts": "res://data/vsl/astera-empty.json",
+    "arts": "res://data/vsl/astera-arts.json",
     "flag_defs": "res://data/vsl/astera-empty.json",
     "rewards": "res://data/vsl/astera-empty.json"
   },
   "catalogs": {
-    "battle": "res://data/vsl/astera-battle.json",
-    "lynx_rules": "res://data/vsl/astera-lynx_rules.json",
-    "growth": "res://data/vsl/astera-growth.json",
-    "equipment": "res://data/vsl/astera-equipment_catalog.json"
+    "battle": "res://data/vsl/astera-g1-battle.json",
+    "lynx_rules": "res://data/vsl/astera-g1-lynx_rules.json",
+    "growth": "res://data/vsl/astera-g1-growth.json",
+    "equipment": "res://data/vsl/astera-g1-equipment_catalog.json"
   }
 }
