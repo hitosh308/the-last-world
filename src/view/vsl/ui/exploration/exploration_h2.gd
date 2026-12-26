@@ -70,10 +70,9 @@ var _layout_size := Vector2.ZERO
 func _ready() -> void:
 	_world.coordinates = coordinates
 	_world_surface.texture = $WorldPixels.get_texture()
-	_build_hud()
+	_layout()
 	resized.connect(_layout)
 	get_viewport().size_changed.connect(_layout)
-	_layout()
 
 
 func _process(_delta: float) -> void:
@@ -202,6 +201,9 @@ func _layout() -> void:
 	_hud.size = region.size
 	var compact := (_pixel_transform * region).size.x < 1400.0 or size.x < 1400.0
 	_hud.theme = ThemeTokens.shared(compact)
+	if _region_card == null:
+		# Build controls with their final theme so initial layout measures them only once.
+		_build_hud()
 	var margin := float(HUD_GAP if compact else 12)
 	var half := region.size.x / 2.0
 	var region_width := clampf(region.size.x * 0.162, 142.0, 284.0)
