@@ -216,7 +216,7 @@ func _draw_unit(id: String, bounds: Rect2) -> void:
 		var fields: Dictionary = _snapshot.get("lynx", {})
 		var field: Dictionary = fields.get("fields", {}).get(fields.get("field_id_by_enemy", {}).get(id), {})
 		var picture := astera_art.unit_pose(id, unit, effect, field, _result_pose, _motion)
-		var scale := maxf(1.0, floorf(minf(bounds.size.x / 60.0, bounds.size.y / 89.0)))
+		var scale := maxf(2.0, floorf(minf(bounds.size.x / 60.0, bounds.size.y / 89.0)))
 		if astera_art.is_beast(id):
 			scale = clampf(minf(bounds.size.x * 1.40 / 128.0, bounds.size.y / 86.0), 1.0, 3.0)
 		art_rect = _draw_art(picture, center + Vector2(shift, 0), scale, color)
@@ -236,7 +236,7 @@ func _draw_unit(id: String, bounds: Rect2) -> void:
 			Color("#f7dfa4"))
 	if party and unit["lynx_name"] != null and astera_art != null:
 		var point := center + Vector2(-bounds.size.x * 0.40, -16)
-		_draw_art(astera_art.lynx_pose(id, effect), point, 1.5, color)
+		_draw_art(astera_art.lynx_pose(id, effect), point, 2.0, color)
 		if effect.get("motion") == "cast":
 			var option: String = effect.get("option_id", "")
 			if option.begins_with("link_art/"):

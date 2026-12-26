@@ -167,7 +167,10 @@ async function play(browser, origin, [width, height, dpr]) {
                 await button("再試行");
                 await wait(f => !f.retry_step, "presentation retry accepted");
             } else if (f.pose) {
-                if (f.cue === "astera_cue_abduction_east") await capture("07-abduction");
+                if (f.cue === "astera_cue_abduction_east") {
+                    await wait(f => f.pose && f.cue_remaining <= 0.71, "soldier carries Mina");
+                    await capture("07-abduction");
+                }
                 if (f.pose === "child_trapped") await capture("08-rescue");
                 await wait(f => !f.pose, "pose cleanup");
             } else if (f.cg || f.page >= 0) {
@@ -263,6 +266,7 @@ async function play(browser, origin, [width, height, dpr]) {
             explicitRestarts = 1;
         }
         await win();
+        await wait(f => f.buttons?.every(b => b.text !== "成長演出をスキップ"), "growth animation reaches final values");
         await capture("11-r1-r2");
         await button("つづける");
         const cleared = await finishEvent("vs_s02_beast_cleared");

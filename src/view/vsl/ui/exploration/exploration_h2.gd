@@ -110,6 +110,10 @@ func show_position(location: Dictionary, speed: float, reset: bool) -> void:
 	_world.show_position(location, speed, reset)
 
 
+func set_world_tone(tone: Color) -> void:
+	_world.self_modulate = tone
+
+
 func stop_walk() -> void:
 	_world.idle()
 

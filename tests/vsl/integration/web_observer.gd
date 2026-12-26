@@ -86,6 +86,7 @@ func _frame() -> Dictionary:
 		"cue": game._runner._event["steps"][game._runner._step_index].get("cue_id", "")
 			if surface.timer.time_left > 0 and game._runner._step_index < game._runner._event.get("steps", []).size() else "",
 		"retry_step": is_instance_valid(game._step_prompt),
+		"cue_remaining": surface.timer.time_left,
 		"battle_attempt": battle._session.get_snapshot().get("attempt", 0) if is_instance_valid(battle) else 0,
 		"guard": projection.get("placements", {}).get("guard", {}).get("enabled"),
 		"goal_blocked": projection["collision"][1][3] if state.get("location", {}).get("map_id") == "lookout" else null,
