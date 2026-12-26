@@ -6,6 +6,7 @@ const Flow := preload("res://src/game/vsl/ui/start_save/flow.gd")
 
 var _window: JavaScriptObject
 var _callback: JavaScriptObject
+var _motion_callback: JavaScriptObject
 
 
 func _ready() -> void:
@@ -13,6 +14,8 @@ func _ready() -> void:
 		_window = JavaScriptBridge.get_interface("window")
 		_callback = JavaScriptBridge.create_callback(_observe)
 		_window.vslContractObserve = _callback
+		_motion_callback = JavaScriptBridge.create_callback(_observe_motion)
+		_window.vslContractObserveMotion = _motion_callback
 		get_tree().scene_changed.connect(_seed_battle)
 
 
@@ -31,6 +34,14 @@ func _seed_battle() -> void:
 
 func _observe(_args: Array) -> void:
 	_window.vslContractFrame = JSON.stringify(_frame())
+
+
+func _observe_motion(_args: Array) -> void:
+	var game := get_tree().current_scene as Launch
+	if game == null or game.host == null:
+		return
+	var location: Dictionary = game.host.snapshot().get("location", {})
+	_window.vslContractMotion = JSON.stringify([location.get("position_cell", []), game.host.locked()])
 
 
 func _frame() -> Dictionary:

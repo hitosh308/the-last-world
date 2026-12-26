@@ -109,7 +109,7 @@ async function play(browser, origin, [width, height, dpr]) {
     const enter = () => page.keyboard.press("Enter", { delay: 35 });
     const ready = () => wait(f => f.input_ready && !f.locked, "exploration accepts input");
     async function walk(x, y, contact = false) {
-        for (let segment = 0; segment < 50; segment++) {
+        for (let segment = 0; segment < 140; segment++) {
             const frame = await ready();
             const path = pathTo(frame, [x, y]);
             if (!path.length) return;
@@ -120,14 +120,21 @@ async function play(browser, origin, [width, height, dpr]) {
             const axis = key === "ArrowRight" || key === "ArrowLeft" ? 0 : 1;
             const positive = key === "ArrowRight" || key === "ArrowDown";
             checkpoint = "walk " + goal;
+            // Use short taps at turns. An 8-megapixel software-rendered canvas
+            // can delay delivery of a key release after a continuous hold.
+            if (end <= 2 && !(contact && end === path.length)) {
+                await page.keyboard.press(key, { delay: 66 });
+                await delay(25);
+                continue;
+            }
             await page.keyboard.down(key);
             try {
                 await page.waitForFunction(([axis, positive, goal, endContact]) => {
-                    window.vslContractObserve();
-                    const f = JSON.parse(window.vslContractFrame);
-                    const p = f.state?.location?.position_cell?.[axis];
-                    return (endContact && f.locked) || (Number.isFinite(p)
-                        && (positive ? p >= goal[axis] + 0.34 : p <= goal[axis] + 0.66));
+                    window.vslContractObserveMotion();
+                    const [position, locked] = JSON.parse(window.vslContractMotion);
+                    const p = position[axis];
+                    return (endContact && locked) || (Number.isFinite(p)
+                        && (positive ? p >= goal[axis] + 0.15 : p <= goal[axis] + 0.85));
                 }, [axis, positive, goal, contact && end === path.length], { timeout: 10000 });
             } finally {
                 await page.keyboard.up(key);
