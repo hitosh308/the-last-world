@@ -202,18 +202,30 @@ async function play(browser, origin, [width, height, dpr]) {
         await interact(target, x, y, keyboard);
         return finishEvent(node);
     }
+    async function nextTurn(previous, action) {
+        return wait((f, previous) => f.battle_request && f.battle_request !== previous
+            || f.buttons?.some(b => ["再戦", "つづける"].includes(b.text)), "battle acknowledges " + action, previous);
+    }
     async function win() {
+        let bandage = true;
         for (let turn = 0; turn < 8; turn++) {
-            const frame = await wait(f => f.buttons?.some(b => ["防御", "つづける"].includes(b.text)),
+            const frame = await wait(f => f.buttons?.some(b => ["アーツ", "再戦", "つづける"].includes(b.text)),
                 "battle command or result");
             if (frame.buttons.some(b => b.text === "つづける")) return;
-            if (turn === 0) {
-                await capture("09-bt3");
-                await button("防御");
+            assert.ok(frame.battle_request, `Unexpected defeat before victory: Kai ${frame.battle_hp}, beast ${frame.beast_hp}`);
+            record(`battle command ${frame.battle_request} Kai HP=${frame.battle_hp} beast HP=${frame.beast_hp}`);
+            if (turn === 0) await capture("09-bt3");
+            if (bandage && frame.battle_hp <= 35 && frame.beast_hp > 28) {
+                await button("アイテム");
+                await button("応急包帯");
+                await button("カイ");
+                bandage = false;
+                await nextTurn(frame.battle_request, "bandage");
             } else {
                 await button("アーツ");
                 await button("ルクス照準・工具斬り");
                 await button("黒い獣  /");
+                await nextTurn(frame.battle_request, "aimed cut");
             }
         }
         assert.fail("Battle did not reach victory");
@@ -223,6 +235,7 @@ async function play(browser, origin, [width, height, dpr]) {
             const f = await wait(f => f.buttons?.some(b => ["防御", "再戦"].includes(b.text)), "guard or defeat");
             if (f.buttons.some(b => b.text === "再戦")) return;
             await button("防御");
+            await nextTurn(f.battle_request, "guard");
         }
         assert.fail("Guard-only play did not reach defeat");
     }

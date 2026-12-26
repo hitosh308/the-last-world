@@ -69,6 +69,8 @@ func _frame() -> Dictionary:
 		var point := _normalize(center)
 		screen_point = [point.x, point.y]
 	var battle := game._battle_scene
+	var battle_snapshot: Dictionary = battle._snapshot if is_instance_valid(battle) else {}
+	var battle_request: Variant = battle_snapshot.get("request")
 	var state := game.host.snapshot() if game.host != null else {}
 	var projection := game.host.projection() if not state.is_empty() else {}
 	frame.merge({
@@ -98,7 +100,10 @@ func _frame() -> Dictionary:
 			if surface.timer.time_left > 0 and game._runner._step_index < game._runner._event.get("steps", []).size() else "",
 		"retry_step": is_instance_valid(game._step_prompt),
 		"cue_remaining": surface.timer.time_left,
-		"battle_attempt": battle._session.get_snapshot().get("attempt", 0) if is_instance_valid(battle) else 0,
+		"battle_attempt": battle_snapshot.get("attempt", 0),
+		"battle_request": battle_request["request_id"] if battle_request is Dictionary else "",
+		"battle_hp": battle_snapshot.get("units", {}).get("astera_kai", {}).get("hp"),
+		"beast_hp": battle_snapshot.get("units", {}).get("enemy_first", {}).get("hp"),
 		"guard": projection.get("placements", {}).get("guard", {}).get("enabled"),
 		"goal_blocked": projection["collision"][1][3] if state.get("location", {}).get("map_id") == "lookout" else null,
 	})
