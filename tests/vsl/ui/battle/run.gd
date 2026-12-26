@@ -25,9 +25,25 @@ func _run() -> void:
 		_cancellation(duo["bundle"], true)
 		await _unavailable_victories(duo["bundle"])
 		await _gamepad_scroll()
+	_check_compact_enemy_hp()
 	await process_frame
 	print("HORIZON BATTLE UI: %d passed, %d failed, %d total" % [_passed, _failed, _passed + _failed])
 	quit(1 if _failed else 0)
+
+
+func _check_compact_enemy_hp() -> void:
+	var stage := View.Stage.new()
+	stage.size = Vector2(992, 286)
+	root.add_child(stage)
+	var enemies := ["beast", "two", "three", "four"]
+	var units := {}
+	for id: String in enemies:
+		units[id] = {"side": "enemy", "name": "検証用のとても長い敵の名前", "hp": 12345, "max_hp": 67890}
+	stage._snapshot = {"units": units, "enemy_order": enemies}
+	var label := stage.illustrated_caption("beast", Rect2(0, 0, 72, 60))
+	_check(label["text"].ends_with("12345/67890") and label["text_width"] + 8.0 <= label["width"],
+		"Compact four-enemy captions keep the complete HP suffix within the caption")
+	stage.free()
 
 
 func _integration_rig(bundle: Dictionary, world: Mocks.World = null) -> Dictionary:

@@ -102,6 +102,8 @@ func _ready() -> void:
 	_backdrop = TextureRect.new()
 	_backdrop.texture = astera_art.background if astera_art != null else (MineBackdrop if in_mine else BACKDROP)
 	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	if astera_art != null and astera_art.illustrated:
+		_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_backdrop.texture_filter = TEXTURE_FILTER_NEAREST
 	_backdrop.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_backdrop)
@@ -275,6 +277,14 @@ func _build_rail() -> void:
 	body.add_child(_actor)
 	var grid := GridContainer.new()
 	grid.columns = 2
+	var compact_faces: Dictionary[StringName, StyleBox] = {}
+	if astera_art != null and astera_art.illustrated:
+		# Restore the reference stage height without changing the shared theme.
+		for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
+			var face := Tokens.shared(false).get_stylebox(state, &"Button").duplicate() as StyleBox
+			face.content_margin_top = 1
+			face.content_margin_bottom = 1
+			compact_faces[state] = face
 	grid.add_theme_constant_override("v_separation", 4)
 	grid.add_theme_constant_override("h_separation", Tokens.GAP_SMALL)
 	body.add_child(grid)
@@ -283,6 +293,10 @@ func _build_rail() -> void:
 		button.name = "Command_" + kind
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		button.add_theme_font_size_override("font_size", 17)
+		if not compact_faces.is_empty():
+			button.custom_minimum_size.y = 28
+			for state: StringName in compact_faces:
+				button.add_theme_stylebox_override(state, compact_faces[state])
 		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		button.pressed.connect(_choose_kind.bind(kind))
 		grid.add_child(button)
@@ -685,7 +699,7 @@ func show_result(result: Dictionary) -> void:
 	for control: Control in _page.get_children():
 		if control != _stage:
 			control.hide()
-	_stage.show_result_party()
+	_stage.show_result_party(result["outcome"])
 	_layout_backdrop()
 	_result_view.exit_selected.connect(_select_exit.bind(result))
 	_result_view.cancel_selected.connect(_cancel_unavailable_result)
@@ -696,7 +710,7 @@ func show_result(result: Dictionary) -> void:
 
 func _layout_backdrop() -> void:
 	# Align the ground plane with the active sprites above the command rail.
-	if is_instance_valid(_result_view):
+	if is_instance_valid(_result_view) or (astera_art != null and astera_art.illustrated):
 		_backdrop.offset_bottom = 0.0
 	else:
 		var floor := _stage.get_global_rect().end.y - get_global_rect().position.y
@@ -716,6 +730,8 @@ func _layout_result() -> void:
 	var left := size.x * (0.25 if size.x >= 1400.0 else 0.075)
 	_result_view.position = Vector2(left, edge)
 	_result_view.size = Vector2(size.x - left - edge, size.y - edge * 2.0)
+	if astera_art != null and astera_art.illustrated:
+		_stage.set_result_space(left + global_position.x - _stage.global_position.x - 5.0)
 
 
 func _read_current_victory(result: Dictionary) -> Dictionary:
