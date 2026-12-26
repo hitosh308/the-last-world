@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "fixture_beast_reward",
+      "item_counts": {
+        "salve": 1
+      },
+      "equipment": []
+    }
+  ]
+}

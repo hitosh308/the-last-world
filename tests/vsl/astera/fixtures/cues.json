@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "astera_receive_pulse",
+      "kind": "visual",
+      "visual_asset_id": "astera_fx_receive_pulse",
+      "duration_ms": 1
+    },
+    {
+      "id": "astera_ship_appearance",
+      "kind": "visual",
+      "visual_asset_id": "astera_fx_ship_dark",
+      "duration_ms": 1
+    }
+  ]
+}

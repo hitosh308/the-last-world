@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "fixture_after_battle",
+      "locale": "ja",
+      "pages": [
+        {"speaker_kind": "narrator", "text": "検証用：戦闘後ステップ"}
+      ]
+    }
+  ]
+}

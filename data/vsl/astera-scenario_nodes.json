@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "vs_s00_opening",
+      "label": "導入"
+    },
+    {
+      "id": "vs_s00_window_seen",
+      "label": "曇った窓"
+    },
+    {
+      "id": "vs_s00_exit_ready",
+      "label": "受信ランプと扉"
+    },
+    {
+      "id": "vs_s01_morning",
+      "label": "朝の港"
+    },
+    {
+      "id": "vs_s01_bakery_seen",
+      "label": "パン屋"
+    },
+    {
+      "id": "vs_s01_mina_met",
+      "label": "カイ・ルクス・ミナ"
+    },
+    {
+      "id": "vs_s01_in_alley",
+      "label": "パン屋の裏道"
+    },
+    {
+      "id": "vs_s01_upper_lane",
+      "label": "灯台への道"
+    },
+    {
+      "id": "vs_s01_lighthouse_seen",
+      "label": "灯台"
+    },
+    {
+      "id": "vs_s01_boat_seen",
+      "label": "見学船"
+    },
+    {
+      "id": "vs_s02_ship_seen",
+      "label": "黒い船"
+    },
+    {
+      "id": "vs_s02_evacuated",
+      "label": "避難誘導"
+    },
+    {
+      "id": "vs_s02_beast_cleared",
+      "label": "黒い獣との固定戦"
+    },
+    {
+      "id": "vs_s03_bridge_closed",
+      "label": "橋での連れ去り"
+    },
+    {
+      "id": "vs_s03_child_rescued",
+      "label": "赤帽の子の救助"
+    },
+    {
+      "id": "vs_s03_in_alley",
+      "label": "裏道を戻る"
+    },
+    {
+      "id": "vs_s03_back_at_bakery",
+      "label": "パン屋の側へ"
+    },
+    {
+      "id": "vs_s03_complete",
+      "label": "夜明け"
+    }
+  ]
+}

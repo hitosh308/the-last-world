@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "astera_entry",
+      "map_id": "astera_lab",
+      "spawn_id": "entry",
+      "conditions": [],
+      "allow_manual": false,
+      "autosave_on_reach": false
+    },
+    {
+      "id": "fixture_evacuation",
+      "map_id": "astera_harbor",
+      "spawn_id": "fixture_evacuation",
+      "conditions": [
+        {
+          "kind": "event_completed",
+          "event_id": "vs_s02_evacuation"
+        }
+      ],
+      "allow_manual": false,
+      "autosave_on_reach": false
+    },
+    {
+      "id": "fixture_dawn",
+      "map_id": "astera_harbor",
+      "spawn_id": "bakery_lane",
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s03_complete"
+        }
+      ],
+      "allow_manual": true,
+      "autosave_on_reach": true
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "astera_mina",
+      "name": "ミナ",
+      "sprite_asset_id": "astera_npc_mina"
+    },
+    {
+      "id": "astera_lux",
+      "name": "ルクス",
+      "sprite_asset_id": "astera_actor_lux"
+    },
+    {
+      "id": "astera_port_worker",
+      "name": "港の作業員",
+      "sprite_asset_id": "astera_npc_npc_port_worker"
+    },
+    {
+      "id": "astera_child_red",
+      "name": "赤帽の子",
+      "sprite_asset_id": "astera_npc_npc_child_red"
+    }
+  ]
+}
