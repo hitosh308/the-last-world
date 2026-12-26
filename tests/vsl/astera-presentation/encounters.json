@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "astera_black_beast",
+      "kind": "fixed",
+      "formation_id": "gate_sentinel",
+      "fixed_placement_id": "beast",
+      "background_asset_id": "astera_bg_astella_battle_background"
+    }
+  ]
+}

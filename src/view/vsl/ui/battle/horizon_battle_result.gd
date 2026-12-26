@@ -261,16 +261,16 @@ func _add_member(left: VBoxContainer, member: Dictionary, group: ButtonGroup, re
 	card.add_child(pair)
 	var spacious := (get_parent() as Control).size.x >= 1400.0
 	var extent := Vector2(75, 80) if spacious else Vector2(43, 49)
-	pair.add_child(Stage.portrait(_stage.party_art(member["unit_id"]), extent))
+	pair.add_child(_stage.unit_icon(member["unit_id"], _stage.party_art(member["unit_id"]), extent))
 	if not lynx.is_empty():
 		var companion := TextureRect.new()
-		companion.texture = Stage.LYNX
+		companion.texture = _stage.lynx_icon(member["unit_id"])
 		companion.texture_filter = TEXTURE_FILTER_NEAREST
 		companion.size_flags_vertical = SIZE_SHRINK_CENTER
-		if spacious:
+		if spacious or _stage.astera_art != null:
 			companion.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			companion.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			companion.custom_minimum_size = Vector2(50, 48)
+			companion.custom_minimum_size = Vector2(50, 48) if spacious else Vector2(36, 38)
 		pair.add_child(companion)
 
 	var row := VBoxContainer.new()

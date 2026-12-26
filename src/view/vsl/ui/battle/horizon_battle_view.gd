@@ -57,6 +57,9 @@ var _field_ids: Array[String]
 var _selected_field := ""
 var _field_panel: PanelContainer
 var _field_gauge: ProgressBar
+var astera_art: Stage.AsteraArt
+var confirmed_cast: Callable
+
 var _stage: Stage
 var _rail: Control
 var _palette: PanelContainer
@@ -96,7 +99,7 @@ func _ready() -> void:
 	add_child(ground)
 	ground.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_backdrop = TextureRect.new()
-	_backdrop.texture = MineBackdrop if in_mine else BACKDROP
+	_backdrop.texture = astera_art.background if astera_art != null else (MineBackdrop if in_mine else BACKDROP)
 	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_backdrop.texture_filter = TEXTURE_FILTER_NEAREST
 	_backdrop.mouse_filter = MOUSE_FILTER_IGNORE
@@ -116,6 +119,7 @@ func _ready() -> void:
 
 	_stage = Stage.new()
 	_stage.name = "Combatants"
+	_stage.astera_art = astera_art
 	_stage.custom_minimum_size.y = 142
 	_stage.size_flags_vertical = SIZE_EXPAND_FILL
 	_page.add_child(_stage)
@@ -309,7 +313,7 @@ func _build_rail() -> void:
 	_choices.size_flags_horizontal = SIZE_EXPAND_FILL
 	_choices_scroll.add_child(_choices)
 	_choices_panel.hide()
-	_rail.hide()
+	_rail.visible = astera_art != null
 
 
 func _update_theme() -> void:
@@ -318,6 +322,8 @@ func _update_theme() -> void:
 
 func show_snapshot(snapshot: Dictionary, effect: Dictionary = {}, fx: Dictionary = {}) -> void:
 	_snapshot = snapshot
+	if confirmed_cast.is_valid() and effect.get("motion") == "cast":
+		effect = effect.merged(confirmed_cast.call(effect["id"]))
 	_stage.present(snapshot, effect, fx)
 	_encounter.text = BattleText.NAMES.get(snapshot["encounter_name"], snapshot["encounter_name"])
 	_encounter.tooltip_text = _encounter.text
@@ -390,7 +396,7 @@ func _add_turn(id: String, acting: bool) -> void:
 	contents.add_theme_constant_override("separation", 4)
 	chip.add_child(contents)
 	var info: Dictionary = _snapshot["units"][id]
-	contents.add_child(Stage.portrait(_stage.art_for_unit(id, info), Vector2(25, 29)))
+	contents.add_child(_stage.unit_icon(id, _stage.art_for_unit(id, info), Vector2(25, 29)))
 	var label := UI.label(("▶ " if acting else "") + _unit_name(id), &"HorizonMuted")
 	label.add_theme_font_size_override("font_size", 15)
 	if acting:
@@ -415,7 +421,7 @@ func _update_cards(links: Dictionary) -> void:
 		var group := HBoxContainer.new()
 		group.add_theme_constant_override("separation", 4)
 		card.add_child(group)
-		group.add_child(Stage.portrait(_stage.party_art(id), Vector2(38, 48)))
+		group.add_child(_stage.unit_icon(id, _stage.party_art(id), Vector2(38, 48)))
 		var body := VBoxContainer.new()
 		body.size_flags_horizontal = SIZE_EXPAND_FILL
 		body.add_theme_constant_override("separation", 1)
@@ -458,7 +464,7 @@ func show_progress(title := "Resolving action") -> void:
 	_kind = ""
 	_palette.hide()
 	_choices_panel.hide()
-	_rail.hide()
+	_rail.visible = astera_art != null
 	_status.text = _text(title)
 	_stage.highlight([], false)
 
@@ -674,12 +680,18 @@ func show_result(result: Dictionary) -> void:
 
 
 func _layout_backdrop() -> void:
-	# Align the published prototype floor with the feet of the active sprites.
+	# Align the ground plane with the active sprites above the command rail.
 	if is_instance_valid(_result_view):
 		_backdrop.offset_bottom = 0.0
 	else:
 		var floor := _stage.get_global_rect().end.y - get_global_rect().position.y
-		_backdrop.offset_bottom = minf(0.0, (floor - 18.0) / 0.71 - size.y)
+		var ground_line := 0.71
+		if astera_art != null:
+			floor -= maxf(26.0, _stage.size.y * 0.10)
+			ground_line = 0.78
+		else:
+			floor -= 18.0
+		_backdrop.offset_bottom = minf(0.0, floor / ground_line - size.y)
 
 
 func _layout_result() -> void:

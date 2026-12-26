@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "astera_cue_abduction_north",
+      "kind": "visual",
+      "duration_ms": 1400,
+      "visual_asset_id": "astera_cue_art_abduction",
+      "clip_id": "north"
+    },
+    {
+      "id": "astera_cue_abduction_south",
+      "kind": "visual",
+      "duration_ms": 1400,
+      "visual_asset_id": "astera_cue_art_abduction",
+      "clip_id": "south"
+    },
+    {
+      "id": "astera_cue_abduction_east",
+      "kind": "visual",
+      "duration_ms": 1400,
+      "visual_asset_id": "astera_cue_art_abduction",
+      "clip_id": "east"
+    },
+    {
+      "id": "astera_cue_abduction_west",
+      "kind": "visual",
+      "duration_ms": 1400,
+      "visual_asset_id": "astera_cue_art_abduction",
+      "clip_id": "west"
+    },
+    {
+      "id": "astera_cue_rescue_west",
+      "kind": "visual",
+      "duration_ms": 1400,
+      "visual_asset_id": "astera_cue_art_rescue",
+      "clip_id": "west"
+    },
+    {
+      "id": "astera_cue_rescue_east",
+      "kind": "visual",
+      "duration_ms": 1400,
+      "visual_asset_id": "astera_cue_art_rescue",
+      "clip_id": "east"
+    },
+    {
+      "id": "astera_receive_pulse",
+      "kind": "visual",
+      "duration_ms": 480,
+      "visual_asset_id": "astera_fx_receive_pulse"
+    },
+    {
+      "id": "astera_ship_appearance",
+      "kind": "visual",
+      "duration_ms": 1100,
+      "visual_asset_id": "astera_fx_ship_dark"
+    }
+  ]
+}

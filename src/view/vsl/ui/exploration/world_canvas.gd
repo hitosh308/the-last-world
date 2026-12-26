@@ -17,6 +17,27 @@ var _location := {}
 var _target := ""
 var _walking := false
 var _milliseconds := 0.0
+var _pose := {}
+
+
+func show_pose(map_id: String, placement_id: String, hidden: Array, frames: Array, timer: Timer) -> void:
+	_pose = {"map_id": map_id, "target": placement_id, "hidden": hidden, "frames": frames, "timer": weakref(timer)}
+	set_process(true)
+	queue_redraw()
+
+
+func clear_pose() -> void:
+	_pose.clear()
+	set_process(false)
+	queue_redraw()
+
+
+func _ready() -> void:
+	set_process(false)
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
 
 
 func show_world(frame: Dictionary) -> void:
@@ -82,27 +103,53 @@ func _draw() -> void:
 					draw_rect(Rect2(top_left, tile), MISSING_TERRAIN)
 
 	var actors: Array[Dictionary] = []
+	var pose := _active_pose()
+	var hidden: Array = pose.get("hidden", [])
+	if not pose.is_empty():
+		actors.append(pose)
 	for placement: Dictionary in _frame["placements"].values():
-		if not placement["enabled"] or placement["kind"] == "activation":
+		if not placement["enabled"] or placement["kind"] == "activation" or placement["id"] in hidden:
 			continue
 		var cell: Array = placement["cell"]
 		var kind := "actor_sprite" if placement["kind"] == "npc" else "map_object"
 		actors.append({"id": placement["id"], "feet": Vector2(cell[0], cell[1]) + Coordinates.CENTER,
 			"asset": placement.get("asset_id"), "kind": kind, "clip": "idle_" + placement["facing"], "ms": 0.0})
-	if _location.get("map_id") == _frame["map"]["id"]:
+	if _location.get("map_id") == _frame["map"]["id"] and "" not in hidden:
 		actors.append({"id": "", "feet": _feet(_location), "asset": player_asset_id, "kind": "actor_sprite",
 			"clip": ("walk_" if _walking else "idle_") + _location["facing"], "ms": _milliseconds})
 	actors.sort_custom(_feet_order)
 	_draw_target()
 	for actor: Dictionary in actors:
+		var feet := Coordinates.logical_to_world(actor["feet"]).round()
+		if actor.has("texture"):
+			draw_texture(actor["texture"], feet - Vector2(actor["anchor"]))
+			continue
 		var asset := art.get_asset(actor["asset"], actor["kind"])
 		var frame_id: Variant = asset.get("default_frame_id") if actor["kind"] == "map_object" else (
 			Art.clip_frame(asset, actor["clip"], actor["ms"]))
-		var feet := Coordinates.logical_to_world(actor["feet"]).round()
 		if not _draw_frame(asset, frame_id, feet):
 			# Small diagnostic silhouettes also make absent optional art legible in a fixture.
 			draw_rect(Rect2(feet - Vector2(4, 10), Vector2(8, 10)), Color("#94b8ae"))
 			draw_rect(Rect2(feet - Vector2(2, 14), Vector2(4, 4)), Color("#e5d4b3"))
+
+
+func _active_pose() -> Dictionary:
+	if _frame.is_empty() or _pose.get("map_id") != _frame["map"]["id"]:
+		return {}
+	var timer: Timer = _pose["timer"].get_ref()
+	var target: Dictionary = _frame["placements"].get(_pose["target"], {})
+	if timer == null or not target.get("enabled", false):
+		return {}
+	var elapsed := (timer.wait_time - timer.time_left) * 1000.0
+	var cell: Array = target["cell"]
+	var frames: Array = _pose["frames"]
+	for index in frames.size():
+		var frame: Dictionary = frames[index]
+		elapsed -= frame["duration_ms"]
+		if elapsed < 0.0 or index == frames.size() - 1:
+			return frame.merged({"id": target["id"], "feet": Vector2(cell[0], cell[1]) + Coordinates.CENTER,
+				"hidden": _pose["hidden"]})
+	return {}
 
 
 func _draw_target() -> void:

@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "worker",
+      "name": "港の作業員",
+      "sprite_asset_id": "astera_npc_npc_port_worker"
+    },
+    {
+      "id": "mina",
+      "name": "ミナ",
+      "sprite_asset_id": "astera_npc_mina"
+    },
+    {
+      "id": "child",
+      "name": "子ども",
+      "sprite_asset_id": "astera_npc_npc_child_red"
+    }
+  ]
+}
