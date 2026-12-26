@@ -140,7 +140,8 @@ static func _pair_art(compact: bool, linked: bool) -> Control:
 		var sprite := TextureRect.new()
 		var tile := AtlasTexture.new()
 		tile.atlas = load(LUX_ART) as Texture2D
-		tile.region = Rect2(0, 0, 48, 48)
+		# Visible bounds inside the approved south_0 cell. Keep its nearest filtering.
+		tile.region = Rect2(14, 12, 20, 21)
 		tile.filter_clip = true
 		sprite.texture = tile
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -149,7 +150,7 @@ static func _pair_art(compact: bool, linked: bool) -> Control:
 		sprite.mouse_filter = MOUSE_FILTER_IGNORE
 		frame.add_child(sprite)
 		sprite.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
-		var extent := 40.0 if compact else 74.0
+		var extent := 28.0 if compact else 49.0
 		sprite.offset_left = -extent
 		sprite.offset_top = -extent
 	return frame

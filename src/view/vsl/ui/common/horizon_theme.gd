@@ -162,10 +162,10 @@ static func plaque(top: Color, bottom: Color, edge: Color, content: Vector4) -> 
 	if not _faces.has(key):
 		var source := '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">' \
 			+ '<defs><linearGradient id="face" x2="0%%" y2="100%%"><stop stop-color="#%s"/><stop offset="1" stop-color="#%s"/></linearGradient></defs>' % [top.to_html(false), bottom.to_html(false)] \
-			+ '<path fill="#%s" d="M8 0H40L48 8V40L40 48H8L0 40V8Z"/>' % edge.to_html() \
-			+ '<path fill="#%s" d="M9 2H39L46 9V39L39 46H9L2 39V9Z"/>' % BRASS_LIGHT.to_html() \
+			+ '<path fill="#%s" d="M8 0H40L48 8V40L40 48H8L0 40V8Z"/>' % edge.to_html(false) \
+			+ '<path fill="#%s" d="M9 2H39L46 9V39L39 46H9L2 39V9Z"/>' % BRASS_LIGHT.to_html(false) \
 			+ '<path fill="url(#face)" d="M10 3H38L45 10V38L38 45H10L3 38V10Z"/>' \
-			+ '<path fill="none" stroke="#ffffff50" d="M5.5 12V10L10 5.5H38L42.5 10V12"/></svg>'
+			+ '<path fill="none" stroke="#ffffff" stroke-opacity="0.32" d="M5.5 12V10L10 5.5H38L42.5 10V12"/></svg>'
 		var image := Image.new()
 		image.load_svg_from_string(source, 2.0)
 		image.resize(48, 48, Image.INTERPOLATE_LANCZOS)
