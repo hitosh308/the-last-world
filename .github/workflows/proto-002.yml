@@ -401,7 +401,7 @@ jobs:
     name: Chromium (Astera ${{ matrix.size }} DPR ${{ matrix.dpr }})
     needs: astera-web-build
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 20 || 15 }}
     strategy:
       fail-fast: false
       matrix:

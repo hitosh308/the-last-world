@@ -33,4 +33,6 @@ gh workflow run proto-002.yml --ref codex/vsl-ci-01 -f target_sha=<40桁のコ�
 
 GitHub Actions API の `run_started_at` から最終ジョブの `completed_at` までを実行時間とし、全ジョブの `completed_at − started_at` の合計を総ランナー時間とする。ランの待ち時間と課金上の OS 係数・丸めは含めない。変更後の実測とランへのリンクはレビュー PR に記載する。
 
-基準の CI #51941732863 は19ジョブ成功、総ランナー時間66分02秒。1920×1080 DPR 2 のアステラジョブは11分30秒で、通し試験のステップが10分16秒を占める。 [基準ラン](https://github.com/hitosh308/the-last-world/actions/runs/51941732863)
+基準の CI #51941732863 は19ジョブ成功、実行時間11分52秒、総ランナー時間66分02秒。1920×1080 DPR 2 のアステラジョブは11分30秒で、通し試験のステップが10分16秒を占める。 [基準ラン](https://github.com/hitosh308/the-last-world/actions/runs/51941732863)
+
+初回の通常 CI は6分32秒。初回の完全 CI では1920×1080 DPR 2 が14分58秒で終了し、15分上限に近かった。完全 CI のアステラジョブは20分を上限とし、追加のレイアウト計測は短時間検証と同じ序盤に限定する。 [初回の通常 CI](https://github.com/hitosh308/the-last-world/actions/runs/51951472748) · [初回の完全 CI](https://github.com/hitosh308/the-last-world/actions/runs/51951481287)

@@ -183,6 +183,7 @@ async function play(browser, origin, [width, height, dpr]) {
     }
     let presentationRetries = 0;
     let openingCgChecked = false;
+    let openingLayoutPending = checkLayout;
     async function finishEvent(node) {
         for (let advance = 0; advance < 35; advance++) {
             const f = await wait((f, node) => (f.input_ready && f.state.scenario_node_id === node)
@@ -203,11 +204,11 @@ async function play(browser, origin, [width, height, dpr]) {
                 await wait(f => !f.pose, "pose cleanup");
             } else if (f.cg || f.page >= 0) {
                 if (f.cg) await capture(f.event === "vs_s00_window" ? "02-cg01" : "05-cg02");
-                if (checkLayout && f.cg) {
+                if (openingLayoutPending && f.cg && !openingCgChecked) {
                     await layout(f);
                     openingCgChecked = true;
                 }
-                if (checkLayout && f.page >= 0 && f.dialogue) {
+                if (openingLayoutPending && f.page >= 0 && f.dialogue && !screens.has("04-dialogue")) {
                     await layout(f);
                     await capture("04-dialogue");
                 }
@@ -301,6 +302,7 @@ async function play(browser, origin, [width, height, dpr]) {
                 "The modal blocks field movement");
             await page.keyboard.press("Escape");
             await ready();
+            openingLayoutPending = false;
             record("PASS Astera title, CG, dialogue, harbor and menu layout and input");
         }
         if (smoke) {
