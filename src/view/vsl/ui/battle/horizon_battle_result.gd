@@ -310,7 +310,7 @@ func _build_victory(page: VBoxContainer) -> void:
 			reserves.add_item("%s（スタンバイ）" % _name(member))
 			extra_details.append(_select.bind(member))
 		else:
-			_add_member(left, member, active_group, reserves)
+			_add_member(left, member, active_group, reserves, active_count == 1)
 	if active_count == 1:
 		var lower := left.add_spacer(false)
 		lower.size_flags_stretch_ratio = 0.25
@@ -335,7 +335,8 @@ func _build_victory(page: VBoxContainer) -> void:
 		extra_details[0].call()
 
 
-func _add_member(left: VBoxContainer, member: Dictionary, group: ButtonGroup, reserves: OptionButton) -> void:
+func _add_member(left: VBoxContainer, member: Dictionary, group: ButtonGroup,
+		reserves: OptionButton, solo: bool) -> void:
 	var lynx := _lynx(member)
 	var card := _paper_panel(Vector4(8, 4, 8, 4))
 	card.name = "Growth_" + str(member["unit_id"]).validate_node_name()
@@ -359,7 +360,7 @@ func _add_member(left: VBoxContainer, member: Dictionary, group: ButtonGroup, re
 	summary.custom_minimum_size.x = 116
 	summary.size_flags_horizontal = SIZE_EXPAND_FILL
 	summary.size_flags_vertical = SIZE_SHRINK_CENTER
-	summary.add_theme_constant_override("separation", 2)
+	summary.add_theme_constant_override("separation", 12 if solo else 2)
 	pair.add_child(summary)
 	var values := HBoxContainer.new()
 	values.add_theme_constant_override("separation", 4)
@@ -372,7 +373,11 @@ func _add_member(left: VBoxContainer, member: Dictionary, group: ButtonGroup, re
 	choice.add_theme_font_size_override("font_size", 17)
 	choice.add_theme_color_override("font_pressed_color", NAVY)
 	choice.add_theme_color_override("font_hover_pressed_color", NAVY)
-	values.add_child(choice)
+	if solo:
+		summary.add_child(choice)
+		summary.move_child(choice, 0)
+	else:
+		values.add_child(choice)
 	choice.add_theme_stylebox_override("hover_pressed", choice.get_theme_stylebox("pressed"))
 	choice.custom_minimum_size.y = 38
 	choice.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -383,6 +388,8 @@ func _add_member(left: VBoxContainer, member: Dictionary, group: ButtonGroup, re
 	for caption: String in METRICS:
 		var metric := VBoxContainer.new()
 		metric.custom_minimum_size.x = 65
+		if solo:
+			metric.size_flags_horizontal = SIZE_EXPAND_FILL
 		metric.size_flags_vertical = SIZE_SHRINK_CENTER
 		metric.add_theme_constant_override("separation", 0)
 		values.add_child(metric)
@@ -405,7 +412,9 @@ func _add_member(left: VBoxContainer, member: Dictionary, group: ButtonGroup, re
 	pair.resized.connect(func() -> void:
 		# Base the columns on the parent lane so changing their minima cannot widen it.
 		var lane := left.size.x - 16.0
-		var portrait_width := clampf(lane * 0.225, 76.0, clampf(pair.size.y * 1.65, 76.0, 240.0))
+		var art_fraction := 0.43 if solo else 0.225
+		var art_limit := 420.0 if solo else 240.0
+		var portrait_width := clampf(lane * art_fraction, 76.0, clampf(pair.size.y * 1.65, 76.0, art_limit))
 		for i in portraits.size():
 			portraits[i].custom_minimum_size.x = portrait_width * (1.0 if portraits.size() == 1 else (0.59 if i == 0 else 0.41))
 		for counter in counters:
@@ -413,7 +422,7 @@ func _add_member(left: VBoxContainer, member: Dictionary, group: ButtonGroup, re
 			metric.custom_minimum_size.x = clampf(lane * 0.125, 65.0, 106.0)
 			metric.get_child(0).add_theme_font_size_override("font_size", clampi(roundi(lane / 49.0), 13, 18))
 			counter.add_theme_font_size_override("font_size", clampi(roundi(lane / 24.0), 17, 30))
-		choice.add_theme_font_size_override("font_size", clampi(roundi(lane / 33.0), 16, 24))
+		choice.add_theme_font_size_override("font_size", clampi(roundi(lane / (26.0 if solo else 33.0)), 16, 26))
 	)
 	choice.pressed.connect(func() -> void:
 		reserves.select(0)

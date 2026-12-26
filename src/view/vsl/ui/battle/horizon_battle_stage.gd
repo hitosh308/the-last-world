@@ -102,16 +102,12 @@ func result_portraits(id: String, has_lynx: bool) -> Array[TextureRect]:
 			# Display bounds measured from the alpha of the registered battle PNGs.
 			person.texture = _crop_result_art(astera_art.illustration("kai_victory")["texture"],
 				Rect2(159, 76, 414, 488))
-		if _result_outcome == "victory" and astera_art.has_illustrated_lynx(id):
-			companion.texture = _crop_result_art(astera_art.illustration("lux_victory")["texture"],
-				Rect2(135, 43, 263, 281))
 		companion.texture_filter = TEXTURE_FILTER_LINEAR
 	if person.texture == null:
 		person = portrait(party_art(id), Vector2.ZERO)
 	var pictures: Array[TextureRect] = [person]
 	if has_lynx:
-		if companion.texture == null:
-			companion.texture = lynx_icon(id)
+		companion.texture = lynx_icon(id)
 		pictures.append(companion)
 	return pictures
 

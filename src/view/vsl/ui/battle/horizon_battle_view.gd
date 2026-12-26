@@ -75,6 +75,7 @@ var _cards: HBoxContainer
 var _status: Label
 var _notice: Label
 var _result_view: Result
+var _result_victory := false
 
 
 func bind_result(identity: Dictionary, source: Control, reader: Callable, catalogs: Dictionary,
@@ -688,7 +689,8 @@ func _unit_name(id: String) -> String:
 func show_result(result: Dictionary) -> void:
 	if is_instance_valid(_result_view):
 		return
-	if result["outcome"] == "victory":
+	_result_victory = result["outcome"] == "victory"
+	if _result_victory:
 		_projection = _read_current_victory(result)
 	_result_view = Result.new()
 	_result_view.name = "BattleResult"
@@ -730,7 +732,7 @@ func _layout_result() -> void:
 	var right := maxf(12.0, roundf(size.x * 0.014))
 	var wide := smoothstep(1024.0, 1720.0, size.x)
 	var left := roundf(size.x * lerpf(0.18, 0.262, wide))
-	var top := roundf(size.y * lerpf(0.034, 0.0903, wide))
+	var top := roundf(size.y * (lerpf(0.034, 0.0903, wide) if _result_victory else 0.27))
 	_result_view.apply_viewport_size(size)
 	_result_view.position = Vector2(left, top)
 	_result_view.size = Vector2(size.x - left - right, size.y - top * 2.0)

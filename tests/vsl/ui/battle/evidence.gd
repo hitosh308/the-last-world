@@ -240,15 +240,15 @@ func _victory() -> Dictionary:
 				changes.append({"stat": stat, "before": 10, "after": 15})
 		members.append({"unit_id": id, "character_id": id, "lynx_instance_id": lynx,
 			"pair_id": {"unit_id": id, "lynx_instance_id": lynx}, "standby": i == _count,
-			"exp_gained": 140, "sync_gained": 0 if i == 3 else 4,
+			"exp_gained": 0 if _mode == "zero" else 140, "sync_gained": 0 if i == 3 or _mode == "zero" else 4,
 			"level_before": 8, "level_after": 10 if level_up else 8, "stat_changes": changes})
-		lynxes[lynx] = {"lynx_instance_id": lynx, "species_id": lynx, "learning_gained": 48,
+		lynxes[lynx] = {"lynx_instance_id": lynx, "species_id": lynx, "learning_gained": 0 if _mode == "zero" else 48,
 			"version_before": 1, "version_after": 3 if version_up else 1}
 	if _mode == "unpaired":
 		lynxes["spare"] = {"lynx_instance_id": "spare", "species_id": "spare", "learning_gained": 48,
 			"version_before": 0, "version_after": 2}
 	var drops := {}
-	var drop_count := 20 if _mode == "both" else (0 if _mode == "capped" else 2)
+	var drop_count := 20 if _mode == "both" else (0 if _mode in ["capped", "zero"] else 2)
 	for i in drop_count:
 		drops["drop_%02d" % i] = {"definition_id": "coat" if i % 2 == 1 else "guard",
 			"affixes": [{"id": "defense", "value": i + 1}]}

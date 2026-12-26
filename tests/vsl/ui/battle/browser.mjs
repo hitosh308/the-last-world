@@ -39,6 +39,7 @@ async function fixture(mode, count, width, height, dpr = 1, holdGrowth = false) 
         if (holdGrowth) return !!state?.nodes?.SkipGrowth?.w;
         if (mode === 'fx') return state?.nodes?.Combatants?.h > 0;
         if (['defeat', 'escaped'].includes(mode)) return !!state?.nodes?.BattleResult?.w;
+        if (mode === 'zero') return !!state?.nodes?.Growth_party_0?.w && !state.nodes.SkipGrowth;
         return !!state?.nodes?.['Growth_party_' + (count - 1)]?.w
             && state.text.some((text) => text.includes('人物EXP +140'));
     }, { mode, count, holdGrowth });
@@ -167,7 +168,7 @@ try {
         await capture(result);
     }
     for (const [mode, count] of [['battle', 1], ['battle', 2], ['battle', 3], ['none', 1], ['level', 2],
-        ['version', 3], ['capped', 4], ['fixed', 4], ['escaped', 2], ['defeat', 4], ['fx', 4], ['long', 4]]) {
+        ['version', 3], ['capped', 4], ['fixed', 4], ['escaped', 2], ['defeat', 4], ['fx', 4], ['long', 4], ['zero', 1]]) {
         const test = await fixture(mode, count, 1120, 704);
         const state = await model(test.page);
         const has = (value) => state.text.some((text) => text.includes(value));
@@ -183,9 +184,18 @@ try {
             assert.ok(name.h > name.font_size * 2 && name.w <= state.nodes.GrowthDetailScroll.w);
             assert.ok(has('第七研究区画の遠征調査で使用した長距離用の水路の守護具'));
         }
+        if (mode === 'zero') {
+            assert.ok(has('人物EXP +0   学習データ +0   シンクロ +0pt'));
+            assert.ok(has('能力値の変化なし') && has('戦利品なし'));
+            assert.ok(!has('LEVEL UP!') && !has('VERSION UP!'));
+        }
         if (mode === 'capped') assert.ok(has('戦利品なし') && state.text.includes('+0pt'));
         if (mode === 'escaped') assert.ok(!has('人物EXP') && state.nodes.Exit_return);
-        if (mode === 'defeat') assert.ok(state.nodes.Exit_retry && state.nodes.Exit_load_checkpoint);
+        if (mode === 'defeat') {
+            assert.ok(state.nodes.BattleResult.h < state.height * 0.5);
+            inBounds(state.nodes.Exit_retry, state, 'retry');
+            inBounds(state.nodes.Exit_load_checkpoint, state, 'checkpoint');
+        }
         if (mode === 'battle') {
             assert.equal(Object.keys(state.nodes).filter((name) => name.startsWith('Status_party_')).length, count);
         }
