@@ -22,7 +22,7 @@ func configure(heading: String, description: String, confirm_label: String = "ç¢
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var card := Parts.panel()
+	var card := Parts.panel(&"HorizonPaper")
 	card.custom_minimum_size.x = 520
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	center.add_child(card)

@@ -47,6 +47,41 @@ static func button(text: String, primary := false) -> Button:
 	return control
 
 
+static func nav_button(text: String) -> Button:
+	var control := button(text)
+	control.theme_type_variation = &"HorizonNav"
+	control.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	# Reserve the icon width in every state so no text moves when focus changes.
+	var cursor := Tokens.nav_cursor()
+	control.icon = cursor
+	control.add_theme_color_override(&"icon_normal_color", Color.TRANSPARENT)
+	control.add_theme_color_override(&"icon_hover_color", Color.TRANSPARENT)
+	control.add_theme_color_override(&"icon_disabled_color", Color.TRANSPARENT)
+	control.focus_entered.connect(func() -> void:
+		control.theme_type_variation = &"HorizonNavActive"
+		control.add_theme_color_override(&"icon_hover_color", Color.WHITE))
+	control.focus_exited.connect(func() -> void:
+		control.theme_type_variation = &"HorizonNav"
+		control.add_theme_color_override(&"icon_hover_color", Color.TRANSPARENT))
+	return control
+
+
+static func trim_art(texture: Texture2D) -> Texture2D:
+	if texture == null or texture is AtlasTexture:
+		return texture
+	var pixels := texture.get_image()
+	if pixels == null or pixels.is_empty():
+		return texture
+	var used := pixels.get_used_rect()
+	if not used.has_area() or used.size == pixels.get_size():
+		return texture
+	var trimmed := AtlasTexture.new()
+	trimmed.atlas = texture
+	trimmed.region = used
+	trimmed.filter_clip = true
+	return trimmed
+
+
 static func row(text: String, selected := false, enabled := true) -> Button:
 	var control := button(text)
 	control.theme_type_variation = &"HorizonRow"
