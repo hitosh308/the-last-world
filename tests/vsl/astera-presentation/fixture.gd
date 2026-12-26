@@ -275,8 +275,8 @@ func _self_test() -> void:
 	for row: Dictionary in bundle["tables"]["assets"].values():
 		var read := assets.resolve(row["id"], row["kind"])
 		_check(read["error"] == null, row["id"])
-	_check(Title.BACKGROUND.get_size() == Vector2(1672, 941), "title native dimensions")
-	_check(Title.LOGO.get_size() == Vector2(1752, 734), "logo native dimensions")
+	_check((load(Title.BACKGROUND) as Texture2D).get_size() == Vector2(1672, 941), "title native dimensions")
+	_check((load(Title.LOGO) as Texture2D).get_size() == Vector2(1752, 734), "logo native dimensions")
 	var title = shell.navigation.top()
 	title.new_game.pressed.emit()
 	await get_tree().process_frame
