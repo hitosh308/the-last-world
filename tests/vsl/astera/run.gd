@@ -33,6 +33,12 @@ class Route extends RefCounted:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
+	if args == PackedStringArray(["--g1"]):
+		await _check_g1()
+		await process_frame
+		print("ASTERA G1: %d passed, %d failed" % [_passed, _failed])
+		quit(1 if _failed else 0)
+		return
 	if args.size() != 2:
 		printerr("Expected the route and boundary fixture manifest paths.")
 		quit(1)
@@ -169,7 +175,7 @@ func _check_opening_and_morning(rig: Route) -> bool:
 		and _event(rig, Vector2i(21, 15), "vs_s01_sightseeing_boat"))
 
 
-func _reach_evacuation(rig: Route, boundaries: bool) -> bool:
+func _reach_evacuation(rig: Route, boundaries: bool, official := false) -> bool:
 	var before := rig.host.projection()
 	_check(not before["placements"]["astera_quay_beast"]["enabled"]
 		and not before["placements"]["upper_alley"]["enabled"], "Combat and alley return are initially unavailable")
@@ -182,8 +188,12 @@ func _reach_evacuation(rig: Route, boundaries: bool) -> bool:
 		return false
 	rig.controller.tick(Vector2i.UP, 4.0, false)
 	_check(_cell(rig) == Vector2i(16, 6), "Swept movement stops at a closed stair")
-	_check(rig.writes.is_empty() and rig.host.snapshot()["checkpoint_id"] ==
-		("fixture_evacuation" if boundaries else "astera_entry"), "Evacuation does not autosave")
+	if official:
+		_check(rig.writes.size() == 1 and rig.writes[0]["status"] == "saved"
+			and rig.host.snapshot()["checkpoint_id"] == "astera_g1_evacuation", "G1 evacuation autosave is eligible")
+	else:
+		_check(rig.writes.is_empty() and rig.host.snapshot()["checkpoint_id"] ==
+			("fixture_evacuation" if boundaries else "astera_entry"), "Evacuation does not autosave")
 	return true
 
 
@@ -251,6 +261,40 @@ func _check_fixed(rig: Route, boundaries: bool) -> bool:
 	_press_at(rig, Vector2i(17, 11))
 	_check(rig.battle_starts.size() == starts and rig.host.snapshot() == live, "Completed fixed encounter cannot start again")
 	return live["completed_event_ids"].has("vs_s02_black_beast")
+
+
+func _check_g1() -> void:
+	var loaded := Loader.load(Loader.MANIFEST_PATH)
+	_check(loaded["error"] == null, "Production manifest resolves: %s" % [loaded["error"]])
+	if loaded["error"] != null:
+		return
+	var rig := _new_route(loaded["bundle"])
+	if rig == null:
+		return
+	var auto := await rig.saves.load("auto")
+	_check(auto["status"] == "empty", "G1 test profile starts empty")
+	rig.runner.configure_autosave("auto", auto["expected"], rig.saves.reconcile)
+	if _check_opening_and_morning(rig) and _reach_evacuation(rig, false, true) and _press_at(rig, Vector2i(17, 11)):
+		_complete_presentation(rig)
+		if _check_battle_start(rig, 1):
+			var attempt: RefCounted = rig.battle_starts.back()["battle"]
+			var before := rig.host.snapshot()
+			var result := _play(attempt.session, ["guard", "art/astera_aimed_cut", "art/astera_aimed_cut"], "art/astera_aimed_cut")
+			_check(result.get("outcome") == "victory", "Official guard and tool-plus-Lux art defeat the black beast")
+			if result.get("outcome") == "victory":
+				_check(rig.runner.battle_exit(_exit(attempt, "return", 1), attempt.scene)["error"] == null
+					and rig.host.snapshot() == before, "Official result waits for retreat presentation")
+				_complete_presentation(rig)
+				var won := rig.host.snapshot()
+				_check(won["growth"]["members"]["astera_kai"]["exp"] == 20
+					and won["growth"]["equipment_instances"].size() == 1
+					and won["claimed_reward_ids"].keys() == [VICTORY_KEY], "Official EXP, loot and fixed ledger commit together")
+				if _finish_route(rig):
+					var final := await rig.saves.load("auto")
+					_check(final["status"] == "ok" and final["candidate"]["scenario_node_id"] == "vs_s03_complete"
+						and rig.saves.capture_manual()["status"] == "ok"
+						and rig.encounter_rolls == 0, "Official sequence ends at the dawn save point without a normal encounter")
+	rig.controller.free()
 
 
 func _check_battle_start(rig: Route, expected: int) -> bool:

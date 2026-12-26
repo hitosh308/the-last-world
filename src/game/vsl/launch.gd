@@ -150,22 +150,10 @@ func _initialize() -> void:
 	var path := Loader.MANIFEST_PATH
 	var fixture: bool = OS.has_feature("editor") and options["platform"] == "native" and not FileAccess.file_exists(path)
 	var loaded := _load_content(PLAY_MANIFEST if fixture else path)
-	startup_error = loaded["error"]
-	if startup_error != null:
-		var detail := format_error(startup_error)
-		push_error(detail)
-		var prompt := Confirmation.new()
-		prompt.configure("ゲームを起動できませんでした", detail, "再試行", true)
-		prompt.cancel_button.visible = not OS.has_feature("web")
-		prompt.cancel_button.text = "終了"
-		prompt.decided.connect(func(retry: bool) -> void:
-			if retry:
-				_flow.navigation.pop()
-				_initialize()
-			else:
-				get_tree().quit())
-		_flow.navigation.push(prompt, prompt.confirm_button, false, false)
+	if loaded["error"] != null:
+		_show_startup_error(loaded["error"])
 		return
+	startup_error = null
 
 	_bundle = loaded["bundle"]
 	_astera = _bundle["tables"]["maps"].has("astera_lab")
@@ -184,10 +172,28 @@ func _initialize() -> void:
 	_runner.step_failed.connect(_event_failed)
 	_save_ports = StartSavePorts.new(_bundle, host, _party, _runner, _save)
 	_flow.bind(_save_ports)
-	if _astera:
-		AsteraTitle.open(_flow, Callable(), get_tree().quit)
-	else:
+	if not _astera:
 		_flow.open_title(null, Callable(), get_tree().quit)
+	elif not AsteraTitle.open(_flow, Callable(), get_tree().quit):
+		_show_startup_error(Loader.Validation.error("title_unavailable", AsteraTitle.BACKGROUND,
+			"タイトルの素材を読み込めませんでした。"))
+
+
+func _show_startup_error(problem: Dictionary) -> void:
+	startup_error = problem
+	var detail := format_error(problem)
+	push_error(detail)
+	var prompt := Confirmation.new()
+	prompt.configure("ゲームを起動できませんでした", detail, "再試行", true)
+	prompt.cancel_button.visible = not OS.has_feature("web")
+	prompt.cancel_button.text = "終了"
+	prompt.decided.connect(func(retry: bool) -> void:
+		if retry:
+			_flow.navigation.pop()
+			_initialize()
+		else:
+			get_tree().quit())
+	_flow.navigation.push(prompt, prompt.confirm_button, false, false)
 
 
 func _load_content(path: String) -> Dictionary:

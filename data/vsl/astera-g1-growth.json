@@ -36,10 +36,14 @@
     "scout": {
       "name": "照準補助",
       "capabilities": [],
-      "native_art_ids": [],
+      "native_art_ids": [
+        "astera_aimed_cut"
+      ],
       "link_art_candidate_ids": [],
       "support_ids": [],
-      "native_art_min_stage": {}
+      "native_art_min_stage": {
+        "astera_aimed_cut": 0
+      }
     }
   },
   "evolutions": {},

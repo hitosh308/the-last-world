@@ -130,6 +130,18 @@ jobs:
           ./scripts/check.sh web 2>&1 | tee build/export-web.log
       - name: Verify the release PCK and measure the HORIZON font
         run: node scripts/browser/vsl-contract-pack.mjs
+      - name: Package the Astera G1 Web build
+        run: |
+          cp docs/vsl/vsl-004b-04/README.md build/web/G1-README.md
+          cp assets/vsl/astera/RIGHTS.json build/web/ASTERA-RIGHTS.json
+          (cd build/web && zip -q -9 ../THE-LAST-WORLD-G1-Web.zip ./*)
+          unzip -tq build/THE-LAST-WORLD-G1-Web.zip
+      - name: Upload Astera G1 Web ZIP
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: THE-LAST-WORLD-G1-Web
+          path: build/THE-LAST-WORLD-G1-Web.zip
+          if-no-files-found: error
       - name: Upload Web build
         id: web
         if: ${{ !cancelled() }}

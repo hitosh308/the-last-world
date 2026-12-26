@@ -19,8 +19,14 @@ func _ready() -> void:
 func _seed_battle() -> void:
 	var game := get_tree().current_scene as Launch
 	# Match launch_integration.gd. Manual play of the verification build keeps its normal RNG.
-	if game != null and game.startup_error == null and _window.vslContractSeed == 17:
+	if game == null or game.startup_error != null:
+		return
+	if _window.vslContractSeed == 17:
 		game._runner._rng.seed = 17
+	if game._astera and _window.vslAsteraRetry == true:
+		# Inject a missing pose binding in the first presenter only. Launch's real
+		# retry handler creates the replacement and receives the original step again.
+		game._presentation._replacements.erase("astera_cue_abduction_east")
 
 
 func _observe(_args: Array) -> void:
@@ -77,6 +83,9 @@ func _frame() -> Dictionary:
 		"event": str(game._runner._event.get("id", "")) if game._runner != null else "",
 		"step": game._runner._step_index if game._runner != null else -1,
 		"page": game._presentation._page if surface.dialogue.visible else -1,
+		"cue": game._runner._event["steps"][game._runner._step_index].get("cue_id", "")
+			if surface.timer.time_left > 0 and game._runner._step_index < game._runner._event.get("steps", []).size() else "",
+		"retry_step": is_instance_valid(game._step_prompt),
 		"battle_attempt": battle._session.get_snapshot().get("attempt", 0) if is_instance_valid(battle) else 0,
 		"guard": projection.get("placements", {}).get("guard", {}).get("enabled"),
 		"goal_blocked": projection["collision"][1][3] if state.get("location", {}).get("map_id") == "lookout" else null,
