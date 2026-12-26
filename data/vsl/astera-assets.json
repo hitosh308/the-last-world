@@ -6562,6 +6562,681 @@
           ]
         }
       ]
+    },
+    {
+      "id": "astera_battle_illustrated_kai_ready",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/kai_ready.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_kai_ready",
+      "spec_version": 1,
+      "revision": 2,
+      "kind": "battle_sprite",
+      "size_px": [
+        640,
+        640
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            640,
+            640
+          ],
+          "anchor_px": [
+            320,
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_lux_hover",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/lux_hover.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_lux_hover",
+      "spec_version": 1,
+      "revision": 2,
+      "kind": "battle_sprite",
+      "size_px": [
+        512,
+        512
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "anchor_px": [
+            256,
+            500
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_beast_idle",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/beast_idle.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_beast_idle",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        768,
+        640
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            768,
+            640
+          ],
+          "anchor_px": [
+            384,
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_kai_lunge",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/kai_lunge.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_kai_lunge",
+      "spec_version": 1,
+      "revision": 2,
+      "kind": "battle_sprite",
+      "size_px": [
+        640,
+        640
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            640,
+            640
+          ],
+          "anchor_px": [
+            320,
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_kai_guard",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/kai_guard.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_kai_guard",
+      "spec_version": 1,
+      "revision": 2,
+      "kind": "battle_sprite",
+      "size_px": [
+        640,
+        640
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            640,
+            640
+          ],
+          "anchor_px": [
+            320,
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_kai_cast",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/kai_cast.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_kai_cast",
+      "spec_version": 1,
+      "revision": 2,
+      "kind": "battle_sprite",
+      "size_px": [
+        640,
+        640
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            640,
+            640
+          ],
+          "anchor_px": [
+            320,
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_kai_recoil",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/kai_recoil.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_kai_recoil",
+      "spec_version": 1,
+      "revision": 2,
+      "kind": "battle_sprite",
+      "size_px": [
+        640,
+        640
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            640,
+            640
+          ],
+          "anchor_px": [
+            320,
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_kai_victory",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/kai_victory.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_kai_victory",
+      "spec_version": 1,
+      "revision": 2,
+      "kind": "battle_sprite",
+      "size_px": [
+        640,
+        640
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            640,
+            640
+          ],
+          "anchor_px": [
+            320,
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_kai_defeat",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/kai_defeat.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_kai_defeat",
+      "spec_version": 1,
+      "revision": 2,
+      "kind": "battle_sprite",
+      "size_px": [
+        640,
+        640
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            640,
+            640
+          ],
+          "anchor_px": [
+            320,
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_lux_focus",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/lux_focus.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_lux_focus",
+      "spec_version": 1,
+      "revision": 2,
+      "kind": "battle_sprite",
+      "size_px": [
+        512,
+        512
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "anchor_px": [
+            256,
+            500
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_lux_breath",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/lux_breath.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_lux_breath",
+      "spec_version": 1,
+      "revision": 2,
+      "kind": "battle_sprite",
+      "size_px": [
+        512,
+        512
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "anchor_px": [
+            256,
+            500
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_lux_victory",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/lux_victory.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_lux_victory",
+      "spec_version": 1,
+      "revision": 2,
+      "kind": "battle_sprite",
+      "size_px": [
+        512,
+        512
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "anchor_px": [
+            256,
+            500
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_lux_defeat",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/lux_defeat.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_lux_defeat",
+      "spec_version": 1,
+      "revision": 2,
+      "kind": "battle_sprite",
+      "size_px": [
+        512,
+        512
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "anchor_px": [
+            256,
+            500
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_beast_swollen",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/beast_swollen.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_beast_swollen",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        768,
+        640
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            768,
+            640
+          ],
+          "anchor_px": [
+            384,
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_beast_raise",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/beast_raise.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_beast_raise",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        768,
+        640
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            768,
+            640
+          ],
+          "anchor_px": [
+            384,
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_beast_open_jaw",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/beast_open_jaw.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_beast_open_jaw",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        768,
+        640
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            768,
+            640
+          ],
+          "anchor_px": [
+            384,
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_beast_recoil",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/beast_recoil.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_beast_recoil",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        768,
+        640
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            768,
+            640
+          ],
+          "anchor_px": [
+            384,
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_beast_withdraw",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/beast_withdraw.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_beast_withdraw",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        768,
+        640
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            768,
+            640
+          ],
+          "anchor_px": [
+            384,
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_beast_slam",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/beast_slam.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_beast_slam",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "battle_sprite",
+      "size_px": [
+        768,
+        640
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            768,
+            640
+          ],
+          "anchor_px": [
+            384,
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_fx_slash",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/fx_slash.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_fx_slash",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        576,
+        576
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            576,
+            576
+          ],
+          "anchor_px": [
+            288,
+            288
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_fx_charge",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/fx_charge.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_fx_charge",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        576,
+        576
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            576,
+            576
+          ],
+          "anchor_px": [
+            288,
+            288
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_fx_impact",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/fx_impact.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_fx_impact",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        576,
+        576
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            576,
+            576
+          ],
+          "anchor_px": [
+            184,
+            447
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_fx_claw",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/fx_claw.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_fx_claw",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        576,
+        576
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            576,
+            576
+          ],
+          "anchor_px": [
+            288,
+            288
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_fx_dust",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/fx_dust.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_fx_dust",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        576,
+        576
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            576,
+            576
+          ],
+          "anchor_px": [
+            288,
+            448
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astera_battle_illustrated_fx_shield",
+      "res_path": "res://assets/vsl/astera/battle_illustrated/fx_shield.png",
+      "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_battle_illustrated_fx_shield",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "effect_texture",
+      "size_px": [
+        576,
+        576
+      ],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [
+            0,
+            0,
+            576,
+            576
+          ],
+          "anchor_px": [
+            288,
+            288
+          ]
+        }
+      ]
     }
   ]
 }

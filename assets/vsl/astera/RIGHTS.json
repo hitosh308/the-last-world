@@ -883,6 +883,231 @@
       "repo_path": "assets/vsl/astera/title/title_logo.png",
       "sha256": "032cdd4de47a4cb3f32df33e7539e16a209d7b135f11ece528165fc8c0d4779b",
       "origin": "ImageGen original project reference edit or original generation"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_kai_ready",
+      "asset_id": "astera_battle_illustrated_kai_ready",
+      "repo_path": "assets/vsl/astera/battle_illustrated/kai_ready.png",
+      "sha256": "6d81df71036fab7ee52803f38d7b824fd4bc5a6c0da5d531fb318ce4f8a54820",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r002"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_lux_hover",
+      "asset_id": "astera_battle_illustrated_lux_hover",
+      "repo_path": "assets/vsl/astera/battle_illustrated/lux_hover.png",
+      "sha256": "3ea444eae920b1199f2f4d17154823028a89f3ca61a4453b463109f8baedd4e3",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r002"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_beast_idle",
+      "asset_id": "astera_battle_illustrated_beast_idle",
+      "repo_path": "assets/vsl/astera/battle_illustrated/beast_idle.png",
+      "sha256": "5151dfcf64adf8ab69c38a784c00ee4c889646194b915608f218adda974e09c2",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r001"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_kai_lunge",
+      "asset_id": "astera_battle_illustrated_kai_lunge",
+      "repo_path": "assets/vsl/astera/battle_illustrated/kai_lunge.png",
+      "sha256": "daef0f12f9b74feffa0e8c7d2f1961f560cd0f09018b2a70f47881668628af43",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r002"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_kai_guard",
+      "asset_id": "astera_battle_illustrated_kai_guard",
+      "repo_path": "assets/vsl/astera/battle_illustrated/kai_guard.png",
+      "sha256": "e206624fc933ddbd63ec6520889dbc3c0a2f5a2d1b4f5e7147f3e5785cd91387",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r002"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_kai_cast",
+      "asset_id": "astera_battle_illustrated_kai_cast",
+      "repo_path": "assets/vsl/astera/battle_illustrated/kai_cast.png",
+      "sha256": "078d04dccb0d484e2a97d64fe426b8901bbd91401ea679a63329eb29976d799c",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r002"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_kai_recoil",
+      "asset_id": "astera_battle_illustrated_kai_recoil",
+      "repo_path": "assets/vsl/astera/battle_illustrated/kai_recoil.png",
+      "sha256": "3272db158f3ba64da27ea43c634822c9a66c5e1c4b2ff38883273d14735d933b",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r002"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_kai_victory",
+      "asset_id": "astera_battle_illustrated_kai_victory",
+      "repo_path": "assets/vsl/astera/battle_illustrated/kai_victory.png",
+      "sha256": "7bd3fd1045481e05b8e512116af1191ac24d4231c5997ffd2b390a57dd444cc3",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r002"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_kai_defeat",
+      "asset_id": "astera_battle_illustrated_kai_defeat",
+      "repo_path": "assets/vsl/astera/battle_illustrated/kai_defeat.png",
+      "sha256": "9d2f2de003eaf17fb2a32b5e2d9e649e5fce05f71110f8a4eb35e80b42605c1c",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r002"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_lux_focus",
+      "asset_id": "astera_battle_illustrated_lux_focus",
+      "repo_path": "assets/vsl/astera/battle_illustrated/lux_focus.png",
+      "sha256": "1b65a4049c4e5fcbff24d162b09dbe45d6d590340efa4811a8a908be27b05194",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r002"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_lux_breath",
+      "asset_id": "astera_battle_illustrated_lux_breath",
+      "repo_path": "assets/vsl/astera/battle_illustrated/lux_breath.png",
+      "sha256": "7a54b61b9f89306151ac882ddeeab8b69929893fc62b06c7e6a663e0d26bec5e",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r002"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_lux_victory",
+      "asset_id": "astera_battle_illustrated_lux_victory",
+      "repo_path": "assets/vsl/astera/battle_illustrated/lux_victory.png",
+      "sha256": "c981f9ef76e4cdaed1cc6f54bc2dd7e0da86fbfc8f8120e5c7c9f58bd3837aed",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r002"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_lux_defeat",
+      "asset_id": "astera_battle_illustrated_lux_defeat",
+      "repo_path": "assets/vsl/astera/battle_illustrated/lux_defeat.png",
+      "sha256": "379be56d6e6e56d40b5473b1596503d225c289fdc662883287e1ce38b6e713c5",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r002"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_beast_swollen",
+      "asset_id": "astera_battle_illustrated_beast_swollen",
+      "repo_path": "assets/vsl/astera/battle_illustrated/beast_swollen.png",
+      "sha256": "aab23a5845995b5ecc985e025b0d270df3261ff01a8333cce540766dfa45ee46",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r001"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_beast_raise",
+      "asset_id": "astera_battle_illustrated_beast_raise",
+      "repo_path": "assets/vsl/astera/battle_illustrated/beast_raise.png",
+      "sha256": "0042c9f568d47a1e77b438a3954fffbc65e7bdd60056f37f2532435c73bbf466",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r001"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_beast_open_jaw",
+      "asset_id": "astera_battle_illustrated_beast_open_jaw",
+      "repo_path": "assets/vsl/astera/battle_illustrated/beast_open_jaw.png",
+      "sha256": "f117835585dd449386b3f4a8198f08d526f72d5f45b97e79b54e094561f0d9f0",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r001"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_beast_recoil",
+      "asset_id": "astera_battle_illustrated_beast_recoil",
+      "repo_path": "assets/vsl/astera/battle_illustrated/beast_recoil.png",
+      "sha256": "a8ce16fa35add32ff835c41d9e0695166995f6f0a4b7ad38315507b63155ebf7",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r001"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_beast_withdraw",
+      "asset_id": "astera_battle_illustrated_beast_withdraw",
+      "repo_path": "assets/vsl/astera/battle_illustrated/beast_withdraw.png",
+      "sha256": "7914dfda64e7502a5d8d6a3bb3e1e025cf343c20f3830f87076e941bb1e0f727",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r001"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_beast_slam",
+      "asset_id": "astera_battle_illustrated_beast_slam",
+      "repo_path": "assets/vsl/astera/battle_illustrated/beast_slam.png",
+      "sha256": "9797765207a7207a36203dcccbffdf709399a20a36f975d396d0b0a3dd47cce4",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r001"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_fx_slash",
+      "asset_id": "astera_battle_illustrated_fx_slash",
+      "repo_path": "assets/vsl/astera/battle_illustrated/fx_slash.png",
+      "sha256": "afd924c65248c096c8312ec44339c5c7f67a0a235ac7e2d0ec255b77f3e33a94",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r001"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_fx_charge",
+      "asset_id": "astera_battle_illustrated_fx_charge",
+      "repo_path": "assets/vsl/astera/battle_illustrated/fx_charge.png",
+      "sha256": "fc97728c19d7daef43b701f9df0da792941106339cc9ac4a84ca253aac8e1644",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r001"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_fx_impact",
+      "asset_id": "astera_battle_illustrated_fx_impact",
+      "repo_path": "assets/vsl/astera/battle_illustrated/fx_impact.png",
+      "sha256": "2ad430aec878a2f29ae8ef900cd3791a0375f9875e90115ce98d19f80b31b4d5",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r001"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_fx_claw",
+      "asset_id": "astera_battle_illustrated_fx_claw",
+      "repo_path": "assets/vsl/astera/battle_illustrated/fx_claw.png",
+      "sha256": "881dfa9fe5d8ebbac495d5c4c2997e2cb09b546e0c0336cf43740ec15b5f1ec3",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r001"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_fx_dust",
+      "asset_id": "astera_battle_illustrated_fx_dust",
+      "repo_path": "assets/vsl/astera/battle_illustrated/fx_dust.png",
+      "sha256": "f35a64336c1e089e3006ae58807f78162a0900493c64828162191d21a851a22e",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r001"
+    },
+    {
+      "id": "rights_astera_battle_illustrated_fx_shield",
+      "asset_id": "astera_battle_illustrated_fx_shield",
+      "repo_path": "assets/vsl/astera/battle_illustrated/fx_shield.png",
+      "sha256": "f215cd2f53e81b5ff57e7f395c69a8b0f2e3570ba65ad8ffa12055bbf51d5fbf",
+      "origin": "OpenAI ImageGen and project raster processing. Source and reference records retained privately.",
+      "owner_decision_date_jst": "2026-12-26",
+      "revision": "r001"
     }
   ]
 }

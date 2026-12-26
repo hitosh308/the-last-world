@@ -20,13 +20,15 @@ var _art_by_party: Dictionary
 var _effect: Dictionary
 var _official_fx := {}
 var _result_pose := false
+var _result_outcome := ""
+var _result_space := 0.0
 var _motion := 0.0
 var _tween: Tween
 var _fx: Fx
 
 
 func _ready() -> void:
-	texture_filter = TEXTURE_FILTER_NEAREST
+	texture_filter = TEXTURE_FILTER_LINEAR if astera_art != null and astera_art.illustrated else TEXTURE_FILTER_NEAREST
 	mouse_filter = MOUSE_FILTER_STOP
 	clip_contents = true
 	_fx = Fx.new()
@@ -80,11 +82,16 @@ func unit_icon(id: String, index: int, extent: Vector2) -> TextureRect:
 		return portrait(index, extent)
 	var picture := _picture(extent)
 	picture.texture = astera_art.icon(id)
+	picture.texture_filter = texture_filter
 	return picture
 
 
 func lynx_icon(id: String) -> Texture2D:
-	return LYNX if astera_art == null else astera_art.lynx_pose(id, {}).get("texture")
+	if astera_art == null:
+		return LYNX
+	if astera_art.illustrated:
+		return astera_art.illustrated_lynx(id, {}, "").get("texture")
+	return astera_art.lynx_pose(id, {}).get("texture")
 
 
 static func portrait(index: int, extent: Vector2) -> TextureRect:
@@ -107,13 +114,20 @@ static func _picture(extent: Vector2) -> TextureRect:
 	return picture
 
 
-func show_result_party() -> void:
+func show_result_party(outcome := "") -> void:
 	_result_pose = true
+	_result_outcome = outcome
 	_official_fx = {}
 	_effect = {}
 	_fx.clear()
 	highlight([], false)
 	_layout()
+
+
+func set_result_space(width: float) -> void:
+	_result_space = width
+	if _result_pose:
+		_layout()
 
 
 func actor_x(id: String) -> float:
@@ -125,12 +139,42 @@ func _layout() -> void:
 		return
 	_units.clear()
 	var party: Array = _snapshot["active_slots"].filter(func(id: Variant) -> bool: return id != null)
-	if _result_pose:
+	if astera_art != null and astera_art.illustrated:
+		if _result_pose:
+			_place_illustrated(party, Vector2(0.0, minf(size.x, _result_space)), true)
+		else:
+			_place_illustrated(_snapshot["enemy_order"], size.x * Vector2(0.025, 0.455), false)
+			_place_illustrated(party, size.x * Vector2(0.485, 0.985), true)
+	elif _result_pose:
 		_place_side(party, 0.0, 0.25 if size.x >= 1368.0 else 0.075)
 	else:
 		_place_side(_snapshot["enemy_order"], 0.035, 0.41)
 		_place_side(party, 0.535, 0.44)
 	queue_redraw()
+
+
+func _place_illustrated(ids: Array, lanes: Vector2, party: bool) -> void:
+	if ids.is_empty() or lanes.y <= lanes.x:
+		return
+	var pitch := (lanes.y - lanes.x) / ids.size()
+	var width := pitch - minf(28.0, pitch * 0.13)
+	var ground := minf(size.y * 0.96, size.y - 27.0)
+	var height := minf(330.0, size.y * 0.72)
+	if _result_pose:
+		ground = size.y * 0.79
+		height = minf(480.0, size.y * 0.66)
+		width *= 0.67  # Leave room for Lux beside the result portrait.
+	for i in ids.size():
+		var x := lanes.x + pitch * (i + 0.5)
+		if party and ids.size() == 1 and not _result_pose:
+			x = size.x * 0.755
+		if _result_pose:
+			x += pitch * 0.10
+		var bottom := ground - (i % 2) * minf(24.0, width * 0.09)
+		# Use the neutral stance as the reference for every pose.
+		var stance := Vector2(448, 480) if party else Vector2(679, 439)
+		var extent := stance * minf(width / stance.x, height / stance.y)
+		_units[ids[i]] = Rect2(Vector2(x - extent.x * 0.5, bottom - extent.y), extent)
 
 
 func _place_side(ids: Array, offset: float, width: float) -> void:
@@ -164,6 +208,9 @@ func _set_motion(progress: float) -> void:
 
 
 func _draw() -> void:
+	if astera_art != null and astera_art.illustrated:
+		_draw_illustrated_battle()
+		return
 	for id: String in _units:
 		_draw_unit(id, _units[id])
 	if astera_art == null:
@@ -178,6 +225,163 @@ func _draw() -> void:
 	for target: String in _effect.get("targets", []):
 		if _units.has(target) and astera_art.is_beast(impact_id):
 			_draw_art(astera_art.fx("fx_target_ring"), _units[target].get_center(), 1.6)
+
+
+func _draw_illustrated_battle() -> void:
+	var drawn := _units.keys()
+	drawn.sort_custom(func(a: String, b: String) -> bool: return _units[a].end.y < _units[b].end.y)
+	for id: String in drawn:
+		if astera_art.has_illustrated_unit(id) and not _leaving_beast(id):
+			var bounds: Rect2 = _units[id]
+			var foot := Vector2(bounds.get_center().x, bounds.end.y)
+			draw_ellipse(foot + Vector2(0, 2), bounds.size.x * 0.35, 6.0, Color("#091521aa"))
+			if astera_art.has_illustrated_lynx(id):
+				draw_ellipse(_lux_ground(bounds), bounds.size.x * 0.10, 3.0, Color("#09152180"))
+	for id: String in drawn:
+		_draw_illustrated_actor(id, _units[id])
+	_draw_illustrated_effects()
+	if not _result_pose:
+		for id: String in drawn:
+			if not _leaving_beast(id):
+				_draw_illustrated_caption(id, _units[id])
+		var actor: String = _effect.get("id", "")
+		if _units.has(actor) and not _leaving_beast(actor):
+			var bounds: Rect2 = _units[actor]
+			var caption: String = _effect.get("text", "")
+			if not caption.is_empty():
+				if astera_art.is_beast(actor) and _effect.get("motion") == "cast":
+					caption = "予兆　" + caption
+				_draw_caption(caption, Vector2(bounds.get_center().x, maxf(20.0, bounds.position.y - 6)),
+					minf(240.0, size.x), _effect.get("color", Color.WHITE))
+
+
+func _leaving_beast(id: String) -> bool:
+	return astera_art.is_beast(id) and _snapshot["units"][id]["ko"]
+
+
+func _lux_ground(bounds: Rect2) -> Vector2:
+	var offset := 0.52 if _result_pose else 0.39
+	return Vector2(bounds.get_center().x - bounds.size.x * offset, bounds.end.y)
+
+
+func _draw_illustrated_actor(id: String, bounds: Rect2) -> void:
+	if not astera_art.has_illustrated_unit(id):
+		_draw_unit(id, bounds)
+		return
+	var unit: Dictionary = _snapshot["units"][id]
+	var effect: Dictionary = _effect if id == _effect.get("id") else {}
+	var fields: Dictionary = _snapshot.get("lynx", {})
+	var field: Dictionary = fields.get("fields", {}).get(fields.get("field_id_by_enemy", {}).get(id), {})
+	var picture := astera_art.illustrated_unit(id, unit, effect, field, _result_outcome, _motion)
+	if picture.is_empty():
+		return
+	var beast := astera_art.is_beast(id)
+	var scale := bounds.size.y / (439.0 if beast else 480.0)
+	var foot := Vector2(bounds.get_center().x, bounds.end.y)
+	var shift := 0.0
+	var tint := Color.WHITE
+	if _leaving_beast(id):
+		foot.x -= (1.0 - _motion) * minf(bounds.size.x * 0.7, foot.x)
+		tint.a = _motion
+	elif effect.get("motion") == "cast" or effect.get("motion") == "damage":
+		var direction := 1.0 if beast else -1.0
+		if effect.get("motion") == "damage":
+			direction = -direction
+		shift = direction * _motion * minf(12.0, bounds.size.x * 0.055)
+	_draw_art(picture, foot + Vector2(shift, 0), scale, tint)
+	if not beast:
+		var lux := astera_art.illustrated_lynx(id, effect, _result_outcome)
+		_draw_art(lux, _lux_ground(bounds), scale * 0.82)
+		if unit["guarding"] and not _result_pose:
+			var cart := astera_art.cart(effect.get("motion") == "damage")
+			_draw_art(cart, foot + Vector2(bounds.size.x * 0.23, 4),
+				minf(2.0, bounds.size.x * 0.5 / cart["texture"].get_width()))
+	if not _result_pose and (id in _targets or id == _snapshot["actor_id"]):
+		_draw_art(astera_art.fx("fx_target_ring" if id in _targets else "fx_focus_ring"), foot, 0.85)
+		if id in _targets:
+			var tip := Vector2(foot.x, maxf(12.0, bounds.position.y - 8.0))
+			draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-7, -8), tip + Vector2(7, -8)]),
+				Color("#f7dfa4"))
+
+
+func _draw_illustrated_effects() -> void:
+	var actor: String = _effect.get("id", "")
+	if _units.has(actor):
+		var bounds: Rect2 = _units[actor]
+		var foot := Vector2(bounds.get_center().x, bounds.end.y)
+		var extent := clampf(bounds.size.y / 1450.0, 0.055, 0.23)
+		var move: String = _effect.get("motion", "")
+		var option: String = _effect.get("option_id", "")
+		var tint := Color(1, 1, 1, clampf(_motion * 2.0, 0.0, 1.0))
+		if move == "damage":
+			_draw_art(astera_art.illustration("fx_impact"), foot - Vector2(0, bounds.size.y * 0.26), extent, tint)
+		elif move == "cast":
+			if astera_art.is_beast(actor):
+				_draw_art(astera_art.illustration("fx_claw"), bounds.get_center(), extent, tint)
+				if _motion <= 0.30:
+					_draw_art(astera_art.illustration("fx_dust"), foot, extent, tint)
+				for target: String in _effect.get("targets", []):
+					if _units.has(target):
+						_draw_art(astera_art.fx("fx_target_ring"), _units[target].get_center(), 1.6)
+			elif option == "attack":
+				_draw_art(astera_art.illustration("fx_slash"), bounds.get_center(), extent, tint)
+			elif option.begins_with("art/") or option.begins_with("link_art/"):
+				_draw_art(astera_art.illustration("fx_charge"), _lux_ground(bounds) - Vector2(0, bounds.size.y * 0.54), extent, tint)
+				_draw_art(astera_art.illustration("fx_slash"), bounds.get_center(), extent, tint)
+			elif option == "guard":
+				_draw_art(astera_art.illustration("fx_shield"), bounds.get_center(), extent, tint)
+	var target: String = _official_fx.get("target", "")
+	if _units.has(target):
+		if _official_fx["kind"] == "law_break":
+			_draw_art(astera_art.fx("fx_focus_ring"), _units[target].get_center(), 1.5)
+		else:
+			_draw_art(astera_art.illustration("fx_shield"), _units[target].get_center(), 0.17)
+
+
+func illustrated_caption(id: String, bounds: Rect2) -> Dictionary:
+	var unit: Dictionary = _snapshot["units"][id]
+	var font := get_theme_default_font()
+	var font_size := clampi(roundi(size.x * 0.011), 16, 21)
+	var name := BattleField.unit_name(_snapshot, id, true)
+	var width := bounds.size.x
+	var hp := ""
+	if unit["side"] == "enemy":
+		hp = "%d/%d" % [unit["hp"], unit["max_hp"]]
+		width = size.x * 0.43 / _snapshot["enemy_order"].size() - 4.0
+		# Enlarge the caption's lane independently from the sprite, then reserve the HP suffix.
+		while font_size > 1 and font.get_string_size(hp, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 8.0 > width:
+			font_size -= 1
+		var suffix := "  " + hp
+		while font_size > 13 and font.get_string_size(name + suffix, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 8.0 > width:
+			font_size -= 1
+		var available := width - 8.0 - font.get_string_size(suffix, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		if available <= font.get_string_size("…", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x:
+			name = hp
+		else:
+			name = _ellipsize_caption(name, available, font, font_size) + suffix
+	else:
+		name = _ellipsize_caption(name, width - 8.0, font, font_size)
+	var text_width := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	return {"text": name, "font_size": font_size, "width": width, "text_width": text_width, "hp": hp}
+
+
+func _ellipsize_caption(value: String, width: float, font: Font, font_size: int) -> String:
+	if font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= width:
+		return value
+	while not value.is_empty() and font.get_string_size(value + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+		value = value.left(-1)
+	return value + "…"
+
+
+func _draw_illustrated_caption(id: String, bounds: Rect2) -> void:
+	var caption := illustrated_caption(id, bounds)
+	var font_size: int = caption["font_size"]
+	var width: float = caption["text_width"] + 8.0
+	var baseline := minf(bounds.end.y + 18.0, size.y - 5.0)
+	var left := clampf(bounds.get_center().x - width * 0.5, 0.0, maxf(0.0, size.x - width))
+	draw_rect(Rect2(left, baseline - font_size - 1.0, width, font_size + 6.0), Color("#12202ee8"))
+	get_theme_default_font().draw_string(get_canvas_item(), Vector2(left + 4.0, baseline), caption["text"],
+		HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, Color.WHITE)
 
 
 func _draw_art(image: Dictionary, point: Vector2, scale: float, tint := Color.WHITE) -> Rect2:
