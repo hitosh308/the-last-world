@@ -25,6 +25,18 @@
         ]
       },
       "problemMatcher": []
+    },
+    {
+      "label": "Godot: Import harbor illustration",
+      "type": "process",
+      "command": "${env:GODOT_BIN}",
+      "args": [
+        "--headless",
+        "--path",
+        "${workspaceFolder}",
+        "--import"
+      ],
+      "problemMatcher": []
     }
   ]
 }

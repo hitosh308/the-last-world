@@ -16,6 +16,23 @@
       "scene": "main",
       "preLaunchTask": "Godot: Prepare PROTO-006",
       "additional_options": "--log-file build/vsl-003/debug.log -- --prototype=006 --exploration-art --battle-fx"
+    },
+    {
+      "name": "Godot: Astera Harbor R3 (private preview)",
+      "type": "godot",
+      "request": "launch",
+      "project": "${workspaceFolder}",
+      "scene": "res://tests/vsl/harbor-illustration/prototype.tscn",
+      "preLaunchTask": "Godot: Import harbor illustration"
+    },
+    {
+      "name": "Godot: Astera VSL (local R3 layer)",
+      "type": "godot",
+      "request": "launch",
+      "project": "${workspaceFolder}",
+      "scene": "main",
+      "preLaunchTask": "Godot: Import harbor illustration",
+      "additional_options": "-- --mode=vsl --harbor-illustrated-local"
     }
   ]
 }

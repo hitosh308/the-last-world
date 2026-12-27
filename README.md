@@ -103,6 +103,8 @@ Gate Wardenの異界場にはCinderの通常アーツ「火花」で干渉でき
 
 ブレークポイントは、たとえば `src/game/exploration.gd` の `_physics_process` の実行行を開き、行番号の左側をクリックして設定します。停止中の再開は **F5**、デバッグの終了は **Shift+F5** です。入力補完などの LSP を使う場合は、設定済みの PowerShell から `& $env:GODOT_EDITOR --editor --path .` を実行します。
 
+アステラ港R3の非公開試遊は、ローカル候補を準備して **Godot: Astera Harbor R3 (private preview)** を選びます。[素材の準備と本編の描画接続範囲](docs/vsl/g1-map-base-int-01/README.md)
+
 ### 起動できないとき
 
 | 症状 | 確認する場所 |

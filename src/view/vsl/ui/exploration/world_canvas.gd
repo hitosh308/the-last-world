@@ -13,6 +13,8 @@ var art: Art
 var player_asset_id: Variant
 
 var _frame := {}
+var _illustrated := false
+var _illustrated_ids: Array
 var _location := {}
 var _target := ""
 var _walking := false
@@ -106,26 +108,34 @@ func _follow() -> void:
 	coordinates.follow(Vector2i(map["width_cells"], map["height_cells"]), focus)
 
 
+func set_illustration(active: bool, replaced: Array) -> void:
+	_illustrated = active
+	_illustrated_ids = replaced if active else []
+	queue_redraw()
+
+
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, Vector2(Coordinates.SIZE)), BACKDROP)
+	if not _illustrated:
+		draw_rect(Rect2(Vector2.ZERO, Vector2(Coordinates.SIZE)), BACKDROP)
 	if _frame.is_empty() or art == null:
 		return
 
 	var origin := coordinates.camera_origin
 	draw_set_transform(-origin)
-	var tile := Vector2.ONE * Coordinates.TILE
-	var first := Vector2i((origin / tile).floor()).max(Vector2i.ZERO)
-	var last := Vector2i(((origin + Vector2(Coordinates.SIZE)) / tile).ceil()).min(coordinates.map_cells)
-	for layer: Dictionary in _frame["terrain_layers"]:
-		var asset := art.get_asset(layer["tileset_asset_id"], "tileset")
-		for y in range(first.y, last.y):
-			for x in range(first.x, last.x):
-				var id: Variant = layer["tiles"][y][x]
-				if id == null:
-					continue
-				var top_left := Vector2(x, y) * tile
-				if not _draw_frame(asset, id, top_left):
-					draw_rect(Rect2(top_left, tile), MISSING_TERRAIN)
+	if not _illustrated:
+		var tile := Vector2.ONE * Coordinates.TILE
+		var first := Vector2i((origin / tile).floor()).max(Vector2i.ZERO)
+		var last := Vector2i(((origin + Vector2(Coordinates.SIZE)) / tile).ceil()).min(coordinates.map_cells)
+		for layer: Dictionary in _frame["terrain_layers"]:
+			var asset := art.get_asset(layer["tileset_asset_id"], "tileset")
+			for y in range(first.y, last.y):
+				for x in range(first.x, last.x):
+					var id: Variant = layer["tiles"][y][x]
+					if id == null:
+						continue
+					var top_left := Vector2(x, y) * tile
+					if not _draw_frame(asset, id, top_left):
+						draw_rect(Rect2(top_left, tile), MISSING_TERRAIN)
 
 	var lights := 0
 	if _guidance_timer != null:
@@ -138,7 +148,8 @@ func _draw() -> void:
 	if not pose.is_empty():
 		actors.append(pose)
 	for placement: Dictionary in _frame["placements"].values():
-		if not placement["enabled"] or placement["kind"] == "activation" or placement["id"] in hidden:
+		if (not placement["enabled"] or placement["kind"] == "activation" or placement["id"] in hidden
+				or placement["id"] in _illustrated_ids):
 			continue
 		var cell: Array = placement["cell"]
 		var kind := "actor_sprite" if placement["kind"] == "npc" else "map_object"

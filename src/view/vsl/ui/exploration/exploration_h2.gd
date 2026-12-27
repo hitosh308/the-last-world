@@ -2,6 +2,7 @@ extends Control
 ## The HUD presents committed data in the parent viewport. Only the world uses WorldPixels.
 
 const Coordinates := preload("res://src/view/vsl/ui/exploration/world_coordinates.gd")
+const Illustration := preload("res://src/view/vsl/ui/exploration/illustrated/region_layer.gd")
 const Art := preload("res://src/view/vsl/ui/exploration/world_art.gd")
 const ThemeTokens := preload("res://src/view/vsl/ui/common/horizon_theme.gd")
 const Components := preload("res://src/view/vsl/ui/common/horizon_components.gd")
@@ -61,6 +62,10 @@ var _context: Label
 var _menu: Button
 var _pixel_transform := Transform2D.IDENTITY
 var _layout_size := Vector2.ZERO
+var _illustration: Illustration
+var _illustrated_pose := false
+var _illustrated_guidance := false
+var _illustrated_tone := Color.WHITE
 
 @onready var _world_surface: Sprite2D = $WorldSurface
 @onready var _world: Node2D = $WorldPixels/World
@@ -70,13 +75,23 @@ var _layout_size := Vector2.ZERO
 func _ready() -> void:
 	_world.coordinates = coordinates
 	_world_surface.texture = $WorldPixels.get_texture()
+	_illustration = Illustration.open() as Illustration
+	if _illustration != null:
+		add_child(_illustration)
+		move_child(_illustration, _world_surface.get_index())
 	_layout()
 	resized.connect(_layout)
 	get_viewport().size_changed.connect(_layout)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_sync_layout()
+	if _illustration != null:
+		var suspended := _illustrated_pose or _illustrated_guidance or _illustrated_tone != Color.WHITE
+		var active := _illustration.present(coordinates, suspended, delta)
+		if $WorldPixels.transparent_bg != active:
+			$WorldPixels.transparent_bg = active
+			_world.set_illustration(active, Illustration.REPLACED)
 
 
 func configure_art(bundle: Dictionary) -> void:
@@ -85,31 +100,40 @@ func configure_art(bundle: Dictionary) -> void:
 
 
 func show_pose(map_id: String, placement_id: String, hidden: Array, frames: Array, timer: Timer) -> void:
+	_illustrated_pose = true
 	_world.show_pose(map_id, placement_id, hidden, frames, timer)
 
 
 func show_guidance(timer: Timer) -> bool:
-	return _world.show_guidance(timer)
+	_illustrated_guidance = _world.show_guidance(timer)
+	return _illustrated_guidance
 
 
 func clear_guidance() -> void:
+	_illustrated_guidance = false
 	_world.clear_guidance()
 
 
 func clear_pose() -> void:
+	_illustrated_pose = false
 	_world.clear_pose()
 
 
 func show_world(frame: Dictionary) -> void:
 	_world.show_world(frame)
+	if _illustration != null:
+		_illustration.show_world(frame)
 	_region.text = frame["map"]["label"]
 
 
 func show_position(location: Dictionary, speed: float, reset: bool) -> void:
 	_world.show_position(location, speed, reset)
+	if _illustration != null:
+		_illustration.show_position(location)
 
 
 func set_world_tone(tone: Color) -> void:
+	_illustrated_tone = tone
 	_world.self_modulate = tone
 
 
