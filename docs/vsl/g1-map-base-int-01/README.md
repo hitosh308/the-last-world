@@ -13,8 +13,12 @@
 
 Godot 4.8を使う。既存のVS Code設定に合わせ、`GODOT_BIN` にコンソール版、`GODOT_EDITOR` に通常版のパスを設定してから、審査用作業フォルダをVS Codeで開く。
 
-- **Godot: Astera VSL (registered R3)** で正式のVSLを起動する。アステラ港の対応区画に入るとR3の描画に切り替わる。
-- **Godot: Astera Harbor R3 (private preview)** で代表区画を起動する。矢印キー／WASDで移動、E／Enterで設備を操作、Rでリセット、F2で描画方式を切り替える。
+1. VS Codeの **実行とデバッグ** で最初の **Godot: Astera Harbor R3** を選び、**F5** を押す。素材のインポート後に代表区画が開く。矢印キー／WASDで移動、E／Enterで設備を操作、Rでリセット、F2で描画方式を切り替える。
+2. 本編の進行に沿って試遊する場合は **Godot: Astera VSL (registered R3)** を選んで **F5** を押す。港の対応区画に入るとR3の描画に切り替わる。
+
+## 計測の扱い
+
+Windows実機の詳細計測とFIX01は正式製品リリース前に実施する。性能判定は保留。以下は計測を再開するときに使う。
 - Windowsで続けて計測する場合は、コマンドパレットの **Tasks: Run Task** で **Godot: Measure Astera R3 on Windows** を選ぶ。インポートから始まり、1120×704の直接描画と比較を自動実行する。結果は `build/harbor-r3-measurements/<UTC時刻>/` に保存する。
 - **Godot: Astera R3 (measure direct 1120x704)** と **Godot: Astera R3 (measure comparison 1120x704)** を実行とデバッグから順に選び、Ctrl+F5で計測する。操作検証後に同じ到着地点を計測し、自動終了する。`user://` に保存されるログの `MAP_RESULT` にFPS、フレーム時間中央値・p95、メモリ指標、描画呼び出し数が含まれる。
 
