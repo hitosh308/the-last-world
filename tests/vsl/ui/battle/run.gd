@@ -87,8 +87,8 @@ func _play_ui(original: Dictionary) -> void:
 	_drain(screen)
 	await process_frame
 	var roster: HBoxContainer = view.find_child("ActiveStatus", true, false)
-	_check(roster.get_child_count() == 4 and _status_slots_fit(roster, 4),
-		"Fit four equal status columns and exclude the standby")
+	_check(_dock_slots_fit(roster, 4), "Fit four front slots and rightmost commands in five equal columns")
+	var columns := _dock_columns(roster)
 	var stage: Control = view.find_child("Combatants", true, false)
 	var palette: Control = view.find_child("CommandPalette", true, false)
 	_check(stage.get("_units").size() == 7 and stage.get("_art_by_party").size() == 5,
@@ -127,6 +127,9 @@ func _play_ui(original: Dictionary) -> void:
 	_press(view, "Target_mio")
 	_drain(screen)
 	_check("mio" in battle.session.get_snapshot()["active_slots"], "Apply the selected swap exactly through the session")
+	await process_frame
+	_check(_dock_columns(roster) == columns and _dock_slots_fit(roster, 4),
+		"Keep the five dock divisions fixed across swap and change of actor")
 	var steps := 0
 	while screen.get("_result").is_empty() and steps < 50:
 		var request: Dictionary = battle.session.get_snapshot()["request"]
@@ -181,26 +184,46 @@ func _solo_status(bundle: Dictionary) -> void:
 	await process_frame
 	await process_frame
 	var roster: HBoxContainer = screen.find_child("ActiveStatus", true, false)
-	_check(_status_slots_fit(roster, 1), "Keep the solo status card at one quarter of the roster")
+	_check(_dock_slots_fit(roster, 1), "Reserve three empty front slots and the rightmost command slot in solo battle")
+	var view: View = screen.get_node("View")
+	var intents := []
+	view.intent_selected.connect(func(_request_id: String, option: String, target: Variant) -> void:
+		intents.append([option, target]))
+	_press(view, "Command_guard")
+	_drain(screen)
+	_press(view, "Command_escape")
+	_check(intents == [["guard", null], ["escape", null]],
+		"Guard and escape submit their existing targetless intents from the dock")
 	runner.shutdown()
 
 
-func _status_slots_fit(roster: HBoxContainer, occupied: int) -> bool:
-	if roster.get_child_count() != 4:
+func _dock_slots_fit(roster: HBoxContainer, occupied: int) -> bool:
+	if roster.get_child_count() != 5:
 		return false
-	var quarter := (roster.size.x - 3 * roster.get_theme_constant("separation")) / 4.0
-	if quarter <= 0.0:
+	var gap := roster.get_theme_constant("separation")
+	var share := (roster.size.x - 4 * gap) / 5.0
+	if share <= 0.0:
 		return false
-	var cards := 0
-	for slot: Control in roster.get_children():
-		if absf(slot.size.x - quarter) > 1.0 or slot.get_child_count() > 1:
+	for index in roster.get_child_count():
+		var slot: Control = roster.get_child(index)
+		if (absf(slot.size.x - share) > 1.0 or absf(slot.position.x - index * (share + gap)) > 1.0
+				or slot.get_child_count() != 1 or not is_equal_approx(slot.size.y, roster.size.y)):
 			return false
-		if slot.get_child_count() == 1:
-			var card: Control = slot.get_child(0)
-			if not is_equal_approx(card.size.x, slot.size.x):
-				return false
-			cards += 1
-	return cards == occupied
+		var panel: Control = slot.get_child(0)
+		if panel.get_global_rect() != slot.get_global_rect():
+			return false
+		if index == 4 and panel.name != &"CommandPalette":
+			return false
+		if index < 4 and (str(panel.name).begins_with("Status_") != (index < occupied)):
+			return false
+	return true
+
+
+func _dock_columns(roster: HBoxContainer) -> Array[Rect2]:
+	var columns: Array[Rect2] = []
+	for slot: Control in roster.get_children():
+		columns.append(slot.get_global_rect())
+	return columns
 
 
 func _defeat_buttons(bundle: Dictionary) -> void:

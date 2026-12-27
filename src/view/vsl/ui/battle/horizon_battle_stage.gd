@@ -1,5 +1,5 @@
 extends Control
-## The command rail occupies its own band. Sprites, target hit regions and FX share this space.
+## Sprites, target hit regions and FX share the space above the bottom dock.
 
 signal target_pressed(id: String)
 
@@ -165,10 +165,6 @@ func set_result_space(width: float, ground: Vector2) -> void:
 		_layout()
 
 
-func actor_x(id: String) -> float:
-	return _units[id].get_center().x if _units.has(id) else size.x * 0.75
-
-
 func _layout() -> void:
 	if _snapshot.is_empty():
 		return
@@ -311,7 +307,7 @@ func _place_illustrated(ids: Array, lanes: Vector2, party: bool) -> void:
 	var pitch := (lanes.y - lanes.x) / ids.size()
 	var width := pitch - minf(28.0, pitch * 0.13)
 	var ground := minf(size.y * 0.96, size.y - 27.0)
-	var height := minf(330.0, size.y * 0.72)
+	var height := minf(376.0, size.y * 0.72)
 	for i in ids.size():
 		var x := lanes.x + pitch * (i + 0.5)
 		if party and ids.size() == 1:
