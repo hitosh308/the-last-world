@@ -185,11 +185,14 @@ func _solo_status(bundle: Dictionary) -> void:
 	await process_frame
 	var roster: HBoxContainer = screen.find_child("ActiveStatus", true, false)
 	_check(_dock_slots_fit(roster, 1), "Reserve three empty front slots and the rightmost command slot in solo battle")
+	var columns := _dock_columns(roster)
 	var view: View = screen.get_node("View")
 	var intents := []
 	view.intent_selected.connect(func(_request_id: String, option: String, target: Variant) -> void:
 		intents.append([option, target]))
 	_press(view, "Command_guard")
+	_check(not view._palette.visible and _dock_columns(roster) == columns,
+		"Keep all five slots fixed while a confirmed action plays")
 	_drain(screen)
 	_press(view, "Command_escape")
 	_check(intents == [["guard", null], ["escape", null]],

@@ -269,10 +269,16 @@ func _build_dock() -> void:
 	for index in STATUS_COLUMNS:
 		_slots.append(_dock_slot("FrontSlot_%d" % (index + 1)))
 
-	var command_slot := _dock_slot("CommandSlot")
+	var command_frame := Panel.new()
+	_dock_slot("CommandSlot", command_frame)
 	_palette = _panel(7, COMMAND_FILL, 8)
 	_palette.name = "CommandPalette"
-	command_slot.add_child(_palette)
+	var idle_face := _palette.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+	idle_face.set_content_margin_all(0)
+	command_frame.add_theme_stylebox_override("panel", idle_face)
+	command_frame.add_child(_palette)
+	_palette.visibility_changed.connect(func() -> void:
+		command_frame.self_modulate.a = 0.0 if _palette.visible else 1.0)
 	_palette.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override("separation", 4)
@@ -308,13 +314,13 @@ func _build_dock() -> void:
 		button.pressed.connect(_choose_kind.bind(kind))
 		grid.add_child(button)
 		_buttons[kind] = button
-	_reset_commands()
+	_palette.hide()
 	_update_cards({})
 
 
-func _dock_slot(slot_name: String) -> Control:
+func _dock_slot(slot_name: String, frame: Panel = null) -> Control:
 	# Keep the contents' minimum widths out of the five equal divisions.
-	var slot := Control.new()
+	var slot: Control = frame if frame != null else Control.new()
 	slot.name = slot_name
 	slot.size_flags_horizontal = SIZE_EXPAND_FILL
 	slot.mouse_filter = MOUSE_FILTER_IGNORE
@@ -526,18 +532,10 @@ func show_progress(title := "Resolving action") -> void:
 	_request = {}
 	_option = {}
 	_kind = ""
-	_reset_commands()
+	_palette.hide()
 	_choices_panel.hide()
 	_status.text = _text(title)
 	_stage.highlight([], false)
-
-
-func _reset_commands() -> void:
-	_actor.text = "戦闘コマンド"
-	_actor.tooltip_text = _actor.text
-	for button: Button in _buttons.values():
-		button.disabled = true
-		button.tooltip_text = button.text
 
 
 func add_log(message: String) -> void:
@@ -570,6 +568,7 @@ func show_request(request: Dictionary) -> void:
 		var reason := "候補なし" if candidates.is_empty() else _reason(candidates[0])
 		button.disabled = not enabled and (not catalog or candidates.is_empty())
 		button.tooltip_text = COMMANDS[kind] + " · " + reason if button.disabled else COMMANDS[kind]
+	_palette.show()
 	_focus_command()
 
 

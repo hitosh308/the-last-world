@@ -11,6 +11,7 @@
 - [1920×1080の変更前後](evidence/before-after.webp)
 - [1120×704の変更前後](evidence/before-after-1120.webp)
 - 前衛と敵が同数の代表画像。[1人](evidence/party-1.webp) · [2人](evidence/party-2.webp) · [3人](evidence/party-3.webp) · [4人](evidence/party-4.webp)
+- [1120×704でのアーツ対象選択](evidence/target-selection.webp)
 
 前衛1人・敵1体は正式G1の敵編成と素材を使った検証シーン。前衛と敵が2以上の画像では、検証専用の枠に同じ正式素材を割り当てた。
 
