@@ -22,6 +22,10 @@ var _official_fx := {}
 var _result_pose := false
 var _result_outcome := ""
 var _result_space := 0.0
+var _result_ground := Vector2.ZERO
+var _result_art: Dictionary[String, Dictionary]
+var _result_figure_rects: Dictionary[String, Rect2]
+var _result_lynx_rects: Dictionary[String, Rect2]
 var _motion := 0.0
 var _tween: Tween
 var _fx: Fx
@@ -94,6 +98,32 @@ func lynx_icon(id: String) -> Texture2D:
 	return astera_art.lynx_pose(id, {}).get("texture")
 
 
+func result_portraits(id: String, has_lynx: bool) -> Array[TextureRect]:
+	var person := unit_icon(id, party_art(id), Vector2.ZERO)
+	var companion := _picture(Vector2.ZERO)
+	if astera_art != null and astera_art.illustrated:
+		if _result_outcome == "victory" and astera_art.has_illustrated_unit(id):
+			# Display bounds measured from the alpha of the registered battle PNGs.
+			person.texture = _crop_result_art(astera_art.illustration("kai_victory")["texture"],
+				Rect2(159, 76, 414, 488))
+		companion.texture_filter = TEXTURE_FILTER_LINEAR
+	if person.texture == null:
+		person = portrait(party_art(id), Vector2.ZERO)
+	var pictures: Array[TextureRect] = [person]
+	if has_lynx:
+		companion.texture = lynx_icon(id)
+		pictures.append(companion)
+	return pictures
+
+
+static func _crop_result_art(source: Texture2D, region: Rect2) -> AtlasTexture:
+	var texture := AtlasTexture.new()
+	texture.atlas = source
+	texture.region = region
+	texture.filter_clip = true
+	return texture
+
+
 static func portrait(index: int, extent: Vector2) -> TextureRect:
 	var texture := AtlasTexture.new()
 	texture.atlas = ATLAS
@@ -121,11 +151,16 @@ func show_result_party(outcome := "") -> void:
 	_effect = {}
 	_fx.clear()
 	highlight([], false)
+	var images := {}
+	for id: Variant in _snapshot.get("active_slots", []):
+		if id != null:
+			_result_art[id] = _result_art_for(id, images)
 	_layout()
 
 
-func set_result_space(width: float) -> void:
+func set_result_space(width: float, ground: Vector2) -> void:
 	_result_space = width
+	_result_ground = ground
 	if _result_pose:
 		_layout()
 
@@ -139,18 +174,135 @@ func _layout() -> void:
 		return
 	_units.clear()
 	var party: Array = _snapshot["active_slots"].filter(func(id: Variant) -> bool: return id != null)
-	if astera_art != null and astera_art.illustrated:
-		if _result_pose:
-			_place_illustrated(party, Vector2(0.0, minf(size.x, _result_space)), true)
-		else:
-			_place_illustrated(_snapshot["enemy_order"], size.x * Vector2(0.025, 0.455), false)
-			_place_illustrated(party, size.x * Vector2(0.485, 0.985), true)
-	elif _result_pose:
-		_place_side(party, 0.0, 0.25 if size.x >= 1368.0 else 0.075)
+	if _result_pose:
+		_place_result_party(party)
+	elif astera_art != null and astera_art.illustrated:
+		_place_illustrated(_snapshot["enemy_order"], size.x * Vector2(0.025, 0.455), false)
+		_place_illustrated(party, size.x * Vector2(0.485, 0.985), true)
 	else:
 		_place_side(_snapshot["enemy_order"], 0.035, 0.41)
 		_place_side(party, 0.535, 0.44)
 	queue_redraw()
+
+
+func _result_art_for(id: String, images: Dictionary) -> Dictionary:
+	var unit: Dictionary = _snapshot["units"][id]
+	var figure := {}
+	var lynx := {}
+	var needs_lynx: bool = unit["lynx_name"] != null
+	var has_illustration := astera_art != null and astera_art.illustrated and astera_art.has_illustrated_unit(id)
+	if astera_art != null:
+		if astera_art.illustrated:
+			figure = astera_art.illustrated_unit(id, unit, {}, {}, _result_outcome, 0.0)
+			if needs_lynx:
+				lynx = astera_art.illustrated_lynx(id, {}, _result_outcome)
+		else:
+			figure = astera_art.unit_pose(id, unit, {}, {}, true, 0.0)
+			if needs_lynx:
+				lynx = astera_art.lynx_pose(id, {})
+	elif needs_lynx:
+		lynx = {"texture": LYNX}
+	if figure.is_empty():
+		figure = {"texture": ATLAS, "frame": Rect2i(party_art(id) * 64, 0, 64, 72), "mirrored": true}
+	return {
+		"figure": _result_visible_art(figure, images),
+		"lynx": _result_visible_art(lynx, images),
+		"tint": Color("#7e8694") if unit["ko"] and not has_illustration else Color.WHITE,
+	}
+
+
+static func _result_visible_art(art: Dictionary, images: Dictionary) -> Dictionary:
+	if art.is_empty():
+		return {}
+	var texture: Texture2D = art["texture"]
+	if not images.has(texture):
+		images[texture] = texture.get_image()
+	var source: Image = images[texture]
+	var frame: Rect2i = art.get("frame", Rect2i(Vector2i.ZERO, Vector2i(texture.get_size())))
+	var used := frame
+	if source != null:
+		var alpha := source.get_region(frame).get_used_rect()
+		if alpha.has_area():
+			used = Rect2i(frame.position + alpha.position, alpha.size)
+	var anchor: Vector2 = art.get("anchor", Vector2(frame.get_center()))
+	var mirrored: bool = art.get("mirrored", false)
+	var anchor_x := clampf(anchor.x - used.position.x, 0.0, used.size.x)
+	return {"texture": texture, "region": Rect2(used),
+		"foot_x": used.size.x - anchor_x if mirrored else anchor_x, "mirrored": mirrored}
+
+
+func _place_result_party(ids: Array) -> void:
+	_result_figure_rects.clear()
+	_result_lynx_rects.clear()
+	if ids.is_empty() or _result_space <= 0.0 or _result_ground == Vector2.ZERO:
+		return
+	var lane := minf(size.x, _result_space)
+	var pair_width := lane * (0.89 if ids.size() == 1 else 0.43)
+	var near_contact := minf(_result_ground.y, size.y - 10.0)
+	var far_contact := clampf(_result_ground.x, 0.0, near_contact)
+	for index in ids.size():
+		var id: String = ids[index]
+		if not _result_art.has(id):
+			continue
+		# Place two allies at the front, then center one ally or stagger two in the back.
+		var rear := index >= 2
+		var fraction := 0.5
+		if not rear and ids.size() > 1:
+			fraction = 0.25 if index == 0 else 0.75
+		elif rear and ids.size() == 4:
+			fraction = 0.29 if index == 2 else 0.71
+		var contact := far_contact if rear else near_contact
+		if ids.size() == 1:
+			contact = lerpf(far_contact, near_contact, 0.57)
+		_place_result_pair(id, lane * fraction, contact, pair_width * (0.78 if rear else 1.0),
+			size.y * (0.35 if ids.size() == 1 else (0.16 if rear else 0.20)))
+
+
+func _place_result_pair(id: String, center: float, contact: float, max_width: float, max_height: float) -> void:
+	var pair: Dictionary = _result_art[id]
+	var figure_region: Rect2 = pair["figure"]["region"]
+	var lynx: Dictionary = pair["lynx"]
+	var lynx_region: Rect2 = lynx.get("region", Rect2())
+	var lynx_ratio := 0.68 if astera_art != null else 0.64
+	var gap := figure_region.size.y * 0.07 if not lynx.is_empty() else 0.0
+	var group_width := figure_region.size.x + gap + lynx_region.size.x * lynx_ratio
+	var factor := minf(max_width / group_width, max_height / figure_region.size.y)
+	var left := center - group_width * factor * 0.5
+	var figure_size := figure_region.size * factor
+	var figure_x := left
+	if not lynx.is_empty():
+		var lynx_size := lynx_region.size * factor * lynx_ratio
+		_result_lynx_rects[id] = Rect2(Vector2(left, contact - figure_size.y * 0.13 - lynx_size.y), lynx_size)
+		figure_x += lynx_size.x + gap * factor
+	var bounds := Rect2(Vector2(figure_x, contact - figure_size.y), figure_size)
+	_result_figure_rects[id] = bounds
+	_units[id] = bounds
+
+
+func _draw_result_party() -> void:
+	var order := _result_figure_rects.keys()
+	order.sort_custom(func(a: String, b: String) -> bool: return _result_figure_rects[a].end.y < _result_figure_rects[b].end.y)
+	for id: String in order:
+		var pair: Dictionary = _result_art[id]
+		var figure: Rect2 = _result_figure_rects[id]
+		var region: Rect2 = pair["figure"]["region"]
+		var foot := Vector2(figure.position.x + pair["figure"]["foot_x"] * figure.size.x / region.size.x, figure.end.y)
+		draw_ellipse(foot, figure.size.y * 0.22, maxf(2.0, figure.size.y * 0.034), Color("#091521aa"))
+		if _result_lynx_rects.has(id):
+			var lynx_rect: Rect2 = _result_lynx_rects[id]
+			var shadow := Vector2(lynx_rect.get_center().x, foot.y - figure.size.y * 0.035)
+			draw_ellipse(shadow, lynx_rect.size.x * 0.29, maxf(1.5, figure.size.y * 0.021), Color("#09152170"))
+			_draw_result_texture(pair["lynx"], lynx_rect, pair["tint"])
+		_draw_result_texture(pair["figure"], figure, pair["tint"])
+
+
+func _draw_result_texture(art: Dictionary, bounds: Rect2, tint: Color) -> void:
+	if art["mirrored"]:
+		draw_set_transform(Vector2(bounds.end.x, bounds.position.y), 0.0, Vector2(-1.0, 1.0))
+		draw_texture_rect_region(art["texture"], Rect2(Vector2.ZERO, bounds.size), art["region"], tint)
+		draw_set_transform(Vector2.ZERO)
+	else:
+		draw_texture_rect_region(art["texture"], bounds, art["region"], tint)
 
 
 func _place_illustrated(ids: Array, lanes: Vector2, party: bool) -> void:
@@ -160,16 +312,10 @@ func _place_illustrated(ids: Array, lanes: Vector2, party: bool) -> void:
 	var width := pitch - minf(28.0, pitch * 0.13)
 	var ground := minf(size.y * 0.96, size.y - 27.0)
 	var height := minf(330.0, size.y * 0.72)
-	if _result_pose:
-		ground = size.y * 0.79
-		height = minf(480.0, size.y * 0.66)
-		width *= 0.67  # Leave room for Lux beside the result portrait.
 	for i in ids.size():
 		var x := lanes.x + pitch * (i + 0.5)
-		if party and ids.size() == 1 and not _result_pose:
+		if party and ids.size() == 1:
 			x = size.x * 0.755
-		if _result_pose:
-			x += pitch * 0.10
 		var bottom := ground - (i % 2) * minf(24.0, width * 0.09)
 		# Use the neutral stance as the reference for every pose.
 		var stance := Vector2(448, 480) if party else Vector2(679, 439)
@@ -184,8 +330,8 @@ func _place_side(ids: Array, offset: float, width: float) -> void:
 	var left := size.x * (offset + width * 0.5) - stride * ids.size() * 0.5
 	var height := minf(196.0, size.y * 0.74)
 	for index in ids.size():
-		var bottom := size.y * (0.77 if _result_pose else 0.90)
-		if astera_art != null and not _result_pose:
+		var bottom := size.y * 0.90
+		if astera_art != null:
 			bottom = minf(bottom, size.y - 26.0)
 		var top := bottom - height - (index % 2) * minf(22.0, size.y * 0.09)
 		_units[ids[index]] = Rect2(left + index * stride, top, stride, height)
@@ -208,6 +354,9 @@ func _set_motion(progress: float) -> void:
 
 
 func _draw() -> void:
+	if _result_pose:
+		_draw_result_party()
+		return
 	if astera_art != null and astera_art.illustrated:
 		_draw_illustrated_battle()
 		return
@@ -260,8 +409,7 @@ func _leaving_beast(id: String) -> bool:
 
 
 func _lux_ground(bounds: Rect2) -> Vector2:
-	var offset := 0.52 if _result_pose else 0.39
-	return Vector2(bounds.get_center().x - bounds.size.x * offset, bounds.end.y)
+	return Vector2(bounds.get_center().x - bounds.size.x * 0.39, bounds.end.y)
 
 
 func _draw_illustrated_actor(id: String, bounds: Rect2) -> void:

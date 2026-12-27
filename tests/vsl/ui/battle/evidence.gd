@@ -14,6 +14,7 @@ var _event: Dictionary
 var _mode := "battle"
 var _count := 4
 var _measurement_time := 0.0
+var _hold_growth := false
 
 
 func _ready() -> void:
@@ -21,6 +22,7 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		_mode = JavaScriptBridge.eval("new URLSearchParams(location.search).get('case') || 'battle'")
 		_count = int(JavaScriptBridge.eval("new URLSearchParams(location.search).get('count') || '4'"))
+		_hold_growth = JavaScriptBridge.eval("new URLSearchParams(location.search).has('hold_growth')")
 	elif args.size() >= 2:
 		_mode = args[0]
 		_count = int(args[1])
@@ -28,11 +30,11 @@ func _ready() -> void:
 	var interactive := _mode == "ci"
 	if interactive:
 		_mode = "both"
-		if OS.has_feature("web"):
-			# Use the same logical canvas size as the integrated HORIZON screens.
-			var dpr := float(JavaScriptBridge.eval("window.devicePixelRatio"))
-			get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-			get_window().content_scale_size = Vector2i((Vector2(get_window().size) / dpr).round())
+	if OS.has_feature("web"):
+		# Use the same logical canvas size at DPR 1 and 2, as in the integrated HORIZON screens.
+		var dpr := float(JavaScriptBridge.eval("window.devicePixelRatio"))
+		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+		get_window().content_scale_size = Vector2i((Vector2(get_window().size) / dpr).round())
 
 	var catalogs := _catalogs()
 	var projection := _victory()
@@ -86,6 +88,9 @@ func _ready() -> void:
 
 func _show_victory() -> void:
 	_view.show_result(Identity.merged({"outcome": "victory", "available_actions": ["return"]}))
+	if _hold_growth:
+		var tween: Tween = _view.get_node("BattleResult").get("_tween")
+		tween.pause()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -104,6 +109,17 @@ func _process(delta: float) -> void:
 	var state := {"width": _view.size.x, "height": _view.size.y, "event": _event,
 		"focus": str(focus.name) if focus != null else "", "nodes": {}, "text": [], "gauges": {}}
 	_measure(_view, state)
+	if is_instance_valid(_view._result_view):
+		var stage := _view._stage
+		var pairs := {}
+		for id: String in stage._result_figure_rects:
+			var figure: Rect2 = stage._result_figure_rects[id]
+			var lynx: Rect2 = stage._result_lynx_rects.get(id, Rect2())
+			pairs[id] = {
+				"figure": _rect_info(Rect2(figure.position + stage.global_position, figure.size)),
+				"lynx": _rect_info(Rect2(lynx.position + stage.global_position, lynx.size)),
+			}
+		state["result_pairs"] = pairs
 	JavaScriptBridge.eval("window.horizonBattle = " + JSON.stringify(state))
 
 
@@ -119,6 +135,9 @@ func _measure(node: Node, state: Dictionary) -> void:
 		if node is Label:
 			info["text"] = node.text
 			info["min_w"] = node.get_minimum_size().x
+		if node is Label or node is Button:
+			info["font_size"] = node.get_theme_font_size("font_size")
+			info["text"] = node.text
 		if node is BaseButton:
 			info["disabled"] = node.disabled
 		state["nodes"][str(node.name)] = info
@@ -138,7 +157,10 @@ func _measure(node: Node, state: Dictionary) -> void:
 
 
 static func _rect(control: Control) -> Dictionary:
-	var rect := control.get_global_rect()
+	return _rect_info(control.get_global_rect())
+
+
+static func _rect_info(rect: Rect2) -> Dictionary:
 	return {"x": rect.position.x, "y": rect.position.y, "w": rect.size.x, "h": rect.size.y}
 
 
@@ -203,9 +225,13 @@ func _catalogs() -> Dictionary:
 	for i in NAMES.size():
 		characters["party_%d" % i] = {"name": NAMES[i]}
 		species["lynx_%d" % i] = {"name": COMPANIONS[i]}
+	if _mode == "long":
+		characters["party_0"]["name"] = "第七研究区画・遠征調査隊の主任観測員ローワン"
+		species["lynx_0"]["name"] = "長距離同調試験用リンクス・シンダー"
 	species["spare"] = {"name": "スパーク"}
 	return {"battle": {"characters": characters}, "growth": {"species": species}, "equipment": {
-		"definitions": {"coat": {"label": "旅の上着"}, "guard": {"label": "水路の守護具"}},
+		"definitions": {"coat": {"label": "旅の上着"}, "guard": {"label":
+			"第七研究区画の遠征調査で使用した長距離用の水路の守護具" if _mode == "long" else "水路の守護具"}},
 		"affixes": {"defense": {"label": "守り"}},
 	}}
 
@@ -228,15 +254,15 @@ func _victory() -> Dictionary:
 				changes.append({"stat": stat, "before": 10, "after": 15})
 		members.append({"unit_id": id, "character_id": id, "lynx_instance_id": lynx,
 			"pair_id": {"unit_id": id, "lynx_instance_id": lynx}, "standby": i == _count,
-			"exp_gained": 140, "sync_gained": 0 if i == 3 else 4,
+			"exp_gained": 0 if _mode == "zero" else 140, "sync_gained": 0 if i == 3 or _mode == "zero" else 4,
 			"level_before": 8, "level_after": 10 if level_up else 8, "stat_changes": changes})
-		lynxes[lynx] = {"lynx_instance_id": lynx, "species_id": lynx, "learning_gained": 48,
+		lynxes[lynx] = {"lynx_instance_id": lynx, "species_id": lynx, "learning_gained": 0 if _mode == "zero" else 48,
 			"version_before": 1, "version_after": 3 if version_up else 1}
 	if _mode == "unpaired":
 		lynxes["spare"] = {"lynx_instance_id": "spare", "species_id": "spare", "learning_gained": 48,
 			"version_before": 0, "version_after": 2}
 	var drops := {}
-	var drop_count := 20 if _mode == "both" else (0 if _mode == "capped" else 2)
+	var drop_count := 20 if _mode == "both" else (0 if _mode in ["capped", "zero"] else 2)
 	for i in drop_count:
 		drops["drop_%02d" % i] = {"definition_id": "coat" if i % 2 == 1 else "guard",
 			"affixes": [{"id": "defense", "value": i + 1}]}

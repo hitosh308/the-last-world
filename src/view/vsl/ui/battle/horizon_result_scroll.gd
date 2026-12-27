@@ -8,6 +8,7 @@ func _ready() -> void:
 	focus_mode = FOCUS_ALL
 	accessibility_description = "上下でスクロール。取消で結果の操作へ戻る。"
 	horizontal_scroll_mode = SCROLL_MODE_DISABLED
+	vertical_scroll_mode = SCROLL_MODE_RESERVE
 	size_flags_vertical = SIZE_EXPAND_FILL
 	focus_entered.connect(queue_redraw)
 	focus_exited.connect(queue_redraw)

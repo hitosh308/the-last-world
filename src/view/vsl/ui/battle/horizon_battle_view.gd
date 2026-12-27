@@ -75,6 +75,7 @@ var _cards: HBoxContainer
 var _status: Label
 var _notice: Label
 var _result_view: Result
+var _result_victory := false
 
 
 func bind_result(identity: Dictionary, source: Control, reader: Callable, catalogs: Dictionary,
@@ -688,7 +689,8 @@ func _unit_name(id: String) -> String:
 func show_result(result: Dictionary) -> void:
 	if is_instance_valid(_result_view):
 		return
-	if result["outcome"] == "victory":
+	_result_victory = result["outcome"] == "victory"
+	if _result_victory:
 		_projection = _read_current_victory(result)
 	_result_view = Result.new()
 	_result_view.name = "BattleResult"
@@ -699,6 +701,7 @@ func show_result(result: Dictionary) -> void:
 	for control: Control in _page.get_children():
 		if control != _stage:
 			control.hide()
+	_backdrop.self_modulate = Color("#d7dfeb")
 	_stage.show_result_party(result["outcome"])
 	_layout_backdrop()
 	_result_view.exit_selected.connect(_select_exit.bind(result))
@@ -710,7 +713,10 @@ func show_result(result: Dictionary) -> void:
 
 func _layout_backdrop() -> void:
 	# Align the ground plane with the active sprites above the command rail.
-	if is_instance_valid(_result_view) or (astera_art != null and astera_art.illustrated):
+	if is_instance_valid(_result_view):
+		_backdrop.offset_bottom = 0.0
+		_layout_result_party()
+	elif astera_art != null and astera_art.illustrated:
 		_backdrop.offset_bottom = 0.0
 	else:
 		var floor := _stage.get_global_rect().end.y - get_global_rect().position.y
@@ -726,12 +732,29 @@ func _layout_backdrop() -> void:
 func _layout_result() -> void:
 	if not is_instance_valid(_result_view):
 		return
-	var edge := 14.0
-	var left := size.x * (0.25 if size.x >= 1400.0 else 0.075)
-	_result_view.position = Vector2(left, edge)
-	_result_view.size = Vector2(size.x - left - edge, size.y - edge * 2.0)
-	if astera_art != null and astera_art.illustrated:
-		_stage.set_result_space(left + global_position.x - _stage.global_position.x - 5.0)
+	var right := maxf(12.0, roundf(size.x * 0.014))
+	var wide := smoothstep(1024.0, 1720.0, size.x)
+	var left := roundf(size.x * lerpf(0.18, 0.262, wide))
+	var top := roundf(size.y * (lerpf(0.034, 0.0903, wide) if _result_victory else 0.27))
+	_result_view.apply_viewport_size(size)
+	_result_view.position = Vector2(left, top)
+	_result_view.size = Vector2(size.x - left - right, size.y - top * 2.0)
+	_layout_result_party()
+
+
+func _layout_result_party() -> void:
+	# The rear contact is below the floor line in each background; the front
+	# contact stays behind the foreground edge. Match the centered cover crop.
+	var floor := Vector2(0.77, 0.90) if in_mine else Vector2(0.79, 0.91)
+	var image_height := size.y
+	if astera_art != null:
+		floor = Vector2(0.70, 0.85)
+		if astera_art.illustrated:
+			var texture_size := astera_art.background.get_size()
+			image_height = maxf(size.y, size.x * texture_size.y / texture_size.x)
+	var top := (size.y - image_height) * 0.5 + global_position.y - _stage.global_position.y
+	var width := _result_view.global_position.x - _stage.global_position.x - 4.0
+	_stage.set_result_space(width, floor * image_height + Vector2.ONE * top)
 
 
 func _read_current_victory(result: Dictionary) -> Dictionary:
