@@ -241,7 +241,8 @@ async function play(page) {
 	await settleInCell(page, 0, 19);
 	await wait(page, () => window.mapProbe.behind_crates);
 	await page.screenshot({ path: resolve(output, "web-1120x704-behind-crates.png") });
-	await walk(page, "ArrowLeft", () => window.mapProbe.feet[0] <= 18.75);
+	// Column 18 is the walkable gap between the cart and crate in row 10.
+	await settleInCell(page, 0, 18);
 	await settleInCell(page, 1, 11);
 	await settleInCell(page, 0, 19);
 	await wait(page, () => !window.mapProbe.behind_crates);
