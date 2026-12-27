@@ -18,6 +18,7 @@ var _view: View
 var _hold_cast := false
 var _cast_held := false
 var _web_setup: JavaScriptObject
+var _base_bundle: Dictionary
 
 
 func _ready() -> void:
@@ -39,6 +40,13 @@ func _ready() -> void:
 			count = int(args[0])
 		if args.size() > 1:
 			enemy_count = int(args[1])
+	var loaded := Loader.load("res://data/vsl/manifest.json")
+	if loaded["error"] != null:
+		_fail(loaded["error"])
+		return
+	_base_bundle = loaded["bundle"]
+	if not _verify_art(_base_bundle):
+		return
 	_start(clampi(count, 1, 4), clampi(enemy_count, 1, 4))
 
 
@@ -53,11 +61,7 @@ func _start(count: int, enemy_count: int) -> void:
 		_battle = null
 		_view = null
 	_cast_held = false
-	var loaded := Loader.load("res://data/vsl/manifest.json")
-	if loaded["error"] != null:
-		_fail(loaded["error"])
-		return
-	var bundle: Dictionary = loaded["bundle"].duplicate(true)
+	var bundle := _base_bundle.duplicate(true)
 	var initial := InitialParty.initial("astera_initial", bundle)
 	if initial["error"] != null:
 		_fail(initial["error"])
@@ -65,8 +69,6 @@ func _start(count: int, enemy_count: int) -> void:
 	var encounter: Dictionary = bundle["tables"]["encounters"]["astera_black_beast"]
 	var catalogs: Dictionary = bundle["catalogs"]
 	var growth: Dictionary = initial["state"].duplicate(true)
-	if not _verify_art(bundle):
-		return
 	var prepared := LynxParty.prepare_start(growth, catalogs["growth"], catalogs["battle"],
 		Growth, encounter["formation_id"], "astera-formation-evidence")
 	if prepared["error"] != null:

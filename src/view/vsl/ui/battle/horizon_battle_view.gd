@@ -69,6 +69,7 @@ var _actor: Label
 var _buttons: Dictionary[String, Button]
 var _choices_panel: PanelContainer
 var _choices_heading: Label
+var _choices_detail: Label
 var _choices_scroll: ScrollContainer
 var _choices: VBoxContainer
 var _back: Button
@@ -343,8 +344,13 @@ func _build_choices() -> void:
 	heading.add_child(_choices_heading)
 	_back = UI.button("戻る")
 	_back.name = "Back"
+	_back.add_theme_font_size_override("font_size", 18)
 	_back.pressed.connect(cancel_selection)
 	heading.add_child(_back)
+	_choices_detail = _trimmed("", &"HorizonMuted")
+	_choices_detail.add_theme_color_override("font_color", Tokens.IVORY)
+	_choices_detail.add_theme_font_size_override("font_size", 16)
+	choices_body.add_child(_choices_detail)
 	_choices_scroll = ScrollContainer.new()
 	_choices_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_choices_scroll.size_flags_vertical = SIZE_EXPAND_FILL
@@ -578,7 +584,7 @@ func _layout_choices() -> void:
 		return _snapshot["units"][id]["side"] == "party")
 	var x := stage_bounds.position.x if has_party_target else stage_bounds.end.x - width
 	_choices_panel.position = Vector2(x, stage_bounds.position.y) - global_position
-	_choices_panel.size = Vector2(width, minf(height, minf(248.0, stage_bounds.size.y)))
+	_choices_panel.size = Vector2(width, minf(height, minf(304.0, stage_bounds.size.y)))
 
 
 func cancel_selection() -> bool:
@@ -635,7 +641,7 @@ func _choose_option(option: Dictionary, token: int) -> void:
 	_option = option
 	var selectable: bool = option["target_mode"] == "choose_one"
 	var heading := "交代する味方" if option["kind"] == "swap" else "対象を選択"
-	_prepare_choices(heading + "  /  " + _option_text(option) if selectable else "決定  /  " + _option_text(option))
+	_prepare_choices(heading if selectable else "決定", _option_text(option))
 	_stage.highlight(option["target_ids"], selectable)
 	var focus: Button
 	if selectable:
@@ -667,10 +673,13 @@ func _send(option: Dictionary, target: Variant, token: int) -> void:
 	intent_selected.emit(_request["request_id"], option["option_id"], target)
 
 
-func _prepare_choices(text: String) -> void:
+func _prepare_choices(text: String, detail := "") -> void:
 	_clear(_choices)
 	_choices_heading.text = text
 	_choices_heading.tooltip_text = text
+	_choices_detail.text = detail
+	_choices_detail.tooltip_text = detail
+	_choices_detail.visible = not detail.is_empty()
 	_choices_panel.show()
 	_choices_scroll.scroll_vertical = 0
 
@@ -679,6 +688,7 @@ func _choice(id: String, text: String, callback: Callable) -> Button:
 	var button := UI.row(text)
 	button.toggle_mode = false
 	button.name = id.validate_node_name()
+	button.add_theme_font_size_override("font_size", 18)
 	button.pressed.connect(callback)
 	_choices.add_child(button)
 	return button

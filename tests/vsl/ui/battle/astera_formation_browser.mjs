@@ -91,6 +91,8 @@ function inspectChoices(state, targets = []) {
     assert.ok(choices[0] >= stage[0] && lastX(choices) <= lastX(stage));
     assert.ok(choices[1] >= stage[1] && lastY(choices) <= lastY(stage));
     for (const id of targets) {
+        const row = state.buttons["Target_" + id].box;
+        assert.ok(row[1] >= choices[1] && lastY(row) <= lastY(choices) - 6, `Visible target row: ${id}`);
         const box = units[id];
         if (box) assert.ok(lastX(box) < choices[0] || lastX(choices) < box[0] || lastY(choices) < box[1]);
     }
