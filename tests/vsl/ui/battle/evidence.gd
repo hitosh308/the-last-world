@@ -109,6 +109,17 @@ func _process(delta: float) -> void:
 	var state := {"width": _view.size.x, "height": _view.size.y, "event": _event,
 		"focus": str(focus.name) if focus != null else "", "nodes": {}, "text": [], "gauges": {}}
 	_measure(_view, state)
+	if is_instance_valid(_view._result_view):
+		var stage := _view._stage
+		var pairs := {}
+		for id: String in stage._result_figure_rects:
+			var figure: Rect2 = stage._result_figure_rects[id]
+			var lynx: Rect2 = stage._result_lynx_rects.get(id, Rect2())
+			pairs[id] = {
+				"figure": _rect_info(Rect2(figure.position + stage.global_position, figure.size)),
+				"lynx": _rect_info(Rect2(lynx.position + stage.global_position, lynx.size)),
+			}
+		state["result_pairs"] = pairs
 	JavaScriptBridge.eval("window.horizonBattle = " + JSON.stringify(state))
 
 
@@ -146,7 +157,10 @@ func _measure(node: Node, state: Dictionary) -> void:
 
 
 static func _rect(control: Control) -> Dictionary:
-	var rect := control.get_global_rect()
+	return _rect_info(control.get_global_rect())
+
+
+static func _rect_info(rect: Rect2) -> Dictionary:
 	return {"x": rect.position.x, "y": rect.position.y, "w": rect.size.x, "h": rect.size.y}
 
 

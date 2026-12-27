@@ -60,6 +60,38 @@ function inBounds(box, bounds, label) {
     `${label}: ${JSON.stringify(box)} in ${bounds.width}×${bounds.height}`);
 }
 
+function resultFormation(state, count) {
+    const figures = [];
+    const panel = state.nodes.BattleResult;
+    const stage = state.nodes.Combatants;
+    const bottom = (rect) => rect.y + rect.h;
+    assert.equal(Object.keys(state.result_pairs).length, count);
+    for (let i = 0; i < count; i++) {
+        const { figure, lynx } = state.result_pairs[`party_${i}`];
+        for (const box of [figure, lynx]) {
+            inBounds(box, state, 'result sprite');
+            assert.ok(box.w > 0 && box.h > 0 && box.x >= stage.x
+                && box.x + box.w <= panel.x - 4 && bottom(box) <= bottom(stage),
+                `Sprite stays in the left lane: ${JSON.stringify(box)}`);
+        }
+        assert.ok(lynx.x + lynx.w < figure.x && bottom(lynx) < bottom(figure));
+        assert.ok(bottom(figure) >= state.height * 0.75 && bottom(figure) <= state.height * 0.92,
+            `Feet are on the mine floor: ${bottom(figure)}`);
+        figures.push(figure);
+    }
+    if (count >= 2) {
+        assert.equal(bottom(figures[0]), bottom(figures[1]));
+        assert.ok(figures[0].x + figures[0].w < state.result_pairs.party_1.lynx.x);
+    }
+    for (const rear of figures.slice(2)) {
+        assert.ok(bottom(figures[0]) - bottom(rear) >= state.height * 0.10);
+        assert.ok(rear.h < figures[0].h);
+    }
+    if (count === 4) {
+        assert.ok(figures[2].x + figures[2].w < state.result_pairs.party_3.lynx.x);
+    }
+}
+
 async function click(page, name) {
     const state = await model(page);
     const node = state.nodes[name];
@@ -122,8 +154,15 @@ try {
         fieldText(await model(fields.page), 'OtherworldBreak', '法則ブレイク　残り12ラウンド');
         await capture(fields);
 
+        for (const [mode, count] of [['none', 1], ['level', 2], ['version', 3]]) {
+            const layout = await fixture(mode, count, width, height, dpr);
+            resultFormation(await model(layout.page), count);
+            await capture(layout);
+        }
+
         const result = await fixture('both', 4, width, height, dpr);
         const growth = await model(result.page);
+        resultFormation(growth, 4);
         const panel = growth.nodes.BattleResult;
         const button = growth.nodes.Exit_return;
         inBounds(panel, growth, 'result panel');
@@ -192,6 +231,7 @@ try {
         if (mode === 'capped') assert.ok(has('戦利品なし') && state.text.includes('+0pt'));
         if (mode === 'escaped') assert.ok(!has('人物EXP') && state.nodes.Exit_return);
         if (mode === 'defeat') {
+            resultFormation(state, count);
             assert.ok(state.nodes.BattleResult.h < state.height * 0.5);
             inBounds(state.nodes.Exit_retry, state, 'retry');
             inBounds(state.nodes.Exit_load_checkpoint, state, 'checkpoint');

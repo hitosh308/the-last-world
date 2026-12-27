@@ -2,6 +2,8 @@
 
 基準は main `cb7a4ea0b9b65ac68ac2cc291691dd1a0205edf7`。実装着手前に、同じ SHA の main CI #195 が全22ジョブ成功したことを確認した。 [main CI #195](https://github.com/hitosh308/the-last-world/actions/runs/52022916844)
 
+レビュー後の配置と比較画像は [PR #59の配置修正](placement-review.md) を参照。
+
 ## 画面証跡
 
 | 場面 | キャプチャ |
