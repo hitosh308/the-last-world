@@ -20,8 +20,10 @@ const REASONS := {
 	"out_of_stock": "在庫なし", "no_target": "対象なし", "no_reserve": "控えなし",
 	"escape_forbidden": "逃走不可",
 }
-const MENU_WIDTH := 350.0
 const STATUS_COLUMNS := 4
+const DOCK_HEIGHT := 140
+const COMMAND_FILL := Color("#182a3c")
+const EMPTY_FILL := Color("#182a3cba")
 const PAD_INPUT := {
 	JOY_BUTTON_DPAD_UP: &"ui_up", JOY_BUTTON_DPAD_DOWN: &"ui_down",
 	JOY_BUTTON_DPAD_LEFT: &"ui_left", JOY_BUTTON_DPAD_RIGHT: &"ui_right",
@@ -62,18 +64,20 @@ var astera_art: Stage.AsteraArt
 var confirmed_cast: Callable
 
 var _stage: Stage
-var _rail: Control
 var _palette: PanelContainer
 var _actor: Label
 var _buttons: Dictionary[String, Button]
 var _choices_panel: PanelContainer
 var _choices_heading: Label
+var _choices_detail: Label
 var _choices_scroll: ScrollContainer
 var _choices: VBoxContainer
 var _back: Button
 var _cards: HBoxContainer
+var _slots: Array[Control]
 var _status: Label
 var _notice: Label
+var _command_availability: Label
 var _result_view: Result
 var _result_victory := false
 
@@ -128,16 +132,13 @@ func _ready() -> void:
 	_stage.size_flags_vertical = SIZE_EXPAND_FILL
 	_page.add_child(_stage)
 	_stage.target_pressed.connect(_pick_target)
-	_build_rail()
-	_cards = HBoxContainer.new()
-	_cards.name = "ActiveStatus"
-	_cards.add_theme_constant_override("separation", Tokens.GAP_SMALL)
-	_page.add_child(_cards)
+	_build_feedback()
+	_build_dock()
+	_build_choices()
 
 	resized.connect(_update_theme)
 	resized.connect(_layout_result)
-	_rail.resized.connect(_position_palette)
-	_stage.resized.connect(_position_palette)
+	_stage.resized.connect(_layout_choices)
 	_stage.resized.connect(_layout_backdrop)
 	_update_theme()
 
@@ -243,8 +244,9 @@ func _build_header() -> void:
 	_field_panel.hide()
 
 
-func _build_rail() -> void:
+func _build_feedback() -> void:
 	var feedback := _panel(4)
+	feedback.name = "BattleFeedback"
 	_page.add_child(feedback)
 	var line := HBoxContainer.new()
 	feedback.add_child(line)
@@ -255,70 +257,113 @@ func _build_rail() -> void:
 	_notice.size_flags_horizontal = SIZE_EXPAND_FILL
 	line.add_child(_notice)
 	_notice.hide()
+	_command_availability = UI.label("", &"HorizonWarningText")
+	_command_availability.name = "CommandAvailability"
+	_command_availability.add_theme_font_size_override("font_size", 14)
+	line.add_child(_command_availability)
+	_command_availability.hide()
 	var help := UI.label("方向キー・Tab  移動   /   決定   /   Esc  戻る", &"HorizonMuted")
 	help.add_theme_font_size_override("font_size", 14)
 	line.add_child(help)
 
-	_rail = Control.new()
-	_rail.name = "CommandRail"
-	_rail.custom_minimum_size.y = 180
-	_rail.mouse_filter = MOUSE_FILTER_IGNORE
-	_page.add_child(_rail)
-	_palette = _panel(7)
+
+func _build_dock() -> void:
+	_cards = HBoxContainer.new()
+	_cards.name = "ActiveStatus"
+	_cards.custom_minimum_size.y = DOCK_HEIGHT
+	_cards.add_theme_constant_override("separation", Tokens.GAP_SMALL)
+	_page.add_child(_cards)
+	for index in STATUS_COLUMNS:
+		_slots.append(_dock_slot("FrontSlot_%d" % (index + 1)))
+
+	var command_frame := Panel.new()
+	_dock_slot("CommandSlot", command_frame)
+	_palette = _panel(7, COMMAND_FILL, 8)
 	_palette.name = "CommandPalette"
-	_palette.minimum_size_changed.connect(func() -> void:
-		_rail.custom_minimum_size.y = _palette.get_combined_minimum_size().y
-		_position_palette()
-	)
-	_rail.add_child(_palette)
+	var idle_face := _palette.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+	idle_face.set_content_margin_all(0)
+	command_frame.add_theme_stylebox_override("panel", idle_face)
+	command_frame.add_child(_palette)
+	_palette.visibility_changed.connect(func() -> void:
+		command_frame.self_modulate.a = 0.0 if _palette.visible else 1.0)
+	_palette.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var body := VBoxContainer.new()
-	body.add_theme_constant_override("separation", 3)
+	body.add_theme_constant_override("separation", 4)
 	_palette.add_child(body)
-	_actor = _trimmed("", &"HorizonSection")
+	_actor = _command_heading("戦闘コマンド")
+	_actor.name = "CommandActor"
+	_actor.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.add_child(_actor)
 	var grid := GridContainer.new()
 	grid.columns = 2
+	grid.size_flags_vertical = SIZE_EXPAND_FILL
 	var compact_faces: Dictionary[StringName, StyleBox] = {}
-	if astera_art != null and astera_art.illustrated:
-		# Restore the reference stage height without changing the shared theme.
-		for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
-			var face := Tokens.shared(false).get_stylebox(state, &"Button").duplicate() as StyleBox
-			face.content_margin_top = 1
-			face.content_margin_bottom = 1
-			compact_faces[state] = face
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
+		var face := Tokens.shared().get_stylebox(state, &"Button").duplicate() as StyleBox
+		face.content_margin_left = 5
+		face.content_margin_right = 5
+		face.content_margin_top = 1
+		face.content_margin_bottom = 1
+		compact_faces[state] = face
 	grid.add_theme_constant_override("v_separation", 4)
-	grid.add_theme_constant_override("h_separation", Tokens.GAP_SMALL)
+	grid.add_theme_constant_override("h_separation", 6)
 	body.add_child(grid)
 	for kind: String in COMMANDS:
 		var button := UI.button(COMMANDS[kind])
 		button.name = "Command_" + kind
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
+		button.size_flags_vertical = SIZE_EXPAND_FILL
+		button.custom_minimum_size.y = 28
 		button.add_theme_font_size_override("font_size", 17)
-		if not compact_faces.is_empty():
-			button.custom_minimum_size.y = 28
-			for state: StringName in compact_faces:
-				button.add_theme_stylebox_override(state, compact_faces[state])
+		for state: StringName in compact_faces:
+			button.add_theme_stylebox_override(state, compact_faces[state])
 		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		button.pressed.connect(_choose_kind.bind(kind))
 		grid.add_child(button)
 		_buttons[kind] = button
 	_palette.hide()
+	_update_cards({})
 
-	_choices_panel = _panel(7)
+
+func _dock_slot(slot_name: String, frame: Panel = null) -> Control:
+	# Keep the contents' minimum widths out of the five equal divisions.
+	var slot: Control = frame if frame != null else Control.new()
+	slot.name = slot_name
+	slot.size_flags_horizontal = SIZE_EXPAND_FILL
+	slot.mouse_filter = MOUSE_FILTER_IGNORE
+	slot.clip_contents = true
+	_cards.add_child(slot)
+	return slot
+
+
+func _command_heading(caption: String) -> Label:
+	var label := _trimmed(caption, &"HorizonSection")
+	label.add_theme_font_size_override("font_size", 18)
+	label.add_theme_color_override("font_color", Tokens.BRASS_LIGHT)
+	return label
+
+
+func _build_choices() -> void:
+	_choices_panel = _panel(7, COMMAND_FILL)
 	_choices_panel.name = "CommandChoices"
-	_rail.add_child(_choices_panel)
+	add_child(_choices_panel)
 	var choices_body := VBoxContainer.new()
 	choices_body.add_theme_constant_override("separation", 3)
 	_choices_panel.add_child(choices_body)
 	var heading := HBoxContainer.new()
 	choices_body.add_child(heading)
-	_choices_heading = _trimmed("", &"HorizonSection")
+	_choices_heading = _command_heading("")
 	_choices_heading.size_flags_horizontal = SIZE_EXPAND_FILL
 	heading.add_child(_choices_heading)
 	_back = UI.button("戻る")
 	_back.name = "Back"
+	_back.add_theme_font_size_override("font_size", 18)
 	_back.pressed.connect(cancel_selection)
 	heading.add_child(_back)
+	_choices_detail = _trimmed("", &"HorizonMuted")
+	_choices_detail.add_theme_color_override("font_color", Tokens.IVORY)
+	_choices_detail.add_theme_font_size_override("font_size", 16)
+	choices_body.add_child(_choices_detail)
 	_choices_scroll = ScrollContainer.new()
 	_choices_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_choices_scroll.size_flags_vertical = SIZE_EXPAND_FILL
@@ -329,7 +374,6 @@ func _build_rail() -> void:
 	_choices.size_flags_horizontal = SIZE_EXPAND_FILL
 	_choices_scroll.add_child(_choices)
 	_choices_panel.hide()
-	_rail.visible = astera_art != null
 
 
 func _update_theme() -> void:
@@ -362,7 +406,6 @@ func show_snapshot(snapshot: Dictionary, effect: Dictionary = {}, fx: Dictionary
 			_field_ids.append(id)
 	_update_field()
 	_update_cards(lynx.get("party", {}))
-	_position_palette()
 
 
 func _field_button(caption: String, description: String, direction: int) -> Button:
@@ -423,37 +466,40 @@ func _add_turn(id: String, acting: bool) -> void:
 
 
 func _update_cards(links: Dictionary) -> void:
-	_clear(_cards)
-	var active_slots: Array = _snapshot["active_slots"]
-	for index in STATUS_COLUMNS:
-		# Empty positions still reserve a quarter. Card contents must not widen a column.
-		var slot := Control.new()
-		slot.size_flags_horizontal = SIZE_EXPAND_FILL
-		slot.mouse_filter = MOUSE_FILTER_IGNORE
-		slot.clip_contents = true
-		_cards.add_child(slot)
+	var active_slots: Array = _snapshot.get("active_slots", [])
+	for index in _slots.size():
+		var slot := _slots[index]
+		_clear(slot)
 		var id: Variant = active_slots[index] if index < active_slots.size() else null
 		if id == null:
+			var empty := _panel(0, EMPTY_FILL)
+			empty.name = "EmptyStatus"
+			var empty_style := empty.get_theme_stylebox("panel") as StyleBoxFlat
+			empty_style.border_color = Tokens.BRASS_DEEP.lightened(0.13)
+			slot.add_child(empty)
+			empty.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 			continue
 		var unit: Dictionary = _snapshot["units"][id]
 		var link: Dictionary = links.get(id, {})
 		var acting: bool = id == _snapshot["actor_id"] and _snapshot["phase"] == "awaiting_command"
-		var card := _panel(6, Tokens.HOVER if acting else Tokens.SURFACE)
+		var card := _panel(6, Tokens.HOVER if acting else Tokens.SURFACE, 9)
+		if acting:
+			var highlight := card.get_theme_stylebox("panel") as StyleBoxFlat
+			highlight.border_color = Tokens.OCEAN_BLUE
+			highlight.set_border_width_all(3)
 		card.name = "Status_" + str(id).validate_node_name()
 		slot.add_child(card)
 		card.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-		var fit_height := func() -> void:
-			slot.custom_minimum_size.y = card.get_combined_minimum_size().y
-		card.minimum_size_changed.connect(fit_height)
 		var group := HBoxContainer.new()
 		group.add_theme_constant_override("separation", 4)
 		card.add_child(group)
-		group.add_child(_stage.unit_icon(id, _stage.party_art(id), Vector2(38, 48)))
+		group.add_child(_stage.unit_icon(id, _stage.party_art(id), Vector2(32, 44)))
 		var body := VBoxContainer.new()
 		body.size_flags_horizontal = SIZE_EXPAND_FILL
 		body.add_theme_constant_override("separation", 1)
 		group.add_child(body)
 		var title := _trimmed(("▶ " if acting else "") + _unit_name(id), &"HorizonSection")
+		title.add_theme_font_size_override("font_size", 18)
 		title.tooltip_text = _unit_name(id)
 		body.add_child(title)
 		var caption := "操作中" if acting else ""
@@ -464,26 +510,27 @@ func _update_cards(links: Dictionary) -> void:
 		var companion: Variant = unit["lynx_name"]
 		var lynx_name := "" if companion == null else str(BattleText.NAMES.get(companion, companion))
 		var descriptors: PackedStringArray = []
-		if not lynx_name.is_empty():
-			descriptors.append(lynx_name)
 		if not caption.is_empty():
 			descriptors.append(caption)
+		if not lynx_name.is_empty():
+			descriptors.append(lynx_name)
 		var state := _trimmed("  /  ".join(descriptors), &"HorizonNegative" if unit["ko"] else &"HorizonMuted")
+		state.name = "StatusState"
 		state.tooltip_text = state.text
 		state.add_theme_font_size_override("font_size", 15)
 		body.add_child(state)
 		_add_gauge(body, UI.GaugeKind.HP, unit["hp"], unit["max_hp"])
 		_add_gauge(body, UI.GaugeKind.AP, unit["ap"], unit["max_ap"])
 		_add_gauge(body, UI.GaugeKind.LINK, link.get("link_gauge", 0), link.get("link_gauge_max", 0))
-		fit_height.call()
 
 
 func _add_gauge(parent: VBoxContainer, kind: UI.GaugeKind, current: int, maximum: int) -> void:
 	var gauge := UI.gauge(kind, current, maximum)
-	gauge.caption.add_theme_font_size_override("font_size", 15)
-	gauge.caption.custom_minimum_size.x = 34
+	gauge.add_theme_constant_override("separation", 4)
+	gauge.caption.add_theme_font_size_override("font_size", 14)
+	gauge.caption.custom_minimum_size.x = 30
 	gauge.track.custom_minimum_size.x = 20
-	gauge.value_label.add_theme_font_size_override("font_size", 15)
+	gauge.value_label.add_theme_font_size_override("font_size", 14)
 	parent.add_child(gauge)
 
 
@@ -494,7 +541,7 @@ func show_progress(title := "Resolving action") -> void:
 	_kind = ""
 	_palette.hide()
 	_choices_panel.hide()
-	_rail.visible = astera_art != null
+	_command_availability.hide()
 	_status.text = _text(title)
 	_stage.highlight([], false)
 
@@ -520,31 +567,38 @@ func show_request(request: Dictionary) -> void:
 	_actor.text = _status.text
 	_actor.tooltip_text = _actor.text
 	_status.text = "コマンドを選択"
-	_rail.show()
-	_palette.show()
 	_choices_panel.hide()
+	var unavailable := PackedStringArray()
 	for kind: String in _buttons:
 		var candidates := _matching(kind)
 		var button := _buttons[kind]
 		var catalog := _is_list(kind)
 		var enabled := candidates.any(func(option: Dictionary) -> bool: return option["enabled"])
-		var reason := "候補なし" if candidates.is_empty() else _reason(candidates[0])
 		button.disabled = not enabled and (not catalog or candidates.is_empty())
-		button.text = COMMANDS[kind] + ((" · " + reason) if button.disabled else "")
-		button.tooltip_text = reason if button.disabled else COMMANDS[kind]
-	_position_palette()
+		button.tooltip_text = COMMANDS[kind]
+		if button.disabled:
+			var reason := "候補なし" if candidates.is_empty() else _reason(candidates[0])
+			var explanation := "%s：%s" % [COMMANDS[kind], reason]
+			button.tooltip_text = explanation
+			unavailable.append(explanation)
+	_command_availability.text = "  /  ".join(unavailable)
+	_command_availability.visible = not unavailable.is_empty()
+	_palette.show()
 	_focus_command()
 
 
-func _position_palette() -> void:
-	if not is_instance_valid(_stage) or _request.is_empty():
+func _layout_choices() -> void:
+	if not _choices_panel.visible:
 		return
-	var left := _stage.actor_x(_request["actor_id"]) - MENU_WIDTH * 0.50
-	var x := clampf(left, _rail.size.x * 0.50, maxf(_rail.size.x * 0.50, _rail.size.x - MENU_WIDTH))
-	_palette.position = Vector2(x, 0)
-	_palette.size = Vector2(MENU_WIDTH, _rail.size.y)
-	_choices_panel.position = Vector2(0.0, 0.0)
-	_choices_panel.size = Vector2(_rail.size.x * 0.50 - 4.0, _rail.size.y)
+	var stage_bounds := _stage.get_global_rect()
+	var width := minf(410.0, stage_bounds.size.x * 0.44)
+	var height := _choices_panel.get_combined_minimum_size().y + _choices.get_combined_minimum_size().y
+	var targets: Array = _option.get("target_ids", [])
+	var has_party_target := targets.any(func(id: String) -> bool:
+		return _snapshot["units"][id]["side"] == "party")
+	var x := stage_bounds.position.x if has_party_target else stage_bounds.end.x - width
+	_choices_panel.position = Vector2(x, stage_bounds.position.y) - global_position
+	_choices_panel.size = Vector2(width, minf(height, minf(304.0, stage_bounds.size.y)))
 
 
 func cancel_selection() -> bool:
@@ -588,6 +642,7 @@ func _show_group(previous := "") -> void:
 		button.disabled = not option["enabled"]
 		if not button.disabled and (focus == null or option["option_id"] == previous):
 			focus = button
+	_layout_choices()
 	(focus if focus != null else _back).grab_focus()
 
 
@@ -600,7 +655,7 @@ func _choose_option(option: Dictionary, token: int) -> void:
 	_option = option
 	var selectable: bool = option["target_mode"] == "choose_one"
 	var heading := "交代する味方" if option["kind"] == "swap" else "対象を選択"
-	_prepare_choices(heading + "  /  " + _option_text(option) if selectable else "決定  /  " + _option_text(option))
+	_prepare_choices(heading if selectable else "決定", _option_text(option))
 	_stage.highlight(option["target_ids"], selectable)
 	var focus: Button
 	if selectable:
@@ -617,6 +672,7 @@ func _choose_option(option: Dictionary, token: int) -> void:
 		for id: String in option["target_ids"]:
 			targets.append(_unit_name(id))
 		focus = _choice("Confirm", "決定  " + "、".join(targets), _send.bind(option, null, token))
+	_layout_choices()
 	(focus if focus != null else _back).grab_focus()
 
 
@@ -631,10 +687,13 @@ func _send(option: Dictionary, target: Variant, token: int) -> void:
 	intent_selected.emit(_request["request_id"], option["option_id"], target)
 
 
-func _prepare_choices(text: String) -> void:
+func _prepare_choices(text: String, detail := "") -> void:
 	_clear(_choices)
 	_choices_heading.text = text
 	_choices_heading.tooltip_text = text
+	_choices_detail.text = detail
+	_choices_detail.tooltip_text = detail
+	_choices_detail.visible = not detail.is_empty()
 	_choices_panel.show()
 	_choices_scroll.scroll_vertical = 0
 
@@ -643,6 +702,7 @@ func _choice(id: String, text: String, callback: Callable) -> Button:
 	var button := UI.row(text)
 	button.toggle_mode = false
 	button.name = id.validate_node_name()
+	button.add_theme_font_size_override("font_size", 18)
 	button.pressed.connect(callback)
 	_choices.add_child(button)
 	return button
@@ -689,6 +749,7 @@ func _unit_name(id: String) -> String:
 func show_result(result: Dictionary) -> void:
 	if is_instance_valid(_result_view):
 		return
+	_choices_panel.hide()
 	_result_victory = result["outcome"] == "victory"
 	if _result_victory:
 		_projection = _read_current_victory(result)
@@ -712,7 +773,7 @@ func show_result(result: Dictionary) -> void:
 
 
 func _layout_backdrop() -> void:
-	# Align the ground plane with the active sprites above the command rail.
+	# Align the ground plane with the active sprites above the bottom panels.
 	if is_instance_valid(_result_view):
 		_backdrop.offset_bottom = 0.0
 		_layout_result_party()
@@ -799,12 +860,14 @@ func set_exit_status(locked: bool, message: String, action := "") -> void:
 		_result_view.set_exit_status(locked, caption, action)
 
 
-func _panel(vertical_pad: int, fill := Tokens.SURFACE) -> PanelContainer:
+func _panel(vertical_pad: int, fill := Tokens.SURFACE, horizontal_pad := Tokens.PAD) -> PanelContainer:
 	var panel := UI.panel()
 	var style: StyleBoxFlat = Tokens.shared().get_stylebox("panel", "PanelContainer").duplicate()
 	style.bg_color = fill
 	style.content_margin_top = vertical_pad
 	style.content_margin_bottom = vertical_pad
+	style.content_margin_left = horizontal_pad
+	style.content_margin_right = horizontal_pad
 	panel.add_theme_stylebox_override("panel", style)
 	return panel
 

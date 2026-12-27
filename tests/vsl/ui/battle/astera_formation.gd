@@ -17,6 +17,8 @@ var _battle: Control
 var _view: View
 var _hold_cast := false
 var _cast_held := false
+var _web_setup: JavaScriptObject
+var _base_bundle: Dictionary
 
 
 func _ready() -> void:
@@ -30,19 +32,36 @@ func _ready() -> void:
 		window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 		window.size_changed.connect(_resize_web.bind(window))
 		_resize_web(window)
+		_web_setup = JavaScriptBridge.create_callback(_setup_from_browser)
+		JavaScriptBridge.get_interface("window").asteraFormationSetup = _web_setup
 	else:
 		var args := OS.get_cmdline_user_args()
 		if not args.is_empty():
 			count = int(args[0])
 		if args.size() > 1:
 			enemy_count = int(args[1])
-	count = clampi(count, 1, 4)
-	enemy_count = clampi(enemy_count, 1, 4)
 	var loaded := Loader.load("res://data/vsl/manifest.json")
 	if loaded["error"] != null:
 		_fail(loaded["error"])
 		return
-	var bundle: Dictionary = loaded["bundle"].duplicate(true)
+	_base_bundle = loaded["bundle"]
+	if not _verify_art(_base_bundle):
+		return
+	_start(clampi(count, 1, 4), clampi(enemy_count, 1, 4))
+
+
+func _setup_from_browser(args: Array) -> void:
+	_start.call_deferred(clampi(int(args[0]), 1, 4), clampi(int(args[1]), 1, 4))
+
+
+func _start(count: int, enemy_count: int) -> void:
+	if is_instance_valid(_battle):
+		remove_child(_battle)
+		_battle.queue_free()
+		_battle = null
+		_view = null
+	_cast_held = false
+	var bundle := _base_bundle.duplicate(true)
 	var initial := InitialParty.initial("astera_initial", bundle)
 	if initial["error"] != null:
 		_fail(initial["error"])
@@ -50,8 +69,6 @@ func _ready() -> void:
 	var encounter: Dictionary = bundle["tables"]["encounters"]["astera_black_beast"]
 	var catalogs: Dictionary = bundle["catalogs"]
 	var growth: Dictionary = initial["state"].duplicate(true)
-	if not _verify_art(bundle):
-		return
 	var prepared := LynxParty.prepare_start(growth, catalogs["growth"], catalogs["battle"],
 		Growth, encounter["formation_id"], "astera-formation-evidence")
 	if prepared["error"] != null:
@@ -161,9 +178,10 @@ func _process(_delta: float) -> void:
 		"captions": {}, "view": _box(_view.get_global_rect()), "focus": str(focus.name) if focus != null else "",
 		"palette": _box(_view._palette.get_global_rect()), "choices": _box(_view._choices_panel.get_global_rect()),
 		"choices_visible": _view._choices_panel.visible, "request": _view._request.get("request_id", ""),
+		"actor": _view._request.get("actor_id", ""), "actor_label": _view._actor.text, "targets": stage._targets,
 		"pads": Input.get_connected_joypads(),
 		"feedback": _box(_view._status.get_parent().get_parent().get_global_rect()),
-		"rail": _box(_view._rail.get_global_rect()), "buttons": {}, "cast_held": _cast_held,
+		"dock": _box(_view._cards.get_global_rect()), "buttons": {}, "cast_held": _cast_held,
 		"cast_option": stage._effect.get("option_id", ""), "cast_targets": stage._effect.get("targets", []),
 		"motion": stage._motion, "enemies": _view._snapshot.get("enemy_order", [])}
 	for id: String in stage._units:
@@ -172,11 +190,10 @@ func _process(_delta: float) -> void:
 		state["units"][id] = _box(bounds)
 		state["captions"][id] = stage.illustrated_caption(id, stage._units[id])
 	for slot: Control in _view._cards.get_children():
-		var status := {}
-		if slot.get_child_count() == 1:
-			var card: Control = slot.get_child(0)
-			status = {"name": str(card.name), "box": _box(card.get_global_rect())}
-		state["slots"].append({"box": _box(slot.get_global_rect()), "status": status})
+		var panel: Control = slot.get_child(0)
+		var caption: Label = panel.find_child("StatusState", true, false)
+		state["slots"].append({"box": _box(slot.get_global_rect()), "panel": str(panel.name),
+			"panel_box": _box(panel.get_global_rect()), "state": caption.text if caption != null else ""})
 	_measure_buttons(_view, state["buttons"])
 	JavaScriptBridge.eval("window.asteraFormation = " + JSON.stringify(state))
 
