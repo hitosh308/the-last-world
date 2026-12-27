@@ -48,7 +48,7 @@ func _ready() -> void:
 		return
 	add_child(_view)
 	_view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var snapshot := _battle()
+	var snapshot := _battle(not interactive)
 	_view.show_snapshot(snapshot)
 	_view.intent_selected.connect(func(request_id: String, option_id: String, target: Variant) -> void:
 		_event = {"request": request_id, "option": option_id, "target": target}
@@ -164,7 +164,7 @@ static func _rect_info(rect: Rect2) -> Dictionary:
 	return {"x": rect.position.x, "y": rect.position.y, "w": rect.size.x, "h": rect.size.y}
 
 
-func _battle() -> Dictionary:
+func _battle(with_reserve: bool) -> Dictionary:
 	var units := {}
 	var party := {}
 	var active := []
@@ -178,7 +178,7 @@ func _battle() -> Dictionary:
 		party[id] = {"link_gauge": 25 + index * 10, "link_gauge_max": 100}
 		if index < _count:
 			active.append(id)
-		else:
+		elif with_reserve:
 			reserves.append(id)
 	for index in ENEMIES.size():
 		var id := "enemy_%d" % index
@@ -193,7 +193,7 @@ func _battle() -> Dictionary:
 		_option("guard", "guard", "防御", []),
 		_option("item/salve", "item", "回復薬", [active[0]], 0, null, 3),
 		_option("item/restore", "item", "復活薬", [active[0]], 0, "out_of_stock", 0),
-		_option("swap", "swap", "交代", reserves),
+		_option("swap", "swap", "交代", reserves, 0, "no_reserve" if reserves.is_empty() else null),
 		_option("escape", "escape", "逃走", [], 0, "escape_forbidden"),
 	]
 	var field_state := "broken" if _mode == "fx" else "active"
