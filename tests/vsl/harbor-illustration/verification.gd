@@ -183,8 +183,18 @@ func _save() -> void:
 	var error := image.save_png(_output + ".png")
 	var data := _report()
 	data["capture"] = [image.get_width(), image.get_height()]
+	var frame_log := FileAccess.open(_output + ".frames.csv", FileAccess.WRITE)
+	if frame_log == null:
+		push_error("Could not open the frame timing CSV.")
+		_scene.get_tree().quit(1)
+		return
+	frame_log.store_line("frame,frame_ms,process_ms")
+	for index in _frame_ms.size():
+		frame_log.store_csv_line(PackedStringArray([str(index + 1), str(_frame_ms[index]), str(_engine_ms[index])]))
+	var logged := frame_log.get_error() == OK
+	frame_log.close()
 	print("MAP_RESULT ", JSON.stringify(data))
-	_scene.get_tree().quit(0 if error == OK else 1)
+	_scene.get_tree().quit(0 if error == OK and logged else 1)
 
 
 func _report() -> Dictionary:
@@ -193,6 +203,7 @@ func _report() -> Dictionary:
 	var camera: Vector2 = _scene.camera
 	var feet: Vector2 = model.feet
 	var window := _scene.get_window()
+	var total_frame_ms: float = _frame_ms.reduce(func(total: float, ms: float) -> float: return total + ms, 0.0)
 	return {
 		"shot": _shot, "mode": _scene.mode, "feet": [feet.x, feet.y], "camera": [camera.x, camera.y],
 		"field": [rect.position.x, rect.position.y, rect.size.x, rect.size.y],
@@ -201,7 +212,9 @@ func _report() -> Dictionary:
 		"behind_crates": _scene.art.behind("quay_crates"), "stair_walkable": model.walkable(Vector2i(17, 5)),
 		"hud_visible": _scene.hud.get_node("HUD").visible,
 		"elapsed": _elapsed, "frames": _frame_ms.size(), "fps": Engine.get_frames_per_second(),
+		"fps_mean": 1000.0 * _frame_ms.size() / total_frame_ms if total_frame_ms > 0.0 else 0.0,
 		"frame_median_ms": _percentile(_frame_ms, 0.5), "frame_p95_ms": _percentile(_frame_ms, 0.95),
+		"frame_p99_ms": _percentile(_frame_ms, 0.99),
 		"process_median_ms": _percentile(_engine_ms, 0.5),
 		"static_bytes": OS.get_static_memory_usage(),
 		"static_peak_bytes": OS.get_static_memory_peak_usage(),
@@ -209,6 +222,9 @@ func _report() -> Dictionary:
 		"texture_monitor_bytes": int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)),
 		"draw_calls": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 		"video_adapter": RenderingServer.get_video_adapter_name(),
+		"video_adapter_vendor": RenderingServer.get_video_adapter_vendor(),
+		"video_api_version": RenderingServer.get_video_adapter_api_version(),
+		"video_rendering_method": RenderingServer.get_current_rendering_method(),
 		"candidate": _scene.art.probe() if _scene.art.has_method("probe") else {},
 	}
 
