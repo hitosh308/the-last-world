@@ -187,12 +187,23 @@ func _solo_status(bundle: Dictionary) -> void:
 	_check(_dock_slots_fit(roster, 1), "Reserve three empty front slots and the rightmost command slot in solo battle")
 	var columns := _dock_columns(roster)
 	var view: View = screen.get_node("View")
+	var availability: Label = view.find_child("CommandAvailability", true, false)
+	_check(availability.is_visible_in_tree() and availability.text == "交代：控えなし",
+		"Show the reason for disabled swap during a solo turn")
+	_joypad_button(JOY_BUTTON_A)
+	await process_frame
+	_check(view.get_viewport().gui_get_focus_owner().name == &"Target_enemy_first"
+		and availability.is_visible_in_tree() and availability.text == "交代：控えなし",
+		"Keep the reason visible when a gamepad opens target selection")
+	_joypad_button(JOY_BUTTON_B)
+	await process_frame
 	var intents := []
 	view.intent_selected.connect(func(_request_id: String, option: String, target: Variant) -> void:
 		intents.append([option, target]))
 	_press(view, "Command_guard")
 	_check(not view._palette.visible and _dock_columns(roster) == columns,
 		"Keep all five slots fixed while a confirmed action plays")
+	_check(not availability.visible, "Hide command reasons during playback")
 	_drain(screen)
 	_press(view, "Command_escape")
 	_check(intents == [["guard", null], ["escape", null]],

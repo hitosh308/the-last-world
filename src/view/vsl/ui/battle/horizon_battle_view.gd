@@ -77,6 +77,7 @@ var _cards: HBoxContainer
 var _slots: Array[Control]
 var _status: Label
 var _notice: Label
+var _command_availability: Label
 var _result_view: Result
 var _result_victory := false
 
@@ -245,6 +246,7 @@ func _build_header() -> void:
 
 func _build_feedback() -> void:
 	var feedback := _panel(4)
+	feedback.name = "BattleFeedback"
 	_page.add_child(feedback)
 	var line := HBoxContainer.new()
 	feedback.add_child(line)
@@ -255,6 +257,11 @@ func _build_feedback() -> void:
 	_notice.size_flags_horizontal = SIZE_EXPAND_FILL
 	line.add_child(_notice)
 	_notice.hide()
+	_command_availability = UI.label("", &"HorizonWarningText")
+	_command_availability.name = "CommandAvailability"
+	_command_availability.add_theme_font_size_override("font_size", 14)
+	line.add_child(_command_availability)
+	_command_availability.hide()
 	var help := UI.label("方向キー・Tab  移動   /   決定   /   Esc  戻る", &"HorizonMuted")
 	help.add_theme_font_size_override("font_size", 14)
 	line.add_child(help)
@@ -534,6 +541,7 @@ func show_progress(title := "Resolving action") -> void:
 	_kind = ""
 	_palette.hide()
 	_choices_panel.hide()
+	_command_availability.hide()
 	_status.text = _text(title)
 	_stage.highlight([], false)
 
@@ -560,14 +568,21 @@ func show_request(request: Dictionary) -> void:
 	_actor.tooltip_text = _actor.text
 	_status.text = "コマンドを選択"
 	_choices_panel.hide()
+	var unavailable := PackedStringArray()
 	for kind: String in _buttons:
 		var candidates := _matching(kind)
 		var button := _buttons[kind]
 		var catalog := _is_list(kind)
 		var enabled := candidates.any(func(option: Dictionary) -> bool: return option["enabled"])
-		var reason := "候補なし" if candidates.is_empty() else _reason(candidates[0])
 		button.disabled = not enabled and (not catalog or candidates.is_empty())
-		button.tooltip_text = COMMANDS[kind] + " · " + reason if button.disabled else COMMANDS[kind]
+		button.tooltip_text = COMMANDS[kind]
+		if button.disabled:
+			var reason := "候補なし" if candidates.is_empty() else _reason(candidates[0])
+			var explanation := "%s：%s" % [COMMANDS[kind], reason]
+			button.tooltip_text = explanation
+			unavailable.append(explanation)
+	_command_availability.text = "  /  ".join(unavailable)
+	_command_availability.visible = not unavailable.is_empty()
 	_palette.show()
 	_focus_command()
 

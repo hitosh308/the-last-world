@@ -25,11 +25,18 @@ function pixels(frame, box, dpr, hex) {
 }
 
 function battleLayout(state, frame, bounds, dpr) {
-    const { ActiveStatus: dock, Combatants: stage, CommandPalette: palette } = state.nodes;
+    const { ActiveStatus: dock, Combatants: stage, CommandPalette: palette,
+        BattleFeedback: feedback, CommandAvailability: availability } = state.nodes;
     enclosed(bounds, dock, "Battle dock");
     enclosed(bounds, stage, "battle stage");
     enclosed(dock, palette, "command palette");
     assert.ok(stage.y + stage.h <= dock.y, "Dock clears the combatants");
+    enclosed(bounds, feedback, "Feedback");
+    enclosed(feedback, availability, "Command availability");
+    assert.equal(availability.text, "交代：控えなし  /  逃走：逃走不可");
+    assert.ok(availability.w >= availability.min_w, "Both reasons fit without clipping");
+    assert.ok(pixels(frame, availability, dpr, "78451b") > 20, "Reasons are rendered before pointer input");
+    assert.ok(state.nodes.Command_swap.disabled && state.nodes.Command_escape.disabled);
     const cards = Array.from({ length: 4 }, (_, i) => state.nodes[`Status_party_${i}`]);
     const gap = cards[1].x - (cards[0].x + cards[0].w);
     assert.ok(gap >= 0, "Dock divisions have separate frames");
@@ -130,7 +137,8 @@ export async function verifyBattleLayout(browser, origin, { width, height, dpr }
         const targetSelection = await model();
         enclosed(targetSelection.nodes.Combatants, targetSelection.nodes.CommandChoices, "Stage submenu");
         enclosed(targetSelection.nodes.CommandChoices, targetSelection.nodes.Target_enemy_0, "Visible target row");
-        for (const name of ["Combatants", "ActiveStatus", "CommandPalette", ...commands.map(command => `Command_${command}`)]) {
+        for (const name of ["Combatants", "ActiveStatus", "CommandPalette", "CommandAvailability",
+            ...commands.map(command => `Command_${command}`)]) {
             assert.deepEqual(targetSelection.nodes[name], battle.nodes[name], `Fixed geometry while targeting: ${name}`);
         }
         await page.keyboard.press("Escape");
@@ -143,6 +151,7 @@ export async function verifyBattleLayout(browser, origin, { width, height, dpr }
             && window.horizonBattle?.nodes?.Exit_return?.w > 0
             && window.horizonBattle?.text.some(text => text.includes("人物EXP +140")));
         const result = await model();
+        assert.equal(result.nodes.CommandAvailability, undefined, "Reasons are hidden on the result screen");
         assert.deepEqual(result.event, { request: "turn-2-1", option: "attack", target: "enemy_0" });
         const panel = result.nodes.BattleResult;
         enclosed(bounds, panel, "Result panel");
@@ -177,7 +186,7 @@ export async function verifyBattleLayout(browser, origin, { width, height, dpr }
         await wait(() => window.horizonBattle?.event?.action === "return");
         assert.deepEqual(errors, []);
         await writeFile(join(directory, "layout.json"), JSON.stringify({ width, height, dpr, battle, result }, null, 2) + "\n");
-        console.log(`PASS ${width}×${height} DPR ${dpr}: five dock divisions, 2×3 commands, target selection, victory and return`);
+        console.log(`PASS ${width}×${height} DPR ${dpr}: five dock divisions, 2×3 commands, disabled reasons, target selection, victory and return`);
     } catch (error) {
         await page.screenshot({ path: join(directory, "failure.png"), timeout: 10000 }).catch(() => {});
         console.error("Battle layout failure:", JSON.stringify({ errors, state: await model().catch(() => null) }));
