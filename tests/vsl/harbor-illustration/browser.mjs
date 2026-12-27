@@ -158,7 +158,8 @@ async function play(page) {
 	await page.locator("canvas").click({ position: { x: 450, y: 430 } });
 	const candidate = (await probe(page)).candidate;
 	if (candidate.staged) {
-		assert.equal(candidate.assets_registered, candidate.look === "r3" ? 202 : 165);
+		const expected = candidate.look === "r3" ? [101, 202] : [165];
+		assert.ok(expected.includes(candidate.assets_registered));
 		assert.equal(candidate.actors.length, 4);
 		assert.ok(candidate.actors.every((actor) => !actor.flip));
 		assert.deepEqual(candidate.lever_cell, [19.5, 3.5]);

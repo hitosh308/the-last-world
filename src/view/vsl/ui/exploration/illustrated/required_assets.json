@@ -98,5 +98,10 @@
     "water/foam_1.png",
     "water/foam_2.png",
     "water/foam_3.png"
+  ],
+  "trial_keys": [
+    "characters/kai_sheet.png",
+    "characters/lux_sheet.png",
+    "characters/npc_sheet.png"
   ]
 }

@@ -222,12 +222,7 @@ func _place_tied_to_map() -> void:
 
 
 func _place_finished_harbor() -> void:
-	for row: Dictionary in _finish.spec.features:
-		if use_delta and (row.asset == "structure/quay_turn.png"
-				or (row.asset == "structure/retaining_wall.png" and row.layer == "wall")
-				or row.asset == "decoration/bush.png"
-				or (row.asset == "structure/cliff_rocks.png" and row.feet[0] > 28.0)):
-			continue
+	for row: Dictionary in _finish.features:
 		var sprite := _sprite(row.asset, _point(row.feet), float(row.get("scale", 1.0)), _layers[row.layer],
 			_point(row["size"]) if row.has("size") else Vector2.ZERO)
 		if row.has("shade"):

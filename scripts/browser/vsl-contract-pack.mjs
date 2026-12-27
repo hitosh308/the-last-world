@@ -34,6 +34,47 @@ export async function verifyPublisher(pack) {
     return { source: logoPath, sha256: record.sha256, resource, textureBytes: pack.get(resource).length, rights: rightsPath };
 }
 
+export async function verifyHarbor(pack) {
+    const prefix = "assets/vsl/astera/harbor_illustration/";
+    const registryPath = prefix + "registry.json";
+    const rightsPath = prefix + "RIGHTS.json";
+    const registry = await readFile(new URL("../../" + registryPath, import.meta.url));
+    const rights = await readFile(new URL("../../" + rightsPath, import.meta.url));
+    assert.deepEqual(pack.get(registryPath), registry, "The harbor pack contains its drawing registry");
+    assert.deepEqual(pack.get(rightsPath), rights, "The harbor pack contains its rights record");
+    const expected = [registryPath, rightsPath];
+    const assets = JSON.parse(registry).assets;
+    const records = new Map(JSON.parse(rights).records.map((record) => [record.id, record]));
+    for (const { res_path, rights_ref, sha256 } of assets) {
+        const path = res_path.replace(/^res:\/\//, "");
+        const record = records.get(rights_ref);
+        assert.equal(record?.path, path, "The rights record names the packed harbor texture");
+        assert.equal(record?.sha256, sha256, "The rights record identifies the source texture");
+        const source = await readFile(new URL("../../" + path, import.meta.url));
+        assert.equal(createHash("sha256").update(source).digest("hex"), sha256);
+        const metadata = path + ".import";
+        remappedResource(pack, metadata);
+        expected.push(metadata);
+        if (pack.has(path)) {
+            assert.deepEqual(pack.get(path), source);
+            expected.push(path);
+        }
+    }
+    for (const name of ["layout.json", "animation.json"]) {
+        if (assets.length === 0) break;
+        const path = prefix + name;
+        assert.deepEqual(pack.get(path), await readFile(new URL("../../" + path, import.meta.url)));
+        expected.push(path);
+    }
+    assert.deepEqual([...pack.keys()].filter((name) => name.startsWith(prefix)).sort(), expected.sort(),
+        "The harbor pack contains only the registered resources and rendering configuration");
+    assert.deepEqual([...pack.keys()].filter((name) =>
+        /(?:private_r00[23]|candidate_payload|source_reference|visual_fixture_r003|candidate_manifest_r003)(?:[./]|$)/i.test(name)),
+        [], "The pack excludes private harbor source material");
+    return { textures: assets.length, rights: rightsPath };
+}
+
+
 export async function verifyRelease(build) {
     const site = join(build, "web");
     const packPath = join(site, "index.pck");
@@ -44,6 +85,7 @@ export async function verifyRelease(build) {
     );
 
     const publisher = await verifyPublisher(pack);
+    const harbor = await verifyHarbor(pack);
     const components = Object.fromEntries(commonScripts.map((path) => {
         const remap = path + ".gd.remap";
         return [remap, remappedResource(pack, remap)];
@@ -70,6 +112,7 @@ export async function verifyRelease(build) {
             prohibitedEntries: [],
             components,
             publisher,
+            harbor,
             font: {
                 source: fontPath,
                 resource: fontResource,

@@ -1,4 +1,1520 @@
 {
   "schema_version": 1,
-  "assets": []
+  "assets": [
+    {
+      "key": "characters/kai_sheet.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/characters/kai_sheet.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-CHARACTERS-KAI_SHEET",
+      "sha256": "e5745c76ec4c2b25f2f499596cf187f482582da6917f2e1c8fb30a9f243cace9",
+      "size_px": [
+        768,
+        768
+      ],
+      "anchor_px": [
+        96,
+        168
+      ]
+    },
+    {
+      "key": "characters/lux_sheet.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/characters/lux_sheet.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-CHARACTERS-LUX_SHEET",
+      "sha256": "dc2c1ccb30daaac02c9f0491d0607b575e27cc1f46c1c3111148094148dc61ca",
+      "size_px": [
+        768,
+        768
+      ],
+      "anchor_px": [
+        96,
+        168
+      ]
+    },
+    {
+      "key": "characters/npc_sheet.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/characters/npc_sheet.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-CHARACTERS-NPC_SHEET",
+      "sha256": "719620813970e5d4a4bad518bf936051f025b2cffafa0d5fd652aacf536aa14d",
+      "size_px": [
+        768,
+        768
+      ],
+      "anchor_px": [
+        96,
+        168
+      ]
+    },
+    {
+      "key": "decoration/bush.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/decoration/bush.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-DECORATION-BUSH",
+      "sha256": "1f1da97eaf88c044caff5ff25189b3788b38aad17d8e0e1a42665e765e96bb26",
+      "size_px": [
+        288,
+        192
+      ],
+      "anchor_px": [
+        144,
+        187
+      ]
+    },
+    {
+      "key": "decoration/planter.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/decoration/planter.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-DECORATION-PLANTER",
+      "sha256": "974288e813832ac6cf32b877b14aeb962ed921a52a93113835297c9cc53fb232",
+      "size_px": [
+        192,
+        96
+      ],
+      "anchor_px": [
+        96,
+        91
+      ]
+    },
+    {
+      "key": "decoration/vine.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/decoration/vine.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-DECORATION-VINE",
+      "sha256": "83ab09ddfe09deeea0e4a89b9c147f2a7083a997bfbe41090b809798013fc053",
+      "size_px": [
+        192,
+        192
+      ],
+      "anchor_px": [
+        96,
+        187
+      ]
+    },
+    {
+      "key": "equipment/hatch_open.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/equipment/hatch_open.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-EQUIPMENT-HATCH_OPEN",
+      "sha256": "a608c89944c4664c93841d679ca43555e4cfea7eedebb2e60652cb08ade0b6f8",
+      "size_px": [
+        192,
+        192
+      ],
+      "anchor_px": [
+        96,
+        187
+      ]
+    },
+    {
+      "key": "equipment/lantern.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/equipment/lantern.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-EQUIPMENT-LANTERN",
+      "sha256": "1df8a1a1f90ebb77b2962377f904758f47a43810f5bc3c848f2282189f0d7482",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        48,
+        91
+      ]
+    },
+    {
+      "key": "equipment/solar.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/equipment/solar.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-EQUIPMENT-SOLAR",
+      "sha256": "6f578bd56fd2c75078bf984ac9281e4498e5d072d7e15858e9090be2dd597203",
+      "size_px": [
+        192,
+        192
+      ],
+      "anchor_px": [
+        96,
+        187
+      ]
+    },
+    {
+      "key": "equipment/terminal.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/equipment/terminal.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-EQUIPMENT-TERMINAL",
+      "sha256": "57ff1ea267ed68109a40bce833f86b3c7f536db9dc6756efe440ce1c45609575",
+      "size_px": [
+        96,
+        192
+      ],
+      "anchor_px": [
+        48,
+        187
+      ]
+    },
+    {
+      "key": "equipment/white_lever.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/equipment/white_lever.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-EQUIPMENT-WHITE_LEVER",
+      "sha256": "9e989033f8d8abaafd0a44b4039fba80c0270e7c9fcbc3ed80179f02f91c9401",
+      "size_px": [
+        96,
+        192
+      ],
+      "anchor_px": [
+        48,
+        187
+      ]
+    },
+    {
+      "key": "foreground/mooring_crate.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/foreground/mooring_crate.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-FOREGROUND-MOORING_CRATE",
+      "sha256": "ad2da0b7e4b89fb4b568752d86e63d35ecfab09f01212037ef2466d2122de09f",
+      "size_px": [
+        192,
+        96
+      ],
+      "anchor_px": [
+        96,
+        91
+      ]
+    },
+    {
+      "key": "foreground/rail_horizontal.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/foreground/rail_horizontal.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-FOREGROUND-RAIL_HORIZONTAL",
+      "sha256": "98af336915f69a934ff04804c9751d2d211f1a9100828a3a5962640a98369ee4",
+      "size_px": [
+        192,
+        96
+      ],
+      "anchor_px": [
+        96,
+        91
+      ]
+    },
+    {
+      "key": "foreground/rail_vertical.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/foreground/rail_vertical.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-FOREGROUND-RAIL_VERTICAL",
+      "sha256": "efcf484aa69a15da1d7d482e51a6d5213cdbd6ec9fbe116074d1e91d4df3d8a8",
+      "size_px": [
+        96,
+        192
+      ],
+      "anchor_px": [
+        48,
+        187
+      ]
+    },
+    {
+      "key": "lighting/amber_glow.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/lighting/amber_glow.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-LIGHTING-AMBER_GLOW",
+      "sha256": "5dbffe07556c7c5c2b155bf7fb00a7dbe7a95311b94872394dd7bfc26df8c96a",
+      "size_px": [
+        192,
+        192
+      ],
+      "anchor_px": [
+        96,
+        187
+      ]
+    },
+    {
+      "key": "r003/decoration/foliage_low.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/decoration/foliage_low.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-DECORATION-FOLIAGE-LOW",
+      "sha256": "9c8eb39a4aff1ef5e0a3ff55f38a22585f5b6622f340488ecbf448c621672106",
+      "size_px": [
+        192,
+        96
+      ],
+      "anchor_px": [
+        96,
+        88
+      ]
+    },
+    {
+      "key": "r003/decoration/foliage_medium.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/decoration/foliage_medium.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-DECORATION-FOLIAGE-MEDIUM",
+      "sha256": "d5a1b82a9f7c5ef7151a3f44523b52107c506ee1ad2321efbc81baed9a0676b1",
+      "size_px": [
+        192,
+        96
+      ],
+      "anchor_px": [
+        96,
+        88
+      ]
+    },
+    {
+      "key": "r003/decoration/quay_fender.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/decoration/quay_fender.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-DECORATION-QUAY-FENDER",
+      "sha256": "c1cc051c1950a8f79ae90554c48169e35fcc7ae773db1ba410d1e7c407a335f6",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        48,
+        88
+      ]
+    },
+    {
+      "key": "r003/decoration/rope_coil.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/decoration/rope_coil.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-DECORATION-ROPE-COIL",
+      "sha256": "cdaad6b980a76c8cad413b2fb545e0faf03b81585ae66f306d63ed50fd7c9bf6",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        48,
+        88
+      ]
+    },
+    {
+      "key": "r003/decoration/wood_sign_blank.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/decoration/wood_sign_blank.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-DECORATION-WOOD-SIGN-BLANK",
+      "sha256": "cbfbd6bfc643d1bfd912cd787b5607ce7d62bd10f54d709da3485ed4d8f31ebf",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        48,
+        88
+      ]
+    },
+    {
+      "key": "r003/equipment/conduit_elbow.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/equipment/conduit_elbow.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-EQUIPMENT-CONDUIT-ELBOW",
+      "sha256": "6fcaca2f76644b7a0d8bca3c3efeb760d6d98eb810d5b11df3cdd89faa850331",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        48,
+        88
+      ]
+    },
+    {
+      "key": "r003/equipment/conduit_h.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/equipment/conduit_h.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-EQUIPMENT-CONDUIT-H",
+      "sha256": "5856cf8f88ee7febd1abfff84dac90d039f6479f85ffa1280da92347fd55f7bb",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        48,
+        88
+      ]
+    },
+    {
+      "key": "r003/equipment/conduit_v.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/equipment/conduit_v.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-EQUIPMENT-CONDUIT-V",
+      "sha256": "c136d906153821dac4b5b992c03bea36a8087d7ad1d4c0fc162a004bfa4215e8",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        48,
+        88
+      ]
+    },
+    {
+      "key": "r003/equipment/hatch_closed.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/equipment/hatch_closed.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-EQUIPMENT-HATCH-CLOSED",
+      "sha256": "608390e6d592c85097a9e8f085c4a97aabf037d10fc20cfb0423e992c630fc04",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        48,
+        88
+      ]
+    },
+    {
+      "key": "r003/equipment/plinth_base.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/equipment/plinth_base.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-EQUIPMENT-PLINTH-BASE",
+      "sha256": "772775c39c7b995b4b08c7a5c1e68734e9295d750aa0a5285c409384efd37547",
+      "size_px": [
+        192,
+        192
+      ],
+      "anchor_px": [
+        96,
+        180
+      ]
+    },
+    {
+      "key": "r003/equipment/terminal_support.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/equipment/terminal_support.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-EQUIPMENT-TERMINAL-SUPPORT",
+      "sha256": "ac6bc3dc8c8825c5b2c6af598626fd361f031eee54f5030d758533406e61c298",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        48,
+        88
+      ]
+    },
+    {
+      "key": "r003/foreground/bridge_barrier_closed.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/foreground/bridge_barrier_closed.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-FOREGROUND-BRIDGE-BARRIER-CLOSED",
+      "sha256": "e5eb9decca8c0e9a37ce58293a97623fffdaf751dc8ed80329a08d41946d506d",
+      "size_px": [
+        96,
+        192
+      ],
+      "anchor_px": [
+        48,
+        184
+      ]
+    },
+    {
+      "key": "r003/foreground/cart_cargo.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/foreground/cart_cargo.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-FOREGROUND-CART-CARGO",
+      "sha256": "f71bbec793b4813b934a21c189fa377c9263bdc41ca06eb83053ef93fbfca0d1",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        48,
+        88
+      ]
+    },
+    {
+      "key": "r003/foreground/handcart.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/foreground/handcart.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-FOREGROUND-HANDCART",
+      "sha256": "45d1cdd1f9dc9459435b3230d4baaafa05f96d94d92fbf8b26d970e5098f4530",
+      "size_px": [
+        192,
+        192
+      ],
+      "anchor_px": [
+        96,
+        168
+      ]
+    },
+    {
+      "key": "r003/lighting/lighthouse_window_emission.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/lighting/lighthouse_window_emission.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-LIGHTING-LIGHTHOUSE-WINDOW-EMISSION",
+      "sha256": "0481a43b7cda395aa98192512cc7f55d6004ec7c40bda2f0bed3047ee8628809",
+      "size_px": [
+        192,
+        288
+      ],
+      "anchor_px": [
+        96,
+        234
+      ]
+    },
+    {
+      "key": "r003/lighting/lighthouse_window_off.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/lighting/lighthouse_window_off.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-LIGHTING-LIGHTHOUSE-WINDOW-OFF",
+      "sha256": "2ef980968f767deebead63a114b5631552a90ca018d4bb2dc927a8c150b36ed8",
+      "size_px": [
+        192,
+        288
+      ],
+      "anchor_px": [
+        96,
+        234
+      ]
+    },
+    {
+      "key": "r003/shadow/contact_shadow.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/shadow/contact_shadow.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-SHADOW-CONTACT-SHADOW",
+      "sha256": "7bdf97ebc6cdb76254e02256d9a4059e91bdd159197e7df0acc7ecff756604d9",
+      "size_px": [
+        96,
+        48
+      ],
+      "anchor_px": [
+        48,
+        24
+      ]
+    },
+    {
+      "key": "r003/structure/lighthouse_podium.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/structure/lighthouse_podium.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-STRUCTURE-LIGHTHOUSE-PODIUM",
+      "sha256": "63e63325007b4096b659a0b3682a3854eea7de8050d0c36a05ab404acf851172",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        48,
+        88
+      ]
+    },
+    {
+      "key": "r003/structure/lighthouse_tower_body.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/structure/lighthouse_tower_body.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-STRUCTURE-LIGHTHOUSE-TOWER-BODY",
+      "sha256": "d780efd38a1ec667749d41cb2f66d975bba77f48cffce63c30a75f24b0caa7d4",
+      "size_px": [
+        192,
+        288
+      ],
+      "anchor_px": [
+        96,
+        234
+      ]
+    },
+    {
+      "key": "r003/structure/quay_curve.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/structure/quay_curve.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-STRUCTURE-QUAY-CURVE",
+      "sha256": "32f8405103b3116fec2f1f5df7fd7ca1a00ce38fa31ec155ba7c3b4f2710161e",
+      "size_px": [
+        192,
+        192
+      ],
+      "anchor_px": [
+        96,
+        184
+      ]
+    },
+    {
+      "key": "r003/structure/quay_east.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/structure/quay_east.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-STRUCTURE-QUAY-EAST",
+      "sha256": "44fe7e3ffebf4c630c4b374a71fbe6539543572fc65249ce83ffa34290975aeb",
+      "size_px": [
+        96,
+        192
+      ],
+      "anchor_px": [
+        48,
+        192
+      ]
+    },
+    {
+      "key": "r003/structure/quay_south.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/structure/quay_south.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-STRUCTURE-QUAY-SOUTH",
+      "sha256": "d9f4572287ef93176998be99a0191dc7aadf3516866d32fb45bdc6fb91d0006d",
+      "size_px": [
+        192,
+        96
+      ],
+      "anchor_px": [
+        96,
+        88
+      ]
+    },
+    {
+      "key": "r003/structure/stair_cheek_left.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/structure/stair_cheek_left.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-STRUCTURE-STAIR-CHEEK-LEFT",
+      "sha256": "1d9a1033f4a1bf6fb9553002bb2db90f67eb31cc7582c78b24738bdd21e68c89",
+      "size_px": [
+        96,
+        192
+      ],
+      "anchor_px": [
+        48,
+        184
+      ]
+    },
+    {
+      "key": "r003/structure/stair_cheek_right.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/structure/stair_cheek_right.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-STRUCTURE-STAIR-CHEEK-RIGHT",
+      "sha256": "1e0b98f557c2230f0581aa37daa2c809bc136bc9602da3a51c0fbe51e8308c9e",
+      "size_px": [
+        96,
+        192
+      ],
+      "anchor_px": [
+        48,
+        184
+      ]
+    },
+    {
+      "key": "r003/structure/wall_cap.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/structure/wall_cap.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-STRUCTURE-WALL-CAP",
+      "sha256": "1299fe84bb0176f1deb25d5cc3c48ec00128a8d8dac3a7688a0049035cd634b6",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        48,
+        88
+      ]
+    },
+    {
+      "key": "r003/structure/wall_end.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/structure/wall_end.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-STRUCTURE-WALL-END",
+      "sha256": "2897ad7105385e9d9097013c4ab45437a0759dec6fa65fc90aae4a7da7b0d00d",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        48,
+        88
+      ]
+    },
+    {
+      "key": "r003/structure/wall_footing.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/structure/wall_footing.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-STRUCTURE-WALL-FOOTING",
+      "sha256": "0f2bb21e9b903d041f724d7ec29b854ae4358eba1273f46f856edff573ef7f8c",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        48,
+        88
+      ]
+    },
+    {
+      "key": "r003/structure/wall_front.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/structure/wall_front.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-STRUCTURE-WALL-FRONT",
+      "sha256": "0886d99b953120fc5fa8382189617dd3b14851a8d4ef95210424117ba1ff3015",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        48,
+        88
+      ]
+    },
+    {
+      "key": "r003/structure/wall_inner_corner.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/structure/wall_inner_corner.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-STRUCTURE-WALL-INNER-CORNER",
+      "sha256": "7c52a5c31ffc3fbab7a84ee700b75275791c1d3da6f1f64c5e08f96074b47665",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        48,
+        88
+      ]
+    },
+    {
+      "key": "r003/structure/wall_outer_corner.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/structure/wall_outer_corner.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-STRUCTURE-WALL-OUTER-CORNER",
+      "sha256": "782c9aad2d248d8770b6f27ad17b51bf4572bc5ea58141ffe8c3af6927b51744",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        48,
+        88
+      ]
+    },
+    {
+      "key": "r003/terrain/decal_ivory.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/terrain/decal_ivory.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-TERRAIN-DECAL-IVORY",
+      "sha256": "acd4dc3293053b3484fee97b8fdf9a711b47119809f10aa1c9261fe1ac96c329",
+      "size_px": [
+        192,
+        192
+      ],
+      "anchor_px": [
+        96,
+        96
+      ]
+    },
+    {
+      "key": "r003/terrain/decal_peach.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/terrain/decal_peach.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-TERRAIN-DECAL-PEACH",
+      "sha256": "e548ac82ea3ed34f0ce828f6addecd84cb9690a48df0f35e6f0d0be247e93775",
+      "size_px": [
+        192,
+        192
+      ],
+      "anchor_px": [
+        96,
+        96
+      ]
+    },
+    {
+      "key": "r003/terrain/decal_wet.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/terrain/decal_wet.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-TERRAIN-DECAL-WET",
+      "sha256": "9a330698e9c02da477ac78a8b6fff4cc3d4962f197a21f0b3c7b133a839a6354",
+      "size_px": [
+        192,
+        192
+      ],
+      "anchor_px": [
+        96,
+        96
+      ]
+    },
+    {
+      "key": "r003/water/wet_strip_straight.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r003/water/wet_strip_straight.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-R3-WATER-WET-STRIP-STRAIGHT",
+      "sha256": "d2b3a583f799a5fb360ea542abca0c67e84a643d2295a1407a0bbd462f5f6ead",
+      "size_px": [
+        96,
+        48
+      ],
+      "anchor_px": [
+        48,
+        24
+      ]
+    },
+    {
+      "key": "shadow/medium.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/shadow/medium.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-SHADOW-MEDIUM",
+      "sha256": "7599eac8f94281cd9d92105332f24b23a0d419c658773c7ea867010ba53b521d",
+      "size_px": [
+        192,
+        96
+      ],
+      "anchor_px": [
+        96,
+        48
+      ]
+    },
+    {
+      "key": "shadow/soft.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/shadow/soft.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-SHADOW-SOFT",
+      "sha256": "b6d2ed8931736cf000ead4108c1a22b8f4dcd15a4e59478e55fe27d41af5a9cb",
+      "size_px": [
+        192,
+        96
+      ],
+      "anchor_px": [
+        96,
+        48
+      ]
+    },
+    {
+      "key": "shadow/strong.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/shadow/strong.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-SHADOW-STRONG",
+      "sha256": "cd04f8a822aec4777b8b6a2f8dfc30d85a4510155bbf52658eb41f9fe2874ce3",
+      "size_px": [
+        192,
+        96
+      ],
+      "anchor_px": [
+        96,
+        48
+      ]
+    },
+    {
+      "key": "structure/bakery.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/structure/bakery.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-STRUCTURE-BAKERY",
+      "sha256": "ca006dc1acbfe949463cb71a6bf1fcd4ab024d6571fecf6ed19a0d34ee7b4b83",
+      "size_px": [
+        384,
+        480
+      ],
+      "anchor_px": [
+        192,
+        475
+      ]
+    },
+    {
+      "key": "structure/cliff_rocks.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/structure/cliff_rocks.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-STRUCTURE-CLIFF_ROCKS",
+      "sha256": "640a67b77ccc1e172e90a2b008a6f7fbb046495bdd4dab85c323fc2ec7d0c3fd",
+      "size_px": [
+        288,
+        288
+      ],
+      "anchor_px": [
+        144,
+        283
+      ]
+    },
+    {
+      "key": "structure/quay_face_white.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/structure/quay_face_white.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-STRUCTURE-QUAY_FACE_WHITE",
+      "sha256": "43bae4ac888a325742e6766489a343f5ba402d13e0b96424c4d258f37f49e921",
+      "size_px": [
+        384,
+        192
+      ],
+      "anchor_px": [
+        192,
+        187
+      ]
+    },
+    {
+      "key": "structure/residence.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/structure/residence.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-STRUCTURE-RESIDENCE",
+      "sha256": "b5ef39dd2ab53d7e9e0eab8de3e9ee28b1177ddf686c6e76734171be679da4da",
+      "size_px": [
+        384,
+        480
+      ],
+      "anchor_px": [
+        192,
+        475
+      ]
+    },
+    {
+      "key": "structure/retaining_wall.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/structure/retaining_wall.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-STRUCTURE-RETAINING_WALL",
+      "sha256": "33b61f0d21beef6ddc04e1b0c8b71fe3552b7740843830c8e50ac76eafa25adb",
+      "size_px": [
+        384,
+        288
+      ],
+      "anchor_px": [
+        192,
+        283
+      ]
+    },
+    {
+      "key": "structure/retaining_wall_cont.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/structure/retaining_wall_cont.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-STRUCTURE-RETAINING_WALL_CONT",
+      "sha256": "8fc569e9f3a3fb0a31170de34dc3f3112781fae8f1abc6c95c6285dec9afefaa",
+      "size_px": [
+        384,
+        192
+      ],
+      "anchor_px": [
+        192,
+        187
+      ]
+    },
+    {
+      "key": "structure/stairs_2x3.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/structure/stairs_2x3.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-STRUCTURE-STAIRS_2X3",
+      "sha256": "0cdfc50ec579ed43b4a030903aa198933f3f810243b5bb1b7426e017dd555c46",
+      "size_px": [
+        192,
+        288
+      ],
+      "anchor_px": [
+        96,
+        283
+      ]
+    },
+    {
+      "key": "terrain/blue_quay_0.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/blue_quay_0.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-BLUE_QUAY_0",
+      "sha256": "0e3f189861522cf7d691125cdda754291180dd4927cb85a2abad4cb291f588dd",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/blue_quay_1.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/blue_quay_1.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-BLUE_QUAY_1",
+      "sha256": "bfd0325dbc2dd8fad533e3031263434ba51590032a9791238886767e45eea903",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/blue_quay_2.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/blue_quay_2.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-BLUE_QUAY_2",
+      "sha256": "8e4a905c3e540a719c186606b2e640fa6d4de5b58e32e71e82b9cecf0246bfe2",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/blue_quay_3.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/blue_quay_3.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-BLUE_QUAY_3",
+      "sha256": "fc8b8220e8482bd3fd0d380c62a059864a00631bc012f2d653dd950efff1521b",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/garden_0.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/garden_0.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-GARDEN_0",
+      "sha256": "e54f0a5986515a9414b9147b1af03d228d0c5da0b6c3ee78ee0c688cadc4e815",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/garden_1.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/garden_1.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-GARDEN_1",
+      "sha256": "9fcaac65ec6f1ccaa458ec62c792960e10bc92aec5668e28f2fee9b86937cbfd",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/garden_2.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/garden_2.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-GARDEN_2",
+      "sha256": "39aced6923a0921398a6dec923278b721a6ca2a92ecc34571a3b4b2d68d17a02",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/garden_3.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/garden_3.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-GARDEN_3",
+      "sha256": "0845e8182920b964fa3eb6b78a93f59938a7874772c96c5e2098a5f7d399705e",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/ivory_0.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/ivory_0.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-IVORY_0",
+      "sha256": "26d1861de259fef7896c75c7b6e310cc0ca570822d5db7b4501acc67e64a9ef3",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/ivory_1.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/ivory_1.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-IVORY_1",
+      "sha256": "77a0faf30b0f4c26ce0a4a9e4a15d95427224cf84a26e3cd4289ec856dfb0471",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/ivory_2.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/ivory_2.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-IVORY_2",
+      "sha256": "2064094ce6295a942d70db3720c5f82f673c704d6cf370db787d2e9370e61589",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/ivory_3.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/ivory_3.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-IVORY_3",
+      "sha256": "0da648c31013b1c03086b4f607c073f069e5659fe00c36ee612452a884683f37",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/macro_blue_quay.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/macro_blue_quay.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-MACRO_BLUE_QUAY",
+      "sha256": "889bfd998e1ba1d3b15828c80ecbb4bb3605f99c25f05bf9b9f11ba8cf5a790e",
+      "size_px": [
+        192,
+        192
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/macro_ivory.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/macro_ivory.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-MACRO_IVORY",
+      "sha256": "dfb294a726d181667dc6c15f563a425d0ae7c55d6ab5647ff3481e5cedc96cf8",
+      "size_px": [
+        192,
+        192
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/macro_large_slab.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/macro_large_slab.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-MACRO_LARGE_SLAB",
+      "sha256": "f07752a4c5c526ee1e94d2c5421efbe37bf1eca7ee18968dc2f78e74bb884141",
+      "size_px": [
+        192,
+        192
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/macro_moss_stone.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/macro_moss_stone.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-MACRO_MOSS_STONE",
+      "sha256": "a636dc22f3495285915b143d063cacb6a59f778869e00084bd202b7696c155ee",
+      "size_px": [
+        192,
+        192
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/macro_peach_cobble.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/macro_peach_cobble.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-MACRO_PEACH_COBBLE",
+      "sha256": "ef76ae27636abff33c24d1e3458f01cc5093fcf1f7d7f7a0cd26da170c3fc900",
+      "size_px": [
+        192,
+        192
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/macro_stone_landing.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/macro_stone_landing.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-MACRO_STONE_LANDING",
+      "sha256": "68c3385a09f117db6836ad906277702304ae0ca01e48793fa82cc364aee094be",
+      "size_px": [
+        192,
+        192
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/macro_terrace.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/macro_terrace.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-MACRO_TERRACE",
+      "sha256": "79bd807e68f2e2da903c219b1a6f51ed9a1d67c9c5456f65854412aa4e8dbfe8",
+      "size_px": [
+        192,
+        192
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/macro_wet_stone.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/macro_wet_stone.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-MACRO_WET_STONE",
+      "sha256": "5323c706eb4fb68f51dfb9ef324054a0c108394a0d8cceac0443203350c838ef",
+      "size_px": [
+        192,
+        192
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/macro_wood_plank.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/macro_wood_plank.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-MACRO_WOOD_PLANK",
+      "sha256": "78d3ccc147fbbea9c13fd148828f5d6e6c631253d1c93c542925ea6f34ebed7f",
+      "size_px": [
+        192,
+        192
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/moss_stone_0.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/moss_stone_0.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-MOSS_STONE_0",
+      "sha256": "487e42f80161dee0ea352c31317f41640269b870e6676a30be5e9365c5acaeb2",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/moss_stone_1.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/moss_stone_1.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-MOSS_STONE_1",
+      "sha256": "7b0dab5552ad5489490c2f73a397ab68a149fc9aeede34eb416f544e67993875",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/moss_stone_2.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/moss_stone_2.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-MOSS_STONE_2",
+      "sha256": "409e6c0257f8c06b855e1dd35a549cbf48f98b2bbf763fb911f831268d8ca648",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/moss_stone_3.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/moss_stone_3.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-MOSS_STONE_3",
+      "sha256": "9f4570e23613624b376c7bc576656dac60cc16f7e3386b090af4073d54a714c0",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/ocean_wide.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/ocean_wide.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-OCEAN_WIDE",
+      "sha256": "4757943dd2282003ad6c9607cc0fef8f5a427b7d311b558c94e84bf26a1bf87f",
+      "size_px": [
+        768,
+        768
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/peach_cobble_0.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/peach_cobble_0.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-PEACH_COBBLE_0",
+      "sha256": "2ce46c1de82ca5d3b887b557787457cb86fdf4bf077a3a8d12622b7f1b3a2fe7",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/peach_cobble_1.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/peach_cobble_1.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-PEACH_COBBLE_1",
+      "sha256": "950db9b20c7e55ce19870c789313a0a2c64d82e32c99d87c9839561b72cc2dff",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/peach_cobble_2.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/peach_cobble_2.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-PEACH_COBBLE_2",
+      "sha256": "810dc2c8f42cd7952aa3a7fe37e59ba1a276f10cf809fefa5fb502809fda1f92",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/peach_cobble_3.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/peach_cobble_3.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-PEACH_COBBLE_3",
+      "sha256": "bb04d152d3cf68966b865af316486931be6d1b4667e61106a96417db95a0a781",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/stone_landing_0.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/stone_landing_0.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-STONE_LANDING_0",
+      "sha256": "7d2fc5e0332e581993bd6dcc1c0496241cc2821b4022908ecbfce3af9153db02",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/stone_landing_1.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/stone_landing_1.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-STONE_LANDING_1",
+      "sha256": "99a1d40d64062f37b45e9f0bf40181c0e1dcc5e53a7dcf13c9e592c327bd8f75",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/stone_landing_2.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/stone_landing_2.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-STONE_LANDING_2",
+      "sha256": "e5f08a4ac7395f86e0c99cb9ad18b14934e9ebe9099cc8c67aaf71edb22465c9",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/stone_landing_3.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/stone_landing_3.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-STONE_LANDING_3",
+      "sha256": "f44dff8ff1322c7df9fc9ead9f0f8af17b92c4056cbfd8fd038073fb2605e17e",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/terrace_0.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/terrace_0.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-TERRACE_0",
+      "sha256": "b4f9319de4faced506e7cffe6eec895b5892c42a7ff2496fcb1950c896923f5a",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/terrace_1.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/terrace_1.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-TERRACE_1",
+      "sha256": "f2851c3bfd69bbbbdb6bae0219e36a2ebd73367960a1162e5dc16c8a937cb469",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/terrace_2.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/terrace_2.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-TERRACE_2",
+      "sha256": "37ed634f2e70e78f73f83c867a4739c01df628da2eb40ed037c8f900afaaf514",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "terrain/terrace_3.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/terrain/terrace_3.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-TERRAIN-TERRACE_3",
+      "sha256": "a9a834c8c7716aee1da11724ec87775393a9be266002e22269279632330a38fa",
+      "size_px": [
+        96,
+        96
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "water/foam_0.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/water/foam_0.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-WATER-FOAM_0",
+      "sha256": "ceb1012e0278912e7c7cd4aafb1b139f6143f6c814080a3af34d0bdcd1a5cb0f",
+      "size_px": [
+        192,
+        96
+      ],
+      "anchor_px": [
+        96,
+        91
+      ]
+    },
+    {
+      "key": "water/foam_1.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/water/foam_1.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-WATER-FOAM_1",
+      "sha256": "47f50c05547fb7cf42f41d705bfc9f7fd0cc23acf9bfb6fa5b877308087093f0",
+      "size_px": [
+        192,
+        96
+      ],
+      "anchor_px": [
+        96,
+        91
+      ]
+    },
+    {
+      "key": "water/foam_2.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/water/foam_2.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-WATER-FOAM_2",
+      "sha256": "06d79d85a0bcf3e131826e0535a1873f3e4f17801f772b890ad2cec8036cd539",
+      "size_px": [
+        192,
+        96
+      ],
+      "anchor_px": [
+        96,
+        91
+      ]
+    },
+    {
+      "key": "water/foam_3.png",
+      "res_path": "res://assets/vsl/astera/harbor_illustration/r002/water/foam_3.png",
+      "status": "approved",
+      "rights_ref": "rights_G1MA01-WATER-FOAM_3",
+      "sha256": "934aab6d7f0a1b4e2ac5d2eb73ab80351498bfe79b23eb4f1ff55d4c0075721a",
+      "size_px": [
+        192,
+        96
+      ],
+      "anchor_px": [
+        96,
+        91
+      ]
+    }
+  ]
 }

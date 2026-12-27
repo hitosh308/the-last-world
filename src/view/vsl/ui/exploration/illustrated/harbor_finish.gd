@@ -1,5 +1,5 @@
 extends RefCounted
-## Drawing instructions for the private representative area. Harbor remains the source of walkability.
+## Drawing instructions for the representative harbor. Harbor remains the source of walkability.
 
 const Harbor := preload("res://src/view/vsl/ui/exploration/illustrated/harbor_state.gd")
 const SPEC := "res://src/view/vsl/ui/exploration/illustrated/harbor_finish.json"
@@ -8,6 +8,7 @@ const QUAY_EDGE := 25.0
 const SOUTH_EDGE := 16.0
 
 var spec: Dictionary
+var features: Array
 var r3_features: Array
 var _painted: Dictionary
 
@@ -18,6 +19,7 @@ func prepare(model: Harbor, tiles: Array, catalog: Dictionary, r3 := false) -> A
 		push_error("Could not read the private harbor finish layout.")
 		return []
 	spec = parsed
+	features = spec.features
 	var patches: Array = spec.ground
 	if r3:
 		var finish: Variant = JSON.parse_string(FileAccess.get_file_as_string(R3_SPEC))
@@ -25,6 +27,7 @@ func prepare(model: Harbor, tiles: Array, catalog: Dictionary, r3 := false) -> A
 			push_error("Could not read the R3 harbor draw specification.")
 			return []
 		r3_features = finish.features
+		features = features.filter(_retained_feature)
 		patches = patches + finish.ground
 	var by_cell: Dictionary
 	for tile: Dictionary in tiles:
@@ -48,13 +51,19 @@ func prepare(model: Harbor, tiles: Array, catalog: Dictionary, r3 := false) -> A
 		if not catalog.has(name):
 			push_error("Unknown R3 harbor feature texture: " + row.asset)
 			return []
-	for row: Dictionary in spec.features:
+	for row: Dictionary in features:
 		if not catalog.has(row.asset):
 			push_error("Unknown harbor finish feature texture: " + row.asset)
 			return []
 	if not verify(model, model.closed):
 		return []
 	return by_cell.values()
+
+
+func _retained_feature(row: Dictionary) -> bool:
+	return (row.asset != "structure/quay_turn.png" and row.asset != "decoration/bush.png"
+		and not (row.asset == "structure/retaining_wall.png" and row.layer == "wall")
+		and not (row.asset == "structure/cliff_rocks.png" and row.feet[0] > 28.0))
 
 
 func verify(model: Harbor, stairs_closed: bool) -> bool:

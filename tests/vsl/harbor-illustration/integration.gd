@@ -34,19 +34,23 @@ func _test() -> void:
 	await process_frame
 	await process_frame
 	var layer = view._illustration
-	if "--harbor-illustrated-local" in OS.get_cmdline_user_args():
-		_check(layer != null and layer.visible and view.get_node("WorldPixels").transparent_bg, "Local private audition uses the real H2 direct layer")
-		if layer != null and layer._canvas != null:
+	var registry := Catalog.document(Catalog.REGISTRY)
+	var has_public_assets: bool = not registry.get("assets", []).is_empty()
+	var audition := "--harbor-illustrated-local" in OS.get_cmdline_user_args()
+	var active: bool = layer != null and layer.visible and view.get_node("WorldPixels").transparent_bg
+	if has_public_assets or audition:
+		_check(active, "An installed harbor catalog activates the real H2 direct layer")
+		if active:
 			_check(not layer._canvas._props.stair_rail.visible, "Open stair uses the projected placement")
 			_check(not layer._canvas._window_emission.visible, "Unlit frame does not change the lighthouse window")
 			var used: Array = layer._canvas._textures.keys()
 			used.sort()
 			var required: Array = Catalog.document(Catalog.REQUIRED)["keys"]
-			_check(used == required, "Public texture contract contains exactly the representative layer's textures")
+			_check(used == required, "The H2 representative layer uses precisely its catalog texture keys")
 			if used != required:
 				print("HARBOR_TEXTURES ", JSON.stringify(used))
 	else:
-		_check(Catalog.release() != null or (layer == null and not view.get_node("WorldPixels").transparent_bg),
+		_check(layer == null and not view.get_node("WorldPixels").transparent_bg,
 			"Without published assets the stock H2 renderer remains")
 	_check(frame == original, "The drawing layer does not mutate the authoritative frame")
 	_check(view.viewport_to_cell(view.cell_to_viewport(Vector2(21.5, 4.5))) == Vector2i(21, 4),
@@ -58,7 +62,7 @@ func _test() -> void:
 	await process_frame
 	_check(not Projector.walkable(frame, Vector2i(16, 5)) and frame.placements.stair_rail.enabled,
 		"Production state still closes the real staircase")
-	if layer != null and layer._canvas != null:
+	if active:
 		_check(layer.visible and layer._canvas._props.stair_rail_lower.visible and layer._canvas._window_emission.visible,
 			"Committed door and lighting states reach the replacement artwork")
 	state.map_deltas[MAP]["bridge_access"] = "open"

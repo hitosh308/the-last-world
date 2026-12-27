@@ -5,27 +5,32 @@
 ## 接続範囲
 
 - 24論理単位／96画像px・リニア補間の描画、足元の層、岸・水面4位相、灯台と閉鎖した階段の状態反映を `src/view/vsl/ui/exploration/illustrated/` に配置。独立試遊と現行HORIZONの探索画面が同じ描画部を使う。
-- 本編の探索画面は `WorldProjection` が確定した配置・状態と既存カメラを描画へ渡す。操作位置、移動・衝突、イベント、戦闘、セーブの責務は既存のまま。公開登録が有効なときだけ、アステラ港の対応範囲で高精細の地形・設備を描画する。本編の人物と未差し替え対象は既存のワールド描画を使う。独立試遊ではR3の人物とF2比較を使える。
+- 本編の探索画面は `WorldProjection` が確定した配置・状態と既存カメラを描画へ渡す。操作位置、移動・衝突、イベント、戦闘、セーブの責務は既存のまま。描画登録がそろったときに、アステラ港の対応範囲で高精細の地形・設備を描画する。本編の人物と未差し替え対象は既存のワールド描画を使う。独立試遊ではR3の人物とF2比較を使える。
 - 対応区画を外れるカメラ、橋の開放と破断、大通り封鎖、演出ポーズ・誘導灯の演出中・色調変更、他マップは既存描画に戻る。本編人物とR3前景の完全なY順統合、全港の構成、残り3マップは次工程。
-- 今回の公開版ではR3素材の公開登録が0点なので、既定のゲームと試遊ルートは既存描画で動く。ローカルのエディター実行には、オーナー承認の非公開候補を使う入口がある。
+- このローカルの審査対象ブランチでは許可リストに一致した101点を配置している。権利決裁は条件付きで、実機品質と公開前確認の最終承認を待つ。既存の試遊ルートと従来のR1／R2確認用の非公開候補パックの入口も使える。
 
 ## 手元で起動する
 
-Godot 4.8と既存のVS Code設定を使う。`GODOT_BIN` はインポートに使うコンソール版、`GODOT_EDITOR` はGodot Toolsが使う通常版。候補ZIPが両方ともある場合は、Python 3.11以降とPillowを使って次を実行する。
+Godot 4.8を使う。既存のVS Code設定に合わせ、`GODOT_BIN` にコンソール版、`GODOT_EDITOR` に通常版のパスを設定してから、審査用作業フォルダをVS Codeで開く。
+
+- **Godot: Astera VSL (registered R3)** で正式のVSLを起動する。アステラ港の対応区画に入るとR3の描画に切り替わる。
+- **Godot: Astera Harbor R3 (private preview)** で代表区画を起動する。矢印キー／WASDで移動、E／Enterで設備を操作、Rでリセット、F2で描画方式を切り替える。
+- **Godot: Astera R3 (measure direct 1120x704)** と **Godot: Astera R3 (measure comparison 1120x704)** を実行とデバッグから順に選び、Ctrl+F5で計測する。操作検証後に同じ到着地点を計測し、自動終了する。出力された `MAP_RESULT` にFPS、フレーム時間中央値・p95、メモリ指標、描画呼び出し数が含まれる。
+
+キャプチャはプロジェクトの `user://` に保存する。Windowsの標準設定では `%APPDATA%/Godot/app_userdata/THE LAST WORLD ― 終焉の彼方 ―/` にある。1920×1080または1024×768の計測は、該当プロファイルの `--resolution` と出力名を調整する。
+
+過去の画風を試遊する場合は、候補ZIP2点、Python 3.11以降、Pillowを使って次を実行する。
 
 ```powershell
-python -B tests/vsl/harbor-illustration/stage_private.py --candidate-pack "C:\Private\r002.zip" --delta-pack "C:\Private\r003.zip"
+python -B tests/vsl/harbor-illustration/stage_private.py --candidate-pack "C:/Private/r002.zip" --delta-pack "C:/Private/r003.zip"
 ```
 
-候補はインポート対象外の `build/g1-harbor-art/` に展開する。VS Code の実行とデバッグから次のプロファイルを選ぶ。
-
-- **Godot: Astera Harbor R3 (private preview)** は代表区画から始まる。矢印キー／WASDで移動、E／Enterで設備を操作、Rでリセット、F2で描画方式を比較する。
-- **Godot: Astera VSL (local R3 layer)** は従来どおりVSLを起動する。港の対応区画に入るとローカル候補を描画する。正式イベントの状態遷移を使うため、独立試遊と操作の意味は異なる。
+候補はインポート対象外の `build/g1-harbor-art/` に展開する。R1とR2は独立試遊の引数 `-- --map-r1` または `-- --map-r2` で切り替える。
 
 ## 公開登録
 
-現行の候補台帳には、個別素材の権利確認記録が存在しない。正式登録は実使用の素材キー・PNG・SHA-256に紐づく公開・同梱の確認記録が確定した時点で行う。予備・未使用・原本・非公開素材・正式音源は今回の公開差分に含めない。本編の代表区画の描画で参照するキーを入力契約にまとめた。独立試遊でのみ使う人物素材も非公開の候補に含まれる。登録の一部だけが承認された場合、必要な入力がそろうまでは本編の差し替えを開始しない。
+許可リストの101点を候補ID・版・原本パス・SHA-256・サイズで照合した。本編の代表区画は98点を使い、独立試遊は人物アトラス3点も使う。公開条件の確認には、品質評価、A4の公開前確認、オーナーの公開指示が必要になる。
 
-登録先は `assets/vsl/astera/harbor_illustration/`。`registry.json` は描画キー、`res_path`、`size_px`、`anchor_px`、`sha256`、`rights_ref`、`status` を管理する。`RIGHTS.json` の各レコードは `id`、`path`、`sha256`、`source`、`decision_reference` と、`github_publication`、`game_distribution` の確認結果を持つ。必要な地形配置・水面アニメーションの描画用JSONも、承認済みの構成に限り登録する。台帳とトラッキング範囲は `python3 scripts/check-harbor-public.py --base 59c12453a54fd643ff0f8f1750c0870d3cdac7d6` で確認できる。CIでは候補ZIPを用いず公開境界と既存描画への復帰を検証する。
+登録先は `assets/vsl/astera/harbor_illustration/`。`registry.json` は描画キーと画像パス、サイズ、アンカーを管理する。`RIGHTS.json` は素材ごとの照合情報、権利決裁ID、決裁原本のSHA-256、条件付きの利用範囲を管理する。PNGの権利範囲は指定作品へのゲーム同梱および条件付きのGitHub掲載。単体素材の再配布・販売は許諾範囲外。正式素材150点の既存台帳とフォントのOFLは個別に維持する。公開CIのパッケージ作成は、公開確認が記録されるまで停止する。
 
 非公開の Windows／Web 検証版は `tests/vsl/harbor-illustration/export_trial.py all` に同じ2つのZIPを渡して作る。出力はCIの公開成果物に載せない。Web版は展開先から `python -m http.server 8788 --bind 127.0.0.1` を実行し、Chromeなどでローカル接続する。

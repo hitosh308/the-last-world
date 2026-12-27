@@ -29,7 +29,10 @@ var _verification: Verification
 
 func _ready() -> void:
 	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
-	var catalog := Catalog.preview() as Catalog
+	var look := Verification.requested_look()
+	var catalog := Catalog.release() as Catalog if look == "r3" else null
+	if catalog == null:
+		catalog = Catalog.preview() as Catalog
 	if catalog == null:
 		var notice := Label.new()
 		notice.text = "アステラ港の素材が見つかりません。\nREADMEの G1-MAP-BASE-INT-01 の手順で非公開パックを準備してください。"
@@ -40,7 +43,6 @@ func _ready() -> void:
 			get_tree().quit(1)
 		return
 	var candidate := CandidateIllustration.new()
-	var look := Verification.requested_look()
 	candidate.polished = look != "r1"
 	candidate.use_delta = look != "r2"
 	art = candidate

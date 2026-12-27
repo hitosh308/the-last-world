@@ -151,6 +151,8 @@ jobs:
     steps:
       - *validate-target
       - *checkout
+      - name: Verify harbor asset publication authorization
+        run: python3 scripts/check-harbor-public.py --require-publication-gate
       - *configure-godot
       - &install-godot
         name: Install verified Godot and Web templates
@@ -303,6 +305,8 @@ jobs:
     steps:
       - *validate-target
       - *checkout
+      - name: Verify harbor asset publication authorization
+        run: python3 scripts/check-harbor-public.py --require-publication-gate
       - *configure-godot
       - *install-godot
       - name: Export VSL fixture Web build
@@ -335,6 +339,8 @@ jobs:
     steps:
       - *validate-target
       - *checkout
+      - name: Verify harbor asset publication authorization
+        run: python3 scripts/check-harbor-public.py --require-publication-gate
       - *configure-godot
       - *install-godot
       - name: Export Astera verification Web build

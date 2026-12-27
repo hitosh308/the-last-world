@@ -32,12 +32,14 @@ static func release() -> RefCounted:
 		if catalog.entries.has(key) or not path.begins_with(ROOT) or not ResourceLoader.exists(path):
 			return null
 		catalog.entries[key] = row
-	var keys: Array = document(REQUIRED).get("keys", [])
-	if keys.size() != catalog.entries.size() or not keys.all(func(key: String) -> bool: return catalog.entries.has(key)):
+	var contract := document(REQUIRED)
+	var keys: Array = contract.get("keys", []) + contract.get("trial_keys", [])
+	if keys.is_empty() or keys.size() != catalog.entries.size() or not keys.all(func(key: String) -> bool: return catalog.entries.has(key)):
 		return null
 	catalog.layout = document(ROOT + "layout.json")
 	catalog.animation = document(ROOT + "animation.json")
-	return catalog if not catalog.layout.is_empty() and catalog.animation.get("water") is Dictionary else null
+	return catalog if (not catalog.layout.is_empty() and catalog.animation.get("water") is Dictionary
+		and catalog.animation.get("characters") is Dictionary) else null
 
 
 static func preview() -> RefCounted:
