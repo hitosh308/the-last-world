@@ -42,7 +42,8 @@ def main():
     reject(rights["schema_version"] != 1, "Unexpected harbor art rights schema")
     records = rights["records"]
     if args.require_publication_gate and rows:
-        reject(rights.get("publication_gate_passed") is not True or not rights.get("publication_review_reference"),
+        reject(rights.get("publication_gate_passed") is not True or not rights.get("publication_review_reference")
+               or rights.get("publication_scope") not in ("development_review", "product_release"),
                "Owner publication gate is still pending for the R3 harbor PNGs")
     decisions = {row["id"]: row for row in records}
     reject(len(decisions) != len(records), "Duplicate harbor rights record ID")

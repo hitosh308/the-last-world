@@ -36,6 +36,6 @@ python -B tests/vsl/harbor-illustration/stage_private.py --candidate-pack "C:/Pr
 
 許可リストの101点を候補ID・版・原本パス・SHA-256・サイズで照合した。本編の代表区画は98点を使い、独立試遊は人物アトラス3点も使う。公開条件の確認には、品質評価、A4の公開前確認、オーナーの公開指示が必要になる。
 
-登録先は `assets/vsl/astera/harbor_illustration/`。`registry.json` は描画キーと画像パス、サイズ、アンカーを管理する。`RIGHTS.json` は素材ごとの照合情報、権利決裁ID、決裁原本のSHA-256、条件付きの利用範囲を管理する。PNGの権利範囲は指定作品へのゲーム同梱および条件付きのGitHub掲載。単体素材の再配布・販売は許諾範囲外。正式素材150点の既存台帳とフォントのOFLは個別に維持する。公開CIのパッケージ作成は、公開確認が記録されるまで停止する。
+登録先は `assets/vsl/astera/harbor_illustration/`。`registry.json` は描画キーと画像パス、サイズ、アンカーを管理する。`RIGHTS.json` は素材ごとの照合情報、権利決裁ID、決裁原本のSHA-256、条件付きの利用範囲を管理する。PNGの権利範囲は指定作品へのゲーム同梱および条件付きのGitHub掲載。単体素材の再配布・販売は許諾範囲外。正式素材150点の既存台帳とフォントのOFLは個別に維持する。公開CIは承認記録を検査する。開発レビューの承認範囲では検証用のビルドを扱い、正式製品向けの配布ZIPは製品公開の承認後に作成する。
 
 非公開の Windows／Web 検証版は `tests/vsl/harbor-illustration/export_trial.py all` に同じ2つのZIPを渡して作る。出力はCIの公開成果物に載せない。Web版は展開先から `python -m http.server 8788 --bind 127.0.0.1` を実行し、Chromeなどでローカル接続する。
