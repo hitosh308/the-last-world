@@ -5,8 +5,10 @@
   "owner_decision_date_jst": "2026-12-27",
   "decision_reference": "G1-MAP-RIGHTS-01-OWNER-20261227",
   "decision_sha256": "1ebced9eaaace1ebc7648ad0ea4114061e92ae8aa2ba714f590bb7596272ed9f",
-  "publication_gate_passed": false,
-  "notice": "Game inclusion, distribution, and GitHub publication are conditional on project approval before release. No permission for standalone redistribution or sale is granted. Do not apply a software license to these assets.",
+  "publication_gate_passed": true,
+  "publication_scope": "development_review",
+  "publication_review_reference": "G1-MAP-BASE-INT-01 owner approval for the exact 101 PNGs in the GitHub review PR and verification CI artifacts, following the functional, visual and A4 material checks",
+  "notice": "These exact PNGs are approved for the GitHub development review and its verification CI artifacts. Product distribution remains conditional on separate release approval. No permission for standalone redistribution or sale is granted. Do not apply a software license to these assets.",
   "records": [
     {
       "id": "rights_G1MA01-CHARACTERS-KAI_SHEET",
