@@ -50,7 +50,7 @@
       "project": "${workspaceFolder}",
       "scene": "res://tests/vsl/harbor-illustration/prototype.tscn",
       "preLaunchTask": "Godot: Import harbor illustration",
-      "additional_options": "--resolution 1120x704 -- --map-verify --map-output=user://harbor-r3-direct-1120x704"
+      "additional_options": "--resolution 1120x704 --log-file user://harbor-r3-direct-1120x704.log -- --map-verify --map-output=user://harbor-r3-direct-1120x704"
     },
     {
       "name": "Godot: Astera R3 (measure comparison 1120x704)",
@@ -59,7 +59,7 @@
       "project": "${workspaceFolder}",
       "scene": "res://tests/vsl/harbor-illustration/prototype.tscn",
       "preLaunchTask": "Godot: Import harbor illustration",
-      "additional_options": "--resolution 1120x704 -- --map-verify --map-legacy --map-output=user://harbor-r3-comparison-1120x704"
+      "additional_options": "--resolution 1120x704 --log-file user://harbor-r3-comparison-1120x704.log -- --map-verify --map-legacy --map-output=user://harbor-r3-comparison-1120x704"
     }
   ]
 }

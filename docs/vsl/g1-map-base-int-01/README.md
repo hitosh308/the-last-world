@@ -15,9 +15,9 @@ Godot 4.8を使う。既存のVS Code設定に合わせ、`GODOT_BIN` にコン�
 
 - **Godot: Astera VSL (registered R3)** で正式のVSLを起動する。アステラ港の対応区画に入るとR3の描画に切り替わる。
 - **Godot: Astera Harbor R3 (private preview)** で代表区画を起動する。矢印キー／WASDで移動、E／Enterで設備を操作、Rでリセット、F2で描画方式を切り替える。
-- **Godot: Astera R3 (measure direct 1120x704)** と **Godot: Astera R3 (measure comparison 1120x704)** を実行とデバッグから順に選び、Ctrl+F5で計測する。操作検証後に同じ到着地点を計測し、自動終了する。出力された `MAP_RESULT` にFPS、フレーム時間中央値・p95、メモリ指標、描画呼び出し数が含まれる。
+- **Godot: Astera R3 (measure direct 1120x704)** と **Godot: Astera R3 (measure comparison 1120x704)** を実行とデバッグから順に選び、Ctrl+F5で計測する。操作検証後に同じ到着地点を計測し、自動終了する。`user://` に保存されるログの `MAP_RESULT` にFPS、フレーム時間中央値・p95、メモリ指標、描画呼び出し数が含まれる。
 
-キャプチャはプロジェクトの `user://` に保存する。Windowsの標準設定では `%APPDATA%/Godot/app_userdata/THE LAST WORLD ― 終焉の彼方 ―/` にある。1920×1080または1024×768の計測は、該当プロファイルの `--resolution` と出力名を調整する。
+ログとPNGはプロジェクトの `user://` に保存する。Windowsの標準設定では `%APPDATA%/Godot/app_userdata/THE LAST WORLD ― 終焉の彼方 ―/` にある。1920×1080または1024×768の計測は、該当プロファイルの `--resolution`、`--log-file`、`--map-output` の値を調整する。
 
 過去の画風を試遊する場合は、候補ZIP2点、Python 3.11以降、Pillowを使って次を実行する。
 
