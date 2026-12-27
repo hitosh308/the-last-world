@@ -1,0 +1,7846 @@
+{
+  "tiles": [
+    {
+      "x": 2,
+      "y": 0,
+      "asset": "terrain/moss_stone_0.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "asset": "terrain/moss_stone_1.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "asset": "terrain/moss_stone_0.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "asset": "terrain/moss_stone_1.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "asset": "terrain/moss_stone_0.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "asset": "terrain/moss_stone_1.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 8,
+      "y": 0,
+      "asset": "terrain/moss_stone_0.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 9,
+      "y": 0,
+      "asset": "terrain/moss_stone_1.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 10,
+      "y": 0,
+      "asset": "terrain/moss_stone_0.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 11,
+      "y": 0,
+      "asset": "terrain/moss_stone_1.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 12,
+      "y": 0,
+      "asset": "terrain/moss_stone_0.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 13,
+      "y": 0,
+      "asset": "terrain/moss_stone_1.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 14,
+      "y": 0,
+      "asset": "terrain/moss_stone_0.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 15,
+      "y": 0,
+      "asset": "terrain/moss_stone_1.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 16,
+      "y": 0,
+      "asset": "terrain/moss_stone_0.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 17,
+      "y": 0,
+      "asset": "terrain/moss_stone_1.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 18,
+      "y": 0,
+      "asset": "terrain/moss_stone_0.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 19,
+      "y": 0,
+      "asset": "terrain/moss_stone_1.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 20,
+      "y": 0,
+      "asset": "terrain/moss_stone_0.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 21,
+      "y": 0,
+      "asset": "terrain/moss_stone_1.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 22,
+      "y": 0,
+      "asset": "terrain/moss_stone_0.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 23,
+      "y": 0,
+      "asset": "terrain/moss_stone_1.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 24,
+      "y": 0,
+      "asset": "terrain/moss_stone_0.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 25,
+      "y": 0,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 26,
+      "y": 0,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 27,
+      "y": 0,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 28,
+      "y": 0,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 29,
+      "y": 0,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 30,
+      "y": 0,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 31,
+      "y": 0,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 32,
+      "y": 0,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 33,
+      "y": 0,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 34,
+      "y": 0,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 35,
+      "y": 0,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 36,
+      "y": 0,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 37,
+      "y": 0,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 38,
+      "y": 0,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "asset": "terrain/terrace_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "asset": "terrain/garden_3.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "asset": "terrain/garden_2.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "asset": "terrain/garden_3.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "asset": "terrain/garden_2.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 7,
+      "y": 1,
+      "asset": "terrain/garden_3.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 8,
+      "y": 1,
+      "asset": "terrain/garden_2.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 9,
+      "y": 1,
+      "asset": "terrain/garden_3.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 10,
+      "y": 1,
+      "asset": "terrain/garden_2.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 11,
+      "y": 1,
+      "asset": "terrain/terrace_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 12,
+      "y": 1,
+      "asset": "terrain/garden_2.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 13,
+      "y": 1,
+      "asset": "terrain/garden_3.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 14,
+      "y": 1,
+      "asset": "terrain/garden_2.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 15,
+      "y": 1,
+      "asset": "terrain/garden_3.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 16,
+      "y": 1,
+      "asset": "terrain/terrace_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 17,
+      "y": 1,
+      "asset": "terrain/terrace_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 18,
+      "y": 1,
+      "asset": "terrain/terrace_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 19,
+      "y": 1,
+      "asset": "terrain/terrace_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 20,
+      "y": 1,
+      "asset": "terrain/terrace_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 21,
+      "y": 1,
+      "asset": "terrain/terrace_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 22,
+      "y": 1,
+      "asset": "terrain/terrace_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 23,
+      "y": 1,
+      "asset": "terrain/terrace_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 24,
+      "y": 1,
+      "asset": "terrain/terrace_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 25,
+      "y": 1,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 26,
+      "y": 1,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 27,
+      "y": 1,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 28,
+      "y": 1,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 29,
+      "y": 1,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 30,
+      "y": 1,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 31,
+      "y": 1,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 32,
+      "y": 1,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 33,
+      "y": 1,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 34,
+      "y": 1,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 35,
+      "y": 1,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 36,
+      "y": 1,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 37,
+      "y": 1,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 38,
+      "y": 1,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "asset": "terrain/terrace_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "asset": "terrain/garden_1.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "asset": "terrain/garden_0.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "asset": "terrain/garden_1.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "asset": "terrain/garden_0.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 7,
+      "y": 2,
+      "asset": "terrain/garden_1.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 8,
+      "y": 2,
+      "asset": "terrain/garden_0.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 9,
+      "y": 2,
+      "asset": "terrain/garden_1.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 10,
+      "y": 2,
+      "asset": "terrain/garden_0.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 11,
+      "y": 2,
+      "asset": "terrain/terrace_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 12,
+      "y": 2,
+      "asset": "terrain/garden_0.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 13,
+      "y": 2,
+      "asset": "terrain/garden_1.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 14,
+      "y": 2,
+      "asset": "terrain/garden_0.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 15,
+      "y": 2,
+      "asset": "terrain/garden_1.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 16,
+      "y": 2,
+      "asset": "terrain/terrace_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 17,
+      "y": 2,
+      "asset": "terrain/terrace_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 18,
+      "y": 2,
+      "asset": "terrain/terrace_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 19,
+      "y": 2,
+      "asset": "terrain/terrace_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 20,
+      "y": 2,
+      "asset": "terrain/terrace_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 21,
+      "y": 2,
+      "asset": "terrain/terrace_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 22,
+      "y": 2,
+      "asset": "terrain/terrace_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 23,
+      "y": 2,
+      "asset": "terrain/terrace_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 24,
+      "y": 2,
+      "asset": "terrain/terrace_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 25,
+      "y": 2,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 26,
+      "y": 2,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 27,
+      "y": 2,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 28,
+      "y": 2,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 29,
+      "y": 2,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 30,
+      "y": 2,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 31,
+      "y": 2,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 32,
+      "y": 2,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 33,
+      "y": 2,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 34,
+      "y": 2,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 35,
+      "y": 2,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 36,
+      "y": 2,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 37,
+      "y": 2,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 38,
+      "y": 2,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "asset": "terrain/terrace_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "asset": "terrain/terrace_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "asset": "terrain/terrace_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "asset": "terrain/terrace_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "asset": "terrain/terrace_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "asset": "terrain/terrace_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 8,
+      "y": 3,
+      "asset": "terrain/terrace_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 9,
+      "y": 3,
+      "asset": "terrain/terrace_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 10,
+      "y": 3,
+      "asset": "terrain/terrace_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 11,
+      "y": 3,
+      "asset": "terrain/terrace_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 12,
+      "y": 3,
+      "asset": "terrain/terrace_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 13,
+      "y": 3,
+      "asset": "terrain/terrace_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 14,
+      "y": 3,
+      "asset": "terrain/terrace_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 15,
+      "y": 3,
+      "asset": "terrain/terrace_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 16,
+      "y": 3,
+      "asset": "terrain/terrace_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 17,
+      "y": 3,
+      "asset": "terrain/terrace_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 18,
+      "y": 3,
+      "asset": "terrain/terrace_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 19,
+      "y": 3,
+      "asset": "terrain/terrace_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 20,
+      "y": 3,
+      "asset": "terrain/terrace_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 21,
+      "y": 3,
+      "asset": "terrain/terrace_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 22,
+      "y": 3,
+      "asset": "terrain/terrace_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 23,
+      "y": 3,
+      "asset": "terrain/terrace_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 24,
+      "y": 3,
+      "asset": "terrain/terrace_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 25,
+      "y": 3,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 26,
+      "y": 3,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 27,
+      "y": 3,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 28,
+      "y": 3,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 29,
+      "y": 3,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 30,
+      "y": 3,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 31,
+      "y": 3,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 32,
+      "y": 3,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 33,
+      "y": 3,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 34,
+      "y": 3,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 35,
+      "y": 3,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 36,
+      "y": 3,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 37,
+      "y": 3,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 38,
+      "y": 3,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "asset": "terrain/terrace_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "asset": "terrain/terrace_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "asset": "terrain/terrace_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "asset": "terrain/terrace_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "asset": "terrain/terrace_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 7,
+      "y": 4,
+      "asset": "terrain/terrace_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 8,
+      "y": 4,
+      "asset": "terrain/terrace_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 9,
+      "y": 4,
+      "asset": "terrain/terrace_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 10,
+      "y": 4,
+      "asset": "terrain/terrace_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 11,
+      "y": 4,
+      "asset": "terrain/terrace_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 12,
+      "y": 4,
+      "asset": "terrain/terrace_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 13,
+      "y": 4,
+      "asset": "terrain/terrace_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 14,
+      "y": 4,
+      "asset": "terrain/terrace_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 15,
+      "y": 4,
+      "asset": "terrain/terrace_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 16,
+      "y": 4,
+      "asset": "terrain/terrace_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 17,
+      "y": 4,
+      "asset": "terrain/terrace_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 18,
+      "y": 4,
+      "asset": "terrain/terrace_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 19,
+      "y": 4,
+      "asset": "terrain/terrace_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 20,
+      "y": 4,
+      "asset": "terrain/terrace_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 21,
+      "y": 4,
+      "asset": "terrain/terrace_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 22,
+      "y": 4,
+      "asset": "terrain/terrace_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 23,
+      "y": 4,
+      "asset": "terrain/terrace_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 24,
+      "y": 4,
+      "asset": "terrain/terrace_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 25,
+      "y": 4,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 26,
+      "y": 4,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 27,
+      "y": 4,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 28,
+      "y": 4,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 29,
+      "y": 4,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 30,
+      "y": 4,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 31,
+      "y": 4,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 32,
+      "y": 4,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 33,
+      "y": 4,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 34,
+      "y": 4,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 35,
+      "y": 4,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 36,
+      "y": 4,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 37,
+      "y": 4,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 38,
+      "y": 4,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "asset": "terrain/moss_stone_2.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "asset": "terrain/moss_stone_3.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "asset": "terrain/moss_stone_2.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "asset": "terrain/moss_stone_3.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "asset": "terrain/moss_stone_2.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 7,
+      "y": 5,
+      "asset": "terrain/moss_stone_3.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 8,
+      "y": 5,
+      "asset": "terrain/moss_stone_2.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 9,
+      "y": 5,
+      "asset": "terrain/moss_stone_3.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 10,
+      "y": 5,
+      "asset": "terrain/moss_stone_2.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 11,
+      "y": 5,
+      "asset": "terrain/moss_stone_3.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 12,
+      "y": 5,
+      "asset": "terrain/moss_stone_2.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 13,
+      "y": 5,
+      "asset": "terrain/moss_stone_3.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 14,
+      "y": 5,
+      "asset": "terrain/moss_stone_2.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 15,
+      "y": 5,
+      "asset": "terrain/moss_stone_3.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 16,
+      "y": 5,
+      "asset": "terrain/terrace_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 17,
+      "y": 5,
+      "asset": "terrain/terrace_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 18,
+      "y": 5,
+      "asset": "terrain/moss_stone_2.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 19,
+      "y": 5,
+      "asset": "terrain/moss_stone_3.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 20,
+      "y": 5,
+      "asset": "terrain/moss_stone_2.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 21,
+      "y": 5,
+      "asset": "terrain/moss_stone_3.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 22,
+      "y": 5,
+      "asset": "terrain/moss_stone_2.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 23,
+      "y": 5,
+      "asset": "terrain/moss_stone_3.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 24,
+      "y": 5,
+      "asset": "terrain/moss_stone_2.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 25,
+      "y": 5,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 26,
+      "y": 5,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 27,
+      "y": 5,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 28,
+      "y": 5,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 29,
+      "y": 5,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 30,
+      "y": 5,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 31,
+      "y": 5,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 32,
+      "y": 5,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 33,
+      "y": 5,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 34,
+      "y": 5,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 35,
+      "y": 5,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 36,
+      "y": 5,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 37,
+      "y": 5,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 38,
+      "y": 5,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "asset": "terrain/ivory_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "asset": "terrain/garden_1.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "asset": "terrain/garden_0.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "asset": "terrain/garden_1.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "asset": "terrain/garden_0.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 7,
+      "y": 6,
+      "asset": "terrain/ivory_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 8,
+      "y": 6,
+      "asset": "terrain/ivory_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 9,
+      "y": 6,
+      "asset": "terrain/ivory_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 10,
+      "y": 6,
+      "asset": "terrain/garden_0.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 11,
+      "y": 6,
+      "asset": "terrain/garden_1.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 12,
+      "y": 6,
+      "asset": "terrain/garden_0.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 13,
+      "y": 6,
+      "asset": "terrain/ivory_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 14,
+      "y": 6,
+      "asset": "terrain/ivory_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 15,
+      "y": 6,
+      "asset": "terrain/peach_cobble_1.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 16,
+      "y": 6,
+      "asset": "terrain/ivory_0.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 17,
+      "y": 6,
+      "asset": "terrain/ivory_1.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 18,
+      "y": 6,
+      "asset": "terrain/ivory_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 19,
+      "y": 6,
+      "asset": "terrain/ivory_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 20,
+      "y": 6,
+      "asset": "terrain/ivory_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 21,
+      "y": 6,
+      "asset": "terrain/ivory_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 22,
+      "y": 6,
+      "asset": "terrain/ivory_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 23,
+      "y": 6,
+      "asset": "terrain/ivory_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 24,
+      "y": 6,
+      "asset": "terrain/ivory_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 25,
+      "y": 6,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 26,
+      "y": 6,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 27,
+      "y": 6,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 28,
+      "y": 6,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 29,
+      "y": 6,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 30,
+      "y": 6,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 31,
+      "y": 6,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 32,
+      "y": 6,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 33,
+      "y": 6,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 34,
+      "y": 6,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 35,
+      "y": 6,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 36,
+      "y": 6,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 37,
+      "y": 6,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 38,
+      "y": 6,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 2,
+      "y": 7,
+      "asset": "terrain/ivory_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "asset": "terrain/garden_3.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "asset": "terrain/garden_2.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 5,
+      "y": 7,
+      "asset": "terrain/garden_3.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 6,
+      "y": 7,
+      "asset": "terrain/garden_2.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 7,
+      "y": 7,
+      "asset": "terrain/ivory_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 8,
+      "y": 7,
+      "asset": "terrain/ivory_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 9,
+      "y": 7,
+      "asset": "terrain/ivory_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 10,
+      "y": 7,
+      "asset": "terrain/garden_2.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 11,
+      "y": 7,
+      "asset": "terrain/garden_3.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 12,
+      "y": 7,
+      "asset": "terrain/garden_2.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 13,
+      "y": 7,
+      "asset": "terrain/ivory_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 14,
+      "y": 7,
+      "asset": "terrain/ivory_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 15,
+      "y": 7,
+      "asset": "terrain/peach_cobble_3.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 16,
+      "y": 7,
+      "asset": "terrain/ivory_2.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 17,
+      "y": 7,
+      "asset": "terrain/ivory_3.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 18,
+      "y": 7,
+      "asset": "terrain/ivory_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 19,
+      "y": 7,
+      "asset": "terrain/ivory_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 20,
+      "y": 7,
+      "asset": "terrain/stone_landing_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 21,
+      "y": 7,
+      "asset": "terrain/stone_landing_3.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 22,
+      "y": 7,
+      "asset": "terrain/stone_landing_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 23,
+      "y": 7,
+      "asset": "terrain/stone_landing_3.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 24,
+      "y": 7,
+      "asset": "terrain/stone_landing_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 25,
+      "y": 7,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 26,
+      "y": 7,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 27,
+      "y": 7,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 28,
+      "y": 7,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 29,
+      "y": 7,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 30,
+      "y": 7,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 31,
+      "y": 7,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 32,
+      "y": 7,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 33,
+      "y": 7,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 34,
+      "y": 7,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 35,
+      "y": 7,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 36,
+      "y": 7,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 37,
+      "y": 7,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 38,
+      "y": 7,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 2,
+      "y": 8,
+      "asset": "terrain/ivory_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 3,
+      "y": 8,
+      "asset": "terrain/garden_1.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 4,
+      "y": 8,
+      "asset": "terrain/garden_0.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 5,
+      "y": 8,
+      "asset": "terrain/garden_1.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 6,
+      "y": 8,
+      "asset": "terrain/garden_0.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 7,
+      "y": 8,
+      "asset": "terrain/ivory_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 8,
+      "y": 8,
+      "asset": "terrain/ivory_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 9,
+      "y": 8,
+      "asset": "terrain/ivory_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 10,
+      "y": 8,
+      "asset": "terrain/garden_0.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 11,
+      "y": 8,
+      "asset": "terrain/garden_1.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 12,
+      "y": 8,
+      "asset": "terrain/garden_0.png",
+      "region_px": null,
+      "surface": "garden"
+    },
+    {
+      "x": 13,
+      "y": 8,
+      "asset": "terrain/ivory_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 14,
+      "y": 8,
+      "asset": "terrain/ivory_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 15,
+      "y": 8,
+      "asset": "terrain/peach_cobble_1.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 16,
+      "y": 8,
+      "asset": "terrain/ivory_0.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 17,
+      "y": 8,
+      "asset": "terrain/ivory_1.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 18,
+      "y": 8,
+      "asset": "terrain/ivory_0.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 19,
+      "y": 8,
+      "asset": "terrain/ivory_1.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 20,
+      "y": 8,
+      "asset": "terrain/stone_landing_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 21,
+      "y": 8,
+      "asset": "terrain/stone_landing_1.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 22,
+      "y": 8,
+      "asset": "terrain/stone_landing_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 23,
+      "y": 8,
+      "asset": "terrain/stone_landing_1.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 24,
+      "y": 8,
+      "asset": "terrain/stone_landing_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 25,
+      "y": 8,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 26,
+      "y": 8,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 27,
+      "y": 8,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 28,
+      "y": 8,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 29,
+      "y": 8,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 30,
+      "y": 8,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 31,
+      "y": 8,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 32,
+      "y": 8,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 33,
+      "y": 8,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 34,
+      "y": 8,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 35,
+      "y": 8,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 36,
+      "y": 8,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 37,
+      "y": 8,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 38,
+      "y": 8,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 2,
+      "y": 9,
+      "asset": "terrain/peach_cobble_2.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 3,
+      "y": 9,
+      "asset": "terrain/peach_cobble_3.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 4,
+      "y": 9,
+      "asset": "terrain/peach_cobble_2.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 5,
+      "y": 9,
+      "asset": "terrain/peach_cobble_3.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 6,
+      "y": 9,
+      "asset": "terrain/peach_cobble_2.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 7,
+      "y": 9,
+      "asset": "terrain/peach_cobble_3.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 8,
+      "y": 9,
+      "asset": "terrain/peach_cobble_2.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 9,
+      "y": 9,
+      "asset": "terrain/peach_cobble_3.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 10,
+      "y": 9,
+      "asset": "terrain/peach_cobble_2.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 11,
+      "y": 9,
+      "asset": "terrain/peach_cobble_3.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 12,
+      "y": 9,
+      "asset": "terrain/peach_cobble_2.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 13,
+      "y": 9,
+      "asset": "terrain/peach_cobble_3.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 14,
+      "y": 9,
+      "asset": "terrain/peach_cobble_2.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 15,
+      "y": 9,
+      "asset": "terrain/peach_cobble_3.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 16,
+      "y": 9,
+      "asset": "terrain/ivory_2.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 17,
+      "y": 9,
+      "asset": "terrain/ivory_3.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 18,
+      "y": 9,
+      "asset": "terrain/ivory_2.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 19,
+      "y": 9,
+      "asset": "terrain/ivory_3.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 20,
+      "y": 9,
+      "asset": "terrain/ivory_2.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 21,
+      "y": 9,
+      "asset": "terrain/ivory_3.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 22,
+      "y": 9,
+      "asset": "terrain/stone_landing_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 23,
+      "y": 9,
+      "asset": "terrain/stone_landing_3.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 24,
+      "y": 9,
+      "asset": "terrain/stone_landing_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 25,
+      "y": 9,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 26,
+      "y": 9,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 27,
+      "y": 9,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 28,
+      "y": 9,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 29,
+      "y": 9,
+      "asset": "terrain/moss_stone_3.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 30,
+      "y": 9,
+      "asset": "terrain/moss_stone_2.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 31,
+      "y": 9,
+      "asset": "terrain/moss_stone_3.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 32,
+      "y": 9,
+      "asset": "terrain/moss_stone_2.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 33,
+      "y": 9,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 34,
+      "y": 9,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 35,
+      "y": 9,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 36,
+      "y": 9,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 37,
+      "y": 9,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 38,
+      "y": 9,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 2,
+      "y": 10,
+      "asset": "terrain/peach_cobble_0.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 3,
+      "y": 10,
+      "asset": "terrain/peach_cobble_1.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 4,
+      "y": 10,
+      "asset": "terrain/peach_cobble_0.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 5,
+      "y": 10,
+      "asset": "terrain/peach_cobble_1.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 6,
+      "y": 10,
+      "asset": "terrain/peach_cobble_0.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 7,
+      "y": 10,
+      "asset": "terrain/peach_cobble_1.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 8,
+      "y": 10,
+      "asset": "terrain/peach_cobble_0.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 9,
+      "y": 10,
+      "asset": "terrain/peach_cobble_1.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 10,
+      "y": 10,
+      "asset": "terrain/peach_cobble_0.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 11,
+      "y": 10,
+      "asset": "terrain/peach_cobble_1.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 12,
+      "y": 10,
+      "asset": "terrain/peach_cobble_0.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 13,
+      "y": 10,
+      "asset": "terrain/peach_cobble_1.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 14,
+      "y": 10,
+      "asset": "terrain/peach_cobble_0.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 15,
+      "y": 10,
+      "asset": "terrain/peach_cobble_1.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 16,
+      "y": 10,
+      "asset": "terrain/ivory_0.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 17,
+      "y": 10,
+      "asset": "terrain/ivory_1.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 18,
+      "y": 10,
+      "asset": "terrain/ivory_0.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 19,
+      "y": 10,
+      "asset": "terrain/ivory_1.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 20,
+      "y": 10,
+      "asset": "terrain/ivory_0.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 21,
+      "y": 10,
+      "asset": "terrain/ivory_1.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 22,
+      "y": 10,
+      "asset": "terrain/stone_landing_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 23,
+      "y": 10,
+      "asset": "terrain/stone_landing_1.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 24,
+      "y": 10,
+      "asset": "terrain/stone_landing_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 25,
+      "y": 10,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 26,
+      "y": 10,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 27,
+      "y": 10,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 28,
+      "y": 10,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 29,
+      "y": 10,
+      "asset": "terrain/moss_stone_1.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 30,
+      "y": 10,
+      "asset": "terrain/moss_stone_0.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 31,
+      "y": 10,
+      "asset": "terrain/moss_stone_1.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 32,
+      "y": 10,
+      "asset": "terrain/moss_stone_0.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 33,
+      "y": 10,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 34,
+      "y": 10,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 35,
+      "y": 10,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 36,
+      "y": 10,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 37,
+      "y": 10,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 38,
+      "y": 10,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 2,
+      "y": 11,
+      "asset": "terrain/ivory_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 3,
+      "y": 11,
+      "asset": "terrain/ivory_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 4,
+      "y": 11,
+      "asset": "terrain/ivory_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 5,
+      "y": 11,
+      "asset": "terrain/ivory_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 6,
+      "y": 11,
+      "asset": "terrain/ivory_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 7,
+      "y": 11,
+      "asset": "terrain/ivory_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 8,
+      "y": 11,
+      "asset": "terrain/ivory_2.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 9,
+      "y": 11,
+      "asset": "terrain/ivory_3.png",
+      "region_px": null,
+      "surface": "terrace"
+    },
+    {
+      "x": 10,
+      "y": 11,
+      "asset": "terrain/peach_cobble_2.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 11,
+      "y": 11,
+      "asset": "terrain/peach_cobble_3.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 12,
+      "y": 11,
+      "asset": "terrain/peach_cobble_2.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 13,
+      "y": 11,
+      "asset": "terrain/peach_cobble_3.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 14,
+      "y": 11,
+      "asset": "terrain/peach_cobble_2.png",
+      "region_px": null,
+      "surface": "road"
+    },
+    {
+      "x": 24,
+      "y": 11,
+      "asset": "terrain/stone_landing_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 25,
+      "y": 11,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 26,
+      "y": 11,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 27,
+      "y": 11,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 28,
+      "y": 11,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 29,
+      "y": 11,
+      "asset": "terrain/moss_stone_3.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 30,
+      "y": 11,
+      "asset": "terrain/moss_stone_2.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 31,
+      "y": 11,
+      "asset": "terrain/moss_stone_3.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 32,
+      "y": 11,
+      "asset": "terrain/moss_stone_2.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 33,
+      "y": 11,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 34,
+      "y": 11,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 35,
+      "y": 11,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 36,
+      "y": 11,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 37,
+      "y": 11,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 38,
+      "y": 11,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        288,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 2,
+      "y": 12,
+      "asset": "terrain/stone_landing_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 3,
+      "y": 12,
+      "asset": "terrain/stone_landing_1.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 4,
+      "y": 12,
+      "asset": "terrain/stone_landing_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 5,
+      "y": 12,
+      "asset": "terrain/stone_landing_1.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 6,
+      "y": 12,
+      "asset": "terrain/stone_landing_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 7,
+      "y": 12,
+      "asset": "terrain/stone_landing_1.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 8,
+      "y": 12,
+      "asset": "terrain/stone_landing_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 9,
+      "y": 12,
+      "asset": "terrain/stone_landing_1.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 10,
+      "y": 12,
+      "asset": "terrain/stone_landing_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 11,
+      "y": 12,
+      "asset": "terrain/stone_landing_1.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 12,
+      "y": 12,
+      "asset": "terrain/stone_landing_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 13,
+      "y": 12,
+      "asset": "terrain/stone_landing_1.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 14,
+      "y": 12,
+      "asset": "terrain/stone_landing_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 24,
+      "y": 12,
+      "asset": "terrain/stone_landing_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 27,
+      "y": 12,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 28,
+      "y": 12,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 29,
+      "y": 12,
+      "asset": "terrain/moss_stone_1.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 30,
+      "y": 12,
+      "asset": "terrain/moss_stone_0.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 31,
+      "y": 12,
+      "asset": "terrain/moss_stone_1.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 32,
+      "y": 12,
+      "asset": "terrain/moss_stone_0.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 33,
+      "y": 12,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 34,
+      "y": 12,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 35,
+      "y": 12,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 36,
+      "y": 12,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 37,
+      "y": 12,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 38,
+      "y": 12,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        384,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 2,
+      "y": 13,
+      "asset": "terrain/stone_landing_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 3,
+      "y": 13,
+      "asset": "terrain/stone_landing_3.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 4,
+      "y": 13,
+      "asset": "terrain/stone_landing_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 5,
+      "y": 13,
+      "asset": "terrain/stone_landing_3.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 6,
+      "y": 13,
+      "asset": "terrain/stone_landing_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 7,
+      "y": 13,
+      "asset": "terrain/stone_landing_3.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 8,
+      "y": 13,
+      "asset": "terrain/stone_landing_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 9,
+      "y": 13,
+      "asset": "terrain/stone_landing_3.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 10,
+      "y": 13,
+      "asset": "terrain/stone_landing_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 11,
+      "y": 13,
+      "asset": "terrain/stone_landing_3.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 12,
+      "y": 13,
+      "asset": "terrain/stone_landing_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 13,
+      "y": 13,
+      "asset": "terrain/stone_landing_3.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 14,
+      "y": 13,
+      "asset": "terrain/stone_landing_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 15,
+      "y": 13,
+      "asset": "terrain/stone_landing_3.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 16,
+      "y": 13,
+      "asset": "terrain/stone_landing_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 17,
+      "y": 13,
+      "asset": "terrain/stone_landing_3.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 18,
+      "y": 13,
+      "asset": "terrain/stone_landing_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 19,
+      "y": 13,
+      "asset": "terrain/stone_landing_3.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 20,
+      "y": 13,
+      "asset": "terrain/stone_landing_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 21,
+      "y": 13,
+      "asset": "terrain/stone_landing_3.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 22,
+      "y": 13,
+      "asset": "terrain/stone_landing_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 25,
+      "y": 13,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 26,
+      "y": 13,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 27,
+      "y": 13,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 28,
+      "y": 13,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 29,
+      "y": 13,
+      "asset": "terrain/moss_stone_3.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 30,
+      "y": 13,
+      "asset": "terrain/moss_stone_2.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 31,
+      "y": 13,
+      "asset": "terrain/moss_stone_3.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 32,
+      "y": 13,
+      "asset": "terrain/moss_stone_2.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 33,
+      "y": 13,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 34,
+      "y": 13,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 35,
+      "y": 13,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 36,
+      "y": 13,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 37,
+      "y": 13,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 38,
+      "y": 13,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        480,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 2,
+      "y": 14,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 3,
+      "y": 14,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 4,
+      "y": 14,
+      "asset": "terrain/blue_quay_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 5,
+      "y": 14,
+      "asset": "terrain/blue_quay_1.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 6,
+      "y": 14,
+      "asset": "terrain/blue_quay_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 7,
+      "y": 14,
+      "asset": "terrain/blue_quay_1.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 8,
+      "y": 14,
+      "asset": "terrain/blue_quay_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 9,
+      "y": 14,
+      "asset": "terrain/blue_quay_1.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 10,
+      "y": 14,
+      "asset": "terrain/blue_quay_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 11,
+      "y": 14,
+      "asset": "terrain/blue_quay_1.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 12,
+      "y": 14,
+      "asset": "terrain/blue_quay_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 13,
+      "y": 14,
+      "asset": "terrain/blue_quay_1.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 14,
+      "y": 14,
+      "asset": "terrain/blue_quay_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 15,
+      "y": 14,
+      "asset": "terrain/blue_quay_1.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 16,
+      "y": 14,
+      "asset": "terrain/blue_quay_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 17,
+      "y": 14,
+      "asset": "terrain/blue_quay_1.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 18,
+      "y": 14,
+      "asset": "terrain/blue_quay_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 19,
+      "y": 14,
+      "asset": "terrain/blue_quay_1.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 20,
+      "y": 14,
+      "asset": "terrain/blue_quay_0.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 25,
+      "y": 14,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 26,
+      "y": 14,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 27,
+      "y": 14,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 28,
+      "y": 14,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 29,
+      "y": 14,
+      "asset": "terrain/moss_stone_1.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 30,
+      "y": 14,
+      "asset": "terrain/moss_stone_0.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 31,
+      "y": 14,
+      "asset": "terrain/moss_stone_1.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 32,
+      "y": 14,
+      "asset": "terrain/moss_stone_0.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 33,
+      "y": 14,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 34,
+      "y": 14,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 35,
+      "y": 14,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 36,
+      "y": 14,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 37,
+      "y": 14,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 38,
+      "y": 14,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        576,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 2,
+      "y": 15,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 3,
+      "y": 15,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 4,
+      "y": 15,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 5,
+      "y": 15,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 6,
+      "y": 15,
+      "asset": "terrain/blue_quay_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 7,
+      "y": 15,
+      "asset": "terrain/blue_quay_3.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 8,
+      "y": 15,
+      "asset": "terrain/blue_quay_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 9,
+      "y": 15,
+      "asset": "terrain/blue_quay_3.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 10,
+      "y": 15,
+      "asset": "terrain/blue_quay_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 11,
+      "y": 15,
+      "asset": "terrain/blue_quay_3.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 12,
+      "y": 15,
+      "asset": "terrain/blue_quay_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 13,
+      "y": 15,
+      "asset": "terrain/blue_quay_3.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 14,
+      "y": 15,
+      "asset": "terrain/blue_quay_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 15,
+      "y": 15,
+      "asset": "terrain/blue_quay_3.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 16,
+      "y": 15,
+      "asset": "terrain/blue_quay_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 17,
+      "y": 15,
+      "asset": "terrain/blue_quay_3.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 18,
+      "y": 15,
+      "asset": "terrain/blue_quay_2.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 19,
+      "y": 15,
+      "asset": "terrain/blue_quay_3.png",
+      "region_px": null,
+      "surface": "quay"
+    },
+    {
+      "x": 25,
+      "y": 15,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 26,
+      "y": 15,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 27,
+      "y": 15,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 28,
+      "y": 15,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 29,
+      "y": 15,
+      "asset": "terrain/moss_stone_3.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 30,
+      "y": 15,
+      "asset": "terrain/moss_stone_2.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 31,
+      "y": 15,
+      "asset": "terrain/moss_stone_3.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 32,
+      "y": 15,
+      "asset": "terrain/moss_stone_2.png",
+      "region_px": null,
+      "surface": "cliff"
+    },
+    {
+      "x": 33,
+      "y": 15,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 34,
+      "y": 15,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 35,
+      "y": 15,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 36,
+      "y": 15,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 37,
+      "y": 15,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 38,
+      "y": 15,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        672,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 2,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 3,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 4,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 5,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 6,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 7,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 8,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 9,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 10,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 11,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 12,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 13,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 14,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 15,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 16,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 17,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 18,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 19,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 20,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 21,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 22,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 23,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 24,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 25,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 26,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 27,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 28,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 29,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 30,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 31,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 32,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 33,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 34,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 35,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 36,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 37,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 38,
+      "y": 16,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        0,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 2,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 3,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 4,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 5,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 6,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 7,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 8,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 9,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 10,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 11,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 12,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 13,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 14,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 15,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 16,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 17,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 18,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 19,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 20,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 21,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 22,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 23,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 24,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 25,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 26,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 27,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 28,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 29,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 30,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 31,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 32,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 33,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 34,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 35,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 36,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 37,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 38,
+      "y": 17,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        96,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 2,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 3,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 4,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 5,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 6,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 7,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 8,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 9,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 10,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 11,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 12,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 13,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 14,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 15,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 16,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 17,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 18,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 19,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 20,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 21,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 22,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 23,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 24,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 25,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 26,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 27,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 28,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 29,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 30,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 31,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        672,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 32,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        0,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 33,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        96,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 34,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        192,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 35,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        288,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 36,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        384,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 37,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        480,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    },
+    {
+      "x": 38,
+      "y": 18,
+      "asset": "terrain/ocean_wide.png",
+      "region_px": [
+        576,
+        192,
+        96,
+        96
+      ],
+      "surface": "water"
+    }
+  ],
+  "placements": [
+    {
+      "asset": "structure/retaining_wall.png",
+      "anchor_cell": [
+        4.3,
+        1.3
+      ],
+      "layer": "back",
+      "scale": 1.0,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/retaining_wall.png",
+      "anchor_cell": [
+        8.1,
+        1.3
+      ],
+      "layer": "back",
+      "scale": 1.0,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/retaining_wall.png",
+      "anchor_cell": [
+        12.0,
+        1.3
+      ],
+      "layer": "back",
+      "scale": 1.0,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/retaining_wall.png",
+      "anchor_cell": [
+        15.8,
+        1.3
+      ],
+      "layer": "back",
+      "scale": 1.0,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/retaining_wall.png",
+      "anchor_cell": [
+        19.6,
+        1.3
+      ],
+      "layer": "back",
+      "scale": 1.0,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/retaining_wall.png",
+      "anchor_cell": [
+        23.4,
+        1.3
+      ],
+      "layer": "back",
+      "scale": 1.0,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/residence.png",
+      "anchor_cell": [
+        5.0,
+        3.2
+      ],
+      "layer": "object",
+      "scale": 0.87,
+      "role": "context_architecture",
+      "shadow": true,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/residence.png",
+      "anchor_cell": [
+        9.1,
+        2.85
+      ],
+      "layer": "object",
+      "scale": 0.95,
+      "role": "context_architecture",
+      "shadow": true,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/residence.png",
+      "anchor_cell": [
+        13.65,
+        3.03
+      ],
+      "layer": "object",
+      "scale": 1.0,
+      "role": "context_architecture",
+      "shadow": true,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/residence.png",
+      "anchor_cell": [
+        9.4,
+        8.8
+      ],
+      "layer": "object",
+      "scale": 0.91,
+      "role": "context_architecture",
+      "shadow": true,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/residence.png",
+      "anchor_cell": [
+        11.95,
+        8.5
+      ],
+      "layer": "object",
+      "scale": 0.64,
+      "role": "context_architecture",
+      "shadow": true,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/bakery.png",
+      "anchor_cell": [
+        4.5,
+        8.8
+      ],
+      "layer": "object",
+      "scale": 0.9,
+      "role": "context_architecture",
+      "shadow": true,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/retaining_wall_cont.png",
+      "anchor_cell": [
+        4.0,
+        6.2
+      ],
+      "layer": "wall",
+      "scale": 1,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": [
+        380,
+        151
+      ],
+      "rotation_deg": 0
+    },
+    {
+      "asset": "shadow/strong.png",
+      "anchor_cell": [
+        4.0,
+        6.24
+      ],
+      "layer": "ground_shadow",
+      "scale": 1.7,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": [
+        206,
+        40
+      ],
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/retaining_wall_cont.png",
+      "anchor_cell": [
+        7.8,
+        6.2
+      ],
+      "layer": "wall",
+      "scale": 1,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": [
+        380,
+        151
+      ],
+      "rotation_deg": 0
+    },
+    {
+      "asset": "shadow/strong.png",
+      "anchor_cell": [
+        7.8,
+        6.24
+      ],
+      "layer": "ground_shadow",
+      "scale": 1.7,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": [
+        206,
+        40
+      ],
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/retaining_wall_cont.png",
+      "anchor_cell": [
+        11.5,
+        6.2
+      ],
+      "layer": "wall",
+      "scale": 1,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": [
+        380,
+        151
+      ],
+      "rotation_deg": 0
+    },
+    {
+      "asset": "shadow/strong.png",
+      "anchor_cell": [
+        11.5,
+        6.24
+      ],
+      "layer": "ground_shadow",
+      "scale": 1.7,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": [
+        206,
+        40
+      ],
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/retaining_wall_cont.png",
+      "anchor_cell": [
+        14.1,
+        6.2
+      ],
+      "layer": "wall",
+      "scale": 1,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": [
+        355,
+        151
+      ],
+      "rotation_deg": 0
+    },
+    {
+      "asset": "shadow/strong.png",
+      "anchor_cell": [
+        14.1,
+        6.24
+      ],
+      "layer": "ground_shadow",
+      "scale": 1.7,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": [
+        206,
+        40
+      ],
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/retaining_wall_cont.png",
+      "anchor_cell": [
+        19.9,
+        6.2
+      ],
+      "layer": "wall",
+      "scale": 1,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": [
+        355,
+        151
+      ],
+      "rotation_deg": 0
+    },
+    {
+      "asset": "shadow/strong.png",
+      "anchor_cell": [
+        19.9,
+        6.24
+      ],
+      "layer": "ground_shadow",
+      "scale": 1.7,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": [
+        206,
+        40
+      ],
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/retaining_wall_cont.png",
+      "anchor_cell": [
+        23.45,
+        6.2
+      ],
+      "layer": "wall",
+      "scale": 1,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": [
+        380,
+        151
+      ],
+      "rotation_deg": 0
+    },
+    {
+      "asset": "shadow/strong.png",
+      "anchor_cell": [
+        23.45,
+        6.24
+      ],
+      "layer": "ground_shadow",
+      "scale": 1.7,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": [
+        206,
+        40
+      ],
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/stairs_2x3.png",
+      "anchor_cell": [
+        17.0,
+        6.95
+      ],
+      "layer": "wall",
+      "scale": 1,
+      "role": "R1_stairs_16_17_5",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "equipment/hatch_open.png",
+      "anchor_cell": [
+        19.5,
+        2.95
+      ],
+      "layer": "object",
+      "scale": 0.68,
+      "role": "R1_hatch_19_2",
+      "shadow": true,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "equipment/white_lever.png",
+      "anchor_cell": [
+        19.5,
+        3.94
+      ],
+      "layer": "object",
+      "scale": 0.78,
+      "role": "R1_lever_19_3",
+      "shadow": true,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "equipment/terminal.png",
+      "anchor_cell": [
+        21.5,
+        4.94
+      ],
+      "layer": "object",
+      "scale": 0.75,
+      "role": "R1_terminal_21_4",
+      "shadow": true,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "equipment/solar.png",
+      "anchor_cell": [
+        23.25,
+        3.15
+      ],
+      "layer": "object",
+      "scale": 0.69,
+      "role": "decorative_equipment",
+      "shadow": true,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/planter.png",
+      "anchor_cell": [
+        6.1,
+        3.05
+      ],
+      "layer": "object",
+      "scale": 0.9,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/planter.png",
+      "anchor_cell": [
+        8.2,
+        3.35
+      ],
+      "layer": "object",
+      "scale": 0.75,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/planter.png",
+      "anchor_cell": [
+        12.55,
+        3.3
+      ],
+      "layer": "object",
+      "scale": 0.8,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/planter.png",
+      "anchor_cell": [
+        15.2,
+        2.7
+      ],
+      "layer": "object",
+      "scale": 0.63,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/planter.png",
+      "anchor_cell": [
+        22.9,
+        2.57
+      ],
+      "layer": "object",
+      "scale": 0.75,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/planter.png",
+      "anchor_cell": [
+        24.3,
+        4.8
+      ],
+      "layer": "object",
+      "scale": 0.65,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/planter.png",
+      "anchor_cell": [
+        14.6,
+        4.88
+      ],
+      "layer": "object",
+      "scale": 0.62,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/planter.png",
+      "anchor_cell": [
+        18.3,
+        4.8
+      ],
+      "layer": "object",
+      "scale": 0.5,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/planter.png",
+      "anchor_cell": [
+        9.75,
+        9.05
+      ],
+      "layer": "object",
+      "scale": 0.7,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/planter.png",
+      "anchor_cell": [
+        12.7,
+        8.7
+      ],
+      "layer": "object",
+      "scale": 0.64,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/vine.png",
+      "anchor_cell": [
+        5.25,
+        2.8
+      ],
+      "layer": "object",
+      "scale": 0.78,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/vine.png",
+      "anchor_cell": [
+        8.8,
+        2.7
+      ],
+      "layer": "object",
+      "scale": 0.65,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/vine.png",
+      "anchor_cell": [
+        13.4,
+        2.8
+      ],
+      "layer": "object",
+      "scale": 0.8,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/vine.png",
+      "anchor_cell": [
+        9.4,
+        8.2
+      ],
+      "layer": "object",
+      "scale": 0.76,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/vine.png",
+      "anchor_cell": [
+        12.1,
+        8.0
+      ],
+      "layer": "object",
+      "scale": 0.6,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/vine.png",
+      "anchor_cell": [
+        15.1,
+        6.15
+      ],
+      "layer": "object",
+      "scale": 0.6,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/vine.png",
+      "anchor_cell": [
+        18.9,
+        6.15
+      ],
+      "layer": "object",
+      "scale": 0.6,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/vine.png",
+      "anchor_cell": [
+        22.7,
+        6.18
+      ],
+      "layer": "object",
+      "scale": 0.73,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/bush.png",
+      "anchor_cell": [
+        5.1,
+        5.7
+      ],
+      "layer": "object",
+      "scale": 0.63,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/bush.png",
+      "anchor_cell": [
+        10.9,
+        5.9
+      ],
+      "layer": "object",
+      "scale": 0.65,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/bush.png",
+      "anchor_cell": [
+        14.3,
+        6.1
+      ],
+      "layer": "object",
+      "scale": 0.64,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/bush.png",
+      "anchor_cell": [
+        22.7,
+        6.15
+      ],
+      "layer": "object",
+      "scale": 0.63,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/bush.png",
+      "anchor_cell": [
+        23.9,
+        7.1
+      ],
+      "layer": "object",
+      "scale": 0.62,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/bush.png",
+      "anchor_cell": [
+        6.6,
+        8.65
+      ],
+      "layer": "object",
+      "scale": 0.63,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/bush.png",
+      "anchor_cell": [
+        12.9,
+        8.9
+      ],
+      "layer": "object",
+      "scale": 0.65,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/bush.png",
+      "anchor_cell": [
+        15.4,
+        3.45
+      ],
+      "layer": "object",
+      "scale": 0.6,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/bush.png",
+      "anchor_cell": [
+        23.45,
+        1.4
+      ],
+      "layer": "object",
+      "scale": 0.78,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/bush.png",
+      "anchor_cell": [
+        18.5,
+        6.1
+      ],
+      "layer": "object",
+      "scale": 0.62,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "decoration/bush.png",
+      "anchor_cell": [
+        24.2,
+        9.0
+      ],
+      "layer": "object",
+      "scale": 0.55,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "equipment/lantern.png",
+      "anchor_cell": [
+        13.6,
+        8.0
+      ],
+      "layer": "object",
+      "scale": 0.63,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "lighting/amber_glow.png",
+      "anchor_cell": [
+        13.6,
+        8.05
+      ],
+      "layer": "lighting",
+      "scale": 0.36,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        4.9,
+        5.1
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        6.65,
+        5.1
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        8.4,
+        5.1
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        10.15,
+        5.1
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        11.9,
+        5.1
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        13.65,
+        5.1
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        15.1,
+        5.1
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        18.9,
+        5.1
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        20.65,
+        5.1
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        22.4,
+        5.1
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        24.15,
+        5.1
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_vertical.png",
+      "anchor_cell": [
+        24.62,
+        2.2
+      ],
+      "layer": "rail",
+      "scale": 0.82,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_vertical.png",
+      "anchor_cell": [
+        24.62,
+        4.87
+      ],
+      "layer": "rail",
+      "scale": 0.82,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_vertical.png",
+      "anchor_cell": [
+        24.62,
+        7.54
+      ],
+      "layer": "rail",
+      "scale": 0.82,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_vertical.png",
+      "anchor_cell": [
+        24.62,
+        10.209999999999999
+      ],
+      "layer": "rail",
+      "scale": 0.82,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/quay_face_white.png",
+      "anchor_cell": [
+        3.2,
+        14.35
+      ],
+      "layer": "coast",
+      "scale": 1,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": [
+        230,
+        128
+      ],
+      "rotation_deg": 0
+    },
+    {
+      "asset": "water/foam_0.png",
+      "anchor_cell": [
+        2.4000000000000004,
+        14.469999999999999
+      ],
+      "layer": "water_fx",
+      "scale": 0.83,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "water/foam_0.png",
+      "anchor_cell": [
+        4.0,
+        14.469999999999999
+      ],
+      "layer": "water_fx",
+      "scale": 0.83,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/quay_face_white.png",
+      "anchor_cell": [
+        5.3,
+        15.35
+      ],
+      "layer": "coast",
+      "scale": 1,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": [
+        200,
+        128
+      ],
+      "rotation_deg": 0
+    },
+    {
+      "asset": "water/foam_0.png",
+      "anchor_cell": [
+        4.5,
+        15.469999999999999
+      ],
+      "layer": "water_fx",
+      "scale": 0.83,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "water/foam_0.png",
+      "anchor_cell": [
+        6.1,
+        15.469999999999999
+      ],
+      "layer": "water_fx",
+      "scale": 0.83,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/quay_face_white.png",
+      "anchor_cell": [
+        7.8,
+        16.6
+      ],
+      "layer": "coast",
+      "scale": 1,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": [
+        300,
+        128
+      ],
+      "rotation_deg": 0
+    },
+    {
+      "asset": "water/foam_0.png",
+      "anchor_cell": [
+        7.0,
+        16.720000000000002
+      ],
+      "layer": "water_fx",
+      "scale": 0.83,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "water/foam_0.png",
+      "anchor_cell": [
+        8.6,
+        16.720000000000002
+      ],
+      "layer": "water_fx",
+      "scale": 0.83,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/quay_face_white.png",
+      "anchor_cell": [
+        11.35,
+        16.6
+      ],
+      "layer": "coast",
+      "scale": 1,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": [
+        365,
+        128
+      ],
+      "rotation_deg": 0
+    },
+    {
+      "asset": "water/foam_0.png",
+      "anchor_cell": [
+        10.549999999999999,
+        16.720000000000002
+      ],
+      "layer": "water_fx",
+      "scale": 0.83,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "water/foam_0.png",
+      "anchor_cell": [
+        12.15,
+        16.720000000000002
+      ],
+      "layer": "water_fx",
+      "scale": 0.83,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/quay_face_white.png",
+      "anchor_cell": [
+        15.1,
+        16.6
+      ],
+      "layer": "coast",
+      "scale": 1,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": [
+        365,
+        128
+      ],
+      "rotation_deg": 0
+    },
+    {
+      "asset": "water/foam_0.png",
+      "anchor_cell": [
+        14.299999999999999,
+        16.720000000000002
+      ],
+      "layer": "water_fx",
+      "scale": 0.83,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "water/foam_0.png",
+      "anchor_cell": [
+        15.9,
+        16.720000000000002
+      ],
+      "layer": "water_fx",
+      "scale": 0.83,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/quay_face_white.png",
+      "anchor_cell": [
+        18.8,
+        16.6
+      ],
+      "layer": "coast",
+      "scale": 1,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": [
+        365,
+        128
+      ],
+      "rotation_deg": 0
+    },
+    {
+      "asset": "water/foam_0.png",
+      "anchor_cell": [
+        18.0,
+        16.720000000000002
+      ],
+      "layer": "water_fx",
+      "scale": 0.83,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "water/foam_0.png",
+      "anchor_cell": [
+        19.6,
+        16.720000000000002
+      ],
+      "layer": "water_fx",
+      "scale": 0.83,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/quay_face_white.png",
+      "anchor_cell": [
+        22.55,
+        16.6
+      ],
+      "layer": "coast",
+      "scale": 1,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": [
+        380,
+        128
+      ],
+      "rotation_deg": 0
+    },
+    {
+      "asset": "water/foam_0.png",
+      "anchor_cell": [
+        21.75,
+        16.720000000000002
+      ],
+      "layer": "water_fx",
+      "scale": 0.83,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "water/foam_0.png",
+      "anchor_cell": [
+        23.35,
+        16.720000000000002
+      ],
+      "layer": "water_fx",
+      "scale": 0.83,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/quay_face_white.png",
+      "anchor_cell": [
+        24.35,
+        16.55
+      ],
+      "layer": "coast",
+      "scale": 1,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": [
+        142,
+        128
+      ],
+      "rotation_deg": 0
+    },
+    {
+      "asset": "water/foam_0.png",
+      "anchor_cell": [
+        23.55,
+        16.67
+      ],
+      "layer": "water_fx",
+      "scale": 0.83,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "water/foam_0.png",
+      "anchor_cell": [
+        25.150000000000002,
+        16.67
+      ],
+      "layer": "water_fx",
+      "scale": 0.83,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        7.4,
+        15.85
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        9.15,
+        15.85
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        10.9,
+        15.85
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        12.65,
+        15.85
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        14.4,
+        15.85
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        16.15,
+        15.85
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        17.9,
+        15.85
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        19.65,
+        15.85
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        21.4,
+        15.85
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        23.15,
+        15.85
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/rail_horizontal.png",
+      "anchor_cell": [
+        24.1,
+        15.85
+      ],
+      "layer": "rail",
+      "scale": 0.95,
+      "role": "visual_only",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/cliff_rocks.png",
+      "anchor_cell": [
+        29.7,
+        11.25
+      ],
+      "layer": "coast",
+      "scale": 0.9,
+      "role": "outer_breakwater_context",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/cliff_rocks.png",
+      "anchor_cell": [
+        30.6,
+        13.25
+      ],
+      "layer": "coast",
+      "scale": 0.8,
+      "role": "outer_breakwater_context",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "structure/cliff_rocks.png",
+      "anchor_cell": [
+        30.5,
+        15.8
+      ],
+      "layer": "coast",
+      "scale": 1.0,
+      "role": "outer_breakwater_context",
+      "shadow": false,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/mooring_crate.png",
+      "anchor_cell": [
+        21.95,
+        14.7
+      ],
+      "layer": "object",
+      "scale": 0.72,
+      "role": "decorative_mooring",
+      "shadow": true,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/mooring_crate.png",
+      "anchor_cell": [
+        23.8,
+        13.55
+      ],
+      "layer": "object",
+      "scale": 0.62,
+      "role": "decorative_mooring",
+      "shadow": true,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/mooring_crate.png",
+      "anchor_cell": [
+        15.3,
+        11.45
+      ],
+      "layer": "object",
+      "scale": 0.67,
+      "role": "decorative_mooring",
+      "shadow": true,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    },
+    {
+      "asset": "foreground/mooring_crate.png",
+      "anchor_cell": [
+        8.4,
+        11.7
+      ],
+      "layer": "object",
+      "scale": 0.7,
+      "role": "decorative_mooring",
+      "shadow": true,
+      "visual_size_px": null,
+      "rotation_deg": 0
+    }
+  ]
+}

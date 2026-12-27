@@ -1,0 +1,57 @@
+{
+  "water": {
+    "frames": [
+      "water/foam_0.png",
+      "water/foam_1.png",
+      "water/foam_2.png",
+      "water/foam_3.png"
+    ]
+  },
+  "characters": {
+    "kai": {
+      "sheet": "characters/kai_sheet.png",
+      "frame_px": [
+        192,
+        192
+      ],
+      "directions": [
+        "south",
+        "west",
+        "east",
+        "north"
+      ],
+      "float_px": 0,
+      "walk_fps_candidate": 8
+    },
+    "lux": {
+      "sheet": "characters/lux_sheet.png",
+      "frame_px": [
+        192,
+        192
+      ],
+      "directions": [
+        "south",
+        "west",
+        "east",
+        "north"
+      ],
+      "float_px": 29,
+      "walk_fps_candidate": 6
+    },
+    "npc": {
+      "sheet": "characters/npc_sheet.png",
+      "frame_px": [
+        192,
+        192
+      ],
+      "directions": [
+        "south",
+        "west",
+        "east",
+        "north"
+      ],
+      "float_px": 0,
+      "walk_fps_candidate": 8
+    }
+  }
+}

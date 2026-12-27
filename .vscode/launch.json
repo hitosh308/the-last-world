@@ -2,6 +2,14 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "Godot: Astera Harbor R3",
+      "type": "godot",
+      "request": "launch",
+      "project": "${workspaceFolder}",
+      "scene": "res://tests/vsl/harbor-illustration/prototype.tscn",
+      "preLaunchTask": "Godot: Import harbor illustration"
+    },
+    {
       "name": "Godot: PROTO-002",
       "type": "godot",
       "request": "launch",
@@ -16,6 +24,42 @@
       "scene": "main",
       "preLaunchTask": "Godot: Prepare PROTO-006",
       "additional_options": "--log-file build/vsl-003/debug.log -- --prototype=006 --exploration-art --battle-fx"
+    },
+    {
+      "name": "Godot: Astera VSL (local R3 layer)",
+      "type": "godot",
+      "request": "launch",
+      "project": "${workspaceFolder}",
+      "scene": "main",
+      "preLaunchTask": "Godot: Import harbor illustration",
+      "additional_options": "-- --mode=vsl --harbor-illustrated-local"
+    },
+    {
+      "name": "Godot: Astera VSL (registered R3)",
+      "type": "godot",
+      "request": "launch",
+      "project": "${workspaceFolder}",
+      "scene": "main",
+      "preLaunchTask": "Godot: Import harbor illustration",
+      "additional_options": "-- --mode=vsl"
+    },
+    {
+      "name": "Godot: Astera R3 (measure direct 1120x704)",
+      "type": "godot",
+      "request": "launch",
+      "project": "${workspaceFolder}",
+      "scene": "res://tests/vsl/harbor-illustration/prototype.tscn",
+      "preLaunchTask": "Godot: Import harbor illustration",
+      "additional_options": "--resolution 1120x704 --log-file user://harbor-r3-direct-1120x704.log -- --map-verify --map-output=user://harbor-r3-direct-1120x704"
+    },
+    {
+      "name": "Godot: Astera R3 (measure comparison 1120x704)",
+      "type": "godot",
+      "request": "launch",
+      "project": "${workspaceFolder}",
+      "scene": "res://tests/vsl/harbor-illustration/prototype.tscn",
+      "preLaunchTask": "Godot: Import harbor illustration",
+      "additional_options": "--resolution 1120x704 --log-file user://harbor-r3-comparison-1120x704.log -- --map-verify --map-legacy --map-output=user://harbor-r3-comparison-1120x704"
     }
   ]
 }

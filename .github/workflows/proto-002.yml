@@ -58,6 +58,10 @@ jobs:
         run: ./scripts/install-godot-linux.sh --engine-only
       - name: Import and run tests
         run: ./scripts/check.sh
+      - name: Verify the public harbor art boundary and renderer
+        run: |
+          python3 scripts/check-harbor-public.py
+          "$GODOT_BIN" --headless --path . --script res://tests/vsl/harbor-illustration/integration.gd
       - name: Verify the production Astera VSL entry and contract suites
         run: |
           export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/astera.XXXXXX")"
@@ -147,6 +151,14 @@ jobs:
     steps:
       - *validate-target
       - *checkout
+      - name: Verify harbor asset publication authorization
+        id: harbor-publication
+        run: |
+          python3 scripts/check-harbor-public.py --require-publication-gate
+          registry=assets/vsl/astera/harbor_illustration/RIGHTS.json
+          if jq -e '(.records | length) == 0 or .publication_scope == "product_release"' "$registry" > /dev/null; then
+            echo "product_zip=true" >> "$GITHUB_OUTPUT"
+          fi
       - *configure-godot
       - &install-godot
         name: Install verified Godot and Web templates
@@ -157,13 +169,18 @@ jobs:
           ./scripts/check.sh web 2>&1 | tee build/export-web.log
       - name: Verify the release PCK and measure the HORIZON font
         run: node scripts/browser/vsl-contract-pack.mjs
-      - name: Package the Astera G1 Web build
+      - name: Include Astera rights and notices
         run: |
           cp docs/vsl/vsl-004b-04/README.md build/web/G1-README.md
           cp assets/vsl/astera/RIGHTS.json build/web/ASTERA-RIGHTS.json
+          cp assets/vsl/astera/harbor_illustration/RIGHTS.json build/web/ASTERA-HARBOR-R3-RIGHTS.json
+      - name: Package the Astera G1 Web build
+        if: steps.harbor-publication.outputs.product_zip == 'true'
+        run: |
           (cd build/web && zip -q -9 ../THE-LAST-WORLD-G1-Web.zip ./*)
           unzip -tq build/THE-LAST-WORLD-G1-Web.zip
       - name: Upload Astera G1 Web ZIP
+        if: steps.harbor-publication.outputs.product_zip == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: THE-LAST-WORLD-G1-Web
@@ -299,6 +316,8 @@ jobs:
     steps:
       - *validate-target
       - *checkout
+      - name: Verify harbor asset publication authorization
+        run: python3 scripts/check-harbor-public.py --require-publication-gate
       - *configure-godot
       - *install-godot
       - name: Export VSL fixture Web build
@@ -331,6 +350,8 @@ jobs:
     steps:
       - *validate-target
       - *checkout
+      - name: Verify harbor asset publication authorization
+        run: python3 scripts/check-harbor-public.py --require-publication-gate
       - *configure-godot
       - *install-godot
       - name: Export Astera verification Web build
@@ -477,12 +498,14 @@ jobs:
       - name: Verify the Astera route and layout
         if: ${{ !cancelled() && steps.astera-web-verified.outcome == 'success' && steps.browser-deps.outcome == 'success' }}
         run: node scripts/browser/astera-route.mjs
-      - name: Upload Astera screenshots and input logs
+      - name: Upload Astera input logs and battle evidence
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: astera-g1-${{ matrix.size }}-dpr${{ matrix.dpr }}
-          path: build/astera-browser/
+          path: |
+            build/astera-browser/**/run.log
+            build/astera-browser/**/battle-layout/
           if-no-files-found: error
 
   chromium-publisher:

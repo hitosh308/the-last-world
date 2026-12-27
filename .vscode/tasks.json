@@ -25,6 +25,33 @@
         ]
       },
       "problemMatcher": []
+    },
+    {
+      "label": "Godot: Import harbor illustration",
+      "type": "process",
+      "command": "${env:GODOT_BIN}",
+      "args": [
+        "--headless",
+        "--path",
+        "${workspaceFolder}",
+        "--import"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Godot: Measure Astera R3 on Windows",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "RemoteSigned",
+        "-File",
+        "${workspaceFolder}/scripts/measure-harbor-r3.ps1",
+        "-ProjectPath",
+        "${workspaceFolder}"
+      ],
+      "problemMatcher": []
     }
   ]
 }
