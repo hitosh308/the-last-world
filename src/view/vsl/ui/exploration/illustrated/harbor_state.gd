@@ -8,6 +8,7 @@ const MAP_ID := "astera_harbor"
 const CELL := Coordinates.TILE
 const EXTENT := Rect2i(10, 0, 24, 19)
 const LIVE_EXTENT := Rect2i(0, 0, 34, 19)
+const BRIDGE_APPROACH := [Vector2i(25, 12), Vector2i(26, 12)]
 const START := Vector2(17.5, 7.5)
 const SPEED := 4.0
 const TARGETS := ["white_lever", "keeper_terminal"]
@@ -37,6 +38,10 @@ func adopt_position(location: Dictionary) -> void:
 func walkable(cell: Vector2i) -> bool:
 	var extent := EXTENT if trial else LIVE_EXTENT
 	return extent.has_point(cell) and World.walkable(frame, cell)
+
+
+func bridge_deck_visible() -> bool:
+	return not trial and not frame["placements"]["bridge_gate"]["enabled"]
 
 
 func nearby() -> String:

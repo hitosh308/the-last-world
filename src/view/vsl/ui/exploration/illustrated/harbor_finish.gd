@@ -81,7 +81,8 @@ func verify(model: Harbor, stairs_closed: bool) -> bool:
 			return false
 	for position: Array in spec.required_blocked:
 		var cell := Vector2i(point(position))
-		if model.walkable(cell):
+		var deck_cell := cell in Harbor.BRIDGE_APPROACH
+		if model.walkable(cell) != (deck_cell and model.bridge_deck_visible()):
 			push_error("Harbor barrier visual fixture disagrees with projection at %s." % cell)
 			return false
 	if _live_r3:
@@ -91,6 +92,8 @@ func verify(model: Harbor, stairs_closed: bool) -> bool:
 					push_error("Live harbor terrain is missing at %s." % Vector2i(x, y))
 					return false
 	for cell: Vector2i in _painted:
+		if model.bridge_deck_visible() and cell in Harbor.BRIDGE_APPROACH:
+			continue # The stateful deck is drawn above the water tiles.
 		if _painted[cell] == "water" and model.walkable(cell):
 			push_error("A walkable cell is painted as water at %s." % cell)
 			return false

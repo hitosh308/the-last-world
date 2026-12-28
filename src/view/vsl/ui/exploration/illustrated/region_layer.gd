@@ -82,8 +82,7 @@ static func _supported(frame: Dictionary) -> bool:
 	var placements: Dictionary = frame["placements"]
 	if not REPLACED.all(func(id: String) -> bool: return placements.has(id)):
 		return false
-	# The representative shoreline depicts a closed bridge and an unobstructed road.
-	# Keep the original camera and actors for the later bridge and evacuation variants.
-	return (placements["bridge_gate"]["enabled"] and World.walkable(frame, Vector2i(13, 10))
-		and placements["cargo_cart"]["enabled"]
-		and placements["cargo_cart"]["asset_id"] == "astera_object_cargo_cart")
+	# Rubble is drawn by WorldCanvas, above the illustrated road.
+	var rubble: Dictionary = placements.get("rubble", {})
+	return (World.walkable(frame, Vector2i(13, 10)) != rubble.get("enabled", false)
+		and placements["cargo_cart"]["asset_id"] in ["astera_object_cargo_cart", "astera_event_cart_tipped"])
