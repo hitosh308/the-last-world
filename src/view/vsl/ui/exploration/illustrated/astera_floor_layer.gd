@@ -1,34 +1,46 @@
 extends Control
-## Draw the bakery alley under the authoritative H2 objects, actor and interaction targets.
+## Draw Astera floors below the authoritative H2 objects, actors and interaction targets.
 
 const Coordinates := preload("res://src/view/vsl/ui/exploration/world_coordinates.gd")
 const World := preload("res://src/game/vsl/world_projection.gd")
 const Catalog := preload("res://src/view/vsl/ui/exploration/illustrated/catalog.gd")
 
-const MAP_ID := "astera_backstreet"
-const PAVEMENT := "pavement_moss"
+const ALLEY := "astera_backstreet"
+const LAB := "astera_lab"
+const PAVEMENT := {ALLEY: "pavement_moss", LAB: "pavement_gray"}
 const WALL := "wall_limestone"
 const ATLAS_TILE := 96
 const BACKDROP := Color("#14232a")
-const WALL_TOP := Color("#68636a")
-const WALL_FRONT := Color("#c7b6a3")
-const WALL_RIM := Color("#938378")
 const WALL_RIMS := {
 	Vector2i.UP: Rect2(0, 0, 24, 2),
 	Vector2i.LEFT: Rect2(0, 0, 2, 24),
 	Vector2i.RIGHT: Rect2(22, 0, 2, 24),
 }
-const PATH_SHADE := Color("#c6bba0")
-const DOOR_STONE := Color("#f2e1c6")
+const TINTS := {
+	ALLEY: {
+		"wall": Color("#68636a"), "face": Color("#c7b6a3"), "rim": Color("#938378"),
+		"floor": Color("#c6bba0"), "landing": Color("#f2e1c6"),
+	},
+	LAB: {
+		"wall": Color("#737c8c"), "face": Color("#9ba4ad"), "rim": Color("#8b98a2"),
+		"floor": Color("#b1bec4"), "landing": Color("#e2dac6"),
+	},
+}
 const TEXTURES := {
-	PAVEMENT: "terrain/macro_moss_stone.png",
+	"pavement_moss": "terrain/macro_moss_stone.png",
+	"pavement_gray": "terrain/macro_large_slab.png",
 	WALL: "terrain/macro_ivory.png",
 	"landing": "terrain/macro_stone_landing.png",
 	"face": "r003/structure/wall_front.png",
 }
+const LAB_WINDOW_TINT := Color("#bdc9cf")
+const LAB_RECEIVER_TINT := Color("#96a3ae")
 
 var _rows: Array
 var _landings: Dictionary
+var _map_id := ""
+var _window := Vector2i(-1, -1)
+var _receiver := Vector2i(-1, -1)
 var _location_id := ""
 var _origin := Vector2.ZERO
 var _textures: Dictionary
@@ -46,7 +58,10 @@ func _init() -> void:
 func show_world(frame: Dictionary) -> void:
 	_rows = []
 	_landings.clear()
-	if frame["map"]["id"] != MAP_ID:
+	_window = Vector2i(-1, -1)
+	_receiver = Vector2i(-1, -1)
+	_map_id = frame["map"]["id"]
+	if not PAVEMENT.has(_map_id):
 		return
 	var layers: Array = frame["terrain_layers"]
 	if layers.size() != 1:
@@ -55,12 +70,40 @@ func show_world(frame: Dictionary) -> void:
 	for y in range(rows.size()):
 		for x in range(rows[y].size()):
 			var tile: Variant = rows[y][x]
-			if tile != PAVEMENT and (tile != WALL or World.walkable(frame, Vector2i(x, y))):
+			if tile != PAVEMENT[_map_id] and (tile != WALL or World.walkable(frame, Vector2i(x, y))):
 				return
-	if not _mark_landing(frame, "west_entry", "west_exit") or not _mark_landing(frame, "east_entry", "east_exit"):
+	if _map_id == ALLEY and (not _mark_landing(frame, "west_entry", "west_exit")
+			or not _mark_landing(frame, "east_entry", "east_exit")):
+		return
+	if _map_id == LAB and not _mark_lab(frame):
 		return
 	_rows = rows
 	queue_redraw()
+
+
+func _mark_lab(frame: Dictionary) -> bool:
+	var placements: Dictionary = frame["placements"]
+	for id: String in ["fogged_window", "receiver", "lab_door"]:
+		if not placements.has(id):
+			return false
+	_window = _cell(placements["fogged_window"])
+	_receiver = _cell(placements["receiver"])
+	var door: Dictionary = placements["lab_door"]
+	var threshold := _cell(door)
+	var opened := World.walkable(frame, threshold)
+	var expected := "astera_opening_lab_door_open" if opened else "astera_opening_lab_door_closed"
+	if not door.enabled or door.asset_id != expected:
+		return false
+	if opened:
+		_landings[threshold] = true
+		var approach := threshold + Vector2i.DOWN
+		if World.walkable(frame, approach):
+			_landings[approach] = true
+	return true
+
+
+static func _cell(placement: Dictionary) -> Vector2i:
+	return Vector2i(int(placement.cell[0]), int(placement.cell[1]))
 
 
 func _mark_landing(frame: Dictionary, spawn_id: String, exit_id: String) -> bool:
@@ -69,9 +112,8 @@ func _mark_landing(frame: Dictionary, spawn_id: String, exit_id: String) -> bool
 	if landing.error != null or gate.is_empty():
 		return false
 	var spawn: Array = landing.location.position_cell
-	var exit_cell: Array = gate.cell
 	var from := Vector2i(floori(spawn[0]), floori(spawn[1]))
-	var to := Vector2i(int(exit_cell[0]), int(exit_cell[1]))
+	var to := _cell(gate)
 	var delta := to - from
 	if delta.x != 0 and delta.y != 0:
 		return false
@@ -89,7 +131,7 @@ func show_position(location: Dictionary) -> void:
 
 
 func present(coordinates: Coordinates, suspended: bool) -> bool:
-	visible = (not suspended and _location_id == MAP_ID and not _rows.is_empty()
+	visible = (not suspended and _location_id == _map_id and not _rows.is_empty()
 		and coordinates.fitted_rect.has_area() and _load_textures())
 	if visible:
 		position = coordinates.fitted_rect.position
@@ -118,30 +160,36 @@ func _draw() -> void:
 	var factor := size / Vector2(Coordinates.SIZE)
 	draw_rect(Rect2(Vector2.ZERO, size), BACKDROP)
 	draw_set_transform(-_origin * factor, 0.0, factor)
+	var colors: Dictionary = TINTS[_map_id]
 	for y in range(_rows.size()):
 		for x in range(_rows[y].size()):
 			var cell := Vector2i(x, y)
 			var is_wall: bool = _rows[y][x] == WALL
 			var landing := _landings.has(cell)
 			var key: String = "landing" if landing else _rows[y][x]
-			var tint := WALL_TOP if is_wall else (DOOR_STONE if landing else PATH_SHADE)
+			var tint: Color = colors["wall"] if is_wall else (colors["landing"] if landing else colors["floor"])
+			if cell == _window:
+				tint = LAB_WINDOW_TINT
+			elif cell == _receiver:
+				tint = LAB_RECEIVER_TINT
 			var rect := Rect2(Vector2(cell) * Coordinates.TILE, Vector2.ONE * Coordinates.TILE)
 			var source := Rect2(posmod(x, 2) * ATLAS_TILE, posmod(y, 2) * ATLAS_TILE, ATLAS_TILE, ATLAS_TILE)
 			draw_texture_rect_region(_textures[key], rect, source, tint)
 			if is_wall:
-				_draw_wall_edges(cell, rect.position)
+				_draw_wall_edges(cell, rect.position, colors)
 
 
-func _draw_wall_edges(cell: Vector2i, top_left: Vector2) -> void:
+func _draw_wall_edges(cell: Vector2i, top_left: Vector2, colors: Dictionary) -> void:
 	if _is_pavement(cell + Vector2i.DOWN):
+		var tint: Color = LAB_WINDOW_TINT if cell == _window else colors["face"]
 		draw_texture_rect_region(_textures["face"], Rect2(top_left + Vector2(0, 8), Vector2(24, 16)),
-			Rect2(0, 25, ATLAS_TILE, 64), WALL_FRONT)
+			Rect2(0, 25, ATLAS_TILE, 64), tint)
 	for direction: Vector2i in WALL_RIMS:
 		if _is_pavement(cell + direction):
 			var rim: Rect2 = WALL_RIMS[direction]
-			draw_rect(Rect2(top_left + rim.position, rim.size), WALL_RIM)
+			draw_rect(Rect2(top_left + rim.position, rim.size), colors["rim"])
 
 
 func _is_pavement(cell: Vector2i) -> bool:
-	return cell.y >= 0 and cell.y < _rows.size() and cell.x >= 0 and cell.x < _rows[cell.y].size() \
-		and _rows[cell.y][cell.x] == PAVEMENT
+	return (cell.y >= 0 and cell.y < _rows.size() and cell.x >= 0 and cell.x < _rows[cell.y].size()
+		and _rows[cell.y][cell.x] == PAVEMENT[_map_id])

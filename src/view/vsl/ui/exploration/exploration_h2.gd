@@ -3,7 +3,7 @@ extends Control
 
 const Coordinates := preload("res://src/view/vsl/ui/exploration/world_coordinates.gd")
 const Illustration := preload("res://src/view/vsl/ui/exploration/illustrated/region_layer.gd")
-const BackstreetLayer := preload("res://src/view/vsl/ui/exploration/illustrated/backstreet_layer.gd")
+const AsteraFloorLayer := preload("res://src/view/vsl/ui/exploration/illustrated/astera_floor_layer.gd")
 const Art := preload("res://src/view/vsl/ui/exploration/world_art.gd")
 const ThemeTokens := preload("res://src/view/vsl/ui/common/horizon_theme.gd")
 const Components := preload("res://src/view/vsl/ui/common/horizon_components.gd")
@@ -64,7 +64,7 @@ var _menu: Button
 var _pixel_transform := Transform2D.IDENTITY
 var _layout_size := Vector2.ZERO
 var _illustration: Illustration
-var _backstreet: BackstreetLayer
+var _astera_floor: AsteraFloorLayer
 var _illustrated_replacements: Array
 var _illustrated_pose := false
 var _illustrated_guidance := false
@@ -82,9 +82,9 @@ func _ready() -> void:
 	if _illustration != null:
 		add_child(_illustration)
 		move_child(_illustration, _world_surface.get_index())
-	_backstreet = BackstreetLayer.new()
-	add_child(_backstreet)
-	move_child(_backstreet, _world_surface.get_index())
+	_astera_floor = AsteraFloorLayer.new()
+	add_child(_astera_floor)
+	move_child(_astera_floor, _world_surface.get_index())
 	_layout()
 	resized.connect(_layout)
 	get_viewport().size_changed.connect(_layout)
@@ -94,8 +94,8 @@ func _process(delta: float) -> void:
 	_sync_layout()
 	var suspended := _illustrated_pose or _illustrated_guidance or _illustrated_tone != Color.WHITE
 	var harbor_active := _illustration != null and _illustration.present(coordinates, suspended, delta)
-	var alley_active := _backstreet.present(coordinates, suspended)
-	var active := harbor_active or alley_active
+	var floor_active := _astera_floor.present(coordinates, suspended)
+	var active := harbor_active or floor_active
 	var replacements: Array = Illustration.REPLACED if harbor_active else []
 	if $WorldPixels.transparent_bg != active or _illustrated_replacements != replacements:
 		$WorldPixels.transparent_bg = active
@@ -130,7 +130,7 @@ func clear_pose() -> void:
 
 func show_world(frame: Dictionary) -> void:
 	_world.show_world(frame)
-	_backstreet.show_world(frame)
+	_astera_floor.show_world(frame)
 	if _illustration != null:
 		_illustration.show_world(frame)
 	var region_name: String = frame["map"]["label"]
@@ -141,7 +141,7 @@ func show_world(frame: Dictionary) -> void:
 
 func show_position(location: Dictionary, speed: float, reset: bool) -> void:
 	_world.show_position(location, speed, reset)
-	_backstreet.show_position(location)
+	_astera_floor.show_position(location)
 	if _illustration != null:
 		_illustration.show_position(location)
 

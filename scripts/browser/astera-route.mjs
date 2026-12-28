@@ -286,8 +286,12 @@ async function play(browser, origin, [width, height, dpr]) {
         await button("はじめから");
         const laboratory = await ready();
         assert.equal(laboratory.placements.fogged_window?.asset_id, "astera_opening_fogged_window");
+        assert.equal(laboratory.collision[5][11], true);
+        await capture("laboratory-opening");
         await sayAt("fogged_window", 3, 3, "vs_s00_window_seen");
-        await sayAt("lab_door", 11, 6, "vs_s00_exit_ready");
+        const labOpened = await sayAt("lab_door", 11, 6, "vs_s00_exit_ready");
+        assert.equal(labOpened.collision[5][11], false);
+        await capture("laboratory-door-open");
         await walk(11, 5, true);
         await finishEvent("vs_s01_morning");
         segmentTimes.S00 = (performance.now() - begin) / 1000;
