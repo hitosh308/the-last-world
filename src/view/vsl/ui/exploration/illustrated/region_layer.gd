@@ -7,7 +7,7 @@ const Canvas := preload("res://src/view/vsl/ui/exploration/illustrated/harbor_ca
 const Coordinates := preload("res://src/view/vsl/ui/exploration/world_coordinates.gd")
 const World := preload("res://src/game/vsl/world_projection.gd")
 
-const REPLACED := ["lighthouse", "white_lever", "keeper_terminal", "hatch", "cargo_cart", "quay_crates",
+const REPLACED := ["bakery", "lighthouse", "white_lever", "keeper_terminal", "hatch", "cargo_cart", "quay_crates",
 	"mooring_post", "south_bollard", "stair_rail", "bridge_gate", "guide_inner", "guide_middle", "guide_outer"]
 
 var _catalog: Catalog
@@ -44,7 +44,7 @@ func show_position(location: Dictionary) -> void:
 
 
 func present(coordinates: Coordinates, suspended: bool, delta: float) -> bool:
-	var map_region := Rect2(Harbor.EXTENT.position * Coordinates.TILE, Harbor.EXTENT.size * Coordinates.TILE)
+	var map_region := Rect2(Harbor.LIVE_EXTENT.position * Coordinates.TILE, Harbor.LIVE_EXTENT.size * Coordinates.TILE)
 	var camera_rect := Rect2(coordinates.camera_origin, Vector2(Coordinates.SIZE))
 	visible = (not suspended and _usable and coordinates.fitted_rect.has_area()
 		and _location.get("map_id") == Harbor.MAP_ID and map_region.encloses(camera_rect)

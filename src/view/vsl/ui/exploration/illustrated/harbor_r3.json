@@ -22,6 +22,19 @@
     {"rect":[24,1,1,15],"asset":"wet_stone","surface":"quay"},
     {"rect":[29,9,4,7],"asset":"moss_stone","surface":"cliff"}
   ],
+  "west_ground": [
+    {"rect":[0,0,1,16],"asset":"moss_stone","surface":"cliff"},
+    {"rect":[1,0,1,1],"asset":"moss_stone","surface":"cliff"},
+    {"rect":[1,1,1,4],"asset":"terrace","surface":"terrace"},
+    {"rect":[1,5,1,1],"asset":"moss_stone","surface":"cliff"},
+    {"rect":[1,6,1,3],"asset":"ivory","surface":"road"},
+    {"rect":[1,9,1,2],"asset":"peach_cobble","surface":"road"},
+    {"rect":[1,11,1,3],"asset":"blue_quay","surface":"quay"},
+    {"rect":[1,14,1,2],"asset":"wet_stone","surface":"quay"},
+    {"rect":[2,14,2,1],"asset":"wet_stone","surface":"quay"},
+    {"rect":[2,15,4,1],"asset":"wet_stone","surface":"quay"},
+    {"rect":[0,16,2,3],"asset":"ocean","surface":"water"}
+  ],
   "features": [
     {"asset":"structure/cliff_rocks.png","base":true,"layer":"wall","feet":[10.83,6.37],"scale":0.45,"shade":"#c7c6b0"},
     {"asset":"structure/cliff_rocks.png","base":true,"layer":"wall","feet":[15.02,6.29],"size":[270,211],"scale":0.40,"shade":"#aab39b"},
