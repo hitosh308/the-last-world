@@ -10,6 +10,7 @@ const Catalog := preload("res://src/view/vsl/ui/exploration/illustrated/catalog.
 const CLOSED_HATCH := "res://assets/vsl/astera/object/event_hatch_closed.png"
 const CARGO_CART := "res://assets/vsl/astera/object/cargo_cart.png"
 const TIPPED_CART := preload("res://assets/vsl/astera/event/cart_tipped.png")
+const RUBBLE := preload("res://assets/vsl/astera/event/rubble.png")
 const CELL := Harbor.CELL
 const IMAGE_SCALE := 0.25
 const PHASE_DISTANCE := 0.5
@@ -36,6 +37,8 @@ var use_delta := true
 var _r3: R3Art
 var _window_emission: Sprite2D
 var _bridge_deck: Node2D
+var _return_approach: Node2D
+var _rubble: Sprite2D
 var _foam_phase := -1
 var rgba_bytes := 0
 var visual_feet := Harbor.START
@@ -302,6 +305,7 @@ func _place_finished_harbor() -> void:
 		if not _model.trial:
 			_props["bridge_gate_shadow"] = shadow
 			_place_bridge_deck()
+			_place_return_route()
 	else:
 		_props["bridge_gate"] = _sprite("foreground/rail_vertical.png", Vector2(approach.x - 0.5, approach.y + 0.48),
 			0.55, _layers["depth"])
@@ -318,16 +322,44 @@ func _place_bridge_deck() -> void:
 	add_child(_bridge_deck)
 	var wood := _texture("terrain/macro_wood_plank.png")
 	for cell: Vector2i in Harbor.BRIDGE_APPROACH:
-		var plank := Sprite2D.new()
-		plank.texture = wood
-		plank.centered = false
-		plank.region_enabled = true
-		plank.region_rect = Rect2(posmod(cell.x, 2) * 96, posmod(cell.y, 2) * 96, 96, 96)
-		plank.position = Vector2(cell) * CELL
-		plank.scale = Vector2.ONE * IMAGE_SCALE
-		_bridge_deck.add_child(plank)
+		_pave_cell(_bridge_deck, wood, cell)
 	for y: float in [12.13, 12.98]:
 		_sprite("foreground/rail_horizontal.png", Vector2(26.0, y), 0.96, _bridge_deck)
+
+
+func _place_return_route() -> void:
+	_return_approach = Node2D.new()
+	_return_approach.name = "ReturnDoorPaving"
+	_layers["floor_detail"].add_child(_return_approach)
+	var landing := _texture("terrain/macro_stone_landing.png")
+	var gate: Array = _model.frame["placements"]["upper_alley_door"]["cell"]
+	var entry := Vector2i(int(gate[0]), int(gate[1]))
+	for offset in range(3):
+		var slab := _pave_cell(_return_approach, landing, entry + Vector2i.DOWN * offset)
+		slab.modulate = Color(0.96, 0.93, 0.88, 0.56)
+
+	_rubble = Sprite2D.new()
+	_rubble.centered = false
+	_rubble.texture = RUBBLE
+	_rubble.offset = Vector2(-36, -47)
+	_rubble.position = (_map_feet("rubble") + Vector2(0.0, 0.25)) * CELL
+	# Fit the visible stones inside their single blocked cell, clear of both detours.
+	_rubble.scale = Vector2.ONE * 0.40
+	_rubble.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_layers["depth"].add_child(_rubble)
+
+
+func _pave_cell(parent: Node2D, texture: Texture2D, cell: Vector2i) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.texture = texture
+	sprite.centered = false
+	sprite.region_enabled = true
+	sprite.region_filter_clip_enabled = true
+	sprite.region_rect = Rect2(posmod(cell.x, 2) * 96, posmod(cell.y, 2) * 96, 96, 96)
+	sprite.position = Vector2(cell) * CELL
+	sprite.scale = Vector2.ONE * IMAGE_SCALE
+	parent.add_child(sprite)
+	return sprite
 
 
 func _place_lighthouse(feet: Vector2) -> void:
@@ -479,6 +511,10 @@ func refresh() -> void:
 		_props["cargo_cart"].visible = cart.enabled and upright
 		_props["cargo_cart_shadow"].visible = cart.enabled and upright
 		_props["cargo_cart_tipped"].visible = cart.enabled and not upright
+		var placements: Dictionary = _model.frame["placements"]
+		_rubble.visible = placements["rubble"]["enabled"]
+		_return_approach.visible = (_rubble.visible and placements["upper_alley"]["enabled"]
+			and placements["upper_alley_door"]["enabled"])
 	var hatch := _props["hatch"]
 	var opened: bool = _model.frame["placements"]["hatch"]["asset_id"] == "astera_event_hatch_open"
 	if polished:
