@@ -163,8 +163,8 @@ func _draw() -> void:
 		actors.append({"id": "", "feet": _feet(_location), "asset": player_asset_id, "kind": "actor_sprite",
 			"clip": ("walk_" if _walking else "idle_") + _location["facing"], "ms": _milliseconds})
 	actors.sort_custom(_feet_order)
-	var rescue_target: bool = _frame["map"]["id"] == "astera_harbor" and _target == "child_trapped"
-	if not rescue_target:
+	var foreground_target: bool = _frame["map"]["id"] == "astera_harbor" and _target in ["child_trapped", "upper_alley"]
+	if not foreground_target:
 		_draw_target()
 	for actor: Dictionary in actors:
 		var feet := Coordinates.logical_to_world(actor["feet"]).round()
@@ -178,7 +178,7 @@ func _draw() -> void:
 			# Small diagnostic silhouettes also make absent optional art legible in a fixture.
 			draw_rect(Rect2(feet - Vector2(4, 10), Vector2(8, 10)), Color("#94b8ae"))
 			draw_rect(Rect2(feet - Vector2(2, 14), Vector2(4, 4)), Color("#e5d4b3"))
-	if rescue_target:
+	if foreground_target:
 		_draw_target()
 
 
