@@ -11,6 +11,7 @@ var spec: Dictionary
 var features: Array
 var r3_features: Array
 var _painted: Dictionary
+var _live_r3 := false
 
 
 func prepare(model: Harbor, tiles: Array, catalog: Dictionary, r3 := false) -> Array:
@@ -26,9 +27,12 @@ func prepare(model: Harbor, tiles: Array, catalog: Dictionary, r3 := false) -> A
 		if not finish is Dictionary:
 			push_error("Could not read the R3 harbor draw specification.")
 			return []
+		_live_r3 = not model.trial
 		r3_features = finish.features
 		features = features.filter(_retained_feature)
 		patches = patches + finish.ground
+		if _live_r3:
+			patches += finish.west_ground
 	var by_cell: Dictionary
 	for tile: Dictionary in tiles:
 		by_cell[Vector2i(int(tile.x), int(tile.y))] = tile
@@ -45,7 +49,9 @@ func prepare(model: Harbor, tiles: Array, catalog: Dictionary, r3 := false) -> A
 				var cell := Vector2i(x, y)
 				by_cell[cell] = {"x": x, "y": y, "asset": asset, "surface": patch.surface,
 					"region_px": [posmod(x, size) * 96, posmod(y, size) * 96, 96, 96]}
-				_painted[cell] = patch.surface
+	_painted.clear()
+	for cell: Vector2i in by_cell:
+		_painted[cell] = by_cell[cell].surface
 	for row: Dictionary in r3_features:
 		var name: String = row.asset if row.get("base", false) else "r003/" + row.asset
 		if not catalog.has(name):
@@ -75,10 +81,19 @@ func verify(model: Harbor, stairs_closed: bool) -> bool:
 			return false
 	for position: Array in spec.required_blocked:
 		var cell := Vector2i(point(position))
-		if model.walkable(cell):
+		var deck_cell := cell in Harbor.BRIDGE_APPROACH
+		if model.walkable(cell) != (deck_cell and model.bridge_deck_visible()):
 			push_error("Harbor barrier visual fixture disagrees with projection at %s." % cell)
 			return false
+	if _live_r3:
+		for y in range(Harbor.LIVE_EXTENT.size.y):
+			for x in range(Harbor.LIVE_EXTENT.size.x):
+				if not _painted.has(Vector2i(x, y)):
+					push_error("Live harbor terrain is missing at %s." % Vector2i(x, y))
+					return false
 	for cell: Vector2i in _painted:
+		if model.bridge_deck_visible() and cell in Harbor.BRIDGE_APPROACH:
+			continue # The stateful deck is drawn above the water tiles.
 		if _painted[cell] == "water" and model.walkable(cell):
 			push_error("A walkable cell is painted as water at %s." % cell)
 			return false
@@ -99,6 +114,8 @@ func skip_preview(row: Dictionary) -> bool:
 	var at := point(row.anchor_cell)
 	var path: String = row.asset
 	if row.role in ["R1_lighthouse_20_2", "R1_lever_19_3", "R1_terminal_21_4"]:
+		return true
+	if _live_r3 and path == "structure/quay_face_white.png" and at.x < 10.0 and at.y >= 14.0:
 		return true
 	if path in ["structure/quay_side_vertical.png", "structure/quay_turn.png"] or row.layer == "water_fx":
 		return true

@@ -336,8 +336,12 @@ func _finish_route(rig: Route) -> bool:
 	frame = rig.host.projection()
 	_check(not frame["placements"]["child_trapped"]["enabled"] and frame["placements"]["child_red"]["enabled"]
 		and frame["placements"]["upper_alley"]["enabled"], "Rescue reveals child and enables the known alley return")
-	return (_event(rig, Vector2i(14, 9), "vs_s03_return_alley")
-		and rig.host.snapshot()["location"]["map_id"] == ALLEY
+	if not _walk(rig, Vector2i(14, 11)) or not _event(rig, Vector2i(14, 10), "vs_s03_return_alley"):
+		return false
+	var alley_landing: Dictionary = rig.host.snapshot()["location"]
+	_check(alley_landing["map_id"] == ALLEY and State.location_cell(alley_landing) == Vector2i(16, 5),
+		"The lower detour opens the wooden door from its approach and arrives at the east alley spawn")
+	return (alley_landing["map_id"] == ALLEY
 		and _event(rig, Vector2i(1, 7), "vs_s03_return_bakery")
 		and _event(rig, Vector2i(5, 5), "vs_s03_clinic")
 		and _event(rig, Vector2i(5, 10), "vs_s03_dawn"))
