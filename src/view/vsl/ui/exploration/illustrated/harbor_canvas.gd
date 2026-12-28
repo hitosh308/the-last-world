@@ -9,6 +9,7 @@ const SeaShader := preload("res://src/view/vsl/ui/exploration/illustrated/harbor
 const Catalog := preload("res://src/view/vsl/ui/exploration/illustrated/catalog.gd")
 const CLOSED_HATCH := "res://assets/vsl/astera/object/event_hatch_closed.png"
 const CARGO_CART := "res://assets/vsl/astera/object/cargo_cart.png"
+const TIPPED_CART := preload("res://assets/vsl/astera/event/cart_tipped.png")
 const CELL := Harbor.CELL
 const IMAGE_SCALE := 0.25
 const PHASE_DISTANCE := 0.5
@@ -34,6 +35,7 @@ var polished := true
 var use_delta := true
 var _r3: R3Art
 var _window_emission: Sprite2D
+var _bridge_deck: Node2D
 var _foam_phase := -1
 var rgba_bytes := 0
 var visual_feet := Harbor.START
@@ -263,7 +265,18 @@ func _place_finished_harbor() -> void:
 		var cart := _r3.part("foreground/handcart", cart_feet, _layers["depth"], 0.81)
 		var cargo_scale := cart.scale.x
 		_r3.part("foreground/cart_cargo", Vector2(-0.27, -0.56) / cargo_scale, cart, 0.60 / cargo_scale)
-		_r3.contact(cart_feet, 0.95, Vector2(252, 76))
+		var shadow := _r3.contact(cart_feet, 0.95, Vector2(252, 76))
+		if not _model.trial:
+			_props["cargo_cart"] = cart
+			_props["cargo_cart_shadow"] = shadow
+			var tipped := Sprite2D.new()
+			tipped.centered = false
+			tipped.texture = TIPPED_CART
+			tipped.offset = Vector2(-24, -47)
+			tipped.position = _map_feet("cargo_cart") * CELL
+			tipped.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			_layers["depth"].add_child(tipped)
+			_props["cargo_cart_tipped"] = tipped
 	else:
 		_shadow(cart_feet + Vector2(0.13, 0.03), 0.68, "medium")
 		_detail(Details.Kind.CART, _layers["depth"], cart_feet)
@@ -285,13 +298,36 @@ func _place_finished_harbor() -> void:
 	if use_delta:
 		var stop := Vector2(approach.x - 0.42, approach.y + 0.26)
 		_props["bridge_gate"] = _r3.part("foreground/bridge_barrier_closed", stop, _layers["depth"], 0.96)
-		_r3.contact(stop, 0.74, Vector2(158, 53))
+		var shadow := _r3.contact(stop, 0.74, Vector2(158, 53))
+		if not _model.trial:
+			_props["bridge_gate_shadow"] = shadow
+			_place_bridge_deck()
 	else:
 		_props["bridge_gate"] = _sprite("foreground/rail_vertical.png", Vector2(approach.x - 0.5, approach.y + 0.48),
 			0.55, _layers["depth"])
 		_cargo_stack(Vector2(24.56, 11.67), 0.75)
 		_fitting(Rect2(28, 0, 56, 96), Vector2(24.54, 13.56), 0.92)
 	_place_quay_edges()
+
+
+func _place_bridge_deck() -> void:
+	_bridge_deck = Node2D.new()
+	_bridge_deck.name = "BridgeDeck"
+	# Draw over the shoreline and its foam. The projected broken edge and child are
+	# composited by WorldCanvas above this illustration.
+	add_child(_bridge_deck)
+	var wood := _texture("terrain/macro_wood_plank.png")
+	for cell: Vector2i in Harbor.BRIDGE_APPROACH:
+		var plank := Sprite2D.new()
+		plank.texture = wood
+		plank.centered = false
+		plank.region_enabled = true
+		plank.region_rect = Rect2(posmod(cell.x, 2) * 96, posmod(cell.y, 2) * 96, 96, 96)
+		plank.position = Vector2(cell) * CELL
+		plank.scale = Vector2.ONE * IMAGE_SCALE
+		_bridge_deck.add_child(plank)
+	for y: float in [12.13, 12.98]:
+		_sprite("foreground/rail_horizontal.png", Vector2(26.0, y), 0.96, _bridge_deck)
 
 
 func _place_lighthouse(feet: Vector2) -> void:
@@ -434,6 +470,15 @@ func _walker(id: String, feet: Vector2, factor: float) -> Walker:
 
 
 func refresh() -> void:
+	if _bridge_deck != null:
+		_bridge_deck.visible = _model.bridge_deck_visible()
+		_props["bridge_gate"].visible = not _bridge_deck.visible
+		_props["bridge_gate_shadow"].visible = not _bridge_deck.visible
+		var cart: Dictionary = _model.frame["placements"]["cargo_cart"]
+		var upright: bool = cart.asset_id == "astera_object_cargo_cart"
+		_props["cargo_cart"].visible = cart.enabled and upright
+		_props["cargo_cart_shadow"].visible = cart.enabled and upright
+		_props["cargo_cart_tipped"].visible = cart.enabled and not upright
 	var hatch := _props["hatch"]
 	var opened: bool = _model.frame["placements"]["hatch"]["asset_id"] == "astera_event_hatch_open"
 	if polished:
