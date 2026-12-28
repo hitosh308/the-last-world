@@ -3,7 +3,7 @@ extends "res://tests/vsl/battle/run.gd"
 ## Only the source-dependent catalogs, presentation and checkpoints are fixtures.
 
 const Controller := preload("res://src/game/vsl/exploration_controller.gd")
-const Runner := preload("res://src/game/vsl/event_runner.gd")
+const Runner := preload("res://src/game/vsl/astera_event_runner.gd")
 const World := preload("res://src/game/vsl/world_projection.gd")
 const Coordinates := preload("res://src/view/vsl/ui/exploration/world_coordinates.gd")
 const Canvas := preload("res://src/view/vsl/ui/exploration/world_canvas.gd")
@@ -66,6 +66,12 @@ func _check_map_data(bundle: Dictionary) -> void:
 	_check(tables["encounter_tables"].is_empty() and tables["encounters"].keys() == [FIXED]
 		and battle_steps == [FIXED], "Zero random encounters; exactly one fixed encounter and step")
 	var map: Dictionary = tables["maps"][HARBOR]
+	var gates: Array = map["placements"].filter(func(placement: Dictionary) -> bool:
+		return placement["id"] in ["bakery_alley", "upper_alley_door"])
+	_check(gates.size() == 2 and gates.all(func(gate: Dictionary) -> bool:
+		return gate["kind"] == "object" and gate["asset_id"] in [
+			"astera_object_gate_left_open", "astera_object_gate_right_open"]),
+		"Both alley approaches reuse visible gates")
 	var shore: Array = map["terrain_layers"][1]["tiles"]
 	var cliff: Array = map["terrain_layers"][2]["tiles"]
 	var stairs: Array = map["terrain_layers"][3]["tiles"]
@@ -157,6 +163,9 @@ func _playthrough(bundle: Dictionary, boundaries: bool) -> void:
 
 
 func _check_opening_and_morning(rig: Route) -> bool:
+	var window: Dictionary = rig.host.projection()["interaction_targets"]["fogged_window"]
+	_check(window["kind"] == "object" and window["asset_id"] == "astera_opening_fogged_window"
+		and Data.cell_key(window["cell"]) == Vector2i(3, 2), "Opening window is drawn at its existing interaction cell")
 	_press_at(rig, Vector2i(11, 6))
 	_check(not rig.host.locked() and not World.walkable(rig.host.projection(), Vector2i(11, 5)),
 		"Out-of-order door interaction leaves the exit closed")
@@ -309,13 +318,21 @@ func _check_battle_start(rig: Route, expected: int) -> bool:
 func _finish_route(rig: Route) -> bool:
 	if not _contact(rig, Vector2i(26, 12), "vs_s02_bridge"):
 		return false
-	rig.controller.tick(Vector2i.RIGHT, 4.0, false)
 	var frame := rig.host.projection()
-	_check(_cell(rig) == Vector2i(26, 12) and not frame["placements"]["mina"]["enabled"]
+	_check(not World.walkable(frame, Vector2i(27, 12)) and not World.walkable(frame, Vector2i(28, 12))
+		and not frame["placements"]["mina"]["enabled"]
 		and frame["placements"]["bridge_edge"]["asset_id"] == "astera_event_bridge_broken",
 		"Broken bridge blocks movement, swaps art and removes Mina in the same commit")
-	if not _event(rig, Vector2i(26, 12), "vs_s03_rescue_child"):
+	var location: Dictionary = rig.host.snapshot()["location"]
+	_check(location["position_cell"] == [26.5, 12.5],
+		"The committed cut ends at the center of the existing rescue approach")
+	rig.controller.tick(Vector2i.ZERO, 0.0, false)
+	rig.controller.tick(Vector2i.ZERO, 0.0, true)
+	_complete_presentation(rig)
+	if not _assert_completed(rig, "vs_s03_rescue_child"):
 		return false
+	rig.controller.tick(Vector2i.RIGHT, 4.0, false)
+	_check(_cell(rig) == Vector2i(26, 12), "Swept movement cannot cross the broken bridge")
 	frame = rig.host.projection()
 	_check(not frame["placements"]["child_trapped"]["enabled"] and frame["placements"]["child_red"]["enabled"]
 		and frame["placements"]["upper_alley"]["enabled"], "Rescue reveals child and enables the known alley return")

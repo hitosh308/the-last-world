@@ -5059,6 +5059,23 @@
       "default_frame_id": "default"
     },
     {
+      "id": "astera_opening_fogged_window",
+      "res_path": "res://assets/vsl/astera/object/opening_fogged_window.svg",
+      "rights_ref": "res://assets/vsl/astera/OPENING_WINDOW_RIGHTS.json#rights_astera_opening_fogged_window",
+      "spec_version": 1,
+      "revision": 1,
+      "kind": "map_object",
+      "size_px": [42, 28],
+      "frames": [
+        {
+          "id": "default",
+          "rect_px": [0, 0, 42, 28],
+          "anchor_px": [21, 25]
+        }
+      ],
+      "default_frame_id": "default"
+    },
+    {
       "id": "astera_opening_lab_door_closed",
       "res_path": "res://assets/vsl/astera/object/opening_lab_door_closed.png",
       "rights_ref": "res://assets/vsl/astera/RIGHTS.json#rights_astera_opening_lab_door_closed",

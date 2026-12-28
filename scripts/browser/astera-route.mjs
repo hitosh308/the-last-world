@@ -284,6 +284,8 @@ async function play(browser, origin, [width, height, dpr]) {
         if (checkLayout) await layout(title);
         await capture("01-t3");
         await button("はじめから");
+        const laboratory = await ready();
+        assert.equal(laboratory.placements.fogged_window?.asset_id, "astera_opening_fogged_window");
         await sayAt("fogged_window", 3, 3, "vs_s00_window_seen");
         await sayAt("lab_door", 11, 6, "vs_s00_exit_ready");
         await walk(11, 5, true);
@@ -350,10 +352,13 @@ async function play(browser, origin, [width, height, dpr]) {
         assert.equal(Object.keys(cleared.state.growth.equipment_instances).length, 1);
         assert.deepEqual(Object.keys(cleared.state.claimed_reward_ids), ["fixed:astera_quay_beast"]);
         await walk(26, 12, true);
-        await finishEvent("vs_s03_bridge_closed");
+        const broken = await finishEvent("vs_s03_bridge_closed");
+        assert.deepEqual(broken.state.location.position_cell, [26.5, 12.5]);
+        assert.equal(broken.target, "child_trapped", "The child is selectable immediately after the cut");
         assert.equal(presentationRetries, process.env.ASTERA_DEFEAT === "1" ? 1 : 0);
         segmentTimes.S02 = (performance.now() - begin) / 1000 - segmentTimes.S00 - segmentTimes.S01;
-        await sayAt("child_trapped", 26, 12, "vs_s03_child_rescued");
+        await click(broken.target_point, "child_trapped");
+        await finishEvent("vs_s03_child_rescued");
         await sayAt("upper_alley", 14, 9, "vs_s03_in_alley");
         await sayAt("west_exit", 1, 7, "vs_s03_back_at_bakery");
         await sayAt("yui", 5, 5, "vs_s03_dawn_ready");

@@ -1,0 +1,14 @@
+{
+  "scope": "THE LAST WORLD / G1 research lab window",
+  "records": [
+    {
+      "id": "rights_astera_opening_fogged_window",
+      "asset_id": "astera_opening_fogged_window",
+      "repo_path": "assets/vsl/astera/object/opening_fogged_window.svg",
+      "sha256": "690bce420c4db3830ba8909659d9cd089a2790b6613e7bf2424ce64dbf55cdde",
+      "origin": "Original vector geometry authored for this project. No external input assets.",
+      "github_publication": "development_review",
+      "product_release_decision": "pending"
+    }
+  ]
+}

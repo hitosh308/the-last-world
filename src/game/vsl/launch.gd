@@ -6,6 +6,7 @@ const World := preload("res://src/game/vsl/world_projection.gd")
 const Party := preload("res://src/game/vsl/party_service.gd")
 const Battle := preload("res://src/game/vsl/battle_port.gd")
 const Runner := preload("res://src/game/vsl/event_runner.gd")
+const AsteraRunner := preload("res://src/game/vsl/astera_event_runner.gd")
 const Presentation := preload("res://src/game/vsl/presentation_port.gd")
 const Save := preload("res://src/data/vsl/save_service.gd")
 const Assets := preload("res://src/view/vsl/asset_resolver.gd")
@@ -178,7 +179,8 @@ func _initialize() -> void:
 	_presentation = _new_presentation()
 	var battles := Battle.new(host, _bundle)
 	battles.prepare_view = _prepare_battle_view
-	_runner = Runner.new(host, _bundle, _party, _presentation, battles, _save, projector)
+	var runner := AsteraRunner if _astera else Runner
+	_runner = runner.new(host, _bundle, _party, _presentation, battles, _save, projector)
 	_runner.presentation_timeout_ms = 300000
 	_runner.battle_started.connect(_show_battle)
 	_runner.finished.connect(_event_finished)

@@ -47,7 +47,8 @@
         {
           "id": "fogged_window",
           "cell": [3, 2],
-          "kind": "activation"
+          "kind": "object",
+          "asset_id": "astera_opening_fogged_window"
         },
         {
           "id": "lab_door",
@@ -333,7 +334,8 @@
         {
           "id": "bakery_alley",
           "cell": [2, 10],
-          "kind": "activation"
+          "kind": "object",
+          "asset_id": "astera_object_gate_left_open"
         },
         {
           "id": "lighthouse",
@@ -440,6 +442,12 @@
           "kind": "npc",
           "npc_id": "astera_child_red",
           "facing": "south"
+        },
+        {
+          "id": "upper_alley_door",
+          "cell": [14, 9],
+          "kind": "object",
+          "asset_id": "astera_object_gate_right_open"
         },
         {
           "id": "upper_alley",

@@ -205,6 +205,15 @@ func _show_target() -> void:
 	if not id.is_empty():
 		var placement: Dictionary = _frame["interaction_targets"][id]
 		var action := "調べる"
+		match _frame["map"]["id"]:
+			"astera_lab":
+				if id == "fogged_window":
+					action = "曇った窓を調べる"
+			"astera_harbor":
+				if id in ["bakery_alley", "upper_alley"]:
+					action = "裏道に入る"
+				elif id == "child_trapped":
+					action = "赤帽子の子を助ける"
 		if placement["kind"] == "npc":
 			var npc: Dictionary = _bundle["tables"]["npcs"][placement["npc_id"]]
 			action = "%sと話す" % npc["name"]
