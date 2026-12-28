@@ -55,7 +55,29 @@ func _test() -> void:
 	_check(frame == original, "The drawing layer does not mutate the authoritative frame")
 	_check(view.viewport_to_cell(view.cell_to_viewport(Vector2(21.5, 4.5))) == Vector2i(21, 4),
 		"Projected interaction coordinate round-trips through the existing H2 input mapping")
-	state.map_deltas[MAP] = {"upper_access": "closed", "guidance": "lit"}
+	# The same direct layer must remain active at the western entry, without changing the map.
+	state.location.position_cell = [4.5, 10.5]
+	view.show_position(state.location, 4.0, true)
+	await process_frame
+	await process_frame
+	_check(view.viewport_to_cell(view.cell_to_viewport(Vector2(2.5, 10.5))) == Vector2i(2, 10),
+		"West gate still uses its committed interaction cell")
+	if active:
+		_check(layer.visible and view.get_node("WorldPixels").transparent_bg,
+			"West bakery approach now uses the R3 layer")
+		_check("bakery" in Layer.REPLACED and "bakery_alley" not in Layer.REPLACED and "lift" not in Layer.REPLACED,
+			"Only the bakery is replaced; gate and lift preserve their projected sprites")
+		var terrain: Dictionary = layer._canvas._finish._painted
+		for cell: Vector2i in [Vector2i(1, 10), Vector2i(2, 14), Vector2i(3, 14),
+				Vector2i(2, 15), Vector2i(3, 15), Vector2i(4, 15), Vector2i(5, 15)]:
+			_check(Projector.walkable(frame, cell) and terrain.get(cell) != "water",
+				"Western walkable cell is visibly land: %s" % cell)
+		_check(terrain.get(Vector2i(2, 16)) == "water" and not Projector.walkable(frame, Vector2i(2, 16)),
+			"The western quay ends at the actual water boundary")
+	_check(not Projector.walkable(frame, Vector2i(8, 12))
+		and frame.placements.lift.asset_id == "astera_event_lift_closed",
+		"Closed lift appears on its existing blocked support")
+	state.map_deltas[MAP] = {"upper_access": "closed", "guidance": "lit", "lift_gate": "open"}
 	frame = projector.project(MAP, state, bundle)
 	view.show_world(frame)
 	await process_frame
@@ -65,6 +87,12 @@ func _test() -> void:
 	if active:
 		_check(layer.visible and layer._canvas._props.stair_rail_lower.visible and layer._canvas._window_emission.visible,
 			"Committed door and lighting states reach the replacement artwork")
+	_check(not Projector.walkable(frame, Vector2i(8, 12))
+		and frame.placements.lift.asset_id == "astera_event_lift_open",
+		"Opening the lift changes its sprite, not its collision or anchor")
+	if active:
+		_check(layer.visible and view.get_node("WorldPixels").transparent_bg,
+			"West approach remains directly rendered after the lift changes state")
 	state.map_deltas[MAP]["bridge_access"] = "open"
 	frame = projector.project(MAP, state, bundle)
 	view.show_world(frame)

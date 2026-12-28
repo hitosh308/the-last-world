@@ -172,6 +172,8 @@ func _place_preview(row: Dictionary) -> void:
 	var factor: float = row["scale"]
 	var name: String = row["asset"]
 	var id: String = TRACKED_ROLES.get(role, "")
+	if not _model.trial and name == "structure/bakery.png":
+		feet = _map_feet("bakery")
 	if id in Harbor.TARGETS:
 		feet = _map_feet(id) # Keep the equipment and its prompt at the actual interact cell.
 	elif layer == "rail" and feet.y > 15.0:
@@ -313,7 +315,7 @@ func _replaced_preview(row: Dictionary) -> bool:
 
 func _place_quay_edges() -> void:
 	if use_delta:
-		_r3.shore()
+		_r3.shore(not _model.trial)
 	else:
 		# Horizontal stones start just inside the logical wet edge. Shadow and foam continue seaward.
 		for x: float in [11.65, 15.15, 18.65, 22.15]:
