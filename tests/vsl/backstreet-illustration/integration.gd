@@ -34,14 +34,14 @@ func _test() -> void:
 	view.show_position(state.location, 4.0, true)
 	await process_frame
 	await process_frame
-	_check(not view._backstreet.visible, "The alley layer stays hidden in the harbor")
+	_check(not view._astera_floor.visible, "The alley layer stays hidden in the harbor")
 	if catalog_released:
 		_check(view._illustration.visible and "cargo_cart" in view._world._illustrated_ids,
 			"The harbor first presents its own R3 replacements")
 
 	var frame := projector.project(ALLEY, state, bundle)
 	var original := frame.duplicate(true)
-	var layer = view._backstreet
+	var layer = view._astera_floor
 	view.show_world(frame)
 	await process_frame
 	await process_frame
