@@ -41,11 +41,12 @@ function observe() {
     return JSON.parse(window.vslContractFrame || "{}");
 }
 
-async function wait(page, condition, description) {
+async function wait(page, condition, description, sample = undefined) {
     const deadline = performance.now() + 30000;
     let frame;
     do {
         frame = await page.evaluate(observe);
+        if (sample && frame?.publisher) sample(frame.publisher);
         if (frame && condition(frame)) return frame;
         await delay(16);
     } while (performance.now() < deadline);
@@ -100,8 +101,31 @@ function checkOfficialBounds(bytes, width, height, dpr) {
 }
 
 async function title(page) {
+    const timing = process.env.PUBLISHER_TIMING === "1";
+    const samples = [];
     const frame = await wait(page, f => f.publisher && !f.publisher.visible
-        && f.buttons.some(b => b.text === "はじめから"), "T3 accepts input after the fade");
+        && f.buttons.some(b => b.text === "はじめから"), "T3 accepts input after the fade",
+    timing ? publisher => samples.push({ wall: performance.now(), elapsed: publisher.elapsed,
+        fade: publisher.title_fade, visible: publisher.visible }) : undefined);
+    if (timing) {
+        // Existing observation polls only; do not alter the engine or its timing assertions.
+        const started = samples.filter(s => s.elapsed >= 0);
+        const before = started.filter(s => s.fade < 0);
+        const after = started.filter(s => s.fade >= 0);
+        const maxGap = started.reduce((max, s, i) =>
+            i ? Math.max(max, s.wall - started[i - 1].wall) : max, 0);
+        console.log("TITLE_TIMING " + JSON.stringify({
+            sampleCount: started.length,
+            firstElapsed: started[0]?.elapsed ?? null,
+            preFadeLastElapsed: before.at(-1)?.elapsed ?? null,
+            firstFadeObservedElapsed: after[0]?.elapsed ?? null,
+            titleFade: frame.publisher.title_fade,
+            fadeStartOvershoot: frame.publisher.title_fade - 2000,
+            titleReadyElapsed: frame.publisher.elapsed,
+            postFadeReadyResidual: frame.publisher.elapsed - frame.publisher.title_fade - 450,
+            maxPollGapMs: Math.round(maxGap),
+        }));
+    }
     assert.equal(frame.location, "", "The title has not started a run");
     assert.equal(frame.audio_available, false);
     assert.equal(frame.music_playing, false);

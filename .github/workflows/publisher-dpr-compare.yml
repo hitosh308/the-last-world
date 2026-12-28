@@ -1,0 +1,124 @@
+name: Publisher high-DPR comparison
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/publisher-dpr-compare.yml'
+      - 'scripts/browser/publisher.mjs'
+      - 'docs/vsl/g1-pub-dpr-diag-01/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  compare:
+    name: Compare two verified builds on the same Chromium runner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/build/playwright-browsers
+      PUBLISHER_IMAGE: official
+      PUBLISHER_CASE: matrix
+      PUBLISHER_TIMING: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Retrieve previous release build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52117682582
+          artifact-ids: 17979472643
+          digest-mismatch: error
+          path: build/publisher-compare/old
+      - name: Retrieve previous verification build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52117682582
+          artifact-ids: 17979701473
+          digest-mismatch: error
+          path: build/publisher-compare/old
+      - name: Retrieve current release build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52289386197
+          artifact-ids: 18046398345
+          digest-mismatch: error
+          path: build/publisher-compare/new
+      - name: Retrieve current verification build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52289386197
+          artifact-ids: 18046997271
+          digest-mismatch: error
+          path: build/publisher-compare/new
+      - name: Verify exact source, purpose and contents of historical artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          verify() {
+            local base="$1" dir="$2" purpose="$3" commit="$4"
+            local manifest="$base/$dir.manifest"
+            test "$(sed -n '1p' "$manifest")" = "commit $commit"
+            test "$(sed -n '2p' "$manifest")" = "purpose $purpose"
+            (cd "$base/$dir"; tail -n +3 "../$dir.manifest" | sha256sum -c --strict -)
+          }
+          for label in old new; do
+            if [[ "$label" == old ]]; then
+              commit=71476e2c45fa08d09b8a2e7e425252943cc09764
+            else
+              commit=2bf1d051cc921014bd7c9af56e611a8893ac8113
+            fi
+            verify "build/publisher-compare/$label" web release "$commit"
+            verify "build/publisher-compare/$label" astera-browser-web astera-verification "$commit"
+          done
+      - name: Restore pinned Playwright Chromium
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
+          key: playwright-chromium-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/browser/package-lock.json') }}
+      - name: Install existing browser dependencies
+        working-directory: scripts/browser
+        run: |
+          npm ci
+          npx playwright install chromium
+      - name: Alternate same-runner high-DPR trials and DPR 1 controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/publisher-comparison-logs
+          run_sample() {
+            local label="$1" dpr="$2" iteration="$3"
+            local source="$PWD/build/publisher-compare/$label"
+            local log="build/publisher-comparison-logs/$label-dpr$dpr-$iteration.log"
+            local status=0
+            PUBLISHER_VIEWPORT="1920x1080x$dpr" \
+              PUBLISHER_WEB_DIR="$source/astera-browser-web" \
+              PUBLISHER_RELEASE_DIR="$source/web" \
+              node scripts/browser/publisher.mjs > "$log" 2>&1 || status=$?
+            cat "$log"
+            echo "sample=$label dpr=$dpr trial=$iteration assertion_exit=$status" | tee -a "$log"
+            # A recorded timing assertion failure is evidence, not a successful timing test.
+            # A missing observation is an invalid diagnostic and fails this workflow.
+            grep -q '^TITLE_TIMING ' "$log"
+          }
+          run_sample old 1 control
+          run_sample new 1 control
+          run_sample old 2 1
+          run_sample new 2 1
+          run_sample new 2 2
+          run_sample old 2 2
+          run_sample old 2 3
+          run_sample new 2 3
+      - name: Upload timing and unchanged assertion results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: publisher-same-runner-comparison
+          path: build/publisher-comparison-logs/
+          if-no-files-found: error
