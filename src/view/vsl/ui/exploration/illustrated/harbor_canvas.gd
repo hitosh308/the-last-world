@@ -9,7 +9,7 @@ const SeaShader := preload("res://src/view/vsl/ui/exploration/illustrated/harbor
 const Catalog := preload("res://src/view/vsl/ui/exploration/illustrated/catalog.gd")
 const CLOSED_HATCH := "res://assets/vsl/astera/object/event_hatch_closed.png"
 const CARGO_CART := "res://assets/vsl/astera/object/cargo_cart.png"
-const TIPPED_CART := preload("res://assets/vsl/astera/event/cart_tipped.png")
+const TIPPED_CART := "res://assets/vsl/astera/event/cart_tipped.png"
 const CELL := Harbor.CELL
 const IMAGE_SCALE := 0.25
 const PHASE_DISTANCE := 0.5
@@ -271,7 +271,7 @@ func _place_finished_harbor() -> void:
 			_props["cargo_cart_shadow"] = shadow
 			var tipped := Sprite2D.new()
 			tipped.centered = false
-			tipped.texture = TIPPED_CART
+			tipped.texture = load(TIPPED_CART) as Texture2D
 			tipped.offset = Vector2(-24, -47)
 			tipped.position = _map_feet("cargo_cart") * CELL
 			tipped.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

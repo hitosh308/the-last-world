@@ -108,8 +108,9 @@ func _test() -> void:
 	if active:
 		_check(layer.visible and layer._canvas._bridge_deck.visible and not layer._canvas._props.bridge_gate.visible,
 			"The opened bridge remains R3 with a deck in place of the gate")
-		_check(layer._canvas._props.cargo_cart_tipped.visible and not layer._canvas._props.cargo_cart.visible,
-			"Victory shows the projected tipped cart in place of the upright cart")
+		var tipped_cart: Sprite2D = layer._canvas._props.cargo_cart_tipped
+		_check(tipped_cart.visible and tipped_cart.texture != null and not layer._canvas._props.cargo_cart.visible,
+			"Victory shows the textured tipped cart in place of the upright cart")
 	bridge_state.merge({"bridge_access": "broken", "rescue_site": "trapped"}, true)
 	state.location.position_cell = [26.5, 12.5]
 	frame = projector.project(MAP, state, bundle)
