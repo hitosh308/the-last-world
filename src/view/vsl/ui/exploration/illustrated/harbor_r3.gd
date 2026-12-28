@@ -25,9 +25,10 @@ func part(asset: String, feet: Vector2, parent: Node2D, factor := 1.0, size := V
 	return _sprite.call("r003/" + asset + ".png", feet, factor, parent, size)
 
 
-func contact(feet: Vector2, strength: float, size: Vector2) -> void:
+func contact(feet: Vector2, strength: float, size: Vector2) -> Sprite2D:
 	var shadow := part("shadow/contact_shadow", feet + Vector2(0.09, 0.05), _layers["ground_shadow"], 1.0, size)
 	shadow.modulate.a = strength
+	return shadow
 
 
 func shore(west := false) -> void:

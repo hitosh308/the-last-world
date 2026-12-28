@@ -8,7 +8,7 @@ const Coordinates := preload("res://src/view/vsl/ui/exploration/world_coordinate
 const World := preload("res://src/game/vsl/world_projection.gd")
 
 const REPLACED := ["bakery", "lighthouse", "white_lever", "keeper_terminal", "hatch", "cargo_cart", "quay_crates",
-	"mooring_post", "south_bollard", "stair_rail", "bridge_gate", "guide_inner", "guide_middle", "guide_outer"]
+	"mooring_post", "south_bollard", "stair_rail", "bridge_gate", "rubble", "guide_inner", "guide_middle", "guide_outer"]
 
 var _catalog: Catalog
 var _state := Harbor.new()
@@ -82,8 +82,18 @@ static func _supported(frame: Dictionary) -> bool:
 	var placements: Dictionary = frame["placements"]
 	if not REPLACED.all(func(id: String) -> bool: return placements.has(id)):
 		return false
-	# The representative shoreline depicts a closed bridge and an unobstructed road.
-	# Keep the original camera and actors for the later bridge and evacuation variants.
-	return (placements["bridge_gate"]["enabled"] and World.walkable(frame, Vector2i(13, 10))
-		and placements["cargo_cart"]["enabled"]
-		and placements["cargo_cart"]["asset_id"] == "astera_object_cargo_cart")
+	if not placements.has("upper_alley") or not placements.has("upper_alley_door"):
+		return false
+	var rubble: Dictionary = placements["rubble"]
+	var blocked_cell := Vector2i(int(rubble.cell[0]), int(rubble.cell[1]))
+	var gate: Array = placements["upper_alley_door"]["cell"]
+	if gate != placements["upper_alley"]["cell"]:
+		return false
+	if rubble.enabled and placements["upper_alley"]["enabled"] and placements["upper_alley_door"]["enabled"]:
+		var entry := Vector2i(int(gate[0]), int(gate[1]))
+		for offset in range(3):
+			if not World.walkable(frame, entry + Vector2i.DOWN * offset):
+				return false
+	return (World.walkable(frame, blocked_cell) != rubble.enabled
+		and rubble.asset_id == "astera_event_rubble"
+		and placements["cargo_cart"]["asset_id"] in ["astera_object_cargo_cart", "astera_event_cart_tipped"])
