@@ -44,6 +44,8 @@ func _test() -> void:
 			_check(not layer._canvas._props.stair_rail.visible, "Open stair uses the projected placement")
 			_check(not layer._canvas._bridge_deck.visible and layer._canvas._props.bridge_gate.visible,
 				"Closed bridge shows the barrier above water")
+			_check(not layer._canvas._rubble.visible and not layer._canvas._return_approach.visible,
+				"The open road and inactive side door have no return-route treatment")
 			_check(not layer._canvas._window_emission.visible, "Unlit frame does not change the lighthouse window")
 			var used: Array = layer._canvas._textures.keys()
 			used.sort()
@@ -130,18 +132,44 @@ func _test() -> void:
 			and not view._world._illustrated_ids.has("bridge_edge") and view._world._target == "child_trapped",
 			"The broken edge, child and interaction mark retain WorldCanvas foreground ordering")
 	bridge_state.merge({"rescue_site": "rescued", "main_road": "blocked", "return_access": "open"}, true)
+	state.location.position_cell = [14.5, 10.5]
 	frame = projector.project(MAP, state, bundle)
+	var rescued := frame.duplicate(true)
 	view.show_world(frame)
-	view.show_target("", "")
+	view.show_position(state.location, 4.0, true)
+	view.show_target("upper_alley", "裏道に入る")
 	await process_frame
 	await process_frame
 	_check(not frame.placements.child_trapped.enabled and frame.placements.child_red.enabled
 		and frame.placements.rubble.enabled and not Projector.walkable(frame, Vector2i(13, 10)),
 		"Rescue clears the target and closes the road at the projected rubble")
+	var door_cell: Array = frame.placements.upper_alley_door.cell
+	_check(frame.interaction_targets.has("upper_alley") and Vector2i(int(door_cell[0]), int(door_cell[1])) == Vector2i(14, 9)
+		and view.viewport_to_cell(view.cell_to_viewport(Vector2(14.5, 9.5))) == Vector2i(14, 9),
+		"The wooden door, interaction target and pointer use the same cell")
+	_check(Projector.walkable(frame, Vector2i(13, 9)) and Projector.walkable(frame, Vector2i(13, 11)),
+		"Both walkable bypasses stay open beside the blocked road")
 	if active:
 		_check(layer.visible and layer._canvas._bridge_deck.visible,
 			"The R3 shoreline persists after rescue")
+		var rubble := layer._canvas._rubble as Sprite2D
+		var visible_rect := Rect2(rubble.texture.get_image().get_used_rect())
+		var world_rect := rubble.transform * Rect2(visible_rect.position + rubble.offset, visible_rect.size)
+		var blocked_tile := Rect2(Vector2(13, 10) * 24.0, Vector2.ONE * 24.0)
+		_check(rubble.visible and blocked_tile.encloses(world_rect)
+			and "rubble" in view._world._illustrated_ids, "Visible rubble fits the single blocked cell without a duplicate")
+		var paving := layer._canvas._return_approach as Node2D
+		var paved: Array[Vector2i] = []
+		for slab: Sprite2D in paving.get_children():
+			paved.append(Vector2i(slab.position / 24.0))
+		_check(paving.visible and paved == [Vector2i(14, 9), Vector2i(14, 10), Vector2i(14, 11)]
+			and paved.all(func(cell: Vector2i) -> bool: return Projector.walkable(frame, cell)),
+			"Three walkable cells lead from the lower lane to the unlocked side door")
+		_check("upper_alley_door" not in view._world._illustrated_ids and view._world._target == "upper_alley",
+			"WorldCanvas draws the wooden door and its active foreground brackets")
+	_check(frame == rescued, "Return route artwork leaves the committed projection intact")
 	# Reapply an earlier projection on the same view, as when loading a pre-battle save.
+	view.show_target("", "")
 	bridge_state.clear()
 	state.location.position_cell = [24.5, 12.5]
 	frame = projector.project(MAP, state, bundle)
@@ -153,6 +181,8 @@ func _test() -> void:
 		_check(layer.visible and not layer._canvas._bridge_deck.visible and layer._canvas._props.bridge_gate.visible
 			and layer._canvas._props.cargo_cart.visible and not layer._canvas._props.cargo_cart_tipped.visible,
 			"An earlier projection restores the closed bridge and upright cart")
+		_check(not layer._canvas._rubble.visible and not layer._canvas._return_approach.visible,
+			"An earlier projection clears the rubble and return paving")
 	view.queue_free()
 	await process_frame
 	print("HARBOR_INTEGRATION ", "failed" if _failed else "passed")
