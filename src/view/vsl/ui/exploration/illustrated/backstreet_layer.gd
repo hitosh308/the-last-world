@@ -10,8 +10,14 @@ const PAVEMENT := "pavement_moss"
 const WALL := "wall_limestone"
 const ATLAS_TILE := 96
 const BACKDROP := Color("#14232a")
-const WALL_TOP := Color("#9f9086")
+const WALL_TOP := Color("#68636a")
 const WALL_FRONT := Color("#c7b6a3")
+const WALL_RIM := Color("#938378")
+const WALL_RIMS := {
+	Vector2i.UP: Rect2(0, 0, 24, 2),
+	Vector2i.LEFT: Rect2(0, 0, 2, 24),
+	Vector2i.RIGHT: Rect2(22, 0, 2, 24),
+}
 const PATH_SHADE := Color("#c6bba0")
 const DOOR_STONE := Color("#f2e1c6")
 const TEXTURES := {
@@ -122,6 +128,20 @@ func _draw() -> void:
 			var rect := Rect2(Vector2(cell) * Coordinates.TILE, Vector2.ONE * Coordinates.TILE)
 			var source := Rect2(posmod(x, 2) * ATLAS_TILE, posmod(y, 2) * ATLAS_TILE, ATLAS_TILE, ATLAS_TILE)
 			draw_texture_rect_region(_textures[key], rect, source, tint)
-			if is_wall and y + 1 < _rows.size() and _rows[y + 1][x] == PAVEMENT:
-				draw_texture_rect_region(_textures["face"], Rect2(rect.position + Vector2(0, 8), Vector2(24, 16)),
-					Rect2(0, 25, ATLAS_TILE, 64), WALL_FRONT)
+			if is_wall:
+				_draw_wall_edges(cell, rect.position)
+
+
+func _draw_wall_edges(cell: Vector2i, top_left: Vector2) -> void:
+	if _is_pavement(cell + Vector2i.DOWN):
+		draw_texture_rect_region(_textures["face"], Rect2(top_left + Vector2(0, 8), Vector2(24, 16)),
+			Rect2(0, 25, ATLAS_TILE, 64), WALL_FRONT)
+	for direction: Vector2i in WALL_RIMS:
+		if _is_pavement(cell + direction):
+			var rim: Rect2 = WALL_RIMS[direction]
+			draw_rect(Rect2(top_left + rim.position, rim.size), WALL_RIM)
+
+
+func _is_pavement(cell: Vector2i) -> bool:
+	return cell.y >= 0 and cell.y < _rows.size() and cell.x >= 0 and cell.x < _rows[cell.y].size() \
+		and _rows[cell.y][cell.x] == PAVEMENT
