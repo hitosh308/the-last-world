@@ -128,10 +128,26 @@ func _frame() -> Dictionary:
 		"battle_request": battle_request["request_id"] if battle_request is Dictionary else "",
 		"battle_hp": battle_snapshot.get("units", {}).get("astera_kai", {}).get("hp"),
 		"beast_hp": battle_snapshot.get("units", {}).get("enemy_first", {}).get("hp"),
+		"battle_feedback": _battle_feedback(battle) if is_instance_valid(battle) else {},
 		"guard": projection.get("placements", {}).get("guard", {}).get("enabled"),
 		"goal_blocked": projection["collision"][1][3] if state.get("location", {}).get("map_id") == "lookout" else null,
 	})
 	return frame
+
+
+func _battle_feedback(battle: Control) -> Dictionary:
+	var feedback := {}
+	for node_name in ["BattleGuide", "CommandAvailability", "BattleInputHelp"]:
+		var label := battle.find_child(node_name, true, false) as Label
+		if label == null or not label.is_visible_in_tree():
+			continue
+		var bounds := label.get_global_rect()
+		feedback[node_name] = {
+			"text": label.text, "left": bounds.position.x, "right": bounds.end.x,
+			"width": bounds.size.x, "minimum_width": label.get_combined_minimum_size().x,
+			"lines": label.get_line_count(), "visible_lines": label.get_visible_line_count(),
+		}
+	return feedback
 
 
 func _buttons(node: Node, result: Array[Dictionary]) -> void:

@@ -27,6 +27,7 @@ static func install(request: Dictionary, attempt: Dictionary, catalogs: Dictiona
 	if not view.bind_result(request, screen, read, catalogs, cancel_battle):
 		view.free()
 		return false
+	view.astera_guide_enabled = request.get("kind") == "fixed" and request.get("encounter_id") == "astera_black_beast"
 	var encounter: Dictionary = bundle.get("tables", {}).get("encounters", {}).get(request.get("encounter_id"), {})
 	if encounter.get("background_asset_id") == AsteraArt.BACKGROUND_ID:
 		var art := _astera_art(bundle, battle, growth)

@@ -234,15 +234,39 @@ async function play(browser, origin, [width, height, dpr]) {
         return wait((f, previous) => f.battle_request && f.battle_request !== previous
             || f.buttons?.some(b => ["再戦", "つづける"].includes(b.text)), "battle acknowledges " + action, previous);
     }
+    function checkBattleGuide(frame, text) {
+        const { BattleGuide: guide, CommandAvailability: reasons, BattleInputHelp: help } = frame.battle_feedback;
+        assert.equal(guide?.text, text);
+        assert.match(reasons.text, /逃走：逃走不可/);
+        assert.match(help.text, /Esc/);
+        for (const label of [guide, reasons, help]) {
+            assert.ok(label.width >= label.minimum_width && label.lines === label.visible_lines, label.text);
+        }
+        assert.ok(guide.left >= 0 && guide.right <= reasons.left && reasons.right <= help.left && help.right <= width,
+            "The guide clears the unavailable commands and the keyboard help");
+    }
+    const openingGuide = "強攻撃には防御。『アーツ』の照準・工具斬りで異界場を崩せる。";
     async function win() {
         let bandage = true;
+        let firstArt = true;
         for (let turn = 0; turn < 8; turn++) {
             const frame = await wait(f => f.buttons?.some(b => ["アーツ", "再戦", "つづける"].includes(b.text)),
                 "battle command or result");
             if (frame.buttons.some(b => b.text === "つづける")) return;
             assert.ok(frame.battle_request, `Unexpected defeat before victory: Kai ${frame.battle_hp}, beast ${frame.beast_hp}`);
             record(`battle command ${frame.battle_request} Kai HP=${frame.battle_hp} beast HP=${frame.beast_hp}`);
-            if (turn === 0) await capture("09-bt3");
+            if (turn === 0) {
+                checkBattleGuide(frame, openingGuide);
+                await capture("09-bt3");
+                await button("アーツ");
+                await button("ルクス照準・工具斬り");
+                await page.keyboard.press("Escape");
+                await wait(f => !f.battle_feedback.BattleGuide && f.buttons.some(b => b.text.includes("工具斬り")),
+                    "Escape returns to the art list");
+                await page.keyboard.press("Escape");
+                const resumed = await wait(f => f.battle_feedback.BattleGuide, "Escape restores the guide");
+                checkBattleGuide(resumed, openingGuide);
+            }
             if (bandage && frame.battle_hp <= 35 && frame.beast_hp > 28) {
                 await button("アイテム");
                 await button("応急包帯");
@@ -251,9 +275,21 @@ async function play(browser, origin, [width, height, dpr]) {
                 await nextTurn(frame.battle_request, "bandage");
             } else {
                 await button("アーツ");
+                await wait(f => !f.battle_feedback.BattleGuide && f.buttons.some(b => b.text.includes("工具斬り")),
+                    "the art submenu replaces the guide");
                 await button("ルクス照準・工具斬り");
+                await wait(f => !f.battle_feedback.BattleGuide && f.buttons.some(b => b.text.startsWith("黒い獣  /")),
+                    "the target picker takes precedence over the guide");
                 await button("黒い獣  /");
-                await nextTurn(frame.battle_request, "aimed cut");
+                const after = await nextTurn(frame.battle_request, "aimed cut");
+                if (firstArt) {
+                    const brokenGuide = "法則ブレイク中。黒い獣の強攻撃が止まっている。";
+                    const broken = after.battle_feedback.BattleGuide?.text === brokenGuide ? after
+                        : await wait(f => f.battle_feedback.BattleGuide?.text === brokenGuide, "Law Break guide");
+                    checkBattleGuide(broken, brokenGuide);
+                    await capture("09-law-break-guide");
+                    firstArt = false;
+                }
             }
         }
         assert.fail("Battle did not reach victory");
@@ -261,7 +297,11 @@ async function play(browser, origin, [width, height, dpr]) {
     async function defeat() {
         for (let i = 0; i < 8; i++) {
             const f = await wait(f => f.buttons?.some(b => ["防御", "再戦"].includes(b.text)), "guard or defeat");
-            if (f.buttons.some(b => b.text === "再戦")) return;
+            if (f.buttons.some(b => b.text === "再戦")) {
+                assert.equal(f.battle_feedback.BattleGuide, undefined);
+                return;
+            }
+            if (i === 0) checkBattleGuide(f, openingGuide);
             await button("防御");
             await nextTurn(f.battle_request, "guard");
         }

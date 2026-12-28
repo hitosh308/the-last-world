@@ -22,6 +22,8 @@ const REASONS := {
 }
 const STATUS_COLUMNS := 4
 const DOCK_HEIGHT := 140
+const ASTERA_GUIDE_ART := "art/astera_aimed_cut"
+const ASTERA_GUIDE_ENEMY := "enemy_first"
 const COMMAND_FILL := Color("#182a3c")
 const EMPTY_FILL := Color("#182a3cba")
 const PAD_INPUT := {
@@ -62,6 +64,7 @@ var _field_panel: PanelContainer
 var _field_gauge: ProgressBar
 var astera_art: Stage.AsteraArt
 var confirmed_cast: Callable
+var astera_guide_enabled := false
 
 var _stage: Stage
 var _palette: PanelContainer
@@ -76,6 +79,7 @@ var _back: Button
 var _cards: HBoxContainer
 var _slots: Array[Control]
 var _status: Label
+var _guide: Label
 var _notice: Label
 var _command_availability: Label
 var _result_view: Result
@@ -253,6 +257,11 @@ func _build_feedback() -> void:
 	_status = _trimmed("戦闘準備中", &"HorizonMuted")
 	_status.size_flags_horizontal = SIZE_EXPAND_FILL
 	line.add_child(_status)
+	if astera_guide_enabled:
+		_guide = UI.label("", &"HorizonMuted", true)
+		_guide.name = "BattleGuide"
+		_guide.hide()
+		line.add_child(_guide)
 	_notice = _trimmed("", &"HorizonNegative")
 	_notice.size_flags_horizontal = SIZE_EXPAND_FILL
 	line.add_child(_notice)
@@ -263,6 +272,7 @@ func _build_feedback() -> void:
 	line.add_child(_command_availability)
 	_command_availability.hide()
 	var help := UI.label("方向キー・Tab  移動   /   決定   /   Esc  戻る", &"HorizonMuted")
+	help.name = "BattleInputHelp"
 	help.add_theme_font_size_override("font_size", 14)
 	line.add_child(help)
 
@@ -543,6 +553,7 @@ func show_progress(title := "Resolving action") -> void:
 	_choices_panel.hide()
 	_command_availability.hide()
 	_status.text = _text(title)
+	_update_guide()
 	_stage.highlight([], false)
 
 
@@ -555,6 +566,7 @@ func show_notice(message: String) -> void:
 	_notice.text = _text(message)
 	_notice.tooltip_text = _notice.text
 	_notice.visible = not message.is_empty()
+	_update_guide()
 
 
 func show_request(request: Dictionary) -> void:
@@ -584,7 +596,37 @@ func show_request(request: Dictionary) -> void:
 	_command_availability.text = "  /  ".join(unavailable)
 	_command_availability.visible = not unavailable.is_empty()
 	_palette.show()
+	_update_guide()
 	_focus_command()
+
+
+func _update_guide() -> void:
+	if _guide == null:
+		return
+	var message := _astera_guide_text()
+	_guide.text = message
+	_guide.visible = not message.is_empty()
+	_status.visible = message.is_empty()
+
+
+func _astera_guide_text() -> String:
+	if _request.is_empty() or _choices_panel.visible or _notice.visible:
+		return ""
+	var lynx: Dictionary = _snapshot.get("lynx", {})
+	var field_id: String = lynx.get("field_id_by_enemy", {}).get(ASTERA_GUIDE_ENEMY, "")
+	var field: Dictionary = lynx.get("fields", {}).get(field_id, {})
+	if field.get("state") == "broken":
+		return "法則ブレイク中。黒い獣の強攻撃が止まっている。"
+	if field.get("state") != "active":
+		return ""
+	for option: Dictionary in _matching("art"):
+		if option["option_id"] != ASTERA_GUIDE_ART:
+			continue
+		if option["enabled"]:
+			return "強攻撃には防御。『アーツ』の照準・工具斬りで異界場を崩せる。"
+		if option["reason"] == "no_ap":
+			return "強攻撃には防御。照準・工具斬りにはAPが%d必要。" % option["ap_cost"]
+	return "強攻撃には防御。"
 
 
 func _layout_choices() -> void:
@@ -613,6 +655,7 @@ func cancel_selection() -> bool:
 		_kind = ""
 		_option = {}
 		_choices_panel.hide()
+		_update_guide()
 		_stage.highlight([], false)
 		_focus_command(from)
 	return true
@@ -695,6 +738,7 @@ func _prepare_choices(text: String, detail := "") -> void:
 	_choices_detail.tooltip_text = detail
 	_choices_detail.visible = not detail.is_empty()
 	_choices_panel.show()
+	_update_guide()
 	_choices_scroll.scroll_vertical = 0
 
 
