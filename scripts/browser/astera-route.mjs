@@ -315,7 +315,10 @@ async function play(browser, origin, [width, height, dpr]) {
             return;
         }
         await sayAt("mina", 8, 9, "vs_s01_mina_met");
-        await sayAt("bakery_alley", 2, 10, "vs_s01_in_alley");
+        const outbound = await sayAt("bakery_alley", 2, 10, "vs_s01_in_alley");
+        assert.equal(outbound.location, "astera_backstreet");
+        assert.deepEqual(cell(outbound), [2, 7]);
+        await capture("backstreet-west-entry");
         await sayAt("east_exit", 16, 3, "vs_s01_upper_lane", true);
         await sayAt("white_lever", 19, 4, "vs_s01_lights_on");
         await sayAt("keeper_terminal", 21, 4, "vs_s01_lighthouse_seen");
@@ -359,7 +362,10 @@ async function play(browser, origin, [width, height, dpr]) {
         segmentTimes.S02 = (performance.now() - begin) / 1000 - segmentTimes.S00 - segmentTimes.S01;
         await click(broken.target_point, "child_trapped");
         await finishEvent("vs_s03_child_rescued");
-        await sayAt("upper_alley", 14, 9, "vs_s03_in_alley");
+        const inbound = await sayAt("upper_alley", 14, 9, "vs_s03_in_alley");
+        assert.equal(inbound.location, "astera_backstreet");
+        assert.deepEqual(cell(inbound), [16, 5]);
+        await capture("backstreet-east-entry");
         await sayAt("west_exit", 1, 7, "vs_s03_back_at_bakery");
         await sayAt("yui", 5, 5, "vs_s03_dawn_ready");
         const done = await sayAt("dawn", 5, 10, complete);
