@@ -21,6 +21,7 @@ func _run() -> void:
 	if game.failure == null:
 		_art(game)
 		await _explore(game)
+		await _region_labels(game)
 	game.free()
 	print("UI-IMP-03: %d checks, %d failures" % [_checks, _failures])
 	quit(0 if _failures == 0 else 1)
@@ -142,6 +143,30 @@ func _explore(game: Fixture) -> void:
 	Input.action_release("ui_up")
 	_check(game.probe()["feet"][1] < start[1], "A fresh direction moves after release")
 	_check(game.issues.is_empty(), "All diagnostic render assets resolve under their declared kinds")
+
+
+func _region_labels(game: Fixture) -> void:
+	var view = game.h2
+	var original_size: Vector2 = view.size
+	var frame := game.host.projection().duplicate(true)
+	var original_name: String = frame["map"]["label"]
+	for resolution: Vector2 in [Vector2(1024, 768), Vector2(1120, 704),
+			Vector2(1180, 812), Vector2(1920, 1080)]:
+		view.size = resolution
+		view.show_status({}, "赤帽子の子を助ける")
+		for label: String in ["アステラ港", "パン屋の裏道", "アステラ港・診療所"]:
+			frame["map"]["label"] = label
+			view.show_world(frame)
+			await _frames(2)
+			var font: Font = view._region.get_theme_font(&"font")
+			var font_size: int = view._region.get_theme_font_size(&"font_size")
+			var text_width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+			_check(view._region.text == label and view._region.size.x >= text_width
+				and not view._region_card.get_global_rect().intersects(view._objective_card.get_global_rect()),
+				"%s shows %s in full beside the objective" % [resolution, label])
+	view.size = original_size
+	frame["map"]["label"] = original_name
+	view.show_world(frame)
 
 
 func _click(point: Vector2) -> void:

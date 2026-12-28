@@ -123,7 +123,10 @@ func show_world(frame: Dictionary) -> void:
 	_world.show_world(frame)
 	if _illustration != null:
 		_illustration.show_world(frame)
-	_region.text = frame["map"]["label"]
+	var region_name: String = frame["map"]["label"]
+	if _region.text != region_name:
+		_region.text = region_name
+		_fit_region(_region_card.offset_left)
 
 
 func show_position(location: Dictionary, speed: float, reset: bool) -> void:
@@ -230,16 +233,26 @@ func _layout() -> void:
 		_build_hud()
 	var margin := float(HUD_GAP if compact else 12)
 	var half := region.size.x / 2.0
-	var region_width := clampf(region.size.x * 0.162, 142.0, 284.0)
 	var lead_width := clampf(region.size.x * 0.177, 172.0, 310.0)
 	var context_width := minf(half, 288.0)
 	_objective_width = clampf(region.size.x * 0.25, 190.0, 384.0)
-	_place(_region_card, Vector2.ZERO, Vector2.ZERO, Rect2(margin, margin, region_width, 0))
+	_fit_region(margin)
 	_place(_objective_card, Vector2.RIGHT, Vector2.RIGHT, Rect2(-_objective_width - margin, margin, _objective_width, 0))
 	_place(_leader_card, Vector2.DOWN, Vector2.DOWN, Rect2(margin, -margin, lead_width, 0))
 	_place(_menu, Vector2.ONE, Vector2.ONE, Rect2(-margin, -margin, 0, 0))
 	_place(_context_card, Vector2(0.5, 1), Vector2(0.5, 1), Rect2(-context_width / 2.0, -margin - 8.0, context_width, 0))
 	_fit_objective()
+
+
+func _fit_region(margin: float) -> void:
+	var font := _region.get_theme_font(&"font")
+	var font_size := _region.get_theme_font_size(&"font_size")
+	var text_width := font.get_string_size(_region.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var available := maxf(1.0, _hud.size.x - _objective_width - margin * 2.0 - HUD_GAP)
+	var preferred := clampf(_hud.size.x * 0.162, 142.0, 284.0)
+	var measured := ceilf(text_width) + PANEL_PAD * 2.0 + ICON_SIZE + HUD_GAP + 2.0
+	var width := minf(available, maxf(preferred, measured))
+	_place(_region_card, Vector2.ZERO, Vector2.ZERO, Rect2(margin, margin, width, 0))
 
 
 func _fit_objective() -> void:
@@ -262,7 +275,7 @@ func _fit_objective() -> void:
 
 func _build_hud() -> void:
 	_region_card = _plate(&"RegionName")
-	_region = _one_line("", &"HorizonSection")
+	_region = Components.label("", &"HorizonSection", true)
 	_region.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_region_card.add_child(_icon_row(HudIcon.Kind.PIN, _region))
 	_hud.add_child(_region_card)
