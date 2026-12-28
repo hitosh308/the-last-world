@@ -9,8 +9,8 @@ const SeaShader := preload("res://src/view/vsl/ui/exploration/illustrated/harbor
 const Catalog := preload("res://src/view/vsl/ui/exploration/illustrated/catalog.gd")
 const CLOSED_HATCH := "res://assets/vsl/astera/object/event_hatch_closed.png"
 const CARGO_CART := "res://assets/vsl/astera/object/cargo_cart.png"
-const TIPPED_CART := preload("res://assets/vsl/astera/event/cart_tipped.png")
-const RUBBLE := preload("res://assets/vsl/astera/event/rubble.png")
+const TIPPED_CART := "res://assets/vsl/astera/event/cart_tipped.png"
+const RUBBLE := "res://assets/vsl/astera/event/rubble.png"
 const CELL := Harbor.CELL
 const IMAGE_SCALE := 0.25
 const PHASE_DISTANCE := 0.5
@@ -274,7 +274,7 @@ func _place_finished_harbor() -> void:
 			_props["cargo_cart_shadow"] = shadow
 			var tipped := Sprite2D.new()
 			tipped.centered = false
-			tipped.texture = TIPPED_CART
+			tipped.texture = load(TIPPED_CART) as Texture2D
 			tipped.offset = Vector2(-24, -47)
 			tipped.position = _map_feet("cargo_cart") * CELL
 			tipped.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -340,7 +340,7 @@ func _place_return_route() -> void:
 
 	_rubble = Sprite2D.new()
 	_rubble.centered = false
-	_rubble.texture = RUBBLE
+	_rubble.texture = load(RUBBLE) as Texture2D
 	_rubble.offset = Vector2(-36, -47)
 	_rubble.position = (_map_feet("rubble") + Vector2(0.0, 0.25)) * CELL
 	# Fit the visible stones inside their single blocked cell, clear of both detours.
