@@ -30,9 +30,15 @@ func contact(feet: Vector2, strength: float, size: Vector2) -> void:
 	shadow.modulate.a = strength
 
 
-func shore() -> void:
+func shore(west := false) -> void:
 	var coast: Node2D = _layers["coast"]
 	var water: Node2D = _layers["water_fx"]
+	if west:
+		# The committed western coast is land through row 15, not the old preview's stepped sea.
+		for x: float in [1.80, 3.70, 5.60, 7.50, 9.40]:
+			part("structure/quay_south", Vector2(x, 16.82), coast, 1.0, Vector2(199, 96)).modulate = Color("#cfc5ac")
+		for x: float in [1.40, 2.90, 4.40, 5.90, 7.40, 8.90, 10.00]:
+			part("water/wet_strip_straight", Vector2(x, 16.79), water, 1.0, Vector2(142, 56)).modulate.a = 0.76
 	for x: float in [11.10, 13.00, 14.90, 16.80, 18.70, 20.60, 22.50, 23.30]:
 		var face := part("structure/quay_south", Vector2(x, 16.82), coast, 1.0, Vector2(199, 96))
 		face.modulate = Color("#cfc5ac")
