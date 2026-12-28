@@ -3,7 +3,8 @@ extends "res://tests/vsl/battle/runner_contract.gd"
 const Binding := preload("res://src/game/vsl/ui/battle/horizon_battle_binding.gd")
 const Evidence := preload("res://tests/vsl/ui/battle/evidence.tscn")
 const View := preload("res://src/view/vsl/ui/battle/horizon_battle_view.gd")
-const AsteraFormation := preload("res://tests/vsl/ui/battle/astera_formation.gd")
+const GuideAttempt := preload("res://src/game/battle_integration/battle_attempt.gd")
+const ASTERA_FIXTURE := "res://tests/vsl/astera/fixtures/"
 
 
 func _run() -> void:
@@ -215,30 +216,39 @@ func _solo_status(bundle: Dictionary) -> void:
 
 
 func _astera_guide() -> void:
-	var loaded := AsteraFormation.Loader.load("res://data/vsl/manifest.json")
-	_check(loaded["error"] == null, "Load the formal Astera battle data for the guide")
-	if loaded["error"] != null:
-		return
-	var bundle: Dictionary = loaded["bundle"]
-	var catalogs: Dictionary = bundle["catalogs"]
-	var growth: Dictionary = AsteraFormation.InitialParty.initial("astera_initial", bundle)["state"]
-	var formation := "astera_black_beast"
-	var prepared := AsteraFormation.LynxParty.prepare_start(growth, catalogs["growth"], catalogs["battle"],
-		AsteraFormation.Growth, formation, "astera-guide-test")
-	_check(prepared["error"] == null, "Prepare the official party and encounter")
-	if prepared["error"] != null:
-		return
-	var extension := {"context": prepared["context"], "rules": catalogs["lynx_rules"]}
-	var created := AsteraFormation.Attempt.prepare(prepared["start"], catalogs["battle"], 1, extension)
-	_check(created["error"] == null, "Prepare the official battle session with a repeatable seed")
+	var catalog := Fixture._read(ASTERA_FIXTURE + "battle.json")
+	var rules := Fixture._read(ASTERA_FIXTURE + "lynx_rules.json")
+	var character: Dictionary = catalog["characters"]["astera_kai"]
+	var beast: Dictionary = catalog["enemies"]["astera_black_beast"]
+	var art_id := "astera_aimed_cut"
+	catalog["arts"][art_id] = character["attack"].merged({"name": "ルクス照準・工具斬り", "ap_cost": 3}, true)
+	beast["stats"]["max_hp"] = 82
+	rules["art_interference"][art_id] = {"channel": "impact", "power": 12}
+	rules["enemy_actions"]["fixture_foreleg"] = beast["attack"].duplicate(true)
+	rules["enemies"]["astera_black_beast"]["field"] = {
+		"maximum": 12, "break_rounds": 2, "affinity_percent": {"impact": 100},
+		"dependent_action_id": "fixture_foreleg",
+	}
+	var start := {
+		"version": 1, "battle_id": "astera-guide-test", "attempt": 1, "formation_id": "astera_black_beast",
+		"party": [{"unit_id": "astera_kai", "character_id": "astera_kai", "lynx_id": "fixture_link",
+			"lynx_name": "ルクス", "hp": 44, "ap": 10}],
+		"active_slots": ["astera_kai", null, null, null], "inventory": {}, "strength_overrides": {},
+	}
+	var context := {"version": 1, "party_by_unit": {"astera_kai": {
+		"lynx_instance_id": "fixture_link", "job_id": "scout", "stats": character["stats"], "art_ids": [art_id],
+		"sync": 0, "link_gauge": 0, "link_art_candidate_ids": [], "support_ids": [],
+	}}}
+	var created := GuideAttempt.prepare(start, catalog, 1, {"context": context, "rules": rules})
+	_check(created["error"] == null, "Prepare an isolated Astera battle with a breakable field")
 	if created["error"] != null:
 		return
 	var battle: RefCounted = created["attempt"]
 	var screen: Control = battle.scene
-	var request := {"battle_id": prepared["start"]["battle_id"], "attempt": 1, "kind": "fixed",
-		"encounter_id": formation, "run_token": "astera-guide-test", "base_revision": 0}
+	var request := {"battle_id": start["battle_id"], "attempt": 1, "kind": "fixed",
+		"encounter_id": start["formation_id"], "run_token": "astera-guide-test", "base_revision": 0}
 	var owner := {"battle": battle, "scene": screen, "get_result_view": func(_id: Dictionary) -> Dictionary: return {}}
-	var installed := Binding.install(request, owner, catalogs, func() -> void: pass, bundle, growth)
+	var installed := Binding.install(request, owner, {"battle": catalog}, func() -> void: pass)
 	_check(installed, "Install the Astera guide through the real HORIZON binding")
 	if not installed:
 		screen.free()
