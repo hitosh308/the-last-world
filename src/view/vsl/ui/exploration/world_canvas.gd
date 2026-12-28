@@ -117,7 +117,7 @@ func set_illustration(active: bool, replaced: Array) -> void:
 func _draw() -> void:
 	if not _illustrated:
 		draw_rect(Rect2(Vector2.ZERO, Vector2(Coordinates.SIZE)), BACKDROP)
-	if _frame.is_empty() or art == null:
+	if _frame.is_empty() or art == null or _location.get("map_id") != _frame["map"]["id"]:
 		return
 
 	var origin := coordinates.camera_origin

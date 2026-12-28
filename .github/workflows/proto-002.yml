@@ -58,10 +58,11 @@ jobs:
         run: ./scripts/install-godot-linux.sh --engine-only
       - name: Import and run tests
         run: ./scripts/check.sh
-      - name: Verify the public harbor art boundary and renderer
+      - name: Verify the public art boundary and Astera exploration renderers
         run: |
           python3 scripts/check-harbor-public.py
           "$GODOT_BIN" --headless --path . --script res://tests/vsl/harbor-illustration/integration.gd
+          "$GODOT_BIN" --headless --path . --script res://tests/vsl/backstreet-illustration/integration.gd
       - name: Verify the production Astera VSL entry and contract suites
         run: |
           export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/astera.XXXXXX")"
@@ -498,13 +499,14 @@ jobs:
       - name: Verify the Astera route and layout
         if: ${{ !cancelled() && steps.astera-web-verified.outcome == 'success' && steps.browser-deps.outcome == 'success' }}
         run: node scripts/browser/astera-route.mjs
-      - name: Upload Astera input logs and battle evidence
+      - name: Upload Astera input logs and exploration and battle evidence
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: astera-g1-${{ matrix.size }}-dpr${{ matrix.dpr }}
           path: |
             build/astera-browser/**/run.log
+            build/astera-browser/**/backstreet-*.png
             build/astera-browser/**/battle-layout/
           if-no-files-found: error
 

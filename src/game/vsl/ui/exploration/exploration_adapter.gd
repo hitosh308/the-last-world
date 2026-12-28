@@ -214,6 +214,11 @@ func _show_target() -> void:
 					action = "裏道に入る"
 				elif id == "child_trapped":
 					action = "赤帽子の子を助ける"
+			"astera_backstreet":
+				if id == "east_exit":
+					action = "港へ出る"
+				elif id == "west_exit":
+					action = "パン屋へ戻る"
 		if placement["kind"] == "npc":
 			var npc: Dictionary = _bundle["tables"]["npcs"][placement["npc_id"]]
 			action = "%sと話す" % npc["name"]

@@ -1208,6 +1208,12 @@
           "asset_id": "astera_object_gate_right_open"
         },
         {
+          "id": "west_wooden_gate",
+          "cell": [1, 6],
+          "kind": "object",
+          "asset_id": "astera_object_gate_left_open"
+        },
+        {
           "id": "awnings",
           "cell": [13, 2],
           "kind": "object",
