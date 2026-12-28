@@ -64,6 +64,7 @@ jobs:
           "$GODOT_BIN" --headless --path . --script res://tests/vsl/harbor-illustration/integration.gd
           "$GODOT_BIN" --headless --path . --script res://tests/vsl/backstreet-illustration/integration.gd
           "$GODOT_BIN" --headless --path . --script res://tests/vsl/lab-illustration/integration.gd
+          "$GODOT_BIN" --headless --path . --script res://tests/vsl/clinic-illustration/integration.gd
       - name: Verify the production Astera VSL entry and contract suites
         run: |
           export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/astera.XXXXXX")"
@@ -509,6 +510,7 @@ jobs:
             build/astera-browser/**/run.log
             build/astera-browser/**/backstreet-*.png
             build/astera-browser/**/laboratory-*.png
+            build/astera-browser/**/clinic-*.png
             build/astera-browser/**/battle-layout/
           if-no-files-found: error
 

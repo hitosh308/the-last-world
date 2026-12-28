@@ -370,8 +370,15 @@ async function play(browser, origin, [width, height, dpr]) {
         assert.equal(inbound.location, "astera_backstreet");
         assert.deepEqual(cell(inbound), [16, 5]);
         await capture("backstreet-east-entry");
-        await sayAt("west_exit", 1, 7, "vs_s03_back_at_bakery");
-        await sayAt("yui", 5, 5, "vs_s03_dawn_ready");
+        const clinic = await sayAt("west_exit", 1, 7, "vs_s03_back_at_bakery");
+        assert.equal(clinic.location, "astera_clinic");
+        assert.deepEqual(cell(clinic), [5, 5]);
+        await wait(f => f.location === "astera_clinic" && f.target === "yui",
+            "Yui is selectable from the clinic arrival cell");
+        await capture("clinic-arrival");
+        const dawn = await sayAt("yui", 5, 5, "vs_s03_dawn_ready");
+        assert.equal(dawn.location, "astera_harbor");
+        assert.deepEqual(cell(dawn), [5, 10]);
         const done = await sayAt("dawn", 5, 10, complete);
         segmentTimes.S03 = (performance.now() - begin) / 1000 - segmentTimes.S00 - segmentTimes.S01 - segmentTimes.S02;
         assert.equal(Object.keys(done.state.completed_event_ids).length, 20);

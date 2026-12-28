@@ -7,7 +7,9 @@ const Catalog := preload("res://src/view/vsl/ui/exploration/illustrated/catalog.
 
 const ALLEY := "astera_backstreet"
 const LAB := "astera_lab"
-const PAVEMENT := {ALLEY: "pavement_moss", LAB: "pavement_gray"}
+const CLINIC := "astera_clinic"
+const PAVEMENT := {ALLEY: "pavement_moss", LAB: "pavement_gray", CLINIC: "pavement_gray"}
+const FLOOR_TEXTURE := {ALLEY: "alley_floor", LAB: "lab_floor", CLINIC: "clinic_floor"}
 const WALL := "wall_limestone"
 const ATLAS_TILE := 96
 const BACKDROP := Color("#14232a")
@@ -25,10 +27,16 @@ const TINTS := {
 		"wall": Color("#737c8c"), "face": Color("#9ba4ad"), "rim": Color("#8b98a2"),
 		"floor": Color("#b1bec4"), "landing": Color("#e2dac6"),
 	},
+	CLINIC: {
+		"wall": Color("#786f70"), "face": Color("#c5ac96"), "rim": Color("#a89682"),
+		"floor": Color("#e4cdb5"), "landing": Color("#ffebc6"),
+	},
 }
 const TEXTURES := {
-	"pavement_moss": "terrain/macro_moss_stone.png",
-	"pavement_gray": "terrain/macro_large_slab.png",
+	"alley_floor": "terrain/macro_moss_stone.png",
+	"lab_floor": "terrain/macro_large_slab.png",
+	"clinic_floor": "terrain/macro_terrace.png",
+	"shadow": "r003/shadow/contact_shadow.png",
 	WALL: "terrain/macro_ivory.png",
 	"landing": "terrain/macro_stone_landing.png",
 	"face": "r003/structure/wall_front.png",
@@ -38,6 +46,7 @@ const LAB_RECEIVER_TINT := Color("#96a3ae")
 
 var _rows: Array
 var _landings: Dictionary
+var _clinic_furniture: Dictionary
 var _map_id := ""
 var _window := Vector2i(-1, -1)
 var _receiver := Vector2i(-1, -1)
@@ -58,6 +67,7 @@ func _init() -> void:
 func show_world(frame: Dictionary) -> void:
 	_rows = []
 	_landings.clear()
+	_clinic_furniture.clear()
 	_window = Vector2i(-1, -1)
 	_receiver = Vector2i(-1, -1)
 	_map_id = frame["map"]["id"]
@@ -76,6 +86,8 @@ func show_world(frame: Dictionary) -> void:
 			or not _mark_landing(frame, "east_entry", "east_exit")):
 		return
 	if _map_id == LAB and not _mark_lab(frame):
+		return
+	if _map_id == CLINIC and not _mark_clinic(frame):
 		return
 	_rows = rows
 	queue_redraw()
@@ -99,6 +111,21 @@ func _mark_lab(frame: Dictionary) -> bool:
 		var approach := threshold + Vector2i.DOWN
 		if World.walkable(frame, approach):
 			_landings[approach] = true
+	return true
+
+
+func _mark_clinic(frame: Dictionary) -> bool:
+	var landing := World.landing(frame, "entry")
+	var placements: Dictionary = frame["placements"]
+	if landing.error != null or not placements.has("yui"):
+		return false
+	var feet: Array = landing.location.position_cell
+	var entry := Vector2i(floori(feet[0]), floori(feet[1]))
+	_landings[entry] = true
+	for id: String in ["bed", "table"]:
+		var furniture: Dictionary = placements.get(id, {})
+		if furniture.get("enabled", false):
+			_clinic_furniture[id] = _cell(furniture)
 	return true
 
 
@@ -166,7 +193,7 @@ func _draw() -> void:
 			var cell := Vector2i(x, y)
 			var is_wall: bool = _rows[y][x] == WALL
 			var landing := _landings.has(cell)
-			var key: String = "landing" if landing else _rows[y][x]
+			var key: String = WALL if is_wall else ("landing" if landing else FLOOR_TEXTURE[_map_id])
 			var tint: Color = colors["wall"] if is_wall else (colors["landing"] if landing else colors["floor"])
 			if cell == _window:
 				tint = LAB_WINDOW_TINT
@@ -177,6 +204,11 @@ func _draw() -> void:
 			draw_texture_rect_region(_textures[key], rect, source, tint)
 			if is_wall:
 				_draw_wall_edges(cell, rect.position, colors)
+	for id: String in _clinic_furniture:
+		var feet := (Vector2(_clinic_furniture[id]) + Coordinates.CENTER) * Coordinates.TILE
+		var shadow_size := Vector2(56, 34) if id == "bed" else Vector2(74, 32)
+		draw_texture_rect(_textures["shadow"], Rect2(feet - shadow_size / 2.0, shadow_size),
+			false, Color(1.0, 1.0, 1.0, 0.65))
 
 
 func _draw_wall_edges(cell: Vector2i, top_left: Vector2, colors: Dictionary) -> void:
