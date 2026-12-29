@@ -228,12 +228,15 @@ async function play(browser, origin, [width, height, dpr]) {
     }
 
     async function finishEvent(node) {
+        const presented = f => (f.input_ready && f.state.scenario_node_id === node)
+            || f.cg || f.page >= 0 || f.battle || f.pose || f.retry_step
+            || ["astera_emergency_lever_cut", "astera_sea_wall_falls"].includes(f.cue)
+            || (f.return_shot && f.cue);
+        let acknowledged;
         for (let advance = 0; advance < 35; advance++) {
-            const f = await wait((f, node) => (f.input_ready && f.state.scenario_node_id === node)
-                || f.cg || f.page >= 0 || f.battle || f.pose || f.retry_step
-                || ["astera_emergency_lever_cut", "astera_sea_wall_falls"].includes(f.cue)
-                || (f.return_shot && f.cue),
-                "step toward " + node, node);
+            // A short cut may already be active on the frame that acknowledged the last page.
+            const f = acknowledged && presented(acknowledged) ? acknowledged : await wait(presented, "step toward " + node);
+            acknowledged = undefined;
             if (f.retry_step) {
                 assert.equal(process.env.ASTERA_DEFEAT, "1");
                 assert.equal(f.event, "vs_s02_bridge");
@@ -348,7 +351,7 @@ async function play(browser, origin, [width, height, dpr]) {
                 }
                 if (f.cg) await prepareCgConfirmation(f);
                 await enter();
-                await wait((f, [index, page, event]) => f.event !== event || f.step !== index || f.page !== page,
+                acknowledged = await wait((f, [index, page, event]) => f.event !== event || f.step !== index || f.page !== page,
                     "presentation acknowledges advance", [f.step, f.page, f.event]);
             } else {
                 return f;
