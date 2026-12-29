@@ -134,7 +134,7 @@ func _frame() -> Dictionary:
 	var dawn_crew := astera_presentation != null and astera_presentation._dawn_crew_visible
 	frame.merge({
 		"status": top.status.text if top is Flow.Title or top is Flow.Slots else "",
-		"saved_progress": top._details.text if top is Flow.Slots else "",
+		"save_preview": _save_preview(top) if top is Flow.Slots else {},
 		"ui_width": game._flow.size.x,
 		"auto_text": top.auto_status.text if top is Flow.Menu or top is Flow.Slots else "",
 		"auto": game._save_ports.autosave_state() if game._save_ports != null else {},
@@ -255,6 +255,22 @@ func _hud_context(world: Control) -> Dictionary:
 	return {"text": world._context.text, "is_clear": (
 		not prompt.intersects(world._leader_card.get_global_rect())
 		and not prompt.intersects(world._menu.get_global_rect()))}
+
+
+func _save_preview(slots: Flow.Slots) -> Dictionary:
+	if not slots._summary.is_visible_in_tree():
+		return {}
+	var progress := slots._progress.get_global_rect()
+	var caption := slots._progress_caption.get_global_rect()
+	var clip := slots._summary.get_parent().get_parent() as ScrollContainer
+	return {
+		"place": slots._place.text,
+		"progress": slots._progress.text,
+		"generation": slots._generation.text,
+		"readable": not slots._progress.text.is_empty()
+			and slots._progress.get_line_count() == slots._progress.get_visible_line_count()
+			and caption.end.x <= progress.position.x and clip.get_global_rect().encloses(progress),
+	}
 
 
 func _battle_feedback(battle: Control) -> Dictionary:

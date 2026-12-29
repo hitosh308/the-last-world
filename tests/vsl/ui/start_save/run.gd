@@ -221,11 +221,14 @@ func _title_and_delayed(source: Dictionary) -> void:
 	var slots: Demo.Flow.Slots = scene.navigation.top()
 	_check(slots.rows["auto"].has_focus() and slots.rows["auto"].text.contains("正常"),
 		"Title load defaults to available autosave")
-	_check(slots._details.text.contains("進行  " + SAVED_GOAL)
+	_check(slots._progress.is_visible_in_tree() and slots._progress.text == SAVED_GOAL
+		and slots._progress_caption.is_visible_in_tree()
 		and slots.rows["auto"].tooltip_text.contains(SAVED_GOAL),
 		"The load screen describes the saved progress even before a run starts")
 	slots.rows["manual"].pressed.emit()
-	_check(slots._details.text.contains("保存世代") and not slots._details.text.contains("進行"),
+	_check(slots._place.is_visible_in_tree() and not slots._place.text.is_empty()
+		and slots._generation.is_visible_in_tree() and not slots._generation.text.is_empty()
+		and not slots._progress.is_visible_in_tree() and not slots._progress_caption.is_visible_in_tree(),
 		"A legacy slot without a scenario label still shows its location and generation")
 	slots.rows["auto"].pressed.emit()
 	scene.navigation.request_cancel()
