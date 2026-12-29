@@ -11,6 +11,7 @@ const Data := preload("res://src/data/vsl/content_validation.gd")
 const AsteraNavigation := preload("res://src/game/vsl/ui/exploration/astera_navigation.gd")
 
 signal menu_requested
+signal details_requested
 
 enum Owner { EXPLORATION, PRESENTATION, BATTLE, MENU, OTHER }
 
@@ -39,6 +40,7 @@ var _click := {}
 var _accept_hint := ""
 var _menu_enabled := false
 var _menu_action: StringName
+var _details_action: StringName
 
 
 ## Bind before controller.configure(). For an existing controller, bind it with automatic_input
@@ -55,13 +57,14 @@ func bind(view: View, controller: Controller, host: Host, runner: Runner, bundle
 	_leader_for = leader_for
 	for character: Dictionary in bundle["tables"]["characters"].values():
 		_characters[character["growth_character_id"]] = character
-	_accept_hint = _key_hint(&"ui_accept")
+	_accept_hint = key_hint(&"ui_accept")
 	_controller.automatic_input = false
 	# In manual mode tick() polls the runner. The bridge also polls while an overlay is active.
 	_controller.set_physics_process(false)
 	_controller.world_changed.connect(_show_world)
 	_controller.position_changed.connect(_show_position)
 	_view.menu_requested.connect(_request_menu)
+	_view.details_requested.connect(_request_details)
 	_runner.finished.connect(_on_event_finished)
 	_view.configure_art(bundle)
 	_show_world(host.projection())
@@ -86,8 +89,13 @@ func set_input_owner(owner: Owner) -> void:
 func set_menu_available(enabled: bool, action: StringName = &"") -> void:
 	_menu_enabled = enabled
 	_menu_action = action if InputMap.has_action(action) else &""
-	var key := _key_hint(_menu_action)
+	var key := key_hint(_menu_action)
 	_view.set_menu_hint(enabled, "メニュー [%s]" % key if not key.is_empty() else "メニュー")
+
+
+func set_details_available(action: StringName) -> void:
+	_details_action = action if InputMap.has_action(action) else &""
+	_view.enable_details(_details_action != &"")
 
 
 ## Call when an external display provider becomes available between host commits.
@@ -147,7 +155,8 @@ func _input_held() -> bool:
 		if Input.is_action_pressed(action):
 			return true
 	return (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
-		or (_menu_action != &"" and Input.is_action_pressed(_menu_action)))
+		or (_menu_action != &"" and Input.is_action_pressed(_menu_action))
+		or (_details_action != &"" and Input.is_action_pressed(_details_action)))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -159,6 +168,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _menu_enabled and _menu_action != &"" and event.is_action_pressed(_menu_action):
 		get_viewport().set_input_as_handled()
 		_request_menu()
+	elif _details_action != &"" and event.is_action_pressed(_details_action, false, true):
+		get_viewport().set_input_as_handled()
+		_request_details()
 	elif (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
 			and event.pressed and not event.double_click and not _target.is_empty()
 			and not Input.is_action_pressed("ui_accept")):
@@ -172,6 +184,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _request_menu() -> void:
 	if _menu_enabled and _world_has_input and not _release_required and not _host.locked():
 		menu_requested.emit()
+
+
+func _request_details() -> void:
+	if _details_action != &"" and _world_has_input and not _release_required and not _host.locked():
+		details_requested.emit()
 
 
 func _sync_input() -> void:
@@ -268,7 +285,7 @@ func _leader(growth: Dictionary) -> Dictionary:
 		"ap": member["ap"], "max_hp": facts["stats"]["max_hp"], "max_ap": facts["stats"]["max_ap"]}
 
 
-static func _key_hint(action: StringName) -> String:
+static func key_hint(action: StringName) -> String:
 	if action != &"":
 		for event: InputEvent in InputMap.action_get_events(action):
 			if event is InputEventKey:

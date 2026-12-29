@@ -257,6 +257,15 @@ async function play(browser, origin, [width, height, dpr]) {
                 }
                 if (f.portrait) await capture("04-d2-companion");
                 if (f.dialogue === "ミナお姉ちゃん！") await capture("06-d2-npc");
+                if (f.event === "vs_s02_black_beast") {
+                    const liftPage = f.dialogue.startsWith("昇降機は上げた。");
+                    assert.equal(f.lift_shot, liftPage && f.page >= 0, "E17 frames the lift only on the worker's page");
+                    if (f.lift_shot) {
+                        assert.equal(f.input_ready, false);
+                        assert.deepEqual(f.minimap, {});
+                        await capture("harbor-e17-lift");
+                    }
+                }
                 if (f.cg) await prepareCgConfirmation(f);
                 await enter();
                 await wait((f, [index, page, event]) => f.event !== event || f.step !== index || f.page !== page,
@@ -385,6 +394,19 @@ async function play(browser, origin, [width, height, dpr]) {
         assert.equal(laboratory.collision[5][11], true);
         assert.deepEqual(laboratory.minimap.goals, [[3, 2]]);
         await capture("laboratory-opening");
+        await page.keyboard.down("Tab");
+        const details = await wait(f => f.buttons.some(b => b.text === "閉じる"), "exploration details via Tab");
+        await layout(details);
+        assert.deepEqual(details.minimap, {});
+        assert.equal(details.input_ready, false);
+        assert.deepEqual(details.state, laboratory.state, "opening the details preserves the current run");
+        await capture("laboratory-exploration-details");
+        await page.keyboard.up("Tab");
+        await page.keyboard.press("Escape");
+        assert.deepEqual((await ready()).state, laboratory.state, "returning to H2 leaves the position and story unchanged");
+        await page.keyboard.press("Tab");
+        await button("閉じる");
+        await ready();
         const labLocked = await sayAt("fogged_window", 3, 3, "vs_s00_window_seen");
         assert.deepEqual(labLocked.minimap.goals, [[11, 5]]);
         const labOpened = await sayAt("lab_door", 11, 6, "vs_s00_exit_ready");
@@ -458,6 +480,8 @@ async function play(browser, origin, [width, height, dpr]) {
         await capture("11-r1-r2");
         await button("つづける");
         const cleared = await finishEvent("vs_s02_beast_cleared");
+        assert.equal(cleared.lift_shot, false);
+        assert.ok(screens.has("harbor-e17-lift"), "The worker's lift shot was rendered");
         assert.equal(cleared.state.encounter_serial, 1 + explicitRestarts);
         assert.equal(cleared.state.growth.members.astera_kai.exp, 20);
         assert.equal(Object.keys(cleared.state.growth.equipment_instances).length, 1);

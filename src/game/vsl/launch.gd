@@ -13,6 +13,7 @@ const Assets := preload("res://src/view/vsl/asset_resolver.gd")
 const Flow := preload("res://src/game/vsl/ui/start_save/flow.gd")
 const StartSavePorts := preload("res://src/game/vsl/ui/start_save/ports.gd")
 const Exploration := preload("res://src/game/vsl/ui/exploration/exploration_adapter.gd")
+const ExplorationDetails := preload("res://src/view/vsl/ui/exploration/details.gd")
 const BattleBinding := preload("res://src/game/vsl/ui/battle/horizon_battle_binding.gd")
 const AsteraTitle := preload("res://src/game/vsl/ui/start_save/astera_title.gd")
 const OpeningNarration := preload("res://src/view/vsl/ui/dialogue/opening_narration.gd")
@@ -27,11 +28,13 @@ const PROTOTYPE_KEYS := ["prototype", "demo", "design", "exploration_art", "batt
 const FIXTURE_MANIFEST := "res://tests/vsl/contracts/fixtures/manifest.json"
 const PLAY_MANIFEST := "res://tests/vsl/contracts/fixtures/launch/manifest.json"
 const MENU_ACTION := &"vsl_menu"
+const DETAILS_ACTION := &"vsl_exploration_details"
 const PAD_BUTTONS := {
 	&"ui_accept": JOY_BUTTON_A, &"ui_cancel": JOY_BUTTON_B,
 	&"ui_left": JOY_BUTTON_DPAD_LEFT, &"ui_right": JOY_BUTTON_DPAD_RIGHT,
 	&"ui_up": JOY_BUTTON_DPAD_UP, &"ui_down": JOY_BUTTON_DPAD_DOWN,
 	MENU_ACTION: JOY_BUTTON_START,
+	DETAILS_ACTION: JOY_BUTTON_BACK,
 }
 
 var options: Dictionary
@@ -56,6 +59,8 @@ var _step_prompt: Confirmation
 var _publisher: Publisher
 var _pad_bindings: Dictionary[StringName, InputEventJoypadButton] = {}
 var _menu_key: InputEventKey
+var _details_key: InputEventKey
+var _last_input_pad := false
 var _window: Window
 var _initial_scale_size: Vector2i
 
@@ -134,6 +139,7 @@ func _ready() -> void:
 	_flow.navigation.depth_changed.connect(_sync_input_owner.unbind(1))
 	_surface.visibility_changed.connect(_sync_input_owner)
 	_exploration.menu_requested.connect(_open_menu)
+	_exploration.details_requested.connect(_open_exploration_details)
 	_controller.world_changed.connect(_show_world)
 	_publisher = PUBLISHER_SCENE.instantiate()
 	$Interface.add_child(_publisher)
@@ -255,6 +261,8 @@ func _begin_exploration(restored: bool) -> void:
 		_sync_input_owner()
 		_exploration.bind(_world, _controller, host, _runner, _bundle, _objective if _astera else Callable())
 		_exploration.set_menu_available(true, MENU_ACTION)
+		if _astera:
+			_exploration.set_details_available(DETAILS_ACTION)
 		_controller.configure(host, _runner, _bundle, restored)
 	_sync_input_owner()
 
@@ -265,6 +273,26 @@ func _objective(snapshot: Dictionary) -> String:
 
 func _open_menu() -> void:
 	_flow.open_menu()
+
+
+func _open_exploration_details() -> void:
+	if not _astera or not _playing or host.locked() or _flow.navigation.depth() != 0:
+		return
+	var contents: Dictionary = _world.details_contents()
+	var details := ExplorationDetails.new()
+	details.configure(contents["region"], contents["objective"], contents["instruction"])
+	details.show_controls(_exploration_control_text())
+	details.close_button.pressed.connect(_flow.navigation.request_cancel)
+	if not _flow.navigation.push(details, details.close_button, true):
+		details.free()
+
+
+func _exploration_control_text() -> String:
+	if _last_input_pad:
+		return "十字キーで移動・スクロール\nAで調べる　Startでメニュー\nViewで詳細を開く　Bで閉じる"
+	return "方向キーで移動・スクロール\n%sで調べる　%sでメニュー\n%sで詳細を開く　%sで閉じる\n金枠の対象はクリックでも調べられます" % [
+		Exploration.key_hint(&"ui_accept"), Exploration.key_hint(MENU_ACTION),
+		Exploration.key_hint(DETAILS_ACTION), Exploration.key_hint(&"ui_cancel")]
 
 
 func _sync_input_owner() -> void:
@@ -384,6 +412,17 @@ func _input(event: InputEvent) -> void:
 			_presentation.set_audio_available(true)
 		if _music.stream != null:
 			_music.play()
+	if event.is_pressed() and (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton):
+		var pad := event is InputEventJoypadButton
+		if pad != _last_input_pad:
+			_last_input_pad = pad
+			var details := _flow.navigation.top() as ExplorationDetails
+			if details != null:
+				details.show_controls(_exploration_control_text())
+	var details := _flow.navigation.top() as ExplorationDetails
+	if details != null and details.scroll_input(event):
+		get_viewport().set_input_as_handled()
+		return
 	if _flow.consume_input(event):
 		get_viewport().set_input_as_handled()
 
@@ -393,6 +432,10 @@ func _bind_input() -> void:
 	_menu_key = InputEventKey.new()
 	_menu_key.keycode = KEY_M
 	InputMap.action_add_event(MENU_ACTION, _menu_key)
+	InputMap.add_action(DETAILS_ACTION)
+	_details_key = InputEventKey.new()
+	_details_key.keycode = KEY_TAB
+	InputMap.action_add_event(DETAILS_ACTION, _details_key)
 	for action: StringName in PAD_BUTTONS:
 		var pad := InputEventJoypadButton.new()
 		pad.device = -1
@@ -439,3 +482,5 @@ func _exit_tree() -> void:
 		InputMap.action_erase_event(action, _pad_bindings[action])
 	if _menu_key != null:
 		InputMap.erase_action(MENU_ACTION)
+	if _details_key != null:
+		InputMap.erase_action(DETAILS_ACTION)
