@@ -3,6 +3,8 @@ extends "res://tests/vsl/battle/runner_contract.gd"
 const Binding := preload("res://src/game/vsl/ui/battle/horizon_battle_binding.gd")
 const Evidence := preload("res://tests/vsl/ui/battle/evidence.tscn")
 const View := preload("res://src/view/vsl/ui/battle/horizon_battle_view.gd")
+const GuideAttempt := preload("res://src/game/battle_integration/battle_attempt.gd")
+const ASTERA_FIXTURE := "res://tests/vsl/astera/fixtures/"
 
 
 func _run() -> void:
@@ -16,6 +18,7 @@ func _run() -> void:
 	if _failed == 0:
 		await _play_ui(_projection_bundle(five["bundle"]))
 		await _solo_status(solo["bundle"])
+		_astera_guide()
 		_random_return(duo["bundle"], "escaped")
 		_fixed_continuation(duo["bundle"])
 		_fixed_continuation(five["bundle"], true)
@@ -188,6 +191,7 @@ func _solo_status(bundle: Dictionary) -> void:
 	var columns := _dock_columns(roster)
 	var view: View = screen.get_node("View")
 	var availability: Label = view.find_child("CommandAvailability", true, false)
+	_check(view.find_child("BattleGuide", true, false) == null, "Other HORIZON encounters have no Astera guide")
 	_check(availability.is_visible_in_tree() and availability.text == "交代：控えなし",
 		"Show the reason for disabled swap during a solo turn")
 	_joypad_button(JOY_BUTTON_A)
@@ -209,6 +213,81 @@ func _solo_status(bundle: Dictionary) -> void:
 	_check(intents == [["guard", null], ["escape", null]],
 		"Guard and escape submit their existing targetless intents from the dock")
 	runner.shutdown()
+
+
+func _astera_guide() -> void:
+	var catalog := Fixture._read(ASTERA_FIXTURE + "battle.json")
+	var rules := Fixture._read(ASTERA_FIXTURE + "lynx_rules.json")
+	var character: Dictionary = catalog["characters"]["astera_kai"]
+	var beast: Dictionary = catalog["enemies"]["astera_black_beast"]
+	var art_id := "astera_aimed_cut"
+	catalog["arts"][art_id] = character["attack"].merged({"name": "ルクス照準・工具斬り", "ap_cost": 3}, true)
+	beast["stats"]["max_hp"] = 82
+	rules["art_interference"][art_id] = {"channel": "impact", "power": 12}
+	rules["enemy_actions"]["fixture_foreleg"] = beast["attack"].duplicate(true)
+	rules["enemies"]["astera_black_beast"]["field"] = {
+		"maximum": 12, "break_rounds": 2, "affinity_percent": {"impact": 100},
+		"dependent_action_id": "fixture_foreleg",
+	}
+	var start := {
+		"version": 1, "battle_id": "astera-guide-test", "attempt": 1, "formation_id": "astera_black_beast",
+		"party": [{"unit_id": "astera_kai", "character_id": "astera_kai", "lynx_id": "fixture_link",
+			"lynx_name": "ルクス", "hp": 44, "ap": 10}],
+		"active_slots": ["astera_kai", null, null, null], "inventory": {}, "strength_overrides": {},
+	}
+	var context := {"version": 1, "party_by_unit": {"astera_kai": {
+		"lynx_instance_id": "fixture_link", "job_id": "scout", "stats": character["stats"], "art_ids": [art_id],
+		"sync": 0, "link_gauge": 0, "link_art_candidate_ids": [], "support_ids": [],
+	}}}
+	var created := GuideAttempt.prepare(start, catalog, 1, {"context": context, "rules": rules})
+	_check(created["error"] == null, "Prepare an isolated Astera battle with a breakable field")
+	if created["error"] != null:
+		return
+	var battle: RefCounted = created["attempt"]
+	var screen: Control = battle.scene
+	var request := {"battle_id": start["battle_id"], "attempt": 1, "kind": "fixed",
+		"encounter_id": start["formation_id"], "run_token": "astera-guide-test", "base_revision": 0}
+	var owner := {"battle": battle, "scene": screen, "get_result_view": func(_id: Dictionary) -> Dictionary: return {}}
+	var installed := Binding.install(request, owner, {"battle": catalog}, func() -> void: pass)
+	_check(installed, "Install the Astera guide through the real HORIZON binding")
+	if not installed:
+		screen.free()
+		return
+	root.add_child(screen)
+	_drain(screen)
+	var view: View = screen.get_node("View")
+	var guide: Label = view.find_child("BattleGuide", true, false)
+	var opening := "強攻撃には防御。『アーツ』の照準・工具斬りで異界場を崩せる。"
+	_check(guide.visible and guide.text == opening, "Opening commands link guard and aimed cut to the field")
+	_press(view, "Command_art")
+	_check(not guide.visible, "Hide the guide while the art list is open")
+	_press(view, "Option_art_astera_aimed_cut")
+	_check(not guide.visible and view.find_child("Target_enemy_first", true, false) != null,
+		"The target picker keeps its own prompt")
+	_check(view.cancel_selection() and not guide.visible and view.cancel_selection()
+		and guide.visible and guide.text == opening, "Return from target selection to the list and then the guide")
+	_press(view, "Command_art")
+	_press(view, "Option_art_astera_aimed_cut")
+	_press(view, "Target_enemy_first")
+	_check(not guide.visible, "Hide the guide during action playback")
+	_drain(screen)
+	_check(guide.visible and guide.text == "法則ブレイク中。黒い獣の強攻撃が止まっている。",
+		"Law Break updates the guide on the next input-ready snapshot")
+	var restored := view._snapshot.duplicate(true)
+	var field: Dictionary = restored["lynx"]["fields"]["field/enemy_first"]
+	field.merge({"state": "active", "current": field["maximum"], "break_rounds_remaining": 0}, true)
+	for option: Dictionary in restored["request"]["options"]:
+		if option["option_id"] == "art/astera_aimed_cut":
+			option.merge({"enabled": false, "reason": "no_ap"}, true)
+	view.show_snapshot(restored)
+	view.show_request(restored["request"])
+	_check(guide.visible and guide.text == "強攻撃には防御。照準・工具斬りにはAPが3必要。",
+		"The restored field guide reflects the command's disabled reason and actual AP cost")
+	view.show_notice("入力を確認してください")
+	_check(not guide.visible, "An input error takes precedence over the guide")
+	view.show_notice("")
+	_check(guide.visible, "Clearing the input error restores the guide")
+	screen.free()
 
 
 func _dock_slots_fit(roster: HBoxContainer, occupied: int) -> bool:
