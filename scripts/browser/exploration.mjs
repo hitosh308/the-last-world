@@ -172,14 +172,13 @@ async function enterModal(tag, description) {
   return wait((frame) => modal(frame, tag), description);
 }
 
-async function seekRandom(region, force = false) {
-  if (!force && randomScreens.has(region)) return;
-  // Cross the walkable east-west road/gallery repeatedly. Headless Godot tests
+async function seekFieldEncounter() {
+  // Cross the walkable east-west road repeatedly. Headless Godot tests
   // cover exact probability boundaries with an injected roll source.
   for (let pass = 0; pass < 12; pass++) {
     const key = pass % 2 === 0 ? 'd' : 'a';
     await page.keyboard.down(key);
-    const until = Date.now() + (region === 'dungeon' ? 1550 : 3500);
+    const until = Date.now() + 3500;
     let shot;
     try {
       do {
@@ -189,11 +188,31 @@ async function seekRandom(region, force = false) {
       await page.keyboard.up(key);
     }
     if (isBattle(shot.frame)) {
-      await returnFromRandom(shot, region);
+      await returnFromRandom(shot, 'field');
       return;
     }
   }
-  assert.fail(`No random encounter appeared in the ${region}.`);
+  assert.fail('No random encounter appeared in Reedmarch.');
+}
+
+async function escapeNearMineWaystone() {
+  // Alternate along the gallery by the waystone. Keeping it in range of the
+  // post-battle grace distance makes the chest revisit independent of another fight.
+  const offsetFromWaystone = (frame) => player(frame).x - spot(frame, 'world').x;
+  for (let leg = 0; leg < 36; leg++) {
+    const east = leg % 2 === 0;
+    const shot = await hold(east ? 'd' : 'a', (frame) => {
+      if (isBattle(frame)) return true;
+      const offset = offsetFromWaystone(frame);
+      return east ? offset >= 130 : offset <= 55;
+    }, 'a random encounter or the next point by the mine waystone');
+    if (isBattle(shot.frame)) {
+      await returnFromRandom(shot, 'dungeon');
+      return;
+    }
+    await settledFrame();
+  }
+  assert.fail('No dungeon encounter appeared near the mine waystone.');
 }
 
 try {
@@ -266,16 +285,9 @@ try {
 }
 
 async function checkBattleRoutes(town, empty, canvas) {
-  await seekRandom('dungeon');
-
-  // The other end of the gallery can be beyond the camera after the encounter.
-  for (let attempt = 0; attempt < 8; attempt++) {
-    const shot = await settledFrame();
-    if (spot(shot.frame, 'world').count > 14) break;
-    const next = await hold('a', (frame) => isBattle(frame) || spot(frame, 'world').count > 14,
-      'the waystone back from the gallery');
-    if (isBattle(next.frame)) await returnFromRandom(next, 'dungeon');
-  }
+  await escapeNearMineWaystone();
+  const escaped = await settledFrame();
+  assert(spot(escaped.frame, 'world').count > 14, 'The waystone is visible after escaping the mine encounter');
   await approach('world', 'dungeon');
   await enterModal('world', 'the mine waystone');
   await page.keyboard.press('ArrowDown');
@@ -291,8 +303,8 @@ async function checkBattleRoutes(town, empty, canvas) {
   await startInReedmarch(canvas);
   await takeLowerRoad();
   nextRandom = 'victory';
-  await seekRandom('field', true);
-  await seekRandom('field', true);
+  await seekFieldEncounter();
+  await seekFieldEncounter();
   assert(escapedInField, 'A later battle retains HP and AP from the victory before escaping');
 
   // Use the waystones on a fresh start to reach the Lantern seal within entry grace.
