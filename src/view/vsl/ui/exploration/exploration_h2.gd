@@ -75,7 +75,7 @@ var _layout_size := Vector2.ZERO
 var _illustration: Illustration
 var _astera_floor: AsteraFloorLayer
 var _illustrated_replacements: Array
-var _illustrated_pose := false
+var _suspend_illustration_for_pose := false
 var _illustrated_guidance := false
 var _illustrated_tone := Color.WHITE
 var _committed_frame := {}
@@ -104,7 +104,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_sync_layout()
-	var suspended := _illustrated_pose or _illustrated_guidance or _illustrated_tone != Color.WHITE
+	var suspended := _suspend_illustration_for_pose or _illustrated_guidance or _illustrated_tone != Color.WHITE
 	var harbor_active := _illustration != null and _illustration.present(coordinates, suspended, delta)
 	var floor_active := _astera_floor.present(coordinates, suspended)
 	var active := harbor_active or floor_active
@@ -121,7 +121,8 @@ func configure_art(bundle: Dictionary) -> void:
 
 
 func show_pose(map_id: String, placement_id: String, hidden: Array, frames: Array, timer: Timer) -> void:
-	_illustrated_pose = true
+	# The official harbor draws character poses above its illustrated floor and shore.
+	_suspend_illustration_for_pose = map_id != "astera_harbor"
 	_world.show_pose(map_id, placement_id, hidden, frames, timer)
 
 
@@ -136,7 +137,7 @@ func clear_guidance() -> void:
 
 
 func clear_pose() -> void:
-	_illustrated_pose = false
+	_suspend_illustration_for_pose = false
 	_world.clear_pose()
 
 

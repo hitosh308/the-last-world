@@ -271,14 +271,20 @@ async function play(browser, origin, [width, height, dpr]) {
             } else if (f.pose) {
                 if (f.cue === "astera_cue_mina_throw") {
                     assert.equal(f.bridge_shot, "flight");
-                    await wait(next => next.bridge_shot === "flight" && next.cue_remaining < 0.55, "E19 tube in flight");
+                    const flight = await wait(next => next.bridge_shot === "flight" && next.cue_remaining < 0.55,
+                        "E19 tube in flight");
+                    assert.equal(flight.harbor_illustrated, true, "The illustrated harbor remains visible during the throw");
                     await capture("harbor-e19-tube");
                 }
                 if (f.cue === "astera_cue_abduction_east") {
-                    await wait(f => f.pose && f.cue_remaining <= 0.71, "soldier carries Mina");
+                    const abduction = await wait(f => f.pose && f.cue_remaining <= 0.71, "soldier carries Mina");
+                    assert.equal(abduction.harbor_illustrated, true, "The illustrated harbor remains visible during the abduction");
                     await capture("07-abduction");
                 }
-                if (f.pose === "child_trapped") await capture("08-rescue");
+                if (f.pose === "child_trapped") {
+                    assert.equal(f.harbor_illustrated, true, "The illustrated harbor remains visible during the rescue");
+                    await capture("08-rescue");
+                }
                 await wait(f => !f.pose, "pose cleanup");
             } else if (f.cg || f.page >= 0) {
                 if (f.event === "vs_s02_bridge") {
