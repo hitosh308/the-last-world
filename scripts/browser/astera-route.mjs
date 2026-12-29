@@ -383,16 +383,22 @@ async function play(browser, origin, [width, height, dpr]) {
         assert.equal(laboratory.opening_page, -1);
         assert.equal(laboratory.placements.fogged_window?.asset_id, "astera_opening_fogged_window");
         assert.equal(laboratory.collision[5][11], true);
+        assert.deepEqual(laboratory.minimap.goals, [[3, 2]]);
         await capture("laboratory-opening");
-        await sayAt("fogged_window", 3, 3, "vs_s00_window_seen");
+        const labLocked = await sayAt("fogged_window", 3, 3, "vs_s00_window_seen");
+        assert.deepEqual(labLocked.minimap.goals, [[11, 5]]);
         const labOpened = await sayAt("lab_door", 11, 6, "vs_s00_exit_ready");
         assert.equal(labOpened.collision[5][11], false);
+        assert.deepEqual(labOpened.minimap.goals, [[11, 5]]);
         await capture("laboratory-door-open");
         await walk(11, 5, true);
-        await finishEvent("vs_s01_morning");
+        const morning = await finishEvent("vs_s01_morning");
+        assert.equal(morning.minimap.map, "astera_harbor");
+        assert.deepEqual(morning.minimap.goals, [[4, 8]]);
         segmentTimes.S00 = (performance.now() - begin) / 1000;
         await capture("03-h2-harbor");
-        await sayAt("bakery", 4, 9, "vs_s01_bakery_seen");
+        const bakerySeen = await sayAt("bakery", 4, 9, "vs_s01_bakery_seen");
+        assert.deepEqual(bakerySeen.minimap.goals, [[8, 8]]);
         if (checkLayout) {
             assert.ok(openingCgChecked && screens.has("04-dialogue"), "CG and dialogue were checked");
             const harbor = await ready();
@@ -442,6 +448,7 @@ async function play(browser, origin, [width, height, dpr]) {
             const recovered = await wait(f => f.input_ready && f.state.scenario_node_id === "vs_s02_evacuated", "load recovery");
             assert.deepEqual(recovered.state.claimed_reward_ids, {});
             assert.deepEqual(cell(recovered), [10, 12]);
+            assert.deepEqual(recovered.minimap.goals, [[17, 11]], "Checkpoint recovery restores the current cart encounter");
             await interact("astera_quay_beast", 17, 11);
             await finishEvent("vs_s02_beast_cleared");
             explicitRestarts = 1;
@@ -459,7 +466,8 @@ async function play(browser, origin, [width, height, dpr]) {
         const broken = await finishEvent("vs_s03_bridge_closed");
         assert.deepEqual(broken.state.location.position_cell, [26.5, 12.5]);
         assert.equal(broken.target, "child_trapped", "The child is selectable immediately after the cut");
-        assert.deepEqual(broken.minimap, {}, "The return map does not appear before the rescue");
+        assert.deepEqual(broken.minimap.goals, [[27, 12]], "The rescue remains the current objective until its commit");
+        assert.deepEqual(broken.minimap.exits, [], "The return exit stays hidden before the rescue");
         assert.equal(presentationRetries, process.env.ASTERA_DEFEAT === "1" ? 1 : 0);
         segmentTimes.S02 = (performance.now() - begin) / 1000 - segmentTimes.S00 - segmentTimes.S01;
         await click(broken.target_point, "child_trapped");
@@ -501,7 +509,8 @@ async function play(browser, origin, [width, height, dpr]) {
         const dawn = await sayAt("yui", 5, 5, "vs_s03_dawn_ready");
         assert.equal(dawn.location, "astera_harbor");
         assert.deepEqual(cell(dawn), [5, 10]);
-        assert.deepEqual(dawn.minimap, {}, "The clinic objective clears on arriving at the harbor");
+        assert.equal(dawn.minimap.map, "astera_harbor");
+        assert.deepEqual(dawn.minimap.goals, [[5, 10]], "The harbor rendezvous replaces the clinic objective");
         const done = await sayAt("dawn", 5, 10, complete);
         segmentTimes.S03 = (performance.now() - begin) / 1000 - segmentTimes.S00 - segmentTimes.S01 - segmentTimes.S02;
         assert.equal(Object.keys(done.state.completed_event_ids).length, 20);

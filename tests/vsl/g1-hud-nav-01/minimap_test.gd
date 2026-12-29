@@ -149,8 +149,23 @@ func _test_return_history(saved: Dictionary, bundle: Dictionary) -> void:
 	_check(not _guide(closed) and closed.get("instruction") == ""
 		and closed.get("markers", []).any(func(mark: Dictionary) -> bool: return mark.get("state") == "closed"),
 		"A later closed revision clears the guide while keeping the known exit")
-	_check(navigation.project(frame, saved, saved["location"], "restore", bundle, summary, 1.25).is_empty(),
-		"Restoring the lab never returns any previous harbor HUD data")
+	var lab_frame := World.new().project(AsteraNavigation.LAB, saved, bundle)
+	var lab := navigation.project(lab_frame, saved, saved["location"], "restore", bundle, "曇った窓を調べる", 1.25)
+	_check(lab["scope"]["mapId"] == AsteraNavigation.LAB and lab["markers"] == [
+		{"kind": "goal", "cell": Vector2i(3, 2), "guide": true}], "Restoring the lab publishes only the current window objective")
+	var lab_state := saved.duplicate(true)
+	lab_state["scenario_node_id"] = "vs_s00_exit_ready"
+	lab_state["map_deltas"][AsteraNavigation.LAB] = {"lab_exit": "open"}
+	lab_state["revision"] += 1
+	var lab_open := World.new().project(AsteraNavigation.LAB, lab_state, bundle)
+	var crossing := navigation.project(lab_open, lab_state, lab_state["location"], "restore", bundle, "扉の先へ", 1.25)
+	_check(crossing["markers"] == [{"kind": "goal", "cell": Vector2i(11, 5), "guide": true}],
+		"An enter-cell goal is published when the open threshold and travel landing are reachable")
+	lab_state["map_deltas"][AsteraNavigation.LAB].erase("lab_exit")
+	lab_state["revision"] += 1
+	var gone := navigation.project(lab_frame, lab_state, lab_state["location"], "restore", bundle, "扉の先へ", 1.25)
+	_check(gone["markers"].is_empty() and gone["summary"] == "扉の先へ",
+		"A closed threshold cannot retain the open threshold marker")
 
 
 func _test_alley_and_clinic(saved: Dictionary, bundle: Dictionary) -> void:

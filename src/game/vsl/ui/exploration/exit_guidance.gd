@@ -3,7 +3,9 @@ extends RefCounted
 
 const Rules := preload("res://src/domain/vsl/event_rules.gd")
 const World := preload("res://src/game/vsl/world_projection.gd")
+const Data := preload("res://src/data/vsl/content_validation.gd")
 const DIRECTIONS := [Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]
+const NO_CELL := Vector2i(-1, -1)
 
 
 static func project(scope: Dictionary, position_sequence: int, frame: Dictionary, snapshot: Dictionary,
@@ -43,11 +45,25 @@ static func project(scope: Dictionary, position_sequence: int, frame: Dictionary
 			"status": "viaExit", "exitId": id, "routeRef": route, "instructionKey": exit["instructionKey"]}
 
 	if not local_target.is_empty():
-		var local_route: Array = _route(frame, location["position_cell"], local_target, interaction_radius, revealed) \
-			if _selected(local_target, frame, snapshot, events) != null else []
+		var local_route := _local_route(frame, snapshot, bundle, events, local_target, interaction_radius, revealed)
 		result["guidance"] = {"status": "blocked"} if local_route.is_empty() else {
 			"status": "local", "anchorId": local_target, "routeRef": local_route}
 	return result
+
+
+static func _local_route(frame: Dictionary, snapshot: Dictionary, bundle: Dictionary, events: Dictionary,
+		target: String, radius: float, revealed: Rect2i) -> Array[Vector2i]:
+	var placement: Dictionary = frame["placements"].get(target, {})
+	if not placement.get("enabled", false):
+		return []
+	var position: Array = snapshot["location"]["position_cell"]
+	if _selected(target, frame, snapshot, events) != null:
+		return _route(frame, position, target, radius, revealed)
+	var cell: Array = placement["cell"]
+	var selected: Variant = Rules.select({"kind": "enter_cell", "cell": cell, "map_id": frame["map"]["id"]}, snapshot, events)
+	if selected == null or not _permits_travel(events[selected], snapshot, bundle):
+		return []
+	return _route(frame, position, target, radius, revealed, Data.cell_key(cell))
 
 
 static func _precedes(left: Dictionary, right: Dictionary) -> bool:
@@ -89,11 +105,11 @@ static func _permits_travel(event: Dictionary, snapshot: Dictionary, bundle: Dic
 
 
 static func _route(frame: Dictionary, position: Array, target: String, radius: float,
-		revealed: Rect2i) -> Array[Vector2i]:
+		revealed: Rect2i, enter_cell := NO_CELL) -> Array[Vector2i]:
 	var start := Vector2i(floori(position[0]), floori(position[1]))
 	if not World.walkable(frame, start):
 		return []
-	if Rules.nearest_target(frame, position, radius) == target:
+	if start == enter_cell or (enter_cell == NO_CELL and Rules.nearest_target(frame, position, radius) == target):
 		return [start]
 
 	var queue: Array[Vector2i] = [start]
@@ -103,7 +119,8 @@ static func _route(frame: Dictionary, position: Array, target: String, radius: f
 		var cell := queue[cursor]
 		cursor += 1
 		# The initial cell was tested at the player's actual fractional location.
-		if cell != start and Rules.nearest_target(frame, [cell.x + 0.5, cell.y + 0.5], radius) == target:
+		if cell == enter_cell or (enter_cell == NO_CELL and cell != start
+				and Rules.nearest_target(frame, [cell.x + 0.5, cell.y + 0.5], radius) == target):
 			return _rebuild(predecessor, start, cell)
 		for direction: Vector2i in DIRECTIONS:
 			var next := cell + direction
