@@ -440,7 +440,11 @@
       "pages": [
         {
           "speaker_kind": "narrator",
-          "text": "兵が黒い杭を打った。橋板が音を立ててめくれる。"
+          "text": "兵が黒い杭を打った。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "橋板が音を立ててめくれる。"
         },
         {
           "speaker_kind": "narrator",

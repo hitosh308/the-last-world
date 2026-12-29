@@ -511,7 +511,11 @@ jobs:
             build/astera-browser/**/backstreet-*.png
             build/astera-browser/**/laboratory-*.png
             build/astera-browser/**/harbor-e17-lift.png
-            build/astera-browser/**/harbor-e22-sea-fall.png
+            build/astera-browser/**/harbor-e22-*.png
+            build/astera-browser/**/harbor-e18-planks.png
+            build/astera-browser/**/harbor-e19-tube.png
+            build/astera-browser/**/07-abduction.png
+            build/astera-browser/**/08-rescue.png
             build/astera-browser/**/clinic-*.png
             build/astera-browser/**/battle-layout/
           if-no-files-found: error

@@ -99,6 +99,7 @@ func _frame() -> Dictionary:
 		"world_visible": game._world.visible,
 		"hud_context": _hud_context(game._world),
 		"lift_shot": game._world._world._lift_shot,
+		"bridge_shot": game._world._world._bridge_shot,
 		"return_shot": return_shot,
 		"staged_map": game._world._world._frame.get("map", {}).get("id", "") if not return_shot.is_empty() else "",
 		"staged_feet": game._world._world._location.get("position_cell", []) if not return_shot.is_empty() else [],
@@ -136,6 +137,8 @@ func _frame() -> Dictionary:
 		"collision": projection.get("collision", []) if game._astera else [],
 		"placements": projection.get("interaction_targets", {}) if game._astera else {},
 		"pose": game._world._world._pose.get("target", "") if game._astera else "",
+		"harbor_illustrated": game._astera and is_instance_valid(game._world._illustration)
+			and game._world._illustration.is_visible_in_tree(),
 		"event": str(game._runner._event.get("id", "")) if game._runner != null else "",
 		"step": game._runner._step_index if game._runner != null else -1,
 		"page": game._presentation._page if surface.dialogue.visible else -1,
