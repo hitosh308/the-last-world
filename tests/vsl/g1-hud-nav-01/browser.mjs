@@ -9,6 +9,7 @@ const [site, output] = process.argv.slice(2).map(path => resolve(path));
 assert.ok(site && output, "Pass the fixture Web directory and evidence directory.");
 const require = createRequire(new URL("../../../scripts/browser/package.json", import.meta.url));
 const { chromium } = require("playwright");
+const { PNG } = require("pngjs");
 const mime = {
     ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm",
     ".pck": "application/octet-stream", ".png": "image/png",
@@ -41,6 +42,19 @@ async function until(check, message, timeout = 30000) {
     assert.fail(message);
 }
 
+function visibleGround(png) {
+    let visible = 0;
+    let sampled = 0;
+    for (let y = Math.floor(png.height * 0.25); y < png.height * 0.60; y += 8) {
+        for (let x = Math.floor(png.width * 0.22); x < png.width * 0.69; x += 8) {
+            const index = (y * png.width + x) * 4;
+            if (Math.max(png.data[index], png.data[index + 1], png.data[index + 2]) > 65) visible++;
+            sampled++;
+        }
+    }
+    return visible / sampled;
+}
+
 async function checkViewport(browser, width, height, dpr) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr });
     const page = await context.newPage();
@@ -62,11 +76,18 @@ async function checkViewport(browser, width, height, dpr) {
         const frame = await observe();
         return predicate(frame) && frame;
     }, `${label}: ${why}`);
-    const capture = name => page.screenshot({ path: join(output, `laboratory-hud-${label}-${name}.png`) });
+    const capture = async name => {
+        const options = { path: join(output, `laboratory-hud-${label}-${name}.png`) };
+        if (name === "r3" || name === "tile") {
+            await until(async () => visibleGround(PNG.sync.read(await page.screenshot())) >= 0.6,
+                `${label}: ${name} must paint the ground in the central play area`);
+        }
+        await page.screenshot(options);
+    };
     const press = key => page.keyboard.press(key);
     const checkLayout = frame => {
         assert.deepEqual(frame.view.map(Math.round), [width, height]);
-        assert.ok(frame.panelFits && !frame.overlap && frame.legendFits, JSON.stringify(frame));
+        assert.ok(frame.panelFits && !frame.overlap && frame.legendFits && frame.legendSingleLine, JSON.stringify(frame));
         assert.equal(frame.legendCount, 4);
     };
     try {

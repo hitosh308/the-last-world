@@ -153,4 +153,7 @@ func _observe(_args: Array) -> void:
 		"panelFits": screen.encloses(rect), "overlap": rect.intersects(nameplate),
 		"view": [size.x, size.y], "panel": [rect.position.x, rect.position.y, rect.size.x, rect.size.y],
 		"legendFits": rect.encloses(legend.get_global_rect()), "legendCount": legend.get_child_count(),
+		"legendSingleLine": legend.get_children().all(func(item: Control) -> bool:
+			var caption: Label = item.get_child(1)
+			return caption.get_line_count() == 1),
 	})

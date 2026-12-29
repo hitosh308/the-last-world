@@ -44,7 +44,9 @@ func _ready() -> void:
 		var icon := LegendMark.new()
 		icon.kind = item[0]
 		group.add_child(icon)
-		group.add_child(_label(item[1]))
+		var caption := _label(item[1])
+		caption.autowrap_mode = TextServer.AUTOWRAP_OFF
+		group.add_child(caption)
 		legend.add_child(group)
 	add_child(plate)
 	_objective = _plate()
