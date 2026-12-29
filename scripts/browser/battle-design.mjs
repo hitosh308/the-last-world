@@ -2,11 +2,13 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 import { capture, launch, matchingPixels, waitForFrame } from './rendered.mjs';
+import { observeProtoBattle, prepareProtoEncounter } from './proto-verification.mjs';
 
 const root = new URL('../../build/', import.meta.url);
 const output = new URL('browser-smoke/proto-007d/', root);
 const url = new URL(process.env.PROTO_WEB_URL ?? 'http://127.0.0.1:8765/');
 url.search = '?prototype=006&design=1&battle_fx=1';
+const verificationUrl = process.env.PROTO_VERIFICATION_URL ? new URL(url.search, process.env.PROTO_VERIFICATION_URL) : null;
 await mkdir(output, { recursive: true });
 const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1120, height: 704 }, deviceScaleFactor: 1 });
@@ -56,9 +58,9 @@ async function click(x, y) {
   await page.mouse.click(px, py);
 }
 
-async function load(name) {
+async function load(name, entry = url) {
   await page.setViewportSize({ width: 1120, height: 704 });
-  const response = await page.goto(url.href);
+  const response = await page.goto(entry.href);
   assert(response?.ok(), 'the Web export is served');
   await wait(town, 'Japanese Ashford');
   const save = await readFile(new URL(name + '.json', root), 'utf8');
@@ -155,6 +157,20 @@ async function castArc() {
   assert(locked, 'initial confirmation locked the commands during FX');
 }
 
+async function waitForArcActor() {
+  for (let turn = 0; turn < 4; turn++) {
+    const battle = await observeProtoBattle(page);
+    assert.equal(battle.formation, 'mine_warden');
+    console.log(`007D Warden seed ${battle.seed}, actor ${battle.actor}, attempt ${battle.attempt}`);
+    if (battle.actor === 'p_rowan') return;
+    await click(472, 568);
+    await page.mouse.move(1108, 693);
+    await wait(frame => !ready(frame), 'guard starts playback before the arc');
+    await wait(ready, 'next allied command before the arc');
+  }
+  assert.fail('Rowan never receives a command for the Cinder Arc');
+}
+
 try {
   await load('proto-007d-road');
   for (let step = 0; step < 20 && !active((await capture(page)).frame); step++) {
@@ -166,7 +182,8 @@ try {
   await wait(exploration, 'victory returns to exploration');
   console.log('PASS: normal battle and targets at both sizes, victory and exploration return');
 
-  await load('proto-007b-preboss');
+  await load('proto-007b-preboss', verificationUrl ?? url);
+  if (verificationUrl) await prepareProtoEncounter(page, -1, 64);
   // The 006 save resumes at the landing. Walk east on the mine's straight main gallery.
   const gallery = { left: 24, top: 88, right: 856, bottom: 664 };
   for (let step = 0; step < 7; step++) {
@@ -180,6 +197,7 @@ try {
   }
   await page.keyboard.press('e');
   await checkLayout('warden');
+  if (verificationUrl) await waitForArcActor();
   await castArc();
   await shot('defeat', await fight('guard', defeat));
   await click(343, 568);

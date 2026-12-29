@@ -9,6 +9,7 @@ const BattleView := preload("res://src/view/vsl/ui/battle/horizon_battle_view.gd
 var _window: JavaScriptObject
 var _callback: JavaScriptObject
 var _motion_callback: JavaScriptObject
+var _proto_route_callback: JavaScriptObject
 
 
 func _ready() -> void:
@@ -18,6 +19,8 @@ func _ready() -> void:
 		_window.vslContractObserve = _callback
 		_motion_callback = JavaScriptBridge.create_callback(_observe_motion)
 		_window.vslContractObserveMotion = _motion_callback
+		_proto_route_callback = JavaScriptBridge.create_callback(_prepare_proto_route)
+		_window.protoVerificationRoute = _proto_route_callback
 		get_tree().scene_changed.connect(_seed_battle)
 
 
@@ -49,6 +52,29 @@ func _observe(_args: Array) -> void:
 	_window.vslContractFrame = JSON.stringify(_frame())
 
 
+func _prepare_proto_route(args: Array) -> void:
+	var game := get_tree().current_scene
+	if game == null or game.scene_file_path != "res://scenes/exploration.tscn":
+		_window.protoVerificationResult = JSON.stringify({"ready": false, "reason": "wrong scene"})
+		return
+	if game._mode != game.Mode.EXPLORE or game._meter == null:
+		_window.protoVerificationResult = JSON.stringify({"ready": false, "mode": game._mode})
+		return
+	var values: Variant = JSON.parse_string(args[0]) if args.size() == 1 and args[0] is String else null
+	if not values is Dictionary or not values.get("roll") is float or not values.get("seed") is float:
+		_window.protoVerificationResult = JSON.stringify({"ready": false, "args": args.size()})
+		return
+	var encounter_roll: float = values["roll"]
+	# After one scripted encounter, further distance checks fail until the next case.
+	var rolls: Array[float] = []
+	if encounter_roll >= 0.0:
+		rolls.append(0.0)
+		rolls.append(encounter_roll)
+	game._meter._roll = func() -> float: return 1.0 if rolls.is_empty() else rolls.pop_front()
+	game._battle_seeds.seed = int(values["seed"])
+	_window.protoVerificationResult = JSON.stringify({"ready": true})
+
+
 func _observe_motion(_args: Array) -> void:
 	var game := get_tree().current_scene as Launch
 	if game == null or game.host == null:
@@ -67,6 +93,13 @@ func _frame() -> Dictionary:
 	if scene.scene_file_path == "res://scenes/exploration.tscn":
 		frame["legacy_ready"] = scene._mode == scene.Mode.EXPLORE
 		frame["legacy_trial"] = scene._trial != null
+		if scene._battle != null:
+			var attempt = scene._battle
+			frame["proto_battle"] = {
+				"formation": attempt.start["formation_id"], "seed": attempt.seed,
+				"attempt": attempt.start["attempt"], "party": attempt.start["party"],
+				"actor": attempt.session.get_snapshot()["actor_id"],
+			}
 	if scene is not Launch:
 		return frame
 

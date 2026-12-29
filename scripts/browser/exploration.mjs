@@ -2,8 +2,11 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { capture, launch, matchingPixels, waitForFrame } from './rendered.mjs';
 import { battleControls, isBattle, outcome } from './battle.mjs';
+import { observeProtoBattle, prepareProtoEncounter } from './proto-verification.mjs';
 
 const roadOnly = process.argv.includes('--road');
+const seeded = process.argv.includes('--seeded');
+const release = process.argv.includes('--release');
 const url = new URL(process.env.PROTO_WEB_URL ?? 'http://127.0.0.1:8765/');
 const output = process.env.PROTO_BROWSER_OUTPUT
   ? new URL(process.env.PROTO_BROWSER_OUTPUT.replace(/\/?$/, '/'), 'file:///')
@@ -94,10 +97,25 @@ let nextRandom = 'escape';
 let nextVitals;
 let escapedInField = false;
 
+async function prepareEncounter(roll = -1, seed = 17) {
+  if (!seeded) return;
+  await prepareProtoEncounter(page, roll, seed);
+}
+
+async function battleEvidence(label, formation, seed = 657052957, attempt = 1) {
+  if (!seeded) return;
+  const info = await observeProtoBattle(page);
+  console.log(`D04 ${label} ${JSON.stringify(info)}`);
+  assert(info, `${label} starts a real battle`);
+  assert.deepEqual([info.formation, info.seed, info.attempt], [formation, seed, attempt],
+    `${label} uses the expected formation, seed and attempt`);
+}
+
 async function returnFromRandom(shot, region) {
   if (!randomScreens.has(region)) await save(`random-${region}`, shot);
   randomScreens.add(region);
   const strategy = nextRandom;
+  await battleEvidence(`${strategy}-${region}`, region === 'dungeon' ? 'mine_wisp' : 'reedmarch_fox');
   if (nextVitals) battles.assertVitals(shot, nextVitals);
   const remaining = await battles.fight(strategy, `${strategy}-${region}`);
   if (strategy === 'victory') nextVitals = remaining;
@@ -222,6 +240,11 @@ try {
   await canvas.waitFor({ state: 'visible' });
   const town = await wait((frame) => inRegion(frame, 'town'), 'the Ashford spawn', 25_000);
   assert(packLoaded, 'Godot loads the exported data pack');
+  if (release) {
+    assert.equal(await page.evaluate(() => typeof window.protoVerificationRoute), 'undefined',
+      'The release has no access to the verification seed or encounter fixtures');
+  }
+  await prepareEncounter();
   assert(Math.abs(player(town.frame).x - 360) < 3, 'Town uses the recorded spawn');
   await save('town', town);
   await canvas.click({ position: { x: 360, y: 376 } });
@@ -285,6 +308,7 @@ try {
 }
 
 async function checkBattleRoutes(town, empty, canvas) {
+  await prepareEncounter(0.75);
   await escapeNearMineWaystone();
   const escaped = await settledFrame();
   assert(spot(escaped.frame, 'world').count > 14, 'The waystone is visible after escaping the mine encounter');
@@ -303,7 +327,9 @@ async function checkBattleRoutes(town, empty, canvas) {
   await startInReedmarch(canvas);
   await takeLowerRoad();
   nextRandom = 'victory';
+  await prepareEncounter(0.0);
   await seekFieldEncounter();
+  await prepareEncounter(0.0);
   await seekFieldEncounter();
   assert(escapedInField, 'A later battle retains HP and AP from the victory before escaping');
 
@@ -321,6 +347,7 @@ async function checkBattleRoutes(town, empty, canvas) {
   const beforeFixed = await approach('fixed', 'dungeon');
   await page.keyboard.press('e');
   await wait(isBattle, 'the real fixed encounter');
+  await battleEvidence('fixed-victory', 'mine_warden');
   await page.keyboard.press('e');
   await save('fixed', await battles.fixedCommand());
   const fixedVitals = await battles.fight('fixed', 'fixed-victory');
@@ -338,10 +365,12 @@ async function checkBattleRoutes(town, empty, canvas) {
 
   await page.keyboard.press('e');
   const repeat = await wait(isBattle, 'the repeatable Lantern seal encounter');
+  await battleEvidence('defeat', 'mine_warden', 4014854217);
   battles.assertVitals(repeat, fixedVitals);
   await battles.fight('guard', 'defeat');
   await battles.retry();
   const restarted = await wait((frame) => isBattle(frame) && !outcome(frame), 'the new attempt');
+  await battleEvidence('retry-defeat', 'mine_warden', 4014854217, 2);
   battles.assertVitals(restarted, fixedVitals);
   await save('retry', restarted);
   await battles.fight('guard', 'retry-defeat');
@@ -360,6 +389,7 @@ async function checkBattleRoutes(town, empty, canvas) {
 async function startInReedmarch(canvas) {
   await page.reload();
   await wait((frame) => inRegion(frame, 'town'), 'the new Ashford spawn', 25_000);
+  await prepareEncounter();
   await canvas.click({ position: { x: 360, y: 376 } });
   await approach('world', 'town');
   await enterModal('world', 'the town waystone');
