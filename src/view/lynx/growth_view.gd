@@ -10,6 +10,7 @@ signal close_selected
 const Style := preload("res://src/view/battle/battle_style.gd")
 const EquipmentView := preload("res://src/view/lynx/equipment_view.gd")
 const TextJA := preload("res://src/view/lynx/growth_text_ja.gd")
+const Horizon := preload("res://src/view/vsl/ui/common/horizon_theme.gd")
 const EQUIPMENT_TAB := 4
 const CANVAS_SIZE := Vector2(1120, 704)
 const REASONS := {
@@ -56,7 +57,7 @@ func embed(tab: int) -> void:
 func _ready() -> void:
 	theme = Style.theme()
 	if design_enabled:
-		theme.default_font = TextJA.FONT
+		theme.default_font = Horizon.JAPANESE_FONT if _embedded else TextJA.FONT
 	var background := ColorRect.new()
 	background.color = Style.BG
 	add_child(background)

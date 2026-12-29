@@ -35,12 +35,12 @@ static func frames(before: Dictionary, after: Dictionary, events: Array,
 				_action_frames(result, display, after, actor, data, battle_fx and option_id == "link_art/cinder_arc", japanese)
 			"part_repair":
 				display["units"][actor]["hp"] = data["hp"]
-				var message := ("給水管から修理。HP +%d　残りの水 %d" if japanese
+				var message := ("水でHPが%d回復。残り%d回。" if japanese
 					else "Pipe repair. HP +%d. Water left: %d") % [data["amount"], data["charges"]]
 				result.append(_frame(display, message, 0.68,
 					_effect(actor, "+%d" % data["amount"], Style.MINT, "heal")))
 			"part_interference":
-				var message := ("鐘が鳴り、攻撃がそれる。外側の留め金を狙える。" if japanese
+				var message := ("攻撃が通りにくい。" if japanese
 					else "The bells deflect attacks. The outer clasp is exposed.")
 				result.append(_frame(display, message, 0.55))
 			"reinforcements":
