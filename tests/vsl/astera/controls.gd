@@ -34,6 +34,19 @@ func _verify_route() -> void:
 		return
 	var title := game._flow.navigation.top() as Launch.Flow.Title
 	_check(title.new_game.has_focus() and title.resume.disabled, "New Game has focus on a clean profile")
+	title.settings.grab_focus()
+	await _tap(JOY_BUTTON_A)
+	var audio := game._flow.navigation.top() as Launch.AudioSettings
+	if not _check(audio != null and audio.initial_focus.has_focus(), "A opens title sound settings"):
+		return
+	await _tap(JOY_BUTTON_A)
+	var preferences := Launch.VolumePreferences.new()
+	preferences.read()
+	_check(is_equal_approx(game._music.volume_linear, 0.9) and preferences.levels["music"] == 90
+		and is_equal_approx(game._surface.audio.volume_linear, 1.0), "BGM changes immediately and persists independently")
+	await _tap(JOY_BUTTON_B)
+	_check(game._flow.navigation.top() == title and title.settings.has_focus(), "B returns to the title settings entry")
+	title.new_game.grab_focus()
 	await _tap(JOY_BUTTON_A)
 	if not _check(is_instance_valid(game._opening) and _cell(game) == ENTRY, "Gamepad A starts the opening at the lab"):
 		return
@@ -61,6 +74,23 @@ func _verify_route() -> void:
 	if not _check(menu != null and menu.save.disabled and menu.load_game.has_focus(),
 		"Start opens the menu with saving disabled at the lab entry"):
 		return
+	menu.settings.grab_focus()
+	await _tap(JOY_BUTTON_A)
+	audio = game._flow.navigation.top() as Launch.AudioSettings
+	if not _check(audio != null, "The exploration menu also opens sound settings"):
+		return
+	var effects: Button = audio.find_child("EffectsDown", true, false)
+	var before := game.host.snapshot()
+	effects.grab_focus()
+	for _i in 10:
+		effects.pressed.emit()
+	preferences.read()
+	_check(is_zero_approx(game._surface.audio.volume_linear) and preferences.levels["effects"] == 0
+		and _cell(game) == ENTRY and game.host.snapshot() == before,
+		"Effects can be silenced without moving or changing the saved run")
+	await _tap(JOY_BUTTON_B)
+	_check(menu.settings.has_focus() and game._flow.navigation.top() == menu, "B restores the menu's Settings focus")
+	menu.load_game.grab_focus()
 	await _tap(JOY_BUTTON_A)
 	var slots := game._flow.navigation.top() as Launch.Flow.Slots
 	if not _check(slots != null and slots.action.disabled, "The empty load slots cannot restore a run"):

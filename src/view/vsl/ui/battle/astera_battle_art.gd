@@ -30,22 +30,27 @@ const ILLUSTRATED_FX := ["fx_slash", "fx_charge", "fx_impact", "fx_claw", "fx_du
 
 var background: Texture2D
 var illustrated := false
+var quay_presentation := false
 var _art := {}
 var _units: Dictionary
 var _lynxes: Dictionary
 
 
-func configure(bundle: Dictionary, units: Dictionary, lynxes: Dictionary) -> bool:
+func configure(bundle: Dictionary, units: Dictionary, lynxes: Dictionary,
+		background_id: Variant = BACKGROUND_ID, use_quay_presentation := true) -> bool:
 	var resolver := Resolver.new(bundle)
-	var ground := resolver.resolve(BACKGROUND_ID, "battle_background")
+	var ground := resolver.resolve(background_id, "battle_background")
 	if ground["error"] != null:
 		push_error(str(ground["error"]))
 		return false
 	background = ground["resource"]
+	quay_presentation = use_quay_presentation
 	_units = units.duplicate()
 	_lynxes = lynxes.duplicate()
-	illustrated = bundle["tables"]["assets"].has(ILLUSTRATED + "kai_ready")
-	var ids: Array = SPRITES + units.values() + lynxes.values() + FX
+	illustrated = quay_presentation and bundle["tables"]["assets"].has(ILLUSTRATED + "kai_ready")
+	var ids: Array = units.values() + lynxes.values()
+	if quay_presentation:
+		ids += SPRITES + FX
 	if illustrated:
 		# Retain the established carts, selection rings and registered fallbacks.
 		ids = units.values() + lynxes.values() + ["astera_battle_cart_intact", "astera_battle_cart_bent",
@@ -53,7 +58,7 @@ func configure(bundle: Dictionary, units: Dictionary, lynxes: Dictionary) -> boo
 		for role: String in POSES + ILLUSTRATED_FX:
 			ids.append(ILLUSTRATED + role)
 	for id: Variant in ids:
-		if _art.has(id):
+		if id == null or _art.has(id):
 			continue
 		var is_fx: bool = id in FX or str(id).begins_with(ILLUSTRATED + "fx_")
 		var picture := resolver.resolve(id, "effect_texture" if is_fx else "battle_sprite")
@@ -80,6 +85,8 @@ func icon(id: String) -> Texture2D:
 
 func unit_pose(id: String, info: Dictionary, effect: Dictionary, field: Dictionary, result: bool, motion: float) -> Dictionary:
 	var base: Variant = _units.get(id)
+	if not quay_presentation:
+		return _art.get(base, {})
 	var pose: Variant = base
 	var move: String = effect.get("motion", "")
 	var option: String = effect.get("option_id", "")
@@ -112,7 +119,7 @@ func unit_pose(id: String, info: Dictionary, effect: Dictionary, field: Dictiona
 
 func lynx_pose(id: String, effect: Dictionary) -> Dictionary:
 	var pose: Variant = _lynxes.get(id)
-	if pose == LUX:
+	if quay_presentation and pose == LUX:
 		if (str(effect.get("option_id", "")).begins_with("link_art/")
 				or effect.get("option_id") == "art/astera_aimed_cut") and effect.get("motion") == "cast":
 			pose = "astera_battle_lux_focus"

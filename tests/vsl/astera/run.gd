@@ -372,12 +372,15 @@ func _check_chapter_one(rig: Route) -> void:
 			and _event(rig, Vector2i(16, 2), "vs_s05_return_observatory")
 			and _event(rig, Vector2i(4, 4), "vs_s05_read_ines_ledger")
 			and _event(rig, Vector2i(12, 5), "vs_s05_to_capital")
-			and _event(rig, Vector2i(4, 5), "vs_s06_observe_prisoner")
-			and _event(rig, Vector2i(10, 5), "vs_s06_test_empty_armor")):
+			and _event(rig, Vector2i(4, 5), "vs_s06_observe_prisoner")):
+		return
+	_check_armor_demo(rig, "vs_s06_test_empty_armor", false)
+	if not _event(rig, Vector2i(10, 5), "vs_s06_test_empty_armor"):
 		return
 	_check(_press_at(rig, Vector2i(4, 5)) and not rig.host.locked()
 		and not rig.host.snapshot()["completed_event_ids"].has("vs_s06_treat_prisoner"),
 		"The prisoner interaction waits for the clasp experiment")
+	_check_armor_demo(rig, "vs_s06_lift_exterior_clasp", true)
 	if not (_event(rig, Vector2i(11, 7), "vs_s06_lift_exterior_clasp")
 			and _event(rig, Vector2i(4, 5), "vs_s06_treat_prisoner")
 			and _event(rig, Vector2i(13, 7), "vs_s06_receive_dispatch")
@@ -410,6 +413,26 @@ func _check_chapter_one(rig: Route) -> void:
 		_check(restored.battle_starts.is_empty() and restored.host.snapshot()["growth"] == after["growth"],
 			"Loading the chapter end cannot replay B01 or its reward")
 		restored.controller.free()
+
+
+func _check_armor_demo(rig: Route, event_id: String, cut: bool) -> void:
+	var field := Field.instantiate() as AsteraPresentation.H2
+	var surface := Surface.instantiate() as AsteraPresentation.View
+	root.add_child(field)
+	root.add_child(surface)
+	var bundle: Dictionary = rig.runner._bundle
+	var presenter := AsteraPresentation.new(bundle, surface, rig.host, field, {})
+	presenter.set_audio_available(false)
+	var before := rig.host.snapshot()
+	presenter.play(bundle["tables"]["events"][event_id]["steps"][0], "armor-demo", 0)
+	var diagram := presenter._armor_demonstration
+	_check(is_instance_valid(diagram) and diagram.cut == cut and not surface.audio.playing
+		and diagram._caption.text.contains("包帯"), "Muted armor page visualizes the screw and intact bandage: " + event_id)
+	presenter.cancel("armor-demo")
+	_check(presenter._armor_demonstration == null and not surface.visible and rig.host.snapshot() == before,
+		"Closing the demonstration leaves the committed encounter state unchanged")
+	surface.free()
+	field.free()
 
 
 func _check_maintenance_patrols(rig: Route) -> bool:

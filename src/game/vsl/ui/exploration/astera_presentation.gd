@@ -5,6 +5,7 @@ const H2 := preload("res://src/view/vsl/ui/exploration/exploration_h2.gd")
 const CgView := preload("res://src/view/vsl/ui/dialogue/cg.gd")
 const BakeryReturn := preload("res://src/game/vsl/ui/exploration/astera_bakery_return.gd")
 const Components := preload("res://src/view/vsl/ui/common/horizon_components.gd")
+const ArmorDemonstration := preload("res://src/view/vsl/ui/dialogue/armor_demonstration.gd")
 const PROTECTED_CGS := ["astera_cg01_opening_r1", "astera_cg02_wind_r1"]
 const POSE_ASSETS := [
 	"astera_cue_art_abduction", "astera_cue_art_rescue",
@@ -32,6 +33,7 @@ var _rescue_shot := ""
 var _sea_fade: Tween
 var _first_light: Tween
 var _dawn_crew_visible := false
+var _armor_demonstration: ArmorDemonstration
 
 
 func _init(bundle: Dictionary, surface: View, host: Host, world: H2, replacements: Dictionary) -> void:
@@ -82,6 +84,20 @@ func _show_page(view: View) -> void:
 		_fail("invalid_projection", "astera_rescue_shot", "救助の場面を表示できません。")
 		return
 	super(view)
+	if not _token.is_empty() and _page == 0:
+		if _dialogue_id == "vs_s06_test_empty_armor" and _at_story_point("novapolis_clinic", "vs_s06_test_armor_ready"):
+			_show_armor_demo(view, false)
+		elif _dialogue_id == "vs_s06_lift_exterior_clasp" and _at_story_point("novapolis_clinic", "vs_s06_clasp_identified"):
+			_show_armor_demo(view, true)
+
+
+func _show_armor_demo(view: View, cut: bool) -> void:
+	_armor_demonstration = ArmorDemonstration.new()
+	_armor_demonstration.cut = cut
+	view.add_child(_armor_demonstration)
+	_armor_demonstration.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_armor_demonstration.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_armor_demonstration.position.y = 28
 
 
 func _show_lift(active: bool) -> void:
@@ -281,6 +297,10 @@ static func _opening_sound(bell: bool) -> AudioStreamWAV:
 
 
 func _clear() -> void:
+	if is_instance_valid(_armor_demonstration):
+		_armor_demonstration.hide()
+		_armor_demonstration.queue_free()
+		_armor_demonstration = null
 	_show_lift(false)
 	_show_bridge_shot("")
 	_bridge_shot = ""

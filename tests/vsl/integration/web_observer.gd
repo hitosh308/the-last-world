@@ -4,6 +4,7 @@ extends Node
 const Launch := preload("res://src/game/vsl/launch.gd")
 const Flow := preload("res://src/game/vsl/ui/start_save/flow.gd")
 const Coordinates := preload("res://src/view/vsl/ui/exploration/world_coordinates.gd")
+const BattleView := preload("res://src/view/vsl/ui/battle/horizon_battle_view.gd")
 
 var _window: JavaScriptObject
 var _callback: JavaScriptObject
@@ -86,10 +87,13 @@ func _frame() -> Dictionary:
 		buttons.clear()
 	var battle := game._battle_scene
 	var battle_snapshot: Dictionary = battle._snapshot if is_instance_valid(battle) else {}
+	var battle_view := battle.get_node_or_null("View") as BattleView if is_instance_valid(battle) else null
+	var battle_art := battle_view.astera_art if battle_view != null else null
 	var battle_request: Variant = battle_snapshot.get("request")
 	var state := game.host.snapshot() if game.host != null else {}
 	var projection := game.host.projection() if not state.is_empty() else {}
 	var astera_presentation := game._presentation as Launch.AsteraPresentation
+	var armor := astera_presentation._armor_demonstration if astera_presentation != null else null
 	var return_shot := astera_presentation._return_shot if astera_presentation != null else ""
 	var dawn_crew := astera_presentation != null and astera_presentation._dawn_crew_visible
 	frame.merge({
@@ -121,6 +125,7 @@ func _frame() -> Dictionary:
 			and game._opening._backdrop.projection != null,
 		"audio_available": game._audio_available,
 		"music_playing": game._music.playing,
+		"audio_levels": [roundi(game._music.volume_linear * 100), roundi(game._surface.audio.volume_linear * 100)],
 		"publisher": {
 			"visible": splash.visible,
 			"elapsed": (splash._hidden_at if splash._hidden_at >= 0 else Time.get_ticks_msec()) - splash._started_at
@@ -151,6 +156,9 @@ func _frame() -> Dictionary:
 		"event": str(game._runner._event.get("id", "")) if game._runner != null else "",
 		"step": game._runner._step_index if game._runner != null else -1,
 		"page": game._presentation._page if surface.dialogue.visible else -1,
+		"armor_demo": ("cut" if armor.cut else "both") if is_instance_valid(armor) else "",
+		"armor_above_dialogue": is_instance_valid(armor)
+			and armor.get_rect().end.y + 20.0 <= surface.dialogue.get_rect().position.y,
 		"cue": game._runner._event["steps"][game._runner._step_index].get("cue_id", "")
 			if surface.timer.time_left > 0 and game._runner._step_index < game._runner._event.get("steps", []).size() else "",
 		"retry_step": is_instance_valid(game._step_prompt),
@@ -160,6 +168,10 @@ func _frame() -> Dictionary:
 		"battle_attempt": battle_snapshot.get("attempt", 0),
 		"battle_request": battle_request["request_id"] if battle_request is Dictionary else "",
 		"battle_actor": battle_snapshot.get("actor_id"),
+		"chapter_art": {"kai": battle_art.icon("astera_kai") != null,
+			"lux": not battle_art.lynx_pose("astera_kai", {}).is_empty(),
+			"rina": battle_art.icon("eden_rina") != null, "quay": battle_art.quay_presentation}
+			if battle_art != null else {},
 		"battle_units": battle_snapshot.get("units", {}),
 		"battle_hp": battle_snapshot.get("units", {}).get("astera_kai", {}).get("hp"),
 		"beast_hp": battle_snapshot.get("units", {}).get("enemy_first", {}).get("hp"),

@@ -7,6 +7,7 @@ const LUX_ART := "res://assets/vsl/astera/actor/lux.png"
 
 var save: Button
 var load_game: Button
+var settings: Button
 var back: Button
 var growth_entries: Array[Button] = []
 var active: GridContainer
@@ -15,7 +16,7 @@ var auto_status: Label
 var _groups: VBoxContainer
 
 
-func build(party: Dictionary, growth_enabled := false) -> void:
+func build(party: Dictionary, growth_enabled := false, settings_enabled := false) -> void:
 	var page := Parts.panel(&"HorizonPage")
 	add_child(page)
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -50,6 +51,9 @@ func build(party: Dictionary, growth_enabled := false) -> void:
 	load_game = Parts.nav_button("ロード")
 	actions.add_child(save)
 	actions.add_child(load_game)
+	if settings_enabled:
+		settings = Parts.nav_button("設定")
+		actions.add_child(settings)
 	columns.add_child(Layout.rule(true))
 
 	var scroll := ScrollContainer.new()
