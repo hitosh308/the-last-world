@@ -7,12 +7,16 @@ var levels: Dictionary = DEFAULTS.duplicate()
 
 
 func read() -> void:
+	levels = DEFAULTS.duplicate()
 	var stored: Variant
 	if OS.has_feature("web"):
-		stored = JSON.parse_string(str(JavaScriptBridge.eval("""(() => {
+		var encoded: Variant = JavaScriptBridge.eval("""(() => {
 			try { return localStorage.getItem("the-last-world-vsl-audio"); }
 			catch { return null; }
-		})()""")))
+		})()""")
+		var parsed := JSON.new()
+		if encoded is String and parsed.parse(encoded) == OK:
+			stored = parsed.data
 	else:
 		var config := ConfigFile.new()
 		if config.load(PROFILE) == OK:

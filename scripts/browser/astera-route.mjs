@@ -580,7 +580,13 @@ async function play(browser, origin, [width, height, dpr]) {
         if (chapterBattles) {
             await button("設定");
             await button("BGMを下げる");
-            for (let i = 0; i < 10; i++) await button("効果音を下げる");
+            await wait(f => f.audio_levels[0] === 90, "BGM changes on mouse input");
+            await button("効果音を下げる");
+            await wait(f => f.audio_levels[1] === 90, "effect volume changes on mouse input");
+            for (let level = 80; level >= 0; level -= 10) {
+                await enter();
+                await wait((f, value) => f.audio_levels[1] === value, "effect volume " + level, level);
+            }
             const quiet = await wait(f => f.audio_levels[0] === 90 && f.audio_levels[1] === 0, "sound settings take effect");
             await layout(quiet);
             await capture("chapter-one-volume-settings");
@@ -842,7 +848,8 @@ async function play(browser, origin, [width, height, dpr]) {
         await capture("failure").catch(() => {});
         const frame = await page.evaluate(observe).catch(() => ({}));
         record(`FAIL ${checkpoint}: ${JSON.stringify({ scene: frame.scene, target: frame.target, position: frame.state?.location,
-            event: frame.event, page: frame.page, buttons: frame.buttons, auto: frame.auto, errors })}`);
+            event: frame.event, page: frame.page, buttons: frame.buttons, auto: frame.auto,
+            audio_levels: frame.audio_levels, errors })}`);
         throw error;
     } finally {
         await writeFile(join(out, "run.log"), log.join("\n") + "\n");
