@@ -1,0 +1,116 @@
+name: Astera navigation and mine smoke diagnostics
+on:
+  push:
+    branches: [codex/g1-alley-and-mine-verification]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  route:
+    name: Astera return (${{ matrix.display }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        display: [1024x768x1, 1024x768x2, 1120x704x2, 1920x1080x1, 1920x1080x2]
+    env:
+      TARGET_SHA: 47816abd0d5a48aed7c79b094a0dd445f017b82d
+      ASTERA_VIEWPORT: ${{ matrix.display == '1920x1080x2' && '1024x768x2' || matrix.display }}
+      ASTERA_ROUTE: full
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.TARGET_SHA }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          run-id: 52455803813
+          artifact-ids: 18117068378
+          path: build
+          digest-mismatch: error
+          github-token: ${{ github.token }}
+      - run: bash scripts/ci-web-build.sh verify astera-verification
+      - run: |
+          npm ci
+          npx playwright install chromium
+        working-directory: scripts/browser
+      - if: matrix.display == '1920x1080x2'
+        name: Enlarge the live DPR 2 viewport for the entire return leg
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('scripts/browser/astera-route.mjs')
+          source = path.read_text()
+          marker = '        await walk(26, 12, true);'
+          assert source.count(marker) == 1
+          resize = '''        await page.setViewportSize({ width: 1920, height: 1080 });
+                  await page.waitForFunction(() => window.devicePixelRatio === 2
+                      && innerWidth === 1920 && innerHeight === 1080
+                      && document.querySelector("canvas").width === 3840
+                      && document.querySelector("canvas").height === 2160);
+                  record("DPR 2 canvas resized to 3840x2160 before the bridge event");
+          '''
+          source = source.replace(marker, resize + marker)
+          for after in ('await capture("backstreet-harbor-approach-minimap");',
+                        'await capture("backstreet-east-entry");',
+                        'await capture("clinic-arrival");',
+                        'await button("ロードする");'):
+              assert source.count(after) == 1, after
+              source = source.replace(after, after + '\n            assert.deepEqual(await page.evaluate(() => [innerWidth, innerHeight, devicePixelRatio]), [1920, 1080, 2]);')
+          path.write_text(source)
+          PY
+      - run: node scripts/browser/astera-route.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: astera-return-${{ matrix.display }}
+          path: |
+            build/astera-browser/**/run.log
+            build/astera-browser/**/backstreet-harbor-approach-minimap.png
+            build/astera-browser/**/backstreet-east-entry.png
+            build/astera-browser/**/clinic-arrival.png
+            build/astera-browser/**/failure.png
+          if-no-files-found: warn
+  smoke:
+    name: Mine escape sample ${{ matrix.sample }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [1, 2, 3]
+    env:
+      TARGET_SHA: b9f4be5539d7efb3c188787481eb3376c5e3df5c
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.TARGET_SHA }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          run-id: 52455796454
+          artifact-ids: 18116794205
+          path: build
+          digest-mismatch: error
+          github-token: ${{ github.token }}
+      - run: bash scripts/ci-web-build.sh verify release
+      - run: |
+          npm ci
+          npx playwright install chromium
+        working-directory: scripts/browser
+      - shell: bash
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory build/web > build/mine-http.log 2>&1 &
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8765/ -o /dev/null
+          node scripts/browser/exploration.mjs 2>&1 | tee build/mine-smoke.log
+          test "$(grep -c '^PASS: escape-dungeon (escaped)' build/mine-smoke.log)" -eq 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: mine-escape-${{ matrix.sample }}
+          path: |
+            build/mine-smoke.log
+            build/browser-smoke/proto-002/escape-dungeon.png
+            build/browser-smoke/proto-002/failure.png
+          if-no-files-found: warn
