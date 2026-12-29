@@ -1,11 +1,12 @@
 extends RefCounted
-## Navigation for the committed return from the harbor to the clinic.
+## Navigation for the published objectives of the Astera route.
 
 const Guidance := preload("res://src/game/vsl/ui/exploration/exit_guidance.gd")
 const Minimap := preload("res://src/game/vsl/ui/exploration/minimap_model.gd")
 const Data := preload("res://src/data/vsl/content_validation.gd")
 const Rules := preload("res://src/domain/vsl/event_rules.gd")
 
+const LAB := "astera_lab"
 const HARBOR := "astera_harbor"
 const ALLEY := "astera_backstreet"
 const CLINIC := "astera_clinic"
@@ -17,6 +18,19 @@ const MORNING_PASSAGE := "vs_s01_leave_alley"
 const RESCUE := "vs_s03_rescue_child"
 const RETURN_ALLEY := "vs_s03_return_alley"
 const RETURN_BAKERY := "vs_s03_return_bakery"
+const LAB_GOALS := {"vs_s00_opening": "fogged_window", "vs_s00_window_seen": "lab_door",
+	"vs_s00_exit_ready": "lab_door"}
+# These waypoints are disclosed by the current story objective.
+const HARBOR_GOALS := {
+	"vs_s01_morning": "bakery", "vs_s01_bakery_seen": "mina", "vs_s01_mina_met": "bakery_alley",
+	"vs_s01_upper_lane": "white_lever", "vs_s01_lights_on": "keeper_terminal",
+	"vs_s01_lighthouse_seen": "boat_view", "vs_s01_boat_seen": "seaward_view",
+	"vs_s02_ship_seen": "white_lever", "vs_s02_lights_cut": "port_worker",
+	"vs_s02_evacuated": "astera_quay_beast", "vs_s03_bridge_closed": "child_trapped",
+	"vs_s03_dawn_ready": "dawn",
+}
+const LAB_CELLS := Rect2i(1, 1, 13, 8)
+const HARBOR_PUBLIC_CELLS := Rect2i(1, 1, 32, 17)
 # Publish only the return corridor between the bridge and the previously traversed alley.
 const RETURN_CELLS := Rect2i(10, 8, 18, 7)
 const ALLEY_CELLS := Rect2i(1, 2, 16, 7)
@@ -57,6 +71,12 @@ func project(frame: Dictionary, snapshot: Dictionary, location: Dictionary, entr
 	elif map_id == CLINIC and objective_id == CLINIC_OBJECTIVE and history.has(RETURN_BAKERY):
 		revealed = CLINIC_CELLS
 		local_target = "yui"
+	elif map_id == LAB and LAB_GOALS.has(objective_id):
+		revealed = LAB_CELLS
+		local_target = LAB_GOALS[objective_id]
+	elif map_id == HARBOR and HARBOR_GOALS.has(objective_id):
+		revealed = HARBOR_PUBLIC_CELLS
+		local_target = HARBOR_GOALS[objective_id]
 	if not revealed.has_area():
 		_model = {}
 		return _model

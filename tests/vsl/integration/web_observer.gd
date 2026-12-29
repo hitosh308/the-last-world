@@ -159,6 +159,8 @@ func _minimap(world: Control, location: Dictionary) -> Dictionary:
 		"summary": panel.displayed["summary"],
 		"guide": panel.displayed["instruction"],
 		"markers": panel.displayed["markers"].map(func(marker: Dictionary) -> String: return marker["kind"]),
+		"goals": panel.displayed["markers"].filter(func(marker: Dictionary) -> bool: return marker["kind"] == "goal")
+			.map(func(marker: Dictionary) -> Array: return [marker["cell"].x, marker["cell"].y]),
 		"exits": panel.displayed["markers"].filter(func(marker: Dictionary) -> bool: return marker["kind"] == "exit")
 			.map(func(marker: Dictionary) -> Array: return [marker["direction"], marker["state"], marker["guide"]]),
 		"within_hud": world._hud.get_global_rect().encloses(bounds),
