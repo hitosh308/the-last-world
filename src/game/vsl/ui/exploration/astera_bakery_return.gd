@@ -5,6 +5,7 @@ const World := preload("res://src/game/vsl/world_projection.gd")
 const Data := preload("res://src/data/vsl/content_validation.gd")
 const HARBOR := "astera_harbor"
 const BAKERY := "bakery_arrival"
+const MEETING_CELL := Vector2i(4, 9)
 const ARRIVAL_CUE := "astera_bakery_return"
 const ENTRANCE_CUE := "astera_clinic_front_entrance"
 const DIALOGUE := "toko_return"
@@ -38,7 +39,12 @@ static func project(bundle: Dictionary, state: Dictionary, shot: String) -> Dict
 	var landing := World.landing(frame, BAKERY)
 	if landing["error"] != null:
 		return landing
-	return {"frame": frame, "location": landing["location"], "error": null}
+	if not World.walkable(frame, MEETING_CELL):
+		return _error("パン屋の前に近づけません。")
+	if shot == ARRIVAL_CUE:
+		return {"frame": frame, "location": landing["location"],
+			"threshold": Vector2(MEETING_CELL) + Vector2(0.5, 0.5), "error": null}
+	return {"frame": frame, "location": _location(MEETING_CELL, "north"), "error": null}
 
 
 static func _entrance(frame: Dictionary) -> Dictionary:

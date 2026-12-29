@@ -101,6 +101,10 @@ func _frame() -> Dictionary:
 		"lift_shot": game._world._world._lift_shot,
 		"return_shot": return_shot,
 		"staged_map": game._world._world._frame.get("map", {}).get("id", "") if not return_shot.is_empty() else "",
+		"staged_feet": game._world._world._location.get("position_cell", []) if not return_shot.is_empty() else [],
+		"rescue_shot": game._world._world._rescue_shot,
+		"skiff_departure": game._world._world._skiff_departure(),
+		"effect_alpha": surface.effect.modulate.a,
 		"minimap": _minimap(game._world, location),
 		"opening_page": game._opening._page if is_instance_valid(game._opening) else -1,
 		"opening_projection": is_instance_valid(game._opening) and game._opening._backdrop.projection_visible

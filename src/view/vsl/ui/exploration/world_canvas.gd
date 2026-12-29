@@ -23,6 +23,8 @@ var _pose := {}
 var _lift_shot := false
 var _lab_door_bounds := Rect2()
 var _guidance_timer: WeakRef
+var _rescue_shot := ""
+var _rescue_timer: WeakRef
 const GUIDANCE_LIGHTS := ["guide_outer", "guide_middle", "guide_inner"]
 
 
@@ -40,7 +42,7 @@ func clear_guidance() -> void:
 	if _guidance_timer == null:
 		return
 	_guidance_timer = null
-	set_process(not _pose.is_empty())
+	set_process(not _pose.is_empty() or _rescue_timer != null)
 	_follow()
 	queue_redraw()
 
@@ -53,7 +55,7 @@ func show_pose(map_id: String, placement_id: String, hidden: Array, frames: Arra
 
 func clear_pose() -> void:
 	_pose.clear()
-	set_process(false)
+	set_process(_guidance_timer != null or _rescue_timer != null)
 	queue_redraw()
 
 
@@ -63,6 +65,20 @@ func show_lift_shot(active: bool) -> bool:
 	_follow()
 	queue_redraw()
 	return _lift_shot
+
+
+func show_rescue_shot(shot: String, timer: Timer = null) -> bool:
+	var subject := "skiff" if shot in ["skiff", "sea_fall"] else "child_trapped"
+	var placement: Dictionary = _frame.get("placements", {}).get(subject, {})
+	if not shot.is_empty() and (_frame.get("map", {}).get("id") != "astera_harbor"
+			or not placement.get("enabled", false)):
+		return false
+	_rescue_shot = shot
+	_rescue_timer = weakref(timer) if timer != null else null
+	set_process(not _pose.is_empty() or _guidance_timer != null or _rescue_timer != null)
+	_follow()
+	queue_redraw()
+	return true
 
 
 func _ready() -> void:
@@ -77,6 +93,8 @@ func show_world(frame: Dictionary) -> void:
 	_frame = frame
 	if frame["map"]["id"] != "astera_harbor":
 		_lift_shot = false
+		_rescue_shot = ""
+		_rescue_timer = null
 	_lab_door_bounds = _object_bounds(frame["placements"].get("lab_door", {})) if frame["map"]["id"] == "astera_lab" else Rect2()
 	_follow()
 	queue_redraw()
@@ -121,6 +139,12 @@ func _follow() -> void:
 	elif _lift_shot:
 		var cell: Array = _frame["placements"]["lift"]["cell"]
 		focus = Vector2(cell[0], cell[1]) + Coordinates.CENTER
+	elif _rescue_shot in ["skiff", "child_trapped", "prepare_tool", "sea_fall"]:
+		var subject := "child_trapped" if _rescue_shot in ["child_trapped", "prepare_tool"] else "skiff"
+		var cell: Array = _frame["placements"][subject]["cell"]
+		focus = Vector2(cell[0], cell[1]) + Coordinates.CENTER
+		if subject == "skiff":
+			focus.y += 1.5
 	coordinates.follow(Vector2i(map["width_cells"], map["height_cells"]), focus, _lab_door_bounds.end.x)
 
 
@@ -176,7 +200,7 @@ func _draw() -> void:
 	if not pose.is_empty():
 		actors.append(pose)
 	for placement: Dictionary in _frame["placements"].values():
-		if (not placement["enabled"] or placement["kind"] == "activation" or placement["id"] in hidden
+		if (not _show_placement(placement) or placement["kind"] == "activation" or placement["id"] in hidden
 				or placement["id"] in _illustrated_ids):
 			continue
 		var cell: Array = placement["cell"]
@@ -185,11 +209,18 @@ func _draw() -> void:
 		var light := GUIDANCE_LIGHTS.find(placement["id"])
 		if light >= 0 and light < lights:
 			asset = "astera_event_guidance_white"
-		actors.append({"id": placement["id"], "feet": Vector2(cell[0], cell[1]) + Coordinates.CENTER,
+		var feet := Vector2(cell[0], cell[1]) + Coordinates.CENTER
+		if _rescue_shot == "sea_fall" and placement["id"] == "skiff":
+			feet.x += 3.0 * _skiff_departure()
+		actors.append({"id": placement["id"], "feet": feet,
 			"asset": asset, "kind": kind, "clip": "idle_" + placement["facing"], "ms": 0.0})
 	if _location.get("map_id") == _frame["map"]["id"] and "" not in hidden:
-		actors.append({"id": "", "feet": _feet(_location), "asset": player_asset_id, "kind": "actor_sprite",
-			"clip": ("walk_" if _walking else "idle_") + _location["facing"], "ms": _milliseconds})
+		var rescue_asset := _rescue_player_asset()
+		if not rescue_asset.is_empty():
+			actors.append({"id": "", "feet": _feet(_location), "asset": rescue_asset, "kind": "map_object"})
+		else:
+			actors.append({"id": "", "feet": _feet(_location), "asset": player_asset_id, "kind": "actor_sprite",
+				"clip": ("walk_" if _walking else "idle_") + _location["facing"], "ms": _milliseconds})
 	actors.sort_custom(_feet_order)
 	var foreground_target: bool = _frame["map"]["id"] == "astera_harbor" and _target in ["child_trapped", "upper_alley"]
 	if not foreground_target:
@@ -214,6 +245,32 @@ func _placement_asset(placement: Dictionary) -> Variant:
 	if _lift_shot and placement["id"] == "lift":
 		return "astera_event_lift_closed"
 	return placement.get("asset_id")
+
+
+func _carrying_child() -> bool:
+	return _rescue_shot in ["carry", "sea_fall", "return_hold"]
+
+
+func _rescue_player_asset() -> String:
+	if _rescue_shot == "prepare_tool":
+		return "astera_pose_kai_twohand_tool"
+	return "astera_pose_kai_carry_rescue_r2" if _carrying_child() else ""
+
+
+func _show_placement(placement: Dictionary) -> bool:
+	match placement["id"]:
+		"child_trapped":
+			return placement["enabled"] and not _carrying_child()
+		"skiff":
+			return placement["enabled"] and _rescue_shot != "return_hold" and _skiff_departure() < 1.0
+		"rubble":
+			return placement["enabled"] or _rescue_shot == "return_hold"
+	return placement["enabled"]
+
+
+func _skiff_departure() -> float:
+	var timer: Timer = _rescue_timer.get_ref() if _rescue_timer != null else null
+	return clampf((timer.wait_time - timer.time_left) / 0.38, 0.0, 1.0) if timer != null else 0.0
 
 
 func _active_pose() -> Dictionary:

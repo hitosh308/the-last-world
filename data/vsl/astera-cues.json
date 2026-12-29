@@ -98,6 +98,12 @@
       "kind": "visual",
       "duration_ms": 1150,
       "visual_asset_id": "astera_fx_receive_pulse"
+    },
+    {
+      "id": "astera_sea_wall_falls",
+      "kind": "visual",
+      "duration_ms": 1150,
+      "visual_asset_id": "astera_fx_sea_fall"
     }
   ]
 }

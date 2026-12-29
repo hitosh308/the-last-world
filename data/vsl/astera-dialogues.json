@@ -500,6 +500,10 @@
           "speaker_id": "astera_kai",
           "portrait_asset_id": "astera_portrait_kai_resolve",
           "text": "いま板を持ち上げる。足が動いたら、手前へ引くんだ。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "地図筒を板の上に置く。カイは工具を両手で握り直した。"
         }
       ]
     },
@@ -508,18 +512,20 @@
       "locale": "ja",
       "pages": [
         {
-          "speaker_kind": "narrator",
-          "text": "地図筒を板の上に置く。カイは工具を両手で握り、重い橋板を押し上げた。"
-        },
-        {
           "speaker_kind": "npc",
           "speaker_id": "astera_child_red",
           "text": "ぬけた。……お兄ちゃん。"
         },
         {
           "speaker_kind": "narrator",
-          "text": "赤い帽子を抱えて岸へ戻る。振り向くと小艇は離れ、立ち上がった海は元に戻っていった。"
-        },
+          "text": "カイは赤い帽子の子を抱き上げ、岸へ向き直った。"
+        }
+      ]
+    },
+    {
+      "id": "return_under_rubble",
+      "locale": "ja",
+      "pages": [
         {
           "speaker_kind": "npc",
           "speaker_id": "astera_lux",

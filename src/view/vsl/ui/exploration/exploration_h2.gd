@@ -144,6 +144,10 @@ func show_lift_shot(active: bool) -> bool:
 	return _world.show_lift_shot(active)
 
 
+func show_rescue_shot(shot: String, timer: Timer = null) -> bool:
+	return _world.show_rescue_shot(shot, timer)
+
+
 func show_world(frame: Dictionary) -> void:
 	_committed_frame = frame
 	if not _presenting_scene:
