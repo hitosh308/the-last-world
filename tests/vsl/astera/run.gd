@@ -315,7 +315,7 @@ func _check_g1() -> void:
 				_check(won["growth"]["members"]["astera_kai"]["exp"] == 20
 					and won["growth"]["equipment_instances"].size() == 1
 					and won["claimed_reward_ids"].keys() == [VICTORY_KEY], "Official EXP, loot and fixed ledger commit together")
-				if _finish_route(rig):
+				if _finish_route(rig, loaded["bundle"]):
 					var final := await rig.saves.load("auto")
 					_check(final["status"] == "ok" and final["candidate"]["scenario_node_id"] == "vs_s03_complete"
 						and rig.saves.capture_manual()["status"] == "ok"
@@ -391,7 +391,7 @@ func _check_battle_start(rig: Route, expected: int) -> bool:
 	return valid
 
 
-func _finish_route(rig: Route) -> bool:
+func _finish_route(rig: Route, official_bundle := {}) -> bool:
 	if not _contact(rig, Vector2i(26, 12), "vs_s02_bridge"):
 		return false
 	var frame := rig.host.projection()
@@ -417,10 +417,56 @@ func _finish_route(rig: Route) -> bool:
 	var alley_landing: Dictionary = rig.host.snapshot()["location"]
 	_check(alley_landing["map_id"] == ALLEY and State.location_cell(alley_landing) == Vector2i(16, 5),
 		"The lower detour opens the wooden door from its approach and arrives at the east alley spawn")
+	var bakery := (_event(rig, Vector2i(1, 7), "vs_s03_return_bakery") if official_bundle.is_empty()
+		else _check_bakery_return(rig, official_bundle))
 	return (alley_landing["map_id"] == ALLEY
-		and _event(rig, Vector2i(1, 7), "vs_s03_return_bakery")
+		and bakery
 		and _event(rig, Vector2i(5, 5), "vs_s03_clinic")
 		and _event(rig, Vector2i(5, 10), "vs_s03_dawn"))
+
+
+func _check_bakery_return(rig: Route, bundle: Dictionary) -> bool:
+	if not _press_at(rig, Vector2i(1, 7)) or not rig.host.locked():
+		return false
+	var before := rig.host.snapshot()
+	var field := Field.instantiate() as AsteraPresentation.H2
+	var surface := Surface.instantiate() as AsteraPresentation.View
+	root.add_child(field)
+	root.add_child(surface)
+	field.configure_art(bundle)
+	field.show_world(rig.host.projection())
+	field.show_position(before["location"], 0.0, true)
+	var presenter := AsteraPresentation.new(bundle, surface, rig.host, field, {})
+	var event: Dictionary = bundle["tables"]["events"]["vs_s03_return_bakery"]
+	presenter.play(event["steps"][0], "bakery-preview", 0)
+	var shot: Dictionary = field._world._frame
+	_check(shot["map"]["id"] == HARBOR and shot["placements"]["toko"]["asset_id"] == "astera_pose_toko_ladle"
+		and not shot["placements"]["morning_child"]["enabled"] and shot["placements"]["child_red"]["enabled"]
+		and shot["placements"]["port_worker"]["cell"] == [7, 10] and not shot["placements"]["mina"]["enabled"],
+		"At the bakery the ladle, child and returning port worker share the harbor view")
+	presenter.cancel("bakery-preview")
+	_check(field._world._frame["map"]["id"] == ALLEY and rig.host.snapshot() == before,
+		"Cancelling bakery staging returns to the same west gate snapshot")
+	presenter.play(event["steps"][1], "bakery-dialogue", 1)
+	_check(field._world._frame["map"]["id"] == HARBOR and rig.host.snapshot() == before,
+		"The bakery dialogue sees its speakers before any travel is committed")
+	presenter.cancel("bakery-dialogue")
+	presenter.play(event["steps"][2], "clinic-preview", 2)
+	_check(field._world._frame["map"]["id"] == HARBOR and presenter._scene_label != null
+		and presenter._scene_motion != null and rig.host.snapshot() == before,
+		"The clinic entrance stages a walk under the original event lock")
+	presenter.cancel("clinic-preview")
+	_check(field._world._frame["map"]["id"] == ALLEY and presenter._scene_motion == null and rig.host.snapshot() == before,
+		"Cancelling the entrance stops the scripted walk and restores the alley")
+	surface.free()
+	field.free()
+	_complete_presentation(rig)
+	var committed := _assert_completed(rig, "vs_s03_return_bakery")
+	_check(rig.host.snapshot()["location"]["map_id"] == "astera_clinic" and _cell(rig) == Vector2i(5, 5)
+		and rig.host.snapshot()["scenario_node_id"] == "vs_s03_back_at_bakery"
+		and rig.host.snapshot()["claimed_reward_ids"] == before["claimed_reward_ids"],
+		"The unchanged event boundary lands inside the clinic once with the same rewards")
+	return committed
 
 
 func _check_resume(rig: Route, bundle: Dictionary) -> void:

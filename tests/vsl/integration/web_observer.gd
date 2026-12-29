@@ -85,6 +85,7 @@ func _frame() -> Dictionary:
 	var battle_request: Variant = battle_snapshot.get("request")
 	var state := game.host.snapshot() if game.host != null else {}
 	var projection := game.host.projection() if not state.is_empty() else {}
+	var return_shot: String = game._presentation._return_shot if game._presentation is Launch.AsteraPresentation else ""
 	frame.merge({
 		"status": top.status.text if top is Flow.Title or top is Flow.Slots else "",
 		"ui_width": game._flow.size.x,
@@ -98,6 +99,8 @@ func _frame() -> Dictionary:
 		"world_visible": game._world.visible,
 		"hud_context": _hud_context(game._world),
 		"lift_shot": game._world._world._lift_shot,
+		"return_shot": return_shot,
+		"staged_map": game._world._world._frame.get("map", {}).get("id", "") if not return_shot.is_empty() else "",
 		"minimap": _minimap(game._world, location),
 		"opening_page": game._opening._page if is_instance_valid(game._opening) else -1,
 		"opening_projection": is_instance_valid(game._opening) and game._opening._backdrop.projection_visible

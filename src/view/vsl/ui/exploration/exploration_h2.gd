@@ -78,6 +78,9 @@ var _illustrated_replacements: Array
 var _illustrated_pose := false
 var _illustrated_guidance := false
 var _illustrated_tone := Color.WHITE
+var _committed_frame := {}
+var _committed_location := {}
+var _presenting_scene := false
 
 @onready var _world_surface: Sprite2D = $WorldSurface
 @onready var _world: Node2D = $WorldPixels/World
@@ -142,21 +145,55 @@ func show_lift_shot(active: bool) -> bool:
 
 
 func show_world(frame: Dictionary) -> void:
-	_world.show_world(frame)
-	_astera_floor.show_world(frame)
-	if _illustration != null:
-		_illustration.show_world(frame)
+	_committed_frame = frame
+	if not _presenting_scene:
+		_draw_world(frame)
 	var region_name: String = frame["map"]["label"]
 	if _region.text != region_name:
 		_region.text = region_name
 		_fit_region(_region_card.offset_left)
 
 
+func _draw_world(frame: Dictionary) -> void:
+	_world.show_world(frame)
+	_astera_floor.show_world(frame)
+	if _illustration != null:
+		_illustration.show_world(frame)
+
+
 func show_position(location: Dictionary, speed: float, reset: bool) -> void:
+	_committed_location = location
+	if not _presenting_scene:
+		_draw_position(location, speed, reset)
+
+
+func _draw_position(location: Dictionary, speed: float, reset: bool) -> void:
 	_world.show_position(location, speed, reset)
 	_astera_floor.show_position(location)
 	if _illustration != null:
 		_illustration.show_position(location)
+
+
+## A scripted view uses the same map renderer, independently of the live HUD and controller.
+func show_presentation_scene(frame: Dictionary, location: Dictionary) -> void:
+	_presenting_scene = true
+	_draw_world(frame)
+	_draw_position(location, 0.0, true)
+
+
+func move_presentation_actor(location: Dictionary, speed: float) -> void:
+	if _presenting_scene:
+		_draw_position(location, speed, false)
+
+
+func clear_presentation_scene() -> void:
+	if not _presenting_scene:
+		return
+	_presenting_scene = false
+	if not _committed_frame.is_empty():
+		_draw_world(_committed_frame)
+	if not _committed_location.is_empty():
+		_draw_position(_committed_location, 0.0, true)
 
 
 func set_world_tone(tone: Color) -> void:
