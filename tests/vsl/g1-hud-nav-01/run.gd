@@ -1,6 +1,6 @@
 extends SceneTree
 
-const Guidance := preload("res://tests/vsl/g1-hud-nav-01/exit_guidance.gd")
+const Guidance := preload("res://src/game/vsl/ui/exploration/exit_guidance.gd")
 const Loader := preload("res://src/data/vsl/content_loader.gd")
 const Host := preload("res://src/game/vsl/run_host.gd")
 const Rules := preload("res://src/domain/vsl/event_rules.gd")

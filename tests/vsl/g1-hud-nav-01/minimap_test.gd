@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Cases := preload("res://tests/vsl/g1-hud-nav-01/harbor_cases.gd")
-const HudPanel := preload("res://tests/vsl/g1-hud-nav-01/minimap_panel.gd")
+const HudPanel := preload("res://src/view/vsl/ui/exploration/minimap_panel.gd")
 const Loader := preload("res://src/data/vsl/content_loader.gd")
 const Host := preload("res://src/game/vsl/run_host.gd")
 const World := preload("res://src/game/vsl/world_projection.gd")
@@ -10,6 +10,7 @@ const Harbor := preload("res://src/view/vsl/ui/exploration/illustrated/harbor_st
 const Rules := preload("res://src/domain/vsl/event_rules.gd")
 const Runner := preload("res://src/game/vsl/event_runner.gd")
 const Data := preload("res://src/data/vsl/content_validation.gd")
+const HarborNavigation := preload("res://src/game/vsl/ui/exploration/harbor_return_navigation.gd")
 
 var _passed := 0
 var _failed := 0
@@ -106,6 +107,49 @@ func _compare(bundle: Dictionary) -> void:
 		and _contrast(Color.WHITE, HudPanel.OCEAN) >= 3.0,
 		"P-04: text on the plaque and the principal marker/terrain boundaries meet the contrast limits")
 	panel.free()
+	_test_return_history(saved, bundle)
+
+
+func _test_return_history(saved: Dictionary, bundle: Dictionary) -> void:
+	var state := saved.duplicate(true)
+	var location := {"map_id": Cases.MAP, "position_cell": [26.5, 12.5], "facing": "east"}
+	state["location"] = location
+	state["scenario_node_id"] = HarborNavigation.OBJECTIVE
+	state["map_deltas"] = {Cases.MAP: Cases.DETOUR.duplicate(true)}
+	state["map_deltas"][Cases.MAP].merge({"bridge_access": "broken", "rescue_site": "rescued",
+		"bridge_props": "departed", "ship_alert": "settled"})
+	var frame := World.new().project(Cases.MAP, state, bundle)
+	var navigation := HarborNavigation.new()
+	var summary := "北西へ進み、朝通った裏道を戻る"
+	_check(navigation.project(frame, state, location, "first", bundle, summary, 1.25).is_empty(),
+		"The story node and open gate alone never disclose an undocumented passage in an old save")
+	state["completed_event_ids"][HarborNavigation.RESCUE] = true
+	_check(navigation.project(frame, state, location, "first", bundle, summary, 1.25).is_empty(),
+		"The rescue alone never discloses a passage without the morning traversal")
+	state["completed_event_ids"][HarborNavigation.MORNING_PASSAGE] = true
+	var disclosed := navigation.project(frame, state, location, "first", bundle, summary, 1.25)
+	_check(_guide(disclosed) and disclosed.get("summary") == summary
+		and disclosed.get("instruction") == "帰路の木戸へ進む",
+		"The actual rescue position can take the detour to a gate disclosed by both completed events")
+	_check(not disclosed.get("cells", {}).has(Vector2i(5, 10))
+		and not disclosed.get("cells", {}).has(Vector2i(29, 14)),
+		"The runtime map never sends cells outside the published return corridor")
+	var same_cell := location.merged({"position_cell": [26.6, 12.5]}, true)
+	var cached := navigation.project(frame, state, same_cell, "first", bundle, summary, 1.25)
+	_check(cached.get("sequence", -1) == disclosed.get("sequence", -2),
+		"Walking within a cell leaves its route cached")
+	var reentry := navigation.project(frame, state, location, "second", bundle, summary, 1.25)
+	_check(reentry.get("sequence", -1) > disclosed.get("sequence", -2),
+		"Re-entering the same cell under a new entry token does not reuse the previous result")
+	state["revision"] += 1
+	state["map_deltas"][Cases.MAP]["return_access"] = "closed"
+	var closed := navigation.project(World.new().project(Cases.MAP, state, bundle), state, location, "second",
+		bundle, summary, 1.25)
+	_check(not _guide(closed) and closed.get("instruction") == ""
+		and closed.get("markers", []).any(func(mark: Dictionary) -> bool: return mark.get("state") == "closed"),
+		"A later closed revision clears the guide while keeping the known exit")
+	_check(navigation.project(frame, saved, saved["location"], "restore", bundle, summary, 1.25).is_empty(),
+		"Restoring the lab never returns any previous harbor HUD data")
 
 
 func _contrast(first: Color, second: Color) -> float:

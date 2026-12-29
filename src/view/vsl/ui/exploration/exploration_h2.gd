@@ -7,6 +7,7 @@ const AsteraFloorLayer := preload("res://src/view/vsl/ui/exploration/illustrated
 const Art := preload("res://src/view/vsl/ui/exploration/world_art.gd")
 const ThemeTokens := preload("res://src/view/vsl/ui/common/horizon_theme.gd")
 const Components := preload("res://src/view/vsl/ui/common/horizon_components.gd")
+const MinimapPanel := preload("res://src/view/vsl/ui/exploration/minimap_panel.gd")
 
 signal menu_requested
 signal asset_issue(issue: Dictionary)
@@ -54,6 +55,8 @@ var _objective_card: PanelContainer
 var _objective: Label
 var _objective_scroll: ScrollContainer
 var _objective_width := 0.0
+var _minimap: MinimapPanel
+var _hud_margin := 8.0
 var _leader_card: PanelContainer
 var _leader: Label
 var _hp: Components.Gauge
@@ -160,7 +163,7 @@ func show_status(leader: Dictionary, objective: String) -> void:
 		_objective.text = objective
 		_objective_scroll.set_deferred("scroll_vertical", 0)
 		_fit_objective()
-	_objective_card.visible = not objective.is_empty()
+	_objective_card.visible = not objective.is_empty() and not _minimap_visible()
 	_leader_card.visible = not leader.is_empty()
 	_world.player_asset_id = leader.get("asset_id")
 	if not leader.is_empty():
@@ -168,6 +171,41 @@ func show_status(leader: Dictionary, objective: String) -> void:
 		_hp.set_value(leader["hp"], leader["max_hp"])
 		_ap.set_value(leader["ap"], leader["max_ap"])
 	_world.queue_redraw()
+
+
+func show_minimap(model: Dictionary, location: Dictionary) -> void:
+	var visible_now: bool = model.get("status") == "ready"
+	if not visible_now and _minimap == null:
+		return
+	if _minimap == null:
+		_minimap = MinimapPanel.new()
+		_minimap.name = "ExplorationMinimap"
+		_minimap.hide()
+		_hud.add_child(_minimap)
+	if _minimap.visible != visible_now:
+		_minimap.visible = visible_now
+		_objective_card.visible = not visible_now and not _objective.text.is_empty()
+		_layout_minimap()
+		_fit_region(_hud_margin)
+		if not visible_now:
+			_minimap.expect({}, -1, "", "")
+	if not visible_now:
+		return
+	if _minimap.displayed.get("sequence") != model["sequence"]:
+		_minimap.expect(model["scope"], model["sequence"], model["objective_id"], model["summary"])
+		_minimap.apply_projection(model)
+	var position: Array = location["position_cell"]
+	_minimap.show_pose(Vector2(position[0], position[1]), location.get("facing", ""))
+
+
+func is_over_minimap(point: Vector2) -> bool:
+	return (_minimap != null and _minimap.is_visible_in_tree()
+		and Rect2(Vector2.ZERO, _minimap.size).has_point(
+			_minimap.get_global_transform_with_canvas().affine_inverse() * point))
+
+
+func _minimap_visible() -> bool:
+	return _minimap != null and _minimap.visible
 
 
 func show_target(id: String, caption: String) -> void:
@@ -243,12 +281,14 @@ func _layout() -> void:
 		# Build controls with their final theme so initial layout measures them only once.
 		_build_hud()
 	var margin := float(HUD_GAP if compact else 12)
+	_hud_margin = margin
 	var half := region.size.x / 2.0
 	var lead_width := clampf(region.size.x * 0.177, 172.0, 310.0)
 	var context_width := minf(half, 288.0)
 	_objective_width = clampf(region.size.x * 0.25, 190.0, 384.0)
 	_fit_region(margin)
 	_place(_objective_card, Vector2.RIGHT, Vector2.RIGHT, Rect2(-_objective_width - margin, margin, _objective_width, 0))
+	_layout_minimap()
 	_place(_leader_card, Vector2.DOWN, Vector2.DOWN, Rect2(margin, -margin, lead_width, 0))
 	_place(_menu, Vector2.ONE, Vector2.ONE, Rect2(-margin, -margin, 0, 0))
 	_place(_context_card, Vector2(0.5, 1), Vector2(0.5, 1), Rect2(-context_width / 2.0, -margin - 8.0, context_width, 0))
@@ -259,11 +299,18 @@ func _fit_region(margin: float) -> void:
 	var font := _region.get_theme_font(&"font")
 	var font_size := _region.get_theme_font_size(&"font_size")
 	var text_width := font.get_string_size(_region.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var available := maxf(1.0, _hud.size.x - _objective_width - margin * 2.0 - HUD_GAP)
+	var objective_width := maxf(_objective_width, MinimapPanel.MIN_WIDTH) if _minimap_visible() else _objective_width
+	var available := maxf(1.0, _hud.size.x - objective_width - margin * 2.0 - HUD_GAP)
 	var preferred := clampf(_hud.size.x * 0.162, 142.0, 284.0)
 	var measured := ceilf(text_width) + PANEL_PAD * 2.0 + ICON_SIZE + HUD_GAP + 2.0
 	var width := minf(available, maxf(preferred, measured))
 	_place(_region_card, Vector2.ZERO, Vector2.ZERO, Rect2(margin, margin, width, 0))
+
+
+func _layout_minimap() -> void:
+	if _minimap != null:
+		var width := maxf(_objective_width, MinimapPanel.MIN_WIDTH)
+		_place(_minimap, Vector2.RIGHT, Vector2.RIGHT, Rect2(-width - _hud_margin, _hud_margin, width, 0))
 
 
 func _fit_objective() -> void:

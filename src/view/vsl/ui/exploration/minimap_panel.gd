@@ -1,5 +1,5 @@
 extends VBoxContainer
-## Display-only HORIZON fixture. A new context clears any previous display before accepting a frame.
+## Display-only HORIZON minimap. A new context clears the previous display.
 
 const ThemeTokens := preload("res://src/view/vsl/ui/common/horizon_theme.gd")
 const Components := preload("res://src/view/vsl/ui/common/horizon_components.gd")
@@ -9,6 +9,7 @@ const WALL := Color("#49637a")
 const HATCH := Color("#263d54")
 const OCEAN := Color("#24627a")
 const BRASS := Color("#bb884f")
+const MIN_WIDTH := 284.0
 
 var displayed := {}
 var _scope := {}
@@ -81,8 +82,14 @@ func apply_projection(model: Dictionary) -> bool:
 	return true
 
 
+func show_pose(feet: Vector2, facing: String) -> void:
+	if displayed.get("status") == "ready":
+		_map.show_pose(feet, facing)
+
+
 func _show_data() -> void:
 	_map.model = displayed
+	_map.show_pose(displayed.get("feet", Vector2.ZERO), displayed.get("facing", ""))
 	_map.queue_redraw()
 	var status: String = displayed.get("status", "loading")
 	_notice.text = "地図を準備中" if status == "loading" else "地図を表示できません"
@@ -169,6 +176,8 @@ class LegendMark extends Control:
 class MapCanvas extends Control:
 	const VIEW_CELLS := Vector2(20, 12)
 	var model := {}
+	var _feet := Vector2.ZERO
+	var _facing := ""
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -176,13 +185,20 @@ class MapCanvas extends Control:
 		custom_minimum_size.y = 134
 		resized.connect(queue_redraw)
 
+	func show_pose(feet: Vector2, facing: String) -> void:
+		if feet == _feet and facing == _facing:
+			return
+		_feet = feet
+		_facing = facing
+		queue_redraw()
+
 	func _draw() -> void:
 		var rect := Rect2(Vector2.ZERO, size)
 		draw_rect(rect, INK)
 		if model.get("status") != "ready" or minf(size.x, size.y) <= 0:
 			return
 		var cell_pixels := minf(size.x / VIEW_CELLS.x, size.y / VIEW_CELLS.y)
-		var origin := rect.get_center() - Vector2(model["feet"]) * cell_pixels
+		var origin := rect.get_center() - _feet * cell_pixels
 		for cell: Vector2i in model["cells"]:
 			var tile := Rect2(origin + Vector2(cell) * cell_pixels, Vector2.ONE * cell_pixels)
 			if not tile.intersects(rect):
@@ -208,4 +224,4 @@ class MapCanvas extends Control:
 			if point.distance_to(rect.get_center()) < 10.0:
 				point += Vector2(12, 4)
 			Marks.paint_mark(self, marker["kind"], point, "", marker.get("state", ""), marker.get("guide", false), heading)
-		Marks.paint_mark(self, "here", rect.get_center(), model["facing"])
+		Marks.paint_mark(self, "here", rect.get_center(), _facing)

@@ -9,7 +9,7 @@ fixture="tests/vsl/g1-hud-nav-01"
 mkdir -p "$stage/$fixture" "$stage/web"
 touch "$stage/web/.gdignore"
 cp -a "$root"/{project.godot,export_presets.cfg,assets,data,scenes,src} "$stage/"
-cp "$root/$fixture"/{exit_guidance,harbor_cases,minimap_model,minimap_panel,preview}.gd "$stage/$fixture/"
+cp "$root/$fixture"/{harbor_cases,preview}.gd "$stage/$fixture/"
 cp "$root/$fixture/preview.tscn" "$stage/$fixture/"
 
 python3 - "$stage" "$fixture" <<'PY'
