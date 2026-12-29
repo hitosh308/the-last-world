@@ -162,7 +162,7 @@ async function matrix(browser, url) {
                 assert.equal(await page.evaluate(() => devicePixelRatio), dpr);
                 const end = await title(page);
                 if (hasLogo) {
-                    assert.ok(end.title_fade >= 2000 && end.title_fade < 2350, JSON.stringify(end));
+                    assert.equal(end.title_fade, 2000, JSON.stringify(end));
                     assert.ok(end.elapsed >= end.title_fade + 450, JSON.stringify(end));
                 } else {
                     assert.equal(end.logo, false);
@@ -195,7 +195,7 @@ async function inputs(browser, url) {
     assert.ok(skipped.publisher.skip < 1650);
     const end = await title(page);
     assert.equal(end.skip, skipped.publisher.skip, "Repeated input cannot restart the skip fade");
-    assert.ok(end.title_fade >= end.skip + 150 && end.title_fade < end.skip + 300, JSON.stringify(end));
+    assert.equal(end.title_fade, end.skip + 150, JSON.stringify(end));
     await page.keyboard.down("Enter");
     await page.keyboard.up("Enter");
     await page.mouse.up();
@@ -275,7 +275,8 @@ async function background(url) {
         await send("Target.activateTarget", { targetId: game });
         assert.equal(await page.evaluate(() => document.visibilityState), "visible");
         const end = await title(page);
-        assert.ok(end.title_fade >= 2000 && end.elapsed >= end.title_fade + 450, JSON.stringify(end));
+        assert.equal(end.title_fade, 2000, JSON.stringify(end));
+        assert.ok(end.elapsed >= end.title_fade + 450, JSON.stringify(end));
         assert.equal(end.skip, -1);
         console.log(`PASS hidden tab resumes the remaining visible interval: ${JSON.stringify(end)}`);
     } finally {

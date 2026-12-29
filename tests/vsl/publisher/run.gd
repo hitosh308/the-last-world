@@ -15,6 +15,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_normal()
+	_delayed_frames()
 	_skip_and_drain()
 	_hidden_tab()
 	await _same_game_title()
@@ -41,6 +42,27 @@ func _normal() -> void:
 	_check(splash.visible, "Input remains gated before 2450 ms")
 	splash._advance(2450)
 	_check(not splash.visible, "Title accepts input at 2450 ms")
+	splash.free()
+
+
+func _delayed_frames() -> void:
+	var splash := _open()
+	var requests: Array[int] = []
+	splash.revealing_title.connect(func() -> void: requests.append(splash._title_fade_at))
+	splash._advance(2280)
+	_check(requests == [2000] and is_equal_approx(splash.modulate.a, 1.0 - smoothstep(0.0, 450.0, 280.0)),
+		"A late frame shows the correct point of the title fade and reveals it once")
+	splash._advance(2449)
+	_check(splash.visible, "A late frame cannot unlock input early")
+	splash._advance(2450)
+	_check(not splash.visible and requests.size() == 1, "A late frame cannot extend the title deadline")
+	splash.free()
+
+	splash = _open()
+	splash._try_skip(700)
+	splash._advance(1400)
+	_check(not splash.visible and splash._title_fade_at == 850,
+		"After a stall spanning both skip fades, the next rendered frame has usable title input")
 	splash.free()
 
 
@@ -88,6 +110,7 @@ func _hidden_tab() -> void:
 	var splash := _open()
 	splash._advance(1000)
 	splash._set_tab_hidden(true, 1000)
+	splash._set_tab_hidden(true, 1500)
 	splash._advance(7000)
 	splash._try_skip(7000)
 	_check(splash._logo.modulate.a == 1.0 and splash._skip_at == -1,
