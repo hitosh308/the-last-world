@@ -51,7 +51,9 @@ func _advance(now: int) -> void:
 	if elapsed < _logo_ends_at:
 		return
 	if _title_fade_at < 0:
-		_title_fade_at = now
+		# Rendering can miss the first frame of a fade. Keep the fade on the
+		# approved timeline instead of adding a fresh 450 ms after the stall.
+		_title_fade_at = _started_at + _logo_ends_at
 		revealing_title.emit()
 	modulate.a = 1.0 - smoothstep(0.0, TITLE_FADE_MS, now - _title_fade_at)
 	if modulate.a <= 0.0:
@@ -80,7 +82,8 @@ func _visibility_changed(_args: Array) -> void:
 
 func _set_tab_hidden(hidden: bool, now: int) -> void:
 	if hidden:
-		_hidden_at = now
+		if _hidden_at < 0:
+			_hidden_at = now
 	elif _hidden_at >= 0:
 		var duration := now - _hidden_at
 		if _started_at >= 0:
