@@ -5,10 +5,12 @@ const Launch := preload("res://src/game/vsl/launch.gd")
 const Flow := preload("res://src/game/vsl/ui/start_save/flow.gd")
 const Coordinates := preload("res://src/view/vsl/ui/exploration/world_coordinates.gd")
 const BattleView := preload("res://src/view/vsl/ui/battle/horizon_battle_view.gd")
+const Exploration := preload("res://src/game/exploration.gd")
 
 var _window: JavaScriptObject
 var _callback: JavaScriptObject
 var _motion_callback: JavaScriptObject
+var _proto_route_callback: JavaScriptObject
 
 
 func _ready() -> void:
@@ -18,6 +20,8 @@ func _ready() -> void:
 		_window.vslContractObserve = _callback
 		_motion_callback = JavaScriptBridge.create_callback(_observe_motion)
 		_window.vslContractObserveMotion = _motion_callback
+		_proto_route_callback = JavaScriptBridge.create_callback(_prepare_proto_route)
+		_window.protoVerificationRoute = _proto_route_callback
 		get_tree().scene_changed.connect(_seed_battle)
 
 
@@ -49,6 +53,19 @@ func _observe(_args: Array) -> void:
 	_window.vslContractFrame = JSON.stringify(_frame())
 
 
+func _prepare_proto_route(args: Array) -> void:
+	_window.protoVerificationReady = false
+	var game := get_tree().current_scene as Exploration
+	if game == null or game._mode != game.Mode.EXPLORE or game._meter == null or args.size() != 2:
+		return
+	var encounter_roll := float(args[0])
+	# After one scripted encounter, further distance checks fail until the next case.
+	var rolls: Array[float] = [] if encounter_roll < 0.0 else [0.0, encounter_roll]
+	game._meter._roll = func() -> float: return 1.0 if rolls.is_empty() else rolls.pop_front()
+	game._battle_seeds.seed = int(args[1])
+	_window.protoVerificationReady = true
+
+
 func _observe_motion(_args: Array) -> void:
 	var game := get_tree().current_scene as Launch
 	if game == null or game.host == null:
@@ -67,6 +84,12 @@ func _frame() -> Dictionary:
 	if scene.scene_file_path == "res://scenes/exploration.tscn":
 		frame["legacy_ready"] = scene._mode == scene.Mode.EXPLORE
 		frame["legacy_trial"] = scene._trial != null
+		if scene._battle != null:
+			var attempt = scene._battle
+			frame["proto_battle"] = {
+				"formation": attempt.start["formation_id"], "seed": attempt.seed,
+				"attempt": attempt.start["attempt"], "party": attempt.start["party"],
+			}
 	if scene is not Launch:
 		return frame
 

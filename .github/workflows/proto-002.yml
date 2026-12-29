@@ -207,7 +207,7 @@ jobs:
 
   chromium:
     name: Chromium (${{ matrix.shard }})
-    needs: web-build
+    needs: [web-build, astera-web-build]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
@@ -263,10 +263,26 @@ jobs:
         name: Run Chromium verification
         run: |
           case "$SHARD" in
-            smoke) npm --prefix scripts/browser run smoke 2>&1 | tee build/browser-d04.log ;;
+            smoke) npm --prefix scripts/browser run smoke:release 2>&1 | tee build/browser-release-smoke.log ;;
             equipment-design) npm --prefix scripts/browser run smoke:equipment 2>&1 | tee build/browser-equipment.log ;;
             *) npm --prefix scripts/browser run "smoke:$SHARD" 2>&1 | tee "build/browser-$SHARD.log" ;;
           esac
+      - name: Download the verification Web build for the D04 battle route
+        if: matrix.shard == 'smoke'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.astera-web-build.outputs.artifact-id }}
+          digest-mismatch: error
+          path: build
+      - name: Verify the D04 battle route with fixed seed cases
+        if: matrix.shard == 'smoke'
+        env:
+          PROTO_WEB_URL: http://127.0.0.1:8766/
+        run: |
+          bash scripts/ci-web-build.sh verify astera-verification
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory build/astera-browser-web > build/http-d04.log 2>&1 &
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 "$PROTO_WEB_URL" -o /dev/null
+          npm --prefix scripts/browser run smoke:seeded 2>&1 | tee build/browser-d04.log
       - name: Run PROTO-007C town, dialogue and save compatibility
         if: ${{ !cancelled() && matrix.shard == 'equipment-design' && steps.server.outcome == 'success' }}
         run: npm --prefix scripts/browser run smoke:design 2>&1 | tee build/browser-design.log

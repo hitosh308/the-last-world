@@ -3,6 +3,8 @@
   "private": true,
   "scripts": {
     "smoke": "node exploration.mjs && node smoke.mjs",
+    "smoke:release": "node exploration.mjs --road --release && node smoke.mjs",
+    "smoke:seeded": "node exploration.mjs --seeded",
     "smoke:road": "node exploration.mjs --road",
     "smoke:lynx": "node lynx.mjs",
     "smoke:equipment": "node lynx.mjs --equipment",
