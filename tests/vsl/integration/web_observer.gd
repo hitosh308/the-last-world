@@ -3,6 +3,7 @@ extends Node
 
 const Launch := preload("res://src/game/vsl/launch.gd")
 const Flow := preload("res://src/game/vsl/ui/start_save/flow.gd")
+const Coordinates := preload("res://src/view/vsl/ui/exploration/world_coordinates.gd")
 
 var _window: JavaScriptObject
 var _callback: JavaScriptObject
@@ -95,7 +96,7 @@ func _frame() -> Dictionary:
 		"locked": game.host != null and game.host.locked(),
 		"input_ready": game._exploration._world_has_input and not game._exploration._release_required,
 		"world_visible": game._world.visible,
-		"minimap": _minimap(game._world),
+		"minimap": _minimap(game._world, location),
 		"opening_page": game._opening._page if is_instance_valid(game._opening) else -1,
 		"opening_projection": is_instance_valid(game._opening) and game._opening._backdrop.projection_visible
 			and game._opening._backdrop.projection != null,
@@ -144,12 +145,14 @@ func _frame() -> Dictionary:
 	return frame
 
 
-func _minimap(world: Control) -> Dictionary:
+func _minimap(world: Control, location: Dictionary) -> Dictionary:
 	var panel: Control = world._minimap
 	if panel == null or not panel.is_visible_in_tree():
 		return {}
 	var bounds := panel.get_global_rect()
 	var center := _normalize(bounds.get_center())
+	var feet: Array = location["position_cell"]
+	var actor_right: Vector2 = world.cell_to_viewport(Vector2(feet[0] + Coordinates.ACTOR / (2.0 * Coordinates.TILE), feet[1]))
 	return {
 		"status": panel.displayed["status"],
 		"map": panel.displayed["scope"]["mapId"],
@@ -159,6 +162,7 @@ func _minimap(world: Control) -> Dictionary:
 		"exits": panel.displayed["markers"].filter(func(marker: Dictionary) -> bool: return marker["kind"] == "exit")
 			.map(func(marker: Dictionary) -> Array: return [marker["direction"], marker["state"], marker["guide"]]),
 		"within_hud": world._hud.get_global_rect().encloses(bounds),
+		"clear_of_actor": actor_right.x <= bounds.position.x,
 		"center": [center.x, center.y],
 		"objective_visible": world._objective_card.is_visible_in_tree(),
 	}

@@ -486,6 +486,7 @@ async function play(browser, origin, [width, height, dpr]) {
         assert.equal(inbound.minimap.guide, "西の木戸へ進む");
         assert.deepEqual(inbound.minimap.exits, [["in", "closed", false], ["out", "open", true]]);
         assert.equal(inbound.minimap.within_hud, true);
+        assert.equal(inbound.minimap.clear_of_actor, true, "The east arrival sprite clears the right-hand HUD");
         await capture("backstreet-east-entry");
         const clinic = await sayAt("west_exit", 1, 7, "vs_s03_back_at_bakery");
         assert.equal(clinic.location, "astera_clinic");

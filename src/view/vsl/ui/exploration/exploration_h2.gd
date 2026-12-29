@@ -308,9 +308,16 @@ func _fit_region(margin: float) -> void:
 
 
 func _layout_minimap() -> void:
+	var limit := float(Coordinates.SIZE.x)
 	if _minimap != null:
 		var width := maxf(_objective_width, MinimapPanel.MIN_WIDTH)
 		_place(_minimap, Vector2.RIGHT, Vector2.RIGHT, Rect2(-width - _hud_margin, _hud_margin, width, 0))
+		if _minimap_visible() and _hud.size.x > 0.0:
+			var left := (_hud.size.x - width - _hud_margin) * Coordinates.SIZE.x / _hud.size.x
+			var padding := Coordinates.ACTOR / 2.0 + HUD_GAP
+			limit = maxf(padding, left - padding)
+	if coordinates.limit_focus_right(limit):
+		_world.queue_redraw()
 
 
 func _fit_objective() -> void:
