@@ -8,7 +8,7 @@ const View := preload("res://src/view/vsl/ui/exploration/exploration_h2.gd")
 const Rules := preload("res://src/domain/vsl/event_rules.gd")
 const Growth := preload("res://src/domain/lynx/growth_rules.gd")
 const Data := preload("res://src/data/vsl/content_validation.gd")
-const HarborNavigation := preload("res://src/game/vsl/ui/exploration/harbor_return_navigation.gd")
+const AsteraNavigation := preload("res://src/game/vsl/ui/exploration/astera_navigation.gd")
 
 signal menu_requested
 
@@ -24,7 +24,7 @@ var _bundle: Dictionary
 var _objective_for: Callable
 var _leader_for: Callable
 var _characters := {}
-var _harbor_navigation := HarborNavigation.new()
+var _astera_navigation := AsteraNavigation.new()
 var _navigation_snapshot := {}
 var _navigation_summary := ""
 
@@ -208,7 +208,7 @@ func _show_position(location: Dictionary, nearby: String) -> void:
 
 
 func _show_navigation(location: Dictionary) -> void:
-	var model := _harbor_navigation.project(_frame, _navigation_snapshot, location, _host.map_entry_token(),
+	var model := _astera_navigation.project(_frame, _navigation_snapshot, location, _host.map_entry_token(),
 		_bundle, _navigation_summary, _runner.interaction_radius)
 	_view.show_minimap(model, location)
 

@@ -53,7 +53,7 @@ func _verify(bundle: Dictionary) -> void:
 	_check(not str(unseen).contains(EXIT) and not str(unseen).contains("裏道東口"),
 		"The unpublished exit identifier and label never reach the HUD projection")
 	var hidden_target := OBJECTIVE.merged({"target": {"mapId": MAP, "anchorId": EXIT}})
-	_check(Guidance.project(scope, 4, frame, state, bundle, hidden_target, {}, RADIUS) == unseen,
+	_check(Guidance.project(scope, 4, frame, state, bundle, hidden_target, [], RADIUS) == unseen,
 		"An unpublished objective anchor cannot leak through the summary")
 
 	var normal := _project(scope, frame, state, bundle)
@@ -116,7 +116,7 @@ func _verify(bundle: Dictionary) -> void:
 
 func _project(scope: Dictionary, frame: Dictionary, state: Dictionary, bundle: Dictionary,
 		disclosed_exit := DISCLOSED_EXIT) -> Dictionary:
-	return Guidance.project(scope, 4, frame, state, bundle, OBJECTIVE, disclosed_exit, RADIUS)
+	return Guidance.project(scope, 4, frame, state, bundle, OBJECTIVE, [] if disclosed_exit.is_empty() else [disclosed_exit], RADIUS)
 
 
 func _walkable_path(frame: Dictionary, route: Array) -> bool:
