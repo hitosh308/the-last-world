@@ -1,0 +1,30 @@
+name: Export verified project baseline
+on:
+  push:
+    branches: [codex/g1-hud-source-baseline]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 8524e0dcbc7114dc77f95f83fca61c559dc8d9f5
+          persist-credentials: false
+      - name: Archive the checked out revision
+        run: |
+          test "$(git rev-parse HEAD)" = "8524e0dcbc7114dc77f95f83fca61c559dc8d9f5"
+          git archive --format=tar.gz HEAD -- . ':(exclude)assets' > "$RUNNER_TEMP/tlw-source.tar.gz"
+          git archive --format=tar.gz HEAD -- assets > "$RUNNER_TEMP/tlw-assets.tar.gz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: tlw-source
+          path: ${{ runner.temp }}/tlw-source.tar.gz
+          retention-days: 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: tlw-assets
+          path: ${{ runner.temp }}/tlw-assets.tar.gz
+          retention-days: 1
