@@ -201,6 +201,7 @@ func _initialize() -> void:
 	if not _astera:
 		_flow.open_title(null, Callable(), get_tree().quit)
 	else:
+		_save_ports.autosave_changed.connect(_world.show_autosave)
 		_volume.read()
 		_apply_volume()
 		if not AsteraTitle.open(_flow, _open_audio_settings, get_tree().quit):

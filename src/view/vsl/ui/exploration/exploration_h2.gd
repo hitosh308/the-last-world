@@ -17,6 +17,14 @@ signal asset_issue(issue: Dictionary)
 const PANEL_PAD := 12
 const ICON_SIZE := 22
 const HUD_GAP := 8
+const AUTOSAVE_SECONDS := 3.5
+const AUTOSAVE_NOTICES := {
+	"protected": "オートセーブ枠は保護中",
+	"unconfirmed": "オートセーブ未確認",
+	"concurrent_write": "オートセーブの競合",
+	"failed": "オートセーブ失敗",
+	"unavailable": "オートセーブ利用不可",
+}
 
 
 class HudIcon extends Control:
@@ -70,6 +78,9 @@ var _context: Label
 var _target_caption := ""
 var _move_hint := ""
 var _menu: Button
+var _save_notice: PanelContainer
+var _save_notice_text: Label
+var _save_notice_timer: Timer
 var _pixel_transform := Transform2D.IDENTITY
 var _layout_size := Vector2.ZERO
 var _illustration: Illustration
@@ -309,6 +320,19 @@ func set_hud_visible(enabled: bool) -> void:
 	_layout_minimap()
 
 
+func show_autosave(state: Dictionary) -> void:
+	var confirmed: bool = state["status"] == "enabled" and state["reason"] == "saved"
+	if confirmed:
+		_save_notice_text.text = "オートセーブ完了"
+		_save_notice_text.theme_type_variation = &"HorizonPositive"
+		_save_notice_timer.start(AUTOSAVE_SECONDS)
+	else:
+		_save_notice_timer.stop()
+		_save_notice_text.text = "オートセーブ確認中" if state["waiting"] else AUTOSAVE_NOTICES.get(state["status"], "")
+		_save_notice_text.theme_type_variation = &"HorizonWarningText"
+	_layout_save_notice()
+
+
 func set_menu_hint(enabled: bool, hint: String) -> void:
 	_menu.visible = enabled
 	_menu.text = hint
@@ -431,6 +455,24 @@ func _fit_region(margin: float) -> void:
 		if _details_button.visible:
 			width = minf(available, width + _details_button.get_combined_minimum_size().x + HUD_GAP)
 	_place(_region_card, Vector2.ZERO, Vector2.ZERO, Rect2(margin, margin, width, 0))
+	_layout_save_notice()
+
+
+func _layout_save_notice() -> void:
+	var left := _region_card.offset_right + HUD_GAP
+	var objective_width := maxf(_objective_width, MinimapPanel.MIN_WIDTH) if _minimap_visible() else _objective_width
+	var right := _hud.size.x - _hud_margin - objective_width - HUD_GAP
+	var notice_width := _save_notice.get_combined_minimum_size().x
+	_save_notice.visible = not _save_notice_text.text.is_empty() and right - left >= notice_width
+	if _save_notice.visible:
+		var middle := (left + right) * 0.5
+		_place(_save_notice, Vector2.ZERO, Vector2.ZERO,
+			Rect2(roundf(middle - notice_width * 0.5), _hud_margin, notice_width, 0))
+	_sync_save_notice_timer()
+
+
+func _sync_save_notice_timer() -> void:
+	_save_notice_timer.paused = not _save_notice.is_visible_in_tree()
 
 
 func _layout_minimap() -> void:
@@ -515,6 +557,20 @@ func _build_hud() -> void:
 	_context_card.add_child(_context)
 	_hud.add_child(_context_card)
 	_context_card.hide()
+
+	_save_notice = _plate(&"AutosaveNotice")
+	_save_notice_text = Components.label("", &"HorizonMuted")
+	_save_notice.add_child(_save_notice_text)
+	_hud.add_child(_save_notice)
+	_save_notice.hide()
+	_save_notice_timer = Timer.new()
+	_save_notice_timer.one_shot = true
+	_save_notice.add_child(_save_notice_timer)
+	_save_notice.visibility_changed.connect(_sync_save_notice_timer)
+	_save_notice.minimum_size_changed.connect(_layout_save_notice)
+	_save_notice_timer.timeout.connect(func() -> void:
+		_save_notice_text.text = ""
+		_save_notice.hide())
 
 	_menu = Components.button("メニュー")
 	_menu.add_theme_color_override(&"font_color", ThemeTokens.INK_NAVY)

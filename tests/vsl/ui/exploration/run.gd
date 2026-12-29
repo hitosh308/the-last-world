@@ -26,6 +26,7 @@ func _run() -> void:
 		await _explore(game)
 		await _region_labels(game)
 		await _context_priority(game)
+		await _autosave_notice(game)
 		await _details(game)
 	game.free()
 	print("UI-IMP-03: %d checks, %d failures" % [_checks, _failures])
@@ -108,6 +109,38 @@ func _context_priority(game: Fixture) -> void:
 	view.set_move_hint("")
 	await _frames(2)
 	_check(not view._context_card.visible, "The bottom context closes after the hint expires")
+
+
+func _autosave_notice(game: Fixture) -> void:
+	var view = game.h2
+	view.set_hud_visible(true)
+	view.show_autosave({"status": "enabled", "reason": "ok", "waiting": false})
+	_check(not view._save_notice.visible, "Loading an enabled slot is not a new save")
+	view.show_autosave({"status": "unconfirmed", "reason": "unconfirmed", "waiting": true})
+	_check(view._save_notice_text.text == "オートセーブ確認中", "An in-flight retry does not claim completion")
+	view.show_autosave({"status": "unconfirmed", "reason": "unconfirmed", "waiting": false})
+	_check(view._save_notice_text.text == "オートセーブ未確認" and view._save_notice_timer.is_stopped(),
+		"An unconfirmed save stays distinct and does not dismiss itself")
+	view.show_autosave({"status": "enabled", "reason": "saved", "waiting": false})
+	await _frames(2)
+	var rect: Rect2 = view._save_notice.get_global_rect()
+	_check(view._save_notice.is_visible_in_tree() and view._save_notice_text.text == "オートセーブ完了"
+		and view._save_notice.mouse_filter == Control.MOUSE_FILTER_IGNORE
+		and not rect.intersects(view._region_card.get_global_rect())
+		and not rect.intersects(view._objective_card.get_global_rect()),
+		"Confirmed autosave appears between H2 plates without taking input")
+	view.set_hud_visible(false)
+	_check(not view._save_notice.is_visible_in_tree() and view._save_notice_timer.paused,
+		"Covered exploration does not consume notification visibility time")
+	view.set_hud_visible(true)
+	_check(view._save_notice.is_visible_in_tree() and not view._save_notice_timer.paused,
+		"Returning to exploration resumes the confirmation")
+	view._save_notice_timer.timeout.emit()
+	_check(not view._save_notice.visible, "The confirmation disappears after its visibility interval")
+	view.show_autosave({"status": "protected", "reason": "ok", "waiting": false})
+	_check(view._save_notice_text.text == "オートセーブ枠は保護中", "A manual load identifies a protected autosave")
+	view.show_autosave({"status": "enabled", "reason": "ok", "waiting": false})
+	_check(not view._save_notice.visible, "Loading autosave clears an earlier protection notice")
 
 
 func _art(game: Fixture) -> void:
