@@ -1,7 +1,7 @@
 extends RefCounted
 
-const Guidance := preload("res://tests/vsl/g1-hud-nav-01/exit_guidance.gd")
-const Minimap := preload("res://tests/vsl/g1-hud-nav-01/minimap_model.gd")
+const Guidance := preload("res://src/game/vsl/ui/exploration/exit_guidance.gd")
+const Minimap := preload("res://src/game/vsl/ui/exploration/minimap_model.gd")
 const Data := preload("res://src/data/vsl/content_validation.gd")
 const Host := preload("res://src/game/vsl/run_host.gd")
 const MAP := "astera_harbor"

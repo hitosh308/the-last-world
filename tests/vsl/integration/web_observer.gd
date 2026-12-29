@@ -95,6 +95,7 @@ func _frame() -> Dictionary:
 		"locked": game.host != null and game.host.locked(),
 		"input_ready": game._exploration._world_has_input and not game._exploration._release_required,
 		"world_visible": game._world.visible,
+		"minimap": _minimap(game._world),
 		"opening_page": game._opening._page if is_instance_valid(game._opening) else -1,
 		"opening_projection": is_instance_valid(game._opening) and game._opening._backdrop.projection_visible
 			and game._opening._backdrop.projection != null,
@@ -141,6 +142,23 @@ func _frame() -> Dictionary:
 		"goal_blocked": projection["collision"][1][3] if state.get("location", {}).get("map_id") == "lookout" else null,
 	})
 	return frame
+
+
+func _minimap(world: Control) -> Dictionary:
+	var panel: Control = world._minimap
+	if panel == null or not panel.is_visible_in_tree():
+		return {}
+	var bounds := panel.get_global_rect()
+	var center := _normalize(bounds.get_center())
+	return {
+		"status": panel.displayed["status"],
+		"summary": panel.displayed["summary"],
+		"guide": panel.displayed["instruction"],
+		"markers": panel.displayed["markers"].map(func(marker: Dictionary) -> String: return marker["kind"]),
+		"within_hud": world._hud.get_global_rect().encloses(bounds),
+		"center": [center.x, center.y],
+		"objective_visible": world._objective_card.is_visible_in_tree(),
+	}
 
 
 func _battle_feedback(battle: Control) -> Dictionary:

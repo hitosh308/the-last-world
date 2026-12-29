@@ -1,5 +1,5 @@
 extends RefCounted
-## Read-only fixture for a disclosed, interact-triggered exit on the current map.
+## Read-only projection for a disclosed, interact-triggered exit on the current map.
 
 const Rules := preload("res://src/domain/vsl/event_rules.gd")
 const World := preload("res://src/game/vsl/world_projection.gd")

@@ -1,7 +1,7 @@
 extends RefCounted
 ## Converts the published part of one logical projection into display data.
 
-const Guidance := preload("res://tests/vsl/g1-hud-nav-01/exit_guidance.gd")
+const Guidance := preload("res://src/game/vsl/ui/exploration/exit_guidance.gd")
 const Data := preload("res://src/data/vsl/content_validation.gd")
 
 

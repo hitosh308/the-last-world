@@ -8,6 +8,7 @@ const View := preload("res://src/view/vsl/ui/exploration/exploration_h2.gd")
 const Rules := preload("res://src/domain/vsl/event_rules.gd")
 const Growth := preload("res://src/domain/lynx/growth_rules.gd")
 const Data := preload("res://src/data/vsl/content_validation.gd")
+const HarborNavigation := preload("res://src/game/vsl/ui/exploration/harbor_return_navigation.gd")
 
 signal menu_requested
 
@@ -23,6 +24,9 @@ var _bundle: Dictionary
 var _objective_for: Callable
 var _leader_for: Callable
 var _characters := {}
+var _harbor_navigation := HarborNavigation.new()
+var _navigation_snapshot := {}
+var _navigation_summary := ""
 
 var _owner := Owner.EXPLORATION
 var _world_has_input := false
@@ -90,7 +94,10 @@ func set_menu_available(enabled: bool, action: StringName = &"") -> void:
 func refresh_status() -> void:
 	var snapshot := _host.snapshot()
 	var objective: Variant = _objective_for.call(snapshot.duplicate(true)) if _objective_for.is_valid() else null
-	_view.show_status(_leader(snapshot["growth"]), objective.strip_edges() if objective is String else "")
+	_navigation_snapshot = snapshot
+	_navigation_summary = objective.strip_edges() if objective is String else ""
+	_view.show_status(_leader(snapshot["growth"]), _navigation_summary)
+	_show_navigation(snapshot["location"])
 
 
 func _physics_process(delta: float) -> void:
@@ -146,6 +153,9 @@ func _input_held() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if _host == null or not _world_has_input or _release_required or _host.locked():
 		return
+	if event is InputEventMouseButton and _view.is_over_minimap(event.position):
+		get_viewport().set_input_as_handled()
+		return
 	if _menu_enabled and _menu_action != &"" and event.is_action_pressed(_menu_action):
 		get_viewport().set_input_as_handled()
 		_request_menu()
@@ -193,7 +203,14 @@ func _show_position(location: Dictionary, nearby: String) -> void:
 	_view.show_position(location, _controller.speed_cells_per_second, token != _entry_token)
 	_entry_token = token
 	_nearby = nearby
+	_show_navigation(location)
 	_show_target()
+
+
+func _show_navigation(location: Dictionary) -> void:
+	var model := _harbor_navigation.project(_frame, _navigation_snapshot, location, _host.map_entry_token(),
+		_bundle, _navigation_summary, _runner.interaction_radius)
+	_view.show_minimap(model, location)
 
 
 func _show_target() -> void:

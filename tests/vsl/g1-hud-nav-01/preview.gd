@@ -2,7 +2,7 @@ extends Control
 ## Isolated comparison of the real H2 backgrounds with the same HUD input.
 
 const Cases := preload("res://tests/vsl/g1-hud-nav-01/harbor_cases.gd")
-const HudPanel := preload("res://tests/vsl/g1-hud-nav-01/minimap_panel.gd")
+const HudPanel := preload("res://src/view/vsl/ui/exploration/minimap_panel.gd")
 const H2 := preload("res://scenes/vsl/ui/exploration/exploration_h2.tscn")
 const Loader := preload("res://src/data/vsl/content_loader.gd")
 const Host := preload("res://src/game/vsl/run_host.gd")
