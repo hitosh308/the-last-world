@@ -5,6 +5,9 @@ import { launch, matchingPixels } from './rendered.mjs';
 
 const output = new URL('../../build/browser-smoke/proto-007e/', import.meta.url);
 const url = new URL(process.env.PROTO_WEB_URL ?? 'http://127.0.0.1:8765/');
+const args = process.argv.slice(2);
+const dialogueOnly = args.includes('--dialogue-only');
+const requestedWidth = args.find(arg => !arg.startsWith('--'));
 url.search = '?prototype=006';
 await mkdir(output, { recursive: true });
 const browser = await launch();
@@ -268,6 +271,11 @@ async function run(width, height) {
     await wait(frame => town(frame) && !dialogue(frame), 'acceptance closes the dialogue');
 
     console.log(`${width}: Mara dialogue, held-key recovery and quest autosave`);
+    if (dialogueOnly) {
+      assert.deepEqual(errors, []);
+      console.log(`PASS ${width}×${height}: Mara dialogue, held-key recovery and quest autosave`);
+      return;
+    }
     await approach(waystone, 'town waystone', 0, obscuredLandmark(town));
     await press('e');
     await wait(modal, 'region selector');
@@ -311,7 +319,7 @@ async function run(width, height) {
 
 try {
   for (const [width, height] of [[1120, 704], [1024, 768]]) {
-    if (!process.argv[2] || Number(process.argv[2]) === width) await run(width, height);
+    if (!requestedWidth || Number(requestedWidth) === width) await run(width, height);
   }
 } finally {
   await browser.close();

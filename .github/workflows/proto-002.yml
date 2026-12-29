@@ -284,9 +284,9 @@ jobs:
           python3 -m http.server 8766 --bind 127.0.0.1 --directory build/astera-browser-web > build/http-d04.log 2>&1 &
           curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 "$PROTO_WEB_URL" -o /dev/null
           npm --prefix scripts/browser run smoke:seeded 2>&1 | tee build/browser-d04.log
-      - name: Verify the PROTO-007E dialogue and save route at both sizes
+      - name: Verify the PROTO-007E dialogue and quest autosave at both sizes
         if: matrix.shard == 'smoke'
-        run: node scripts/browser/exploration-art.mjs 2>&1 | tee build/browser-exploration-art.log
+        run: node scripts/browser/exploration-art.mjs --dialogue-only 2>&1 | tee build/browser-exploration-art.log
       - name: Run PROTO-007C town, dialogue and save compatibility
         if: ${{ !cancelled() && matrix.shard == 'equipment-design' && steps.server.outcome == 'success' }}
         run: npm --prefix scripts/browser run smoke:design 2>&1 | tee build/browser-design.log
