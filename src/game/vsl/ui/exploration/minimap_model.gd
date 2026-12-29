@@ -32,15 +32,19 @@ static func project(navigation: Dictionary, scope: Dictionary, sequence: int, ob
 	for cell in public_closures:
 		if bounds.has_point(cell) and not output["cells"][cell]:
 			output["markers"].append({"kind": "blocked", "cell": cell})
-	var goal_shown: bool = public_goal is Vector2i and output["cells"].get(public_goal, false)
-	if goal_shown:
-		output["markers"].append({"kind": "goal", "cell": public_goal, "guide": true})
-
 	var guidance: Dictionary = navigation["guidance"]
-	# The current UI points out the first usable exit. It does not draw an inferred route.
 	var route: Array = guidance.get("routeRef", [])
 	var public_route := not route.is_empty() and route.all(func(cell: Vector2i) -> bool:
 		return output["cells"].get(cell, false))
+	var goal: Variant = public_goal if public_goal is Vector2i and output["cells"].get(public_goal, false) else null
+	if public_route and guidance["status"] == "local":
+		var target: Dictionary = frame["placements"].get(guidance["anchorId"], {})
+		if not target.is_empty():
+			goal = Data.cell_key(target["cell"])
+	var goal_shown: bool = goal is Vector2i and bounds.has_point(goal)
+	if goal_shown:
+		output["markers"].append({"kind": "goal", "cell": goal, "guide": true})
+
 	for exit: Dictionary in navigation["exits"]:
 		var anchor: Dictionary = frame["placements"].get(exit["anchorId"], {})
 		if anchor.is_empty():

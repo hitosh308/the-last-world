@@ -1,0 +1,84 @@
+extends RefCounted
+## Navigation for the committed return from the harbor to the clinic.
+
+const Guidance := preload("res://src/game/vsl/ui/exploration/exit_guidance.gd")
+const Minimap := preload("res://src/game/vsl/ui/exploration/minimap_model.gd")
+const Data := preload("res://src/data/vsl/content_validation.gd")
+const Rules := preload("res://src/domain/vsl/event_rules.gd")
+
+const HARBOR := "astera_harbor"
+const ALLEY := "astera_backstreet"
+const CLINIC := "astera_clinic"
+const HARBOR_OBJECTIVE := "vs_s03_child_rescued"
+const ALLEY_OBJECTIVE := "vs_s03_in_alley"
+const CLINIC_OBJECTIVE := "vs_s03_back_at_bakery"
+const MORNING_ENTRY := "vs_s01_enter_alley"
+const MORNING_PASSAGE := "vs_s01_leave_alley"
+const RESCUE := "vs_s03_rescue_child"
+const RETURN_ALLEY := "vs_s03_return_alley"
+const RETURN_BAKERY := "vs_s03_return_bakery"
+# Publish only the return corridor between the bridge and the previously traversed alley.
+const RETURN_CELLS := Rect2i(10, 8, 18, 7)
+const ALLEY_CELLS := Rect2i(1, 2, 16, 7)
+const CLINIC_CELLS := Rect2i(1, 1, 10, 6)
+const HARBOR_EXIT := {"id": "upper_alley", "anchorId": "upper_alley", "direction": "out",
+	"instructionKey": "帰路の木戸へ進む"}
+const ALLEY_ENTRY := {"id": "east_exit", "anchorId": "east_exit", "direction": "in"}
+const ALLEY_EXIT := {"id": "west_exit", "anchorId": "west_exit", "direction": "out",
+	"instructionKey": "西の木戸へ進む"}
+
+var _scope := {}
+var _cell := Vector2i(-1, -1)
+var _nearest := ""
+var _sequence := 0
+var _model := {}
+
+
+func project(frame: Dictionary, snapshot: Dictionary, location: Dictionary, entry: String,
+		bundle: Dictionary, summary: String, interaction_radius: float) -> Dictionary:
+	var history: Dictionary = snapshot.get("completed_event_ids", {})
+	var map_id: String = location["map_id"]
+	var objective_id: String = snapshot.get("scenario_node_id", "")
+	var revealed := Rect2i()
+	var exits := []
+	var local_target := ""
+	var public_closures: Array[Vector2i] = []
+	if map_id == HARBOR and objective_id == HARBOR_OBJECTIVE and history.has(MORNING_PASSAGE) and history.has(RESCUE):
+		revealed = RETURN_CELLS
+		exits = [HARBOR_EXIT]
+		var rubble: Dictionary = frame.get("placements", {}).get("rubble", {})
+		if rubble.get("enabled", false):
+			public_closures.append(Data.cell_key(rubble["cell"]))
+	elif map_id == ALLEY and objective_id == ALLEY_OBJECTIVE and history.has(MORNING_PASSAGE) and history.has(RETURN_ALLEY):
+		revealed = ALLEY_CELLS
+		exits = [ALLEY_ENTRY]
+		if history.has(MORNING_ENTRY):
+			exits.append(ALLEY_EXIT)
+	elif map_id == CLINIC and objective_id == CLINIC_OBJECTIVE and history.has(RETURN_BAKERY):
+		revealed = CLINIC_CELLS
+		local_target = "yui"
+	if not revealed.has_area():
+		_model = {}
+		return _model
+	var position: Array = location["position_cell"]
+	var cell := Vector2i(floori(position[0]), floori(position[1]))
+	if not revealed.has_point(cell):
+		_model = {}
+		return _model
+
+	var revision: int = snapshot["revision"]
+	var scope := {"mapId": map_id, "entryToken": entry, "worldRevision": revision, "navigationRevision": revision}
+	var nearest := Rules.nearest_target(frame, position, interaction_radius) if frame.get("error") == null else ""
+	if (not _model.is_empty() and _scope == scope and _cell == cell and _nearest == nearest
+			and _model["summary"] == summary):
+		return _model
+	_scope = scope
+	_cell = cell
+	_nearest = nearest
+	_sequence += 1
+	var objective := {"id": objective_id, "summaryKey": summary}
+	var live := snapshot.merged({"location": location}, true)
+	var navigation := Guidance.project(scope, _sequence, frame, live, bundle, objective, exits,
+		interaction_radius, revealed, local_target)
+	_model = Minimap.project(navigation, scope, _sequence, objective_id, frame, location, revealed, public_closures)
+	return _model

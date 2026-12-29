@@ -10,7 +10,7 @@ const Harbor := preload("res://src/view/vsl/ui/exploration/illustrated/harbor_st
 const Rules := preload("res://src/domain/vsl/event_rules.gd")
 const Runner := preload("res://src/game/vsl/event_runner.gd")
 const Data := preload("res://src/data/vsl/content_validation.gd")
-const HarborNavigation := preload("res://src/game/vsl/ui/exploration/harbor_return_navigation.gd")
+const AsteraNavigation := preload("res://src/game/vsl/ui/exploration/astera_navigation.gd")
 
 var _passed := 0
 var _failed := 0
@@ -108,25 +108,26 @@ func _compare(bundle: Dictionary) -> void:
 		"P-04: text on the plaque and the principal marker/terrain boundaries meet the contrast limits")
 	panel.free()
 	_test_return_history(saved, bundle)
+	_test_alley_and_clinic(saved, bundle)
 
 
 func _test_return_history(saved: Dictionary, bundle: Dictionary) -> void:
 	var state := saved.duplicate(true)
 	var location := {"map_id": Cases.MAP, "position_cell": [26.5, 12.5], "facing": "east"}
 	state["location"] = location
-	state["scenario_node_id"] = HarborNavigation.OBJECTIVE
+	state["scenario_node_id"] = AsteraNavigation.HARBOR_OBJECTIVE
 	state["map_deltas"] = {Cases.MAP: Cases.DETOUR.duplicate(true)}
 	state["map_deltas"][Cases.MAP].merge({"bridge_access": "broken", "rescue_site": "rescued",
 		"bridge_props": "departed", "ship_alert": "settled"})
 	var frame := World.new().project(Cases.MAP, state, bundle)
-	var navigation := HarborNavigation.new()
+	var navigation := AsteraNavigation.new()
 	var summary := "北西へ進み、朝通った裏道を戻る"
 	_check(navigation.project(frame, state, location, "first", bundle, summary, 1.25).is_empty(),
 		"The story node and open gate alone never disclose an undocumented passage in an old save")
-	state["completed_event_ids"][HarborNavigation.RESCUE] = true
+	state["completed_event_ids"][AsteraNavigation.RESCUE] = true
 	_check(navigation.project(frame, state, location, "first", bundle, summary, 1.25).is_empty(),
 		"The rescue alone never discloses a passage without the morning traversal")
-	state["completed_event_ids"][HarborNavigation.MORNING_PASSAGE] = true
+	state["completed_event_ids"][AsteraNavigation.MORNING_PASSAGE] = true
 	var disclosed := navigation.project(frame, state, location, "first", bundle, summary, 1.25)
 	_check(_guide(disclosed) and disclosed.get("summary") == summary
 		and disclosed.get("instruction") == "帰路の木戸へ進む",
@@ -150,6 +151,68 @@ func _test_return_history(saved: Dictionary, bundle: Dictionary) -> void:
 		"A later closed revision clears the guide while keeping the known exit")
 	_check(navigation.project(frame, saved, saved["location"], "restore", bundle, summary, 1.25).is_empty(),
 		"Restoring the lab never returns any previous harbor HUD data")
+
+
+func _test_alley_and_clinic(saved: Dictionary, bundle: Dictionary) -> void:
+	var navigation := AsteraNavigation.new()
+	var state := saved.duplicate(true)
+	var location := {"map_id": AsteraNavigation.ALLEY, "position_cell": [16.5, 5.5], "facing": "west"}
+	state["location"] = location
+	state["scenario_node_id"] = AsteraNavigation.ALLEY_OBJECTIVE
+	state["completed_event_ids"] = {AsteraNavigation.MORNING_PASSAGE: true, AsteraNavigation.RETURN_ALLEY: true}
+	var frame := World.new().project(location["map_id"], state, bundle)
+	var summary := "裏道を西に抜け、トコのパン屋へ"
+	var missing := navigation.project(frame, state, location, "alley", bundle, summary, 1.25)
+	_check(missing.get("markers", []).size() == 1 and not _guide(missing)
+		and missing.get("instruction") == "", "An older save without the west entry records only the known arrival")
+	state["completed_event_ids"][AsteraNavigation.MORNING_ENTRY] = true
+	state["revision"] += 1
+	var alley := navigation.project(frame, state, location, "alley", bundle, summary, 1.25)
+	var markers: Array = alley.get("markers", [])
+	_check(markers.size() == 2 and markers.any(func(mark: Dictionary) -> bool:
+		return mark["direction"] == "in" and mark["cell"] == Vector2i(16, 3) and not mark["guide"]),
+		"The disclosed east entrance stays visible without directing the player back")
+	_check(markers.any(func(mark: Dictionary) -> bool:
+		return mark["direction"] == "out" and mark["cell"] == Vector2i(1, 7) and mark["guide"])
+		and alley.get("instruction") == "西の木戸へ進む", "The usable west gate leads to the clinic")
+	var alternatives := bundle.duplicate(true)
+	var events: Dictionary = alternatives["tables"]["events"]
+	events["fixture_east_return"] = events[AsteraNavigation.MORNING_PASSAGE].merged({
+		"id": "fixture_east_return", "conditions": events[AsteraNavigation.RETURN_BAKERY]["conditions"]}, true)
+	var east := AsteraNavigation.ALLEY_ENTRY.merged({"direction": "out", "instructionKey": "東口へ"}, true)
+	var west := AsteraNavigation.ALLEY_EXIT.merged({"priority": 1})
+	var objective := {"id": AsteraNavigation.ALLEY_OBJECTIVE, "summaryKey": summary}
+	var prioritized := Cases.Guidance.project(alley["scope"], 1, frame, state, alternatives, objective, [east, west], 1.25)
+	var tied := Cases.Guidance.project(alley["scope"], 2, frame, state, alternatives, objective,
+		[AsteraNavigation.ALLEY_EXIT, east], 1.25)
+	_check(prioritized["guidance"].get("exitId") == "west_exit" and tied["guidance"].get("exitId") == "east_exit",
+		"Several usable exits follow scenario priority, then the stable ID for ties")
+	var blocked := frame.duplicate(true)
+	for y in range(2, 9):
+		blocked["collision"][y][8] = true
+	state["revision"] += 1
+	var severed := navigation.project(blocked, state, location, "alley", bundle, summary, 1.25)
+	_check(severed["markers"].size() == 2 and not _guide(severed) and severed["instruction"].is_empty(),
+		"Cutting the alley's walkable connection removes the prioritized guide")
+
+	location = {"map_id": AsteraNavigation.CLINIC, "position_cell": [5.5, 5.5], "facing": "north"}
+	state["location"] = location
+	state["scenario_node_id"] = AsteraNavigation.CLINIC_OBJECTIVE
+	frame = World.new().project(location["map_id"], state, bundle)
+	summary = "診療所で母のユイと話す"
+	_check(navigation.project(frame, state, location, "clinic", bundle, summary, 1.25).is_empty(),
+		"An old save without the confirmed clinic arrival keeps its objective text")
+	state["completed_event_ids"][AsteraNavigation.RETURN_BAKERY] = true
+	state["revision"] += 1
+	var clinic := navigation.project(frame, state, location, "clinic", bundle, summary, 1.25)
+	_check(clinic.get("markers") == [{"kind": "goal", "cell": Vector2i(5, 4), "guide": true}]
+		and clinic.get("scope", {}).get("mapId") == AsteraNavigation.CLINIC,
+		"The clinic shows its reachable local objective and clears both alley exits")
+	state["completed_event_ids"]["vs_s03_clinic"] = true
+	state["revision"] += 1
+	var complete := navigation.project(frame, state, location, "clinic", bundle, summary, 1.25)
+	_check(complete.get("markers", []).is_empty() and complete.get("summary") == summary,
+		"A completed interaction no longer appears as an available local objective")
 
 
 func _contrast(first: Color, second: Color) -> float:
@@ -176,7 +239,7 @@ func _follow_route(host: Host, bundle: Dictionary, party: Party, sequence: int, 
 	var frame := host.projection()
 	var state := host.snapshot()
 	var navigation := Cases.Guidance.project(Cases.scope_for(host), sequence, frame, state, bundle,
-		Cases.OBJECTIVE, Cases.EXIT, 1.25)
+		Cases.OBJECTIVE, [Cases.EXIT], 1.25)
 	var route: Array = navigation["guidance"].get("routeRef", [])
 	if route.is_empty() or (expect_rubble and Vector2i(13, 10) in route):
 		return false

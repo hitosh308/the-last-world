@@ -53,6 +53,15 @@ func _coordinates() -> void:
 	_check(coords.local_to_cell(coords.fitted_rect.position) == null, "Small-map padding has no logical cell")
 	_check(coords.local_to_cell(coords.logical_to_local(Vector2(3.5, 2.5))) == Vector2i(3, 2),
 		"Small-map padding is included in both transforms")
+	var alley_feet := Vector2(16.5, 5.5)
+	coords.follow(Vector2i(18, 10), alley_feet)
+	_check(coords.limit_focus_right(300.0) and coords.logical_to_local(alley_feet).x <= 300.0,
+		"A short map keeps the east arrival clear of the panel")
+	var gate := Vector2(16.5, 3.5)
+	_check(coords.local_to_cell(coords.logical_to_local(gate)) == Vector2i(16, 3),
+		"Input uses the same shifted camera as the world")
+	_check(coords.limit_focus_right(float(Coordinates.SIZE.x)) and coords.camera_origin == Vector2(-24, -15),
+		"Closing the panel restores the map-centered camera")
 
 
 func _art(game: Fixture) -> void:

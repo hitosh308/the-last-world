@@ -1,5 +1,5 @@
 extends RefCounted
-## Read-only projection for a disclosed, interact-triggered exit on the current map.
+## Read-only projection for disclosed interactions on the current map.
 
 const Rules := preload("res://src/domain/vsl/event_rules.gd")
 const World := preload("res://src/game/vsl/world_projection.gd")
@@ -7,7 +7,8 @@ const DIRECTIONS := [Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]
 
 
 static func project(scope: Dictionary, position_sequence: int, frame: Dictionary, snapshot: Dictionary,
-		bundle: Dictionary, objective: Dictionary, disclosed_exit: Dictionary, interaction_radius: float) -> Dictionary:
+		bundle: Dictionary, objective: Dictionary, disclosed_exits: Array, interaction_radius: float,
+		revealed := Rect2i(), local_target := "") -> Dictionary:
 	var result := {
 		"scope": scope.duplicate(true), "positionSequence": position_sequence,
 		"objective": {"id": objective["id"], "summaryKey": objective["summaryKey"]},
@@ -15,7 +16,7 @@ static func project(scope: Dictionary, position_sequence: int, frame: Dictionary
 	}
 	if objective.has("detailKey"):
 		result["objective"]["detailKey"] = objective["detailKey"]
-	if disclosed_exit.is_empty():
+	if disclosed_exits.is_empty() and local_target.is_empty():
 		return result
 	var location: Dictionary = snapshot.get("location", {})
 	if (frame.get("error") != null or frame.get("map", {}).get("id") != scope.get("mapId")
@@ -23,28 +24,44 @@ static func project(scope: Dictionary, position_sequence: int, frame: Dictionary
 		result["guidance"] = {"status": "unavailable"}
 		return result
 
-	var exit_id: String = disclosed_exit["id"]
-	var trigger := {"kind": "interact", "source_id": exit_id, "map_id": scope["mapId"]}
 	var events: Dictionary = bundle["tables"]["events"]
-	var selected: Variant = Rules.select(trigger, snapshot, events)
-	var candidate := {"id": exit_id, "anchorId": disclosed_exit["anchorId"], "direction": disclosed_exit["direction"]}
-	if disclosed_exit.has("nameKey"):
-		candidate["nameKey"] = disclosed_exit["nameKey"]
-	var available: bool = (selected != null and _permits_travel(events[selected], snapshot, bundle)
-		and frame["interaction_targets"].has(exit_id))
-	candidate["state"] = "open" if available else "closed"
-	result["exits"] = [candidate]
-	if not available:
-		result["guidance"] = {"status": "blocked"}
-		return result
+	var ordered := disclosed_exits.duplicate()
+	ordered.sort_custom(_precedes)
+	for exit: Dictionary in ordered:
+		var id: String = exit["id"]
+		var selected: Variant = _selected(id, frame, snapshot, events)
+		var available := selected != null and _permits_travel(events[selected], snapshot, bundle)
+		var candidate := {"id": id, "anchorId": exit["anchorId"], "direction": exit["direction"],
+			"state": "open" if available else "closed"}
+		if exit.has("nameKey"):
+			candidate["nameKey"] = exit["nameKey"]
+		result["exits"].append(candidate)
+		if exit["direction"] == "in" or result["guidance"]["status"] == "viaExit":
+			continue
+		var route: Array = _route(frame, location["position_cell"], id, interaction_radius, revealed) if available else []
+		result["guidance"] = {"status": "blocked"} if route.is_empty() else {
+			"status": "viaExit", "exitId": id, "routeRef": route, "instructionKey": exit["instructionKey"]}
 
-	var route := _route(frame, location["position_cell"], exit_id, interaction_radius)
-	if route.is_empty():
-		result["guidance"] = {"status": "blocked"}
-	else:
-		result["guidance"] = {"status": "viaExit", "exitId": exit_id, "routeRef": route,
-			"instructionKey": disclosed_exit["instructionKey"]}
+	if not local_target.is_empty():
+		var local_route: Array = _route(frame, location["position_cell"], local_target, interaction_radius, revealed) \
+			if _selected(local_target, frame, snapshot, events) != null else []
+		result["guidance"] = {"status": "blocked"} if local_route.is_empty() else {
+			"status": "local", "anchorId": local_target, "routeRef": local_route}
 	return result
+
+
+static func _precedes(left: Dictionary, right: Dictionary) -> bool:
+	var left_priority: int = left.get("priority", 0)
+	var right_priority: int = right.get("priority", 0)
+	if left_priority != right_priority:
+		return left_priority > right_priority
+	return left["id"] < right["id"]
+
+
+static func _selected(id: String, frame: Dictionary, snapshot: Dictionary, events: Dictionary) -> Variant:
+	if not frame["interaction_targets"].has(id):
+		return null
+	return Rules.select({"kind": "interact", "source_id": id, "map_id": frame["map"]["id"]}, snapshot, events)
 
 
 static func is_current(result: Dictionary, scope: Dictionary, objective_id: String, position_sequence: int) -> bool:
@@ -71,11 +88,12 @@ static func _permits_travel(event: Dictionary, snapshot: Dictionary, bundle: Dic
 	return false
 
 
-static func _route(frame: Dictionary, position: Array, exit_id: String, radius: float) -> Array[Vector2i]:
+static func _route(frame: Dictionary, position: Array, target: String, radius: float,
+		revealed: Rect2i) -> Array[Vector2i]:
 	var start := Vector2i(floori(position[0]), floori(position[1]))
 	if not World.walkable(frame, start):
 		return []
-	if Rules.nearest_target(frame, position, radius) == exit_id:
+	if Rules.nearest_target(frame, position, radius) == target:
 		return [start]
 
 	var queue: Array[Vector2i] = [start]
@@ -85,11 +103,12 @@ static func _route(frame: Dictionary, position: Array, exit_id: String, radius: 
 		var cell := queue[cursor]
 		cursor += 1
 		# The initial cell was tested at the player's actual fractional location.
-		if cell != start and Rules.nearest_target(frame, [cell.x + 0.5, cell.y + 0.5], radius) == exit_id:
+		if cell != start and Rules.nearest_target(frame, [cell.x + 0.5, cell.y + 0.5], radius) == target:
 			return _rebuild(predecessor, start, cell)
 		for direction: Vector2i in DIRECTIONS:
 			var next := cell + direction
-			if not predecessor.has(next) and World.walkable(frame, next):
+			if ((not revealed.has_area() or revealed.has_point(next))
+					and not predecessor.has(next) and World.walkable(frame, next)):
 				predecessor[next] = cell
 				queue.append(next)
 	return []

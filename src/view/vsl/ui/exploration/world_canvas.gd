@@ -21,7 +21,7 @@ var _walking := false
 var _milliseconds := 0.0
 var _pose := {}
 var _guidance_timer: WeakRef
-const GUIDANCE_LIGHTS := ["guide_inner", "guide_middle", "guide_outer"]
+const GUIDANCE_LIGHTS := ["guide_outer", "guide_middle", "guide_inner"]
 
 
 func show_guidance(timer: Timer) -> bool:
