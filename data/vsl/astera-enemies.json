@@ -5,6 +5,30 @@
       "id": "astera_black_beast",
       "battle_enemy_id": "astera_black_beast",
       "battle_sprite_asset_id": "astera_battle_beast_idle"
+    },
+    {
+      "id": "eden_drain_drone",
+      "battle_enemy_id": "eden_drain_drone"
+    },
+    {
+      "id": "eden_crawler",
+      "battle_enemy_id": "eden_crawler"
+    },
+    {
+      "id": "eden_iron_beast",
+      "battle_enemy_id": "eden_iron_beast"
+    },
+    {
+      "id": "eden_feed_pipe",
+      "battle_enemy_id": "eden_feed_pipe"
+    },
+    {
+      "id": "novapolis_pile_driver",
+      "battle_enemy_id": "novapolis_pile_driver"
+    },
+    {
+      "id": "novapolis_outer_clasp",
+      "battle_enemy_id": "novapolis_outer_clasp"
     }
   ]
 }

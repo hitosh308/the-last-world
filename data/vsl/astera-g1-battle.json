@@ -39,6 +39,70 @@
         "astera_aimed_cut"
       ],
       "strength": 12
+    },
+    "eden_rina": {
+      "name": "リーナ",
+      "stats": {
+        "max_hp": 59,
+        "max_ap": 12,
+        "physical_attack": 14,
+        "physical_defense": 12,
+        "art_power": 21,
+        "art_resistance": 15,
+        "speed": 20
+      },
+      "attack": {
+        "name": "観測杖",
+        "target": {
+          "side": "opponent",
+          "scope": "single",
+          "condition": "alive"
+        },
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1,
+          "hit_rate": 1.0,
+          "modifiers": {}
+        }
+      },
+      "art_ids": [
+        "eden_first_aid"
+      ],
+      "strength": 14
+    },
+    "novapolis_gald": {
+      "name": "ガルド",
+      "stats": {
+        "max_hp": 85,
+        "max_ap": 9,
+        "physical_attack": 23,
+        "physical_defense": 24,
+        "art_power": 10,
+        "art_resistance": 12,
+        "speed": 12
+      },
+      "attack": {
+        "name": "外骨格の打撃",
+        "target": {
+          "side": "opponent",
+          "scope": "single",
+          "condition": "alive"
+        },
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1,
+          "hit_rate": 1.0,
+          "modifiers": {}
+        }
+      },
+      "art_ids": [
+        "novapolis_rescue_strike"
+      ],
+      "strength": 16
     }
   },
   "enemies": {
@@ -71,6 +135,186 @@
       },
       "strength": 30,
       "exp": 20
+    },
+    "eden_drain_drone": {
+      "name": "排水ドローン",
+      "stats": {
+        "max_hp": 37,
+        "max_ap": 0,
+        "physical_attack": 13,
+        "physical_defense": 10,
+        "art_power": 0,
+        "art_resistance": 10,
+        "speed": 12
+      },
+      "attack": {
+        "name": "整備アーム",
+        "target": {
+          "side": "opponent",
+          "scope": "single",
+          "condition": "alive"
+        },
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1,
+          "hit_rate": 1.0,
+          "modifiers": {}
+        }
+      },
+      "strength": 10,
+      "exp": 8
+    },
+    "eden_crawler": {
+      "name": "管路をはい回る小型機",
+      "stats": {
+        "max_hp": 47,
+        "max_ap": 0,
+        "physical_attack": 15,
+        "physical_defense": 14,
+        "art_power": 0,
+        "art_resistance": 14,
+        "speed": 13
+      },
+      "attack": {
+        "name": "横なぎ",
+        "target": {
+          "side": "opponent",
+          "scope": "single",
+          "condition": "alive"
+        },
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1,
+          "hit_rate": 1.0,
+          "modifiers": {}
+        }
+      },
+      "strength": 10,
+      "exp": 10
+    },
+    "eden_iron_beast": {
+      "name": "鉄の獣",
+      "stats": {
+        "max_hp": 120,
+        "max_ap": 0,
+        "physical_attack": 18,
+        "physical_defense": 18,
+        "art_power": 0,
+        "art_resistance": 18,
+        "speed": 14
+      },
+      "attack": {
+        "name": "前脚のひと振り",
+        "target": {
+          "side": "opponent",
+          "scope": "single",
+          "condition": "alive"
+        },
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1,
+          "hit_rate": 1.0,
+          "modifiers": {}
+        }
+      },
+      "strength": 10,
+      "exp": 34
+    },
+    "eden_feed_pipe": {
+      "name": "給水管",
+      "stats": {
+        "max_hp": 29,
+        "max_ap": 0,
+        "physical_attack": 1,
+        "physical_defense": 5,
+        "art_power": 0,
+        "art_resistance": 5,
+        "speed": 1
+      },
+      "attack": {
+        "name": "給水",
+        "target": {
+          "side": "opponent",
+          "scope": "single",
+          "condition": "alive"
+        },
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1,
+          "hit_rate": 1.0,
+          "modifiers": {}
+        }
+      },
+      "strength": 1,
+      "exp": 0
+    },
+    "novapolis_pile_driver": {
+      "name": "杭の打ち込み機",
+      "stats": {
+        "max_hp": 146,
+        "max_ap": 0,
+        "physical_attack": 20,
+        "physical_defense": 18,
+        "art_power": 0,
+        "art_resistance": 18,
+        "speed": 15
+      },
+      "attack": {
+        "name": "隊長の槍",
+        "target": {
+          "side": "opponent",
+          "scope": "single",
+          "condition": "alive"
+        },
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1,
+          "hit_rate": 1.0,
+          "modifiers": {}
+        }
+      },
+      "strength": 10,
+      "exp": 50
+    },
+    "novapolis_outer_clasp": {
+      "name": "外側の留め金",
+      "stats": {
+        "max_hp": 37,
+        "max_ap": 0,
+        "physical_attack": 1,
+        "physical_defense": 7,
+        "art_power": 0,
+        "art_resistance": 7,
+        "speed": 1
+      },
+      "attack": {
+        "name": "鐘の干渉",
+        "target": {
+          "side": "opponent",
+          "scope": "single",
+          "condition": "alive"
+        },
+        "ap_cost": 0,
+        "effect": {
+          "kind": "damage",
+          "channel": "physical",
+          "power": 1,
+          "hit_rate": 1.0,
+          "modifiers": {}
+        }
+      },
+      "strength": 1,
+      "exp": 0
     }
   },
   "arts": {
@@ -86,6 +330,38 @@
         "kind": "damage",
         "channel": "physical",
         "power": 1.7,
+        "hit_rate": 1.0,
+        "modifiers": {}
+      }
+    },
+    "eden_first_aid": {
+      "name": "ミュー・応急処置",
+      "target": {
+        "side": "ally",
+        "scope": "single",
+        "condition": "alive"
+      },
+      "ap_cost": 3,
+      "effect": {
+        "kind": "heal",
+        "resource": "hp",
+        "mode": "fixed",
+        "amount": 25,
+        "stat": null
+      }
+    },
+    "novapolis_rescue_strike": {
+      "name": "バルト・救助用打撃",
+      "target": {
+        "side": "opponent",
+        "scope": "single",
+        "condition": "alive"
+      },
+      "ap_cost": 3,
+      "effect": {
+        "kind": "damage",
+        "channel": "physical",
+        "power": 1.65,
         "hit_rate": 1.0,
         "modifiers": {}
       }
@@ -121,6 +397,75 @@
           "enemy_id": "astera_black_beast"
         }
       ]
+    },
+    "eden_drain_patrol": {
+      "kind": "random",
+      "encounter_id": "eden_drain_patrol",
+      "name": "送水路・排水ドローン",
+      "escape_allowed": true,
+      "enemy_slots": [
+        {
+          "unit_id": "drone",
+          "enemy_id": "eden_drain_drone"
+        }
+      ]
+    },
+    "eden_pipe_patrol": {
+      "kind": "random",
+      "encounter_id": "eden_pipe_patrol",
+      "name": "送水路・管路の小型機",
+      "escape_allowed": true,
+      "enemy_slots": [
+        {
+          "unit_id": "crawler",
+          "enemy_id": "eden_crawler"
+        }
+      ]
+    },
+    "eden_iron_beast": {
+      "kind": "fixed",
+      "encounter_id": "eden_iron_beast",
+      "name": "鉄の獣",
+      "escape_allowed": false,
+      "enemy_slots": [
+        {
+          "unit_id": "iron_beast",
+          "enemy_id": "eden_iron_beast"
+        },
+        {
+          "unit_id": "feed_pipe",
+          "enemy_id": "eden_feed_pipe"
+        }
+      ],
+      "linked_part": {
+        "core_id": "iron_beast",
+        "part_id": "feed_pipe",
+        "kind": "repair",
+        "amount": 15,
+        "charges": 2
+      }
+    },
+    "novapolis_captain": {
+      "kind": "fixed",
+      "encounter_id": "novapolis_captain",
+      "name": "左角の折れた隊長",
+      "escape_allowed": false,
+      "enemy_slots": [
+        {
+          "unit_id": "pile_driver",
+          "enemy_id": "novapolis_pile_driver"
+        },
+        {
+          "unit_id": "outer_clasp",
+          "enemy_id": "novapolis_outer_clasp"
+        }
+      ],
+      "linked_part": {
+        "core_id": "pile_driver",
+        "part_id": "outer_clasp",
+        "kind": "interference",
+        "damage_multiplier": 0.65
+      }
     }
   }
 }

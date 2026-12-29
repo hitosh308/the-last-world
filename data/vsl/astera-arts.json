@@ -5,6 +5,16 @@
       "id": "astera_aimed_cut",
       "kind": "normal",
       "catalog_art_id": "astera_aimed_cut"
+    },
+    {
+      "id": "eden_first_aid",
+      "kind": "normal",
+      "catalog_art_id": "eden_first_aid"
+    },
+    {
+      "id": "novapolis_rescue_strike",
+      "kind": "normal",
+      "catalog_art_id": "novapolis_rescue_strike"
     }
   ]
 }

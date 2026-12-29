@@ -612,6 +612,15 @@ func _update_guide() -> void:
 func _astera_guide_text() -> String:
 	if _request.is_empty() or _choices_panel.visible or _notice.visible:
 		return ""
+	var part: Dictionary = _snapshot.get("linked_part", {})
+	if not part.is_empty():
+		if part["kind"] == "repair":
+			return ("給水管の水：残り%d回分。管を断つと修理が止まる。" % part["repair_charges"]
+				if part["operational"] else "給水管が止まり、鉄の獣は修理できない。")
+		if not part["operational"]:
+			return "外側の留め金が外れた。打ち込み機まで攻撃が届く。"
+		return ("鐘が鳴っている。外側の留め金を狙うと干渉を止められる。"
+			if part["interference"] else "鐘が止んでいる。打ち込み機を直接狙える。")
 	var lynx: Dictionary = _snapshot.get("lynx", {})
 	var field_id: String = lynx.get("field_id_by_enemy", {}).get(ASTERA_GUIDE_ENEMY, "")
 	var field: Dictionary = lynx.get("fields", {}).get(field_id, {})

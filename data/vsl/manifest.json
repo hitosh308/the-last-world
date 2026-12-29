@@ -20,11 +20,11 @@
     "checkpoints": "res://data/vsl/astera-g1-checkpoints.json",
     "party_presets": "res://data/vsl/astera-g1-party_presets.json",
     "dialogues": "res://data/vsl/astera-dialogues.json",
-    "encounter_tables": "res://data/vsl/astera-empty.json",
-    "equipment": "res://data/vsl/astera-empty.json",
+    "encounter_tables": "res://data/vsl/astera-chapter-encounter_tables.json",
+    "equipment": "res://data/vsl/astera-chapter-equipment.json",
     "arts": "res://data/vsl/astera-arts.json",
     "flag_defs": "res://data/vsl/astera-empty.json",
-    "rewards": "res://data/vsl/astera-empty.json"
+    "rewards": "res://data/vsl/astera-chapter-rewards.json"
   },
   "catalogs": {
     "battle": "res://data/vsl/astera-g1-battle.json",

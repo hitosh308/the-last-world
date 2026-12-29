@@ -11,6 +11,7 @@ const Saves := preload("res://src/data/vsl/save_service.gd")
 const AsteraPresentation := preload("res://src/game/vsl/ui/exploration/astera_presentation.gd")
 const Field := preload("res://scenes/vsl/ui/exploration/exploration_h2.tscn")
 const Surface := preload("res://scenes/vsl/ui/dialogue/presentation.tscn")
+const Session := preload("res://src/domain/battle/battle_session.gd")
 const HARBOR := "astera_harbor"
 const ALLEY := "astera_backstreet"
 const FIXED := "astera_black_beast"
@@ -22,16 +23,19 @@ class Route extends RefCounted:
 	var host: Host
 	var runner: Runner
 	var controller: Controller
+	var party: Party
 	var presentation := Mocks.Presentation.new()
 	var saves: Saves
 	var battle_starts := []
 	var failures := []
 	var writes := []
 	var encounter_rolls := 0
+	var encounter_values: Array[float] = []
+	var encounter_default := 0.0
 
 	func roll() -> float:
 		encounter_rolls += 1
-		return 0.0
+		return encounter_default if encounter_values.is_empty() else encounter_values.pop_front()
 
 
 func _run() -> void:
@@ -128,6 +132,7 @@ func _new_route(bundle: Dictionary) -> Route:
 	var world := World.new()
 	rig.host = Host.new(bundle, world)
 	var party := Party.new(rig.host, bundle)
+	rig.party = party
 	var initial := rig.host.initialize(party)
 	_check(initial["error"] == null, "Initialize real party and run: %s" % [initial["error"]])
 	if initial["error"] != null:
@@ -340,14 +345,19 @@ func _check_chapter_one(rig: Route) -> void:
 	_check(pending["scenario_node_id"] == "vs_s04_m01_pending" and pending["checkpoint_id"] == "eden_iron_approach"
 		and pending["growth"] == prologue["growth"] and pending["claimed_reward_ids"] == prologue["claimed_reward_ids"],
 		"The dawn save leads into Chapter 1 without changing the party or prologue rewards")
-	_check(_press_at(rig, Vector2i(7, 5)) and not rig.host.locked()
-		and not World.walkable(rig.host.projection(), Vector2i(8, 5)), "The pressure gate cannot skip M01")
+	_check(not World.walkable(rig.host.projection(), Vector2i(8, 5)), "The pressure gate cannot skip M01")
 	var saved := await rig.saves.load("auto")
 	_check(saved["status"] == "ok" and saved["generation"] == 5
 		and saved["candidate"]["scenario_node_id"] == "vs_s04_m01_pending",
 		"The official playable route can resume immediately before M01")
+	if not _check_maintenance_patrols(rig):
+		return
+	rig.encounter_default = 0.99999
+	if not _event(rig, Vector2i(7, 8), "vs_s04_take_workwear"):
+		return
+	_check_workwear(rig)
 
-	if not (_complete_battle_fixture(rig, "vs_s04_m01_cleared")
+	if not (_fight_chapter_boss(rig, Vector2i(7, 5), "eden_iron_beast", "iron_beast", "feed_pipe", true)
 			and _event(rig, Vector2i(7, 5), "vs_s05_pass_pressure_gate")
 			and _event(rig, Vector2i(13, 5), "vs_s05_meet_gald")
 			and _event(rig, Vector2i(11, 6), "vs_s05_enter_underfloor")):
@@ -376,29 +386,163 @@ func _check_chapter_one(rig: Route) -> void:
 	_check(_press_at(rig, Vector2i(15, 7)) and not rig.host.locked()
 		and rig.host.snapshot()["scenario_node_id"] == "vs_s07_b01_pending",
 		"The tracking console cannot skip B01")
-	if not (_complete_battle_fixture(rig, "vs_s07_b01_cleared")
+	if not (_fight_chapter_boss(rig, Vector2i(11, 4), "novapolis_captain", "pile_driver", "outer_clasp", false)
 			and _event(rig, Vector2i(15, 7), "vs_s07_trace_skiff")
 			and _event(rig, Vector2i(16, 7), "vs_s07_family_call")):
 		return
 	var ending := await rig.saves.load("auto")
-	_check(ending["status"] == "ok" and ending["generation"] == 9
+	_check(ending["status"] == "ok" and ending["generation"] == 11
 		and ending["candidate"]["scenario_node_id"] == "vs_s07_complete"
-		and ending["candidate"]["claimed_reward_ids"] == prologue["claimed_reward_ids"]
-		and rig.saves.capture_manual()["status"] == "ok" and rig.battle_starts.size() == 1,
-		"Chapter 1 ends after the phone call and preserves the real prologue battle ledger")
+		and ending["candidate"]["claimed_reward_ids"].has_all([
+			VICTORY_KEY, "fixed:eden_iron_battle", "fixed:novapolis_captain_battle", "eden_workwear_supplies"])
+		and rig.saves.capture_manual()["status"] == "ok",
+		"Chapter-end save includes both boss victories, the optional reward and the original prologue reward")
+	if ending["status"] == "ok":
+		var restored := _new_route(rig.runner._bundle)
+		var state := restored.host.snapshot()
+		var lock := restored.host.acquire("load", state["revision"])
+		_check(restored.host.commit(lock["base_revision"], lock["run_token"], ending["candidate"], true)["error"] == null
+			and restored.host.snapshot()["growth"] == ending["candidate"]["growth"],
+			"Fresh host restores Chapter 1 party, equipment, EXP and Lynxes")
+		var after := restored.host.snapshot()
+		_press_at(restored, Vector2i(11, 4))
+		_check(restored.battle_starts.is_empty() and restored.host.snapshot()["growth"] == after["growth"],
+			"Loading the chapter end cannot replay B01 or its reward")
+		restored.controller.free()
 
 
-func _complete_battle_fixture(rig: Route, post_battle_node: String) -> bool:
-	# The two outcome nodes are supplied by VSL-006B. Only this test supplies them directly.
-	var staged := rig.host.snapshot()
-	var token := rig.host.acquire("event", staged["revision"])
-	_check(token["error"] == null, "Acquire a test-only battle outcome")
-	if token["error"] != null:
+func _check_maintenance_patrols(rig: Route) -> bool:
+	var exp_before: int = rig.host.snapshot()["growth"]["members"]["astera_kai"]["exp"]
+	for index in 2:
+		rig.encounter_values.assign([0.0, 0.0 if index == 0 else 0.99])
+		if not _walk(rig, Vector2i(7, 5)):
+			return false
+		var before := rig.battle_starts.size()
+		for cell in [Vector2i(7, 6), Vector2i(6, 6), Vector2i(5, 6)]:
+			if not _walk(rig, cell):
+				return false
+		var encounter: String = ["eden_drain_patrol", "eden_pipe_patrol"][index]
+		var started: bool = rig.battle_starts.size() == before + 1 and rig.battle_starts.back()["request"]["encounter_id"] == encounter
+		_check(started, "Walking the inspection route starts " + encounter)
+		if not started:
+			return false
+		var battle: RefCounted = rig.battle_starts.back()["battle"]
+		var played := _play_chapter(battle.session, ["drone", "crawler"][index], "", false)
+		var won: bool = played["result"].get("outcome") == "victory"
+		_check(won and rig.runner.battle_exit(_exit(battle, "return", 1), battle.scene)["error"] == null,
+			"Defeat the normal patrol and return to its starting cell")
+		if not won or rig.host.locked():
+			return false
+	_check(rig.host.snapshot()["growth"]["members"]["astera_kai"]["exp"] == exp_before + 18
+		and rig.host.snapshot()["claimed_reward_ids"].keys() == [VICTORY_KEY],
+		"Both ordinary battles award EXP without consuming story or fixed rewards")
+	return true
+
+
+func _check_workwear(rig: Route) -> void:
+	var view := rig.party.get_view()
+	var armor := {"action": "set_equipment", "unit_id": "astera_kai", "slot_id": "armor"}
+	var heavy := rig.party.submit(_command(view, armor.merged({"instance_id": "eden_maintenance_plate_01"})))
+	var light := rig.party.submit(_command(heavy["view"], armor.merged({"instance_id": "eden_light_workwear_01"})))
+	var heavy_stats: Dictionary = heavy["view"]["members"][0]["stats"]
+	var light_stats: Dictionary = light["view"]["members"][0]["stats"]
+	_check(heavy["ok"] and light["ok"] and heavy_stats["physical_defense"] - light_stats["physical_defense"] == 9
+		and light_stats["speed"] - heavy_stats["speed"] == 10,
+		"The two suits change actual defenses and initiative through the production equipment port")
+	var ready := rig.party.submit(_command(light["view"], armor.merged({"instance_id": "eden_maintenance_plate_01"})))
+	_check(ready["ok"], "The native boss route uses the slower protective armor")
+
+
+func _fight_chapter_boss(rig: Route, approach: Vector2i, encounter: String, core: String, part: String,
+		aim_first: bool) -> bool:
+	var before_count := rig.battle_starts.size()
+	if not _press_at(rig, approach):
 		return false
-	staged["scenario_node_id"] = post_battle_node
-	var committed := rig.host.commit(token["base_revision"], token["run_token"], staged)["error"] == null
-	_check(committed, "Inject the outcome %s for the subsequent exploration" % post_battle_node)
-	return committed
+	_complete_presentation(rig)
+	var started: bool = (rig.battle_starts.size() == before_count + 1
+		and rig.battle_starts.back()["request"]["encounter_id"] == encounter)
+	_check(started, "The real event opens the boss battle " + encounter)
+	if not started:
+		return false
+	var battle: RefCounted = rig.battle_starts.back()["battle"]
+	var before := rig.host.snapshot()
+	var wanted := ["astera_kai", "eden_rina"]
+	if not aim_first:
+		wanted.append("novapolis_gald")
+	_check(battle.start["active_slots"].slice(0, wanted.size()) == wanted, "Roster at the start of " + encounter)
+	if aim_first:
+		_check(_play(battle.session, [], "guard").get("outcome") == "defeat", "Guard-only M01 reaches defeat")
+		_check(rig.runner.battle_exit(_exit(battle, "retry", 1), battle.scene)["error"] == null
+			and rig.host.snapshot() == before, "Retry cannot commit EXP, equipment or a party member early")
+		var retry: RefCounted = rig.battle_starts.back()["battle"]
+		_check(retry.start == battle.start.merged({"attempt": 2}, true) and retry.seed == battle.seed
+			and retry.loot_context == battle.loot_context, "M01 retry uses the same party and seeds")
+		battle = retry
+	var rng := RandomNumberGenerator.new()
+	rng.seed = battle.seed
+	var alternate := Session.create_lynx(battle.start, battle.catalog, battle.lynx["context"], battle.lynx["rules"],
+		func(_tag: String) -> float: return rng.randi() / 4294967296.0)
+	_check(alternate["error"] == null, "Prepare a second legal strategy for " + encounter)
+	if alternate["error"] != null:
+		return false
+	var targeted := _play_chapter(battle.session if aim_first else alternate["session"], core, part, true)
+	var direct := _play_chapter(alternate["session"] if aim_first else battle.session, core, part, false)
+	var effect := "part_repair" if aim_first else "part_interference"
+	_check(direct["result"].get("outcome") == "victory" and targeted["result"].get("outcome") == "victory"
+		and direct["snapshot"]["units"][part]["hp"] > 0 and targeted["snapshot"]["units"][part]["hp"] == 0,
+		"Both direct and part-targeted victories work in " + encounter)
+	var affected: int = direct["events"].count(effect)
+	_check(affected > 0 and (targeted["events"].count(effect) < affected if aim_first
+		else targeted["events"].count(effect) == 1) and (not aim_first or affected == 2),
+		"Breaking the part stops its interaction; direct combat exposes " + effect)
+	var returned: bool = (battle.session.get_result() != null and battle.session.get_result()["outcome"] == "victory"
+		and rig.runner.battle_exit(_exit(battle, "return", 1), battle.scene)["error"] == null)
+	if returned:
+		_complete_presentation(rig)
+	var after := rig.host.snapshot()
+	var drop := "eden_pipe_wrench" if aim_first else "novapolis_resonance_clasp"
+	var rewarded: bool = (returned and not rig.host.locked() and after["growth"]["roster"] == wanted
+		and after["growth"]["equipment_instances"].values().any(
+			func(item: Dictionary) -> bool: return item["definition_id"] == drop))
+	_check(rewarded, "Live victory commits the party and named battle drop for " + encounter)
+	return rewarded
+
+
+func _play_chapter(session: RefCounted, core: String, part: String, target_part: bool) -> Dictionary:
+	var events: Array[String] = []
+	for step in 320:
+		var snap: Dictionary = session.get_snapshot()
+		if snap["phase"] == "finished":
+			return {"result": session.get_result(), "events": events, "snapshot": snap}
+		if snap["phase"] != "awaiting_command":
+			var advanced: Dictionary = session.advance()
+			if not advanced["ok"]:
+				break
+			for narrated: Dictionary in advanced["events"]:
+				events.append(narrated["type"])
+			continue
+		var actor: String = snap["actor_id"]
+		var target := part if target_part and snap["units"][part]["hp"] > 0 else core
+		var command := _option(snap, "attack")
+		var kai: Dictionary = snap["units"]["astera_kai"]
+		var heal := _option(snap, "art/eden_first_aid")
+		var bandage := _option(snap, "item/bandage")
+		var art := _option(snap, "art/astera_aimed_cut" if actor == "astera_kai" else "art/novapolis_rescue_strike")
+		if kai["hp"] > 0 and kai["hp"] <= 24 and heal.get("enabled", false):
+			command = heal
+			target = "astera_kai"
+		elif kai["hp"] > 0 and kai["hp"] <= 19 and bandage.get("enabled", false):
+			command = bandage
+			target = "astera_kai"
+		elif art.get("enabled", false):
+			command = art
+		var submitted: Dictionary = session.submit({"battle_id": snap["battle_id"], "attempt": snap["attempt"],
+			"request_id": snap["request"]["request_id"], "actor_id": actor, "option_id": command["option_id"],
+			"selected_target_id": target})
+		if not submitted["ok"]:
+			printerr(submitted["error"])
+			break
+	return {"result": {}, "events": events, "snapshot": session.get_snapshot()}
 
 
 func _check_emergency_cut(rig: Route, bundle: Dictionary) -> void:

@@ -8,9 +8,11 @@ const ThemeTokens := preload("res://src/view/vsl/ui/common/horizon_theme.gd")
 const Title := preload("res://src/view/vsl/ui/start_save/title.gd")
 const Menu := preload("res://src/view/vsl/ui/start_save/menu.gd")
 const Slots := preload("res://src/view/vsl/ui/start_save/slots.gd")
+const Growth := preload("res://src/game/lynx_ui/growth.gd")
 const TITLE_SCENE := preload("res://scenes/vsl/ui/start_save/title.tscn")
 const MENU_SCENE := preload("res://scenes/vsl/ui/start_save/menu.tscn")
 const SLOTS_SCENE := preload("res://scenes/vsl/ui/start_save/slots.tscn")
+const GROWTH_SCENE := preload("res://scenes/lynx/growth.tscn")
 
 signal run_ready(restored: bool)
 
@@ -40,6 +42,9 @@ func consume_input(event: InputEvent) -> bool:
 	if navigation.depth() == 0:
 		return false
 	if _busy and event.is_action("ui_cancel", true):
+		return true
+	var growth := navigation.top() as Growth
+	if growth != null and event.is_action_pressed("ui_cancel") and growth.cancel_detail():
 		return true
 	return navigation.consume_input(event)
 
@@ -123,7 +128,13 @@ func open_menu(entry: Control = null) -> bool:
 	if party["active"].is_empty():
 		return false
 	var menu: Menu = MENU_SCENE.instantiate()
-	menu.build(party)
+	var growth := _ports.chapter_growth()
+	menu.build(party, growth != null)
+	if growth != null:
+		var tabs := [0, 4, 1, 2]
+		for index in tabs.size():
+			var button: Button = menu.growth_entries[index]
+			button.pressed.connect(_open_growth.bind(menu, button, tabs[index]))
 	menu.set_autosave(_ports.autosave_state())
 	_ports.autosave_changed.connect(menu.set_autosave)
 	menu.save.disabled = (_ports.pending_manual().is_empty()
@@ -134,6 +145,22 @@ func open_menu(entry: Control = null) -> bool:
 	menu.load_game.pressed.connect(func() -> void: _open_slots(false, menu.load_game, false))
 	menu.back.pressed.connect(navigation.request_cancel)
 	return navigation.push(menu, menu.load_game if menu.save.disabled else menu.save, false, true, entry)
+
+
+func _open_growth(menu: Menu, entry: Button, tab: int) -> void:
+	var port := _ports.chapter_growth()
+	if navigation.top() != menu or port == null:
+		return
+	var growth: Growth = GROWTH_SCENE.instantiate()
+	growth.bind_growth_port(port, tab)
+	growth.close_requested.connect(navigation.request_cancel)
+	if not navigation.push(growth, null, false, true, entry):
+		growth.free()
+		return
+	navigation.route_closed.connect(func(_view: Control, _reason: StringName) -> void:
+		port.close_view()
+		if navigation.top() == menu:
+			menu.set_party(_ports.party_view()), CONNECT_ONE_SHOT)
 
 
 class SlotRoute extends RefCounted:

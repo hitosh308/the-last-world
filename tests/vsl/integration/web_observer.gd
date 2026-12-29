@@ -38,6 +38,10 @@ func _seed_battle() -> void:
 		# Inject a missing pose binding in the first presenter only. Launch's real
 		# retry handler creates the replacement and receives the original step again.
 		game._presentation._replacements.erase("astera_cue_abduction_east")
+	if game._astera and _window.vslAsteraChapter == true:
+		game._flow.run_ready.connect(func(restored: bool) -> void:
+			if restored:
+				game._controller._roll = func() -> float: return 0.99999)
 
 
 func _observe(_args: Array) -> void:
@@ -155,6 +159,8 @@ func _frame() -> Dictionary:
 			and is_instance_valid(game._presentation._blackout) and game._presentation._blackout.is_visible_in_tree(),
 		"battle_attempt": battle_snapshot.get("attempt", 0),
 		"battle_request": battle_request["request_id"] if battle_request is Dictionary else "",
+		"battle_actor": battle_snapshot.get("actor_id"),
+		"battle_units": battle_snapshot.get("units", {}),
 		"battle_hp": battle_snapshot.get("units", {}).get("astera_kai", {}).get("hp"),
 		"beast_hp": battle_snapshot.get("units", {}).get("enemy_first", {}).get("hp"),
 		"battle_feedback": _battle_feedback(battle) if is_instance_valid(battle) else {},

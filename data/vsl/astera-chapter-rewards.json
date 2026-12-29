@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "eden_workwear_supplies",
+      "item_counts": {
+        "bandage": 2
+      },
+      "equipment": [
+        {
+          "instance_id": "eden_light_workwear_01",
+          "equipment_id": "eden_light_workwear",
+          "affixes": []
+        },
+        {
+          "instance_id": "eden_maintenance_plate_01",
+          "equipment_id": "eden_maintenance_plate",
+          "affixes": []
+        }
+      ]
+    }
+  ]
+}

@@ -55,6 +55,12 @@ func can_open_menu() -> bool:
 	return not _disposed and not busy and not _initial_state_staged and not _host.locked() and not _host.snapshot().is_empty()
 
 
+func chapter_growth() -> Host.PartyService:
+	if can_open_menu() and _host.snapshot()["completed_event_ids"].has("vs_s04_leave_harbor"):
+		return _party
+	return null
+
+
 func party_view() -> Dictionary:
 	var view := _party.get_view()
 	if view.is_empty():

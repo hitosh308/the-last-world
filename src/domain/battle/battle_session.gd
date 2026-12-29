@@ -10,6 +10,8 @@ var _battle_id: String
 var _attempt: int
 var _catalog: Dictionary
 var _formation: Dictionary
+var _linked_part: Dictionary
+var _repair_charges := 0
 var _roll: Callable
 var _units := {}
 var _party_order: Array = []
@@ -67,6 +69,8 @@ func _setup(start: Dictionary, catalog: Dictionary, roll: Callable, profiles: Di
 	_attempt = start["attempt"]
 	_catalog = catalog
 	_formation = catalog["formations"][start["formation_id"]]
+	_linked_part = _formation.get("linked_part", {})
+	_repair_charges = _linked_part.get("charges", 0)
 	_active_slots = start["active_slots"]
 	_inventory = start["inventory"]
 	_roll = roll
@@ -116,6 +120,9 @@ func get_snapshot() -> Dictionary:
 	}
 	if _lynx != null:
 		snapshot["lynx"] = _lynx.snapshot(_round)
+	if not _linked_part.is_empty():
+		snapshot["linked_part"] = {"kind": _linked_part["kind"], "operational": _part_operational(),
+			"repair_charges": _repair_charges, "interference": _round % 2 == 1}
 	return snapshot
 
 
@@ -198,6 +205,8 @@ func _start_round(events: Array) -> void:
 	_round += 1
 	var initiative := []
 	for id in _living(_active_slots) + _living(_enemy_order):
+		if id == _linked_part.get("part_id"):
+			continue
 		initiative.append({
 			"id": id, "speed": _units[id]["stats"]["speed"],
 			"bonus": floori(_roll.call("initiative") * 11.0) - 5, "index": initiative.size(),
@@ -214,8 +223,30 @@ func _start_round(events: Array) -> void:
 		_turn_order.append(entry["id"])
 	_phase = "turn_start"
 	_emit(events, "round_started", null, {"order": _turn_order.duplicate()})
+	_apply_linked_part(events)
 	if _lynx != null:
 		_lynx.restore_fields(_living(_enemy_order), _round, events, _emit)
+
+
+func _apply_linked_part(events: Array) -> void:
+	if not _part_operational():
+		return
+	var id: String = _linked_part["core_id"]
+	var core: Dictionary = _units[id]
+	if _linked_part["kind"] == "interference":
+		if _round % 2 == 1:
+			_emit(events, "part_interference", id, {})
+		return
+	var recovered := mini(_linked_part["amount"], core["stats"]["max_hp"] - core["hp"])
+	if _repair_charges > 0 and recovered > 0:
+		core["hp"] += recovered
+		_repair_charges -= 1
+		_emit(events, "part_repair", id, {"hp": core["hp"], "amount": recovered, "charges": _repair_charges})
+
+
+func _part_operational() -> bool:
+	return (not _linked_part.is_empty()
+		and _units[_linked_part["part_id"]]["hp"] > 0 and _units[_linked_part["core_id"]]["hp"] > 0)
 
 
 func _start_turn(events: Array) -> void:
@@ -351,8 +382,12 @@ func _resolve(events: Array) -> void:
 				definition = _pay_and_get_definition(actor, option, action)
 			for id in targets:
 				var target: Dictionary = _units[id]
+				var multiplier := power_multiplier
+				if (id == _linked_part.get("core_id") and _round % 2 == 1 and _part_operational()
+						and _linked_part["kind"] == "interference"):
+					multiplier *= _linked_part["damage_multiplier"]
 				action["targets"].append(Effects.apply(
-					id, actor, target, definition["effect"], _catalog["damage_defaults"], _roll, power_multiplier
+					id, actor, target, definition["effect"], _catalog["damage_defaults"], _roll, multiplier
 				))
 				if target["hp"] == 0:
 					_turn_order.erase(id)
@@ -398,7 +433,7 @@ func _after_action(events: Array) -> void:
 		_finish("escaped", events)
 	elif _living(_party_order).is_empty():
 		_finish("defeat", events)
-	elif _living(_enemy_order).is_empty():
+	elif _living(_enemy_order).is_empty() or _only_detached_part_remains():
 		_finish("victory", events)
 	elif _living(_active_slots).is_empty():
 		var reserves := _living(_reserve_ids())
@@ -409,6 +444,12 @@ func _after_action(events: Array) -> void:
 		_emit(events, "reinforcements", null, {"active_slots": _active_slots.duplicate()})
 	else:
 		_phase = "round_start" if _turn_order.is_empty() else "turn_start"
+
+
+func _only_detached_part_remains() -> bool:
+	if _linked_part.is_empty():
+		return false
+	return _living(_enemy_order) == [_linked_part["part_id"]]
 
 
 func _finish(outcome: String, events: Array) -> void:

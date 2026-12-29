@@ -10,6 +10,52 @@
       },
       "job_ids": [],
       "affix_ids": []
+    },
+    "eden_light_workwear": {
+      "label": "軽作業服",
+      "type": "armor",
+      "rarity": "common",
+      "base_modifiers": {
+        "physical_defense": 1,
+        "speed": 6
+      },
+      "job_ids": [],
+      "affix_ids": []
+    },
+    "eden_maintenance_plate": {
+      "label": "厚い胸当て",
+      "type": "armor",
+      "rarity": "common",
+      "base_modifiers": {
+        "physical_defense": 10,
+        "speed": -4
+      },
+      "job_ids": [],
+      "affix_ids": []
+    },
+    "eden_pipe_wrench": {
+      "label": "保守用レンチ",
+      "type": "weapon",
+      "rarity": "common",
+      "base_modifiers": {
+        "physical_attack": 4
+      },
+      "job_ids": [
+        "scout",
+        "researcher",
+        "rescue"
+      ],
+      "affix_ids": []
+    },
+    "novapolis_resonance_clasp": {
+      "label": "振動の留め金",
+      "type": "accessory",
+      "rarity": "common",
+      "base_modifiers": {
+        "art_resistance": 4
+      },
+      "job_ids": [],
+      "affix_ids": []
     }
   },
   "affixes": {},
@@ -17,6 +63,12 @@
   "enemy_drops": {
     "astera_black_beast": {
       "astera_beast_fragment": 100
+    },
+    "eden_iron_beast": {
+      "eden_pipe_wrench": 100
+    },
+    "novapolis_pile_driver": {
+      "novapolis_resonance_clasp": 100
     }
   }
 }

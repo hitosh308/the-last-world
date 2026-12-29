@@ -34,6 +34,7 @@ const HARBOR_GOALS := {
 const CHAPTER_GOALS := {
 	"vs_s04_eden_arrived": "research_bench", "vs_s04_recording_ready": "recording_console",
 	"vs_s04_descent_ready": "underground_hatch", "vs_s04_waterworks_entered": "pressure_gate",
+	"vs_s04_m01_pending": "pressure_gate",
 	"vs_s04_m01_cleared": "pressure_gate", "vs_s05_at_fire_door": "fire_door",
 	"vs_s05_underfloor_ready": "underfloor_hatch", "vs_s05_at_release_wheel": "release_wheel",
 	"vs_s05_fire_door_open": "evacuee_register", "vs_s05_evacuees_clear": "return_ladder",
@@ -41,7 +42,8 @@ const CHAPTER_GOALS := {
 	"vs_s06_clinic_arrived": "prisoner_bed", "vs_s06_test_armor_ready": "empty_armor",
 	"vs_s06_clasp_identified": "external_clasp", "vs_s06_exterior_stopped": "prisoner_bed",
 	"vs_s06_prisoner_treated": "corridor_radio", "vs_s06_seawall_report": "seawall_exit",
-	"vs_s07_seawall_arrived": "pile_driver", "vs_s07_b01_cleared": "tracking_console",
+	"vs_s07_seawall_arrived": "pile_driver", "vs_s07_b01_pending": "pile_driver",
+	"vs_s07_b01_cleared": "tracking_console",
 	"vs_s07_departure_ready": "family_line",
 }
 const PRESSURE_APPROACH := Rect2i(1, 1, 8, 9)
