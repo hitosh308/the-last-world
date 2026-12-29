@@ -398,7 +398,8 @@ func _show_world(frame: Dictionary) -> void:
 
 
 func _prepare_battle_view(request: Dictionary, attempt: Dictionary, frozen_growth: Dictionary) -> bool:
-	return BattleBinding.install(request, attempt, _bundle["catalogs"], _runner.cancel, _bundle, frozen_growth)
+	return BattleBinding.install(request, attempt, _bundle["catalogs"], _runner.cancel, _bundle,
+		frozen_growth, _last_input_pad)
 
 
 func _show_battle(request: Dictionary, attempt: Dictionary) -> void:

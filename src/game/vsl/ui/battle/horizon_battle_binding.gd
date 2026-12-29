@@ -10,7 +10,7 @@ const CHAPTER_MAPS := ["eden_observatory", "eden_waterworks", "novapolis_clinic"
 
 
 static func install(request: Dictionary, attempt: Dictionary, catalogs: Dictionary,
-		cancel_battle: Callable, bundle := {}, growth := {}) -> bool:
+		cancel_battle: Callable, bundle := {}, growth := {}, pad_controls := false) -> bool:
 	var screen: Variant = attempt.get("scene")
 	var read: Variant = attempt.get("get_result_view")
 	var battle: Variant = attempt.get("battle")
@@ -25,6 +25,7 @@ static func install(request: Dictionary, attempt: Dictionary, catalogs: Dictiona
 	if original == null or original is View or not screen.has_node("PlaybackTimer"):
 		return false
 	var view := View.new()
+	view.set_pad_controls(pad_controls)
 	if not view.bind_result(request, screen, read, catalogs, cancel_battle):
 		view.free()
 		return false

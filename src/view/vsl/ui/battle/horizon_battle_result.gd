@@ -22,6 +22,11 @@ const OUTCOMES := {"victory": "勝利", "defeat": "敗北", "escaped": "逃走"}
 const ACTIONS := {
 	"return": "探索へ戻る", "retry": "再戦", "load_checkpoint": "保存地点から再開", "return_to_town": "街へ戻る",
 }
+const RECOVERY_MESSAGES := {
+	"retry": "再戦　戦闘開始時の状態でやり直します。",
+	"load_checkpoint": "保存地点から再開　最後に確認した保存地点へ戻ります。",
+	"return_to_town": "街へ戻る　探索を街から再開します。",
+}
 
 var _projection: Dictionary
 var _catalogs: Dictionary
@@ -35,6 +40,7 @@ var _cancel: Button
 var _loot_scroll: ScrollContainer
 var _skip: Button
 var _notice: Label
+var _recovery_help: Label
 var _detail: VBoxContainer
 var _detail_scroll: ScrollContainer
 var _counter_labels: Array[Dictionary]
@@ -60,9 +66,11 @@ func present(result: Dictionary, projection: Dictionary, catalogs: Dictionary, s
 
 	if not projection.is_empty():
 		_build_victory(page)
+	elif result["outcome"] == "defeat":
+		_build_recovery_message(page, result["available_actions"])
 	else:
 		var message: String = {
-			"victory": "戦闘を中止して探索へ戻れます。", "defeat": "再戦または保存地点からの復旧を選べます。",
+			"victory": "戦闘を中止して探索へ戻れます。",
 			"escaped": "戦闘から離脱しました。",
 		}[result["outcome"]]
 		var message_box := _paper_panel(Vector4(20, 12, 20, 12))
@@ -87,6 +95,34 @@ func present(result: Dictionary, projection: Dictionary, catalogs: Dictionary, s
 		_tween = create_tween()
 		_tween.tween_method(_set_progress, 0.0, 1.0, ANIMATION_SECONDS).set_trans(Tween.TRANS_CUBIC)
 		_tween.finished.connect(_finish_animation)
+
+
+func _build_recovery_message(page: VBoxContainer, actions: Array) -> void:
+	var panel := _paper_panel(Vector4(20, 12, 20, 12))
+	panel.size_flags_vertical = SIZE_EXPAND_FILL
+	page.add_child(panel)
+	var group := VBoxContainer.new()
+	group.alignment = BoxContainer.ALIGNMENT_CENTER
+	group.add_theme_constant_override("separation", Tokens.GAP_SMALL)
+	panel.add_child(group)
+	var messages: PackedStringArray = []
+	for action: String in actions:
+		if RECOVERY_MESSAGES.has(action):
+			messages.append(RECOVERY_MESSAGES[action])
+	var instructions := UI.label("\n".join(messages), &"HorizonSection", true)
+	instructions.name = "RecoveryDirections"
+	instructions.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	group.add_child(instructions)
+	if not messages.is_empty():
+		_recovery_help = UI.label("", &"HorizonMuted", true)
+		_recovery_help.name = "RecoveryInputHelp"
+		_recovery_help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		group.add_child(_recovery_help)
+
+
+func show_recovery_controls(gamepad: bool) -> void:
+	if _recovery_help != null:
+		_recovery_help.text = "十字キー 選択 / A 決定" if gamepad else "矢印・Tab 選択 / Enter 決定"
 
 
 func _build_header(page: VBoxContainer, outcome: String) -> void:
