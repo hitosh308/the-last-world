@@ -83,7 +83,103 @@
     },
     {
       "id": "vs_s03_complete",
-      "label": "序章完了｜メニューから手動保存できます"
+      "label": "序章完了｜保存するか、南西の丘道から観測所へ"
+    },
+    {
+      "id": "vs_s04_eden_arrived",
+      "label": "一般公開棟のベンチにいるリーナと話す"
+    },
+    {
+      "id": "vs_s04_recording_ready",
+      "label": "観測端末で兵の足元の録画を確認する"
+    },
+    {
+      "id": "vs_s04_descent_ready",
+      "label": "開いた床の入口から地下送水路へ"
+    },
+    {
+      "id": "vs_s04_waterworks_entered",
+      "label": "水路沿いの圧力戸へ進む"
+    },
+    {
+      "id": "vs_s04_m01_pending",
+      "label": "到達地点・地下送水路｜鉄の獣の戦闘実装へ接続予定"
+    },
+    {
+      "id": "vs_s04_m01_cleared",
+      "label": "圧力戸の先へ進む"
+    },
+    {
+      "id": "vs_s05_at_fire_door",
+      "label": "防火扉を支えるガルドと話す"
+    },
+    {
+      "id": "vs_s05_underfloor_ready",
+      "label": "保守用ハッチから床下を通る"
+    },
+    {
+      "id": "vs_s05_at_release_wheel",
+      "label": "床下の非常開放輪を回す"
+    },
+    {
+      "id": "vs_s05_fire_door_open",
+      "label": "扉を抜けた避難者の点呼を確認する"
+    },
+    {
+      "id": "vs_s05_evacuees_clear",
+      "label": "北の階段から一般公開棟へ戻る"
+    },
+    {
+      "id": "vs_s05_ledger_ready",
+      "label": "イネスの帳簿を確認する"
+    },
+    {
+      "id": "vs_s05_ledger_read",
+      "label": "公開棟の東からノヴァポリス防衛局へ"
+    },
+    {
+      "id": "vs_s06_clinic_arrived",
+      "label": "捕虜がいる寝台を確認する"
+    },
+    {
+      "id": "vs_s06_test_armor_ready",
+      "label": "空の鎧に包帯を入れて実験する"
+    },
+    {
+      "id": "vs_s06_clasp_identified",
+      "label": "外側に作用する留め金を外す"
+    },
+    {
+      "id": "vs_s06_exterior_stopped",
+      "label": "寝台の捕虜を治療できる状態にする"
+    },
+    {
+      "id": "vs_s06_prisoner_treated",
+      "label": "廊下側の無線を聞く"
+    },
+    {
+      "id": "vs_s06_seawall_report",
+      "label": "扉を抜けて北の防潮堤へ向かう"
+    },
+    {
+      "id": "vs_s07_seawall_arrived",
+      "label": "杭を増やしている装置に近づく"
+    },
+    {
+      "id": "vs_s07_b01_pending",
+      "label": "到達地点・北の防潮堤｜隊長戦の実装へ接続予定"
+    },
+    {
+      "id": "vs_s07_b01_cleared",
+      "label": "追跡端末で小艇の行き先を確かめる"
+    },
+    {
+      "id": "vs_s07_departure_ready",
+      "label": "母からの電話に出る"
+    },
+    {
+      "id": "vs_s07_complete",
+      "label": "第1章「二つの鐘」終了｜メニューから保存できます"
     }
   ]
 }
