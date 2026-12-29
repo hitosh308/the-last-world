@@ -41,6 +41,12 @@ func _test() -> void:
 	if has_public_assets or audition:
 		_check(active, "An installed harbor catalog activates the real H2 direct layer")
 		if active:
+			var matte: CanvasItem = view.get_node("Matte")
+			var terrain_layers: Array = layer._canvas.get_children().filter(func(node: Node) -> bool:
+				return node is TileMapLayer)
+			_check(terrain_layers.size() == 2 and terrain_layers.all(func(terrain: TileMapLayer) -> bool:
+				return terrain.z_index > matte.z_index),
+				"The H2 matte sits behind both the R3 land and water")
 			_check(not layer._canvas._props.stair_rail.visible, "Open stair uses the projected placement")
 			_check(not layer._canvas._bridge_deck.visible and layer._canvas._props.bridge_gate.visible,
 				"Closed bridge shows the barrier above water")
