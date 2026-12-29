@@ -269,6 +269,11 @@ async function play(browser, origin, [width, height, dpr]) {
                 await capture("harbor-e22-sea-fall");
                 await wait(next => next.cue !== "astera_sea_wall_falls", "E22 clears the effect");
             } else if (f.pose) {
+                if (f.cue === "astera_cue_mina_throw") {
+                    assert.equal(f.bridge_shot, "flight");
+                    await wait(next => next.bridge_shot === "flight" && next.cue_remaining < 0.55, "E19 tube in flight");
+                    await capture("harbor-e19-tube");
+                }
                 if (f.cue === "astera_cue_abduction_east") {
                     await wait(f => f.pose && f.cue_remaining <= 0.71, "soldier carries Mina");
                     await capture("07-abduction");
@@ -276,6 +281,15 @@ async function play(browser, origin, [width, height, dpr]) {
                 if (f.pose === "child_trapped") await capture("08-rescue");
                 await wait(f => !f.pose, "pose cleanup");
             } else if (f.cg || f.page >= 0) {
+                if (f.event === "vs_s02_bridge") {
+                    if (f.dialogue === "兵が黒い杭を打った。") assert.equal(f.bridge_shot, "stake");
+                    if (f.dialogue === "橋板が音を立ててめくれる。") {
+                        assert.equal(f.bridge_shot, "planks");
+                        assert.equal(f.state.scenario_node_id, "vs_s02_beast_cleared");
+                        await capture("harbor-e18-planks");
+                    }
+                    if (f.dialogue.startsWith("兵はミナを連れて")) assert.equal(f.bridge_shot, "departed");
+                }
                 if (f.return_shot === "toko_return") {
                     assert.equal(f.staged_map, "astera_harbor");
                     assert.equal(f.location, "astera_backstreet");
@@ -287,7 +301,10 @@ async function play(browser, origin, [width, height, dpr]) {
                     if (f.dialogue.startsWith("カイは小艇に足をかけようとした。")) assert.equal(f.rescue_shot, "skiff");
                     if (f.dialogue === "お兄ちゃん、足が抜けないよ") assert.equal(f.rescue_shot, "child_trapped");
                     if (f.dialogue.startsWith("地図筒を板の上に置く。")) assert.equal(f.rescue_shot, "prepare_tool");
-                    if (f.dialogue.startsWith("大通りは瓦礫で通れない。")) assert.equal(f.rescue_shot, "return_hold");
+                    if (f.dialogue.startsWith("大通りは瓦礫で通れない。")) {
+                        assert.equal(f.rescue_shot, "return_hold");
+                        await capture("harbor-e22-rubble");
+                    }
                 }
                 if (f.cg) await capture(f.event === "vs_s00_window" ? "02-cg01" : "05-cg02");
                 if (openingLayoutPending && f.cg && !openingCgChecked) {
@@ -540,6 +557,8 @@ async function play(browser, origin, [width, height, dpr]) {
         assert.deepEqual(Object.keys(cleared.state.claimed_reward_ids), ["fixed:astera_quay_beast"]);
         await walk(26, 12, true);
         const broken = await finishEvent("vs_s03_bridge_closed");
+        assert.ok(screens.has("harbor-e18-planks") && screens.has("harbor-e19-tube"), "The bridge and tube shots played");
+        assert.equal(broken.bridge_shot, "", "The bridge returns to the committed projection");
         assert.deepEqual(broken.state.location.position_cell, [26.5, 12.5]);
         assert.equal(broken.target, "child_trapped", "The child is selectable immediately after the cut");
         assert.deepEqual(broken.minimap.goals, [[27, 12]], "The rescue remains the current objective until its commit");

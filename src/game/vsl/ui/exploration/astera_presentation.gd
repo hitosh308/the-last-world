@@ -18,6 +18,7 @@ var _world: WeakRef
 var _replacements: Dictionary
 var _showing_pose := false
 var _showing_lift := false
+var _bridge_shot := ""
 var _blackout: ColorRect
 var _bundle: Dictionary
 var _return_shot := ""
@@ -46,6 +47,14 @@ func _show_cg(view: View, step: Dictionary) -> void:
 func _show_page(view: View) -> void:
 	# The worker's line is the cut from the retreating beast to the closed lift.
 	_show_lift(_dialogue_id == "beast_withdraws" and _page == 1)
+	var bridge := ""
+	match _dialogue_id:
+		"bridge_reach": bridge = "reach"
+		"bridge_stake": bridge = "stake" if _page == 0 else "planks"
+		"map_tube_throw": bridge = "caught"
+		"abduction": bridge = "departed"
+	if not bridge.is_empty() and not _show_bridge_shot(bridge):
+		return
 	if _dialogue_id == BakeryReturn.DIALOGUE and _return_shot.is_empty():
 		if not _show_return_shot(BakeryReturn.DIALOGUE, view):
 			return
@@ -56,7 +65,7 @@ func _show_page(view: View) -> void:
 			if _page == _pages.size() - 1:
 				shot = "prepare_tool"
 		"skiff_leaves": shot = "carry"
-		"return_under_rubble": shot = "return_hold"
+		"return_under_rubble": shot = "return_hold" if _page == 0 else "return_party"
 	if not shot.is_empty() and not _show_rescue_shot(shot):
 		_fail("invalid_projection", "astera_rescue_shot", "救助の場面を表示できません。")
 		return
@@ -77,6 +86,18 @@ func _show_rescue_shot(shot: String, timer: Timer = null) -> bool:
 	if world == null or not world.is_node_ready() or not world.show_rescue_shot(shot, timer):
 		return false
 	_rescue_shot = shot
+	return true
+
+
+func _show_bridge_shot(shot: String) -> bool:
+	if _bridge_shot == shot:
+		return true
+	var world: H2 = _world.get_ref()
+	if world == null or not world.is_node_ready() or not world.show_bridge_shot(shot):
+		if not shot.is_empty():
+			_fail("invalid_projection", "astera_bridge_shot", "橋の演出を表示できません。")
+		return false
+	_bridge_shot = shot
 	return true
 
 
@@ -152,6 +173,12 @@ func _show_cue(view: View, step: Dictionary) -> void:
 			var frames := _clip_frames(pose["resource"], pose["definition"]["frames"], clip["frames"])
 			_showing_pose = true
 			world.show_pose(projection["map"]["id"], placement_id, hidden, frames, view.timer)
+			if cue["id"] == "astera_cue_mina_reach" and not _show_bridge_shot("reach"):
+				return
+			if cue["id"] == "astera_cue_mina_throw" and not _show_bridge_shot("flight"):
+				return
+			if cue["id"] == "astera_cue_abduction_east" and not _show_bridge_shot("caught"):
+				return
 			view.show_cue(cue["duration_ms"], null, [], false, Callable())
 			return
 	_fail("invalid_reference", "cue.clip_id", "The approved pose clip is absent.")
@@ -209,6 +236,8 @@ static func _opening_sound(bell: bool) -> AudioStreamWAV:
 
 func _clear() -> void:
 	_show_lift(false)
+	_show_bridge_shot("")
+	_bridge_shot = ""
 	if not _return_shot.is_empty():
 		if is_instance_valid(_scene_motion):
 			_scene_motion.kill()

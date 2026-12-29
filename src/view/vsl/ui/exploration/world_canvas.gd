@@ -21,6 +21,7 @@ var _walking := false
 var _milliseconds := 0.0
 var _pose := {}
 var _lift_shot := false
+var _bridge_shot := ""
 var _lab_door_bounds := Rect2()
 var _guidance_timer: WeakRef
 var _rescue_shot := ""
@@ -71,12 +72,23 @@ func show_rescue_shot(shot: String, timer: Timer = null) -> bool:
 	var subject := "skiff" if shot in ["skiff", "sea_fall"] else "child_trapped"
 	var placement: Dictionary = _frame.get("placements", {}).get(subject, {})
 	if not shot.is_empty() and (_frame.get("map", {}).get("id") != "astera_harbor"
-			or not placement.get("enabled", false)):
+			or not placement.get("enabled", false)
+			or (shot == "return_hold" and not _frame["placements"].has("rubble"))):
 		return false
 	_rescue_shot = shot
 	_rescue_timer = weakref(timer) if timer != null else null
 	set_process(not _pose.is_empty() or _guidance_timer != null or _rescue_timer != null)
 	_follow()
+	queue_redraw()
+	return true
+
+
+func show_bridge_shot(shot: String) -> bool:
+	if not shot.is_empty() and (_frame.get("map", {}).get("id") != "astera_harbor"
+			or not _frame["placements"].has_all(["bridge_edge", "bridge_far_plank",
+				"stake", "mina", "child_trapped", "map_tube", "skiff"])):
+		return false
+	_bridge_shot = shot
 	queue_redraw()
 	return true
 
@@ -95,6 +107,7 @@ func show_world(frame: Dictionary) -> void:
 		_lift_shot = false
 		_rescue_shot = ""
 		_rescue_timer = null
+		_bridge_shot = ""
 	_lab_door_bounds = _object_bounds(frame["placements"].get("lab_door", {})) if frame["map"]["id"] == "astera_lab" else Rect2()
 	_follow()
 	queue_redraw()
@@ -145,6 +158,9 @@ func _follow() -> void:
 		focus = Vector2(cell[0], cell[1]) + Coordinates.CENTER
 		if subject == "skiff":
 			focus.y += 1.5
+	elif _rescue_shot == "return_hold":
+		var cell: Array = _frame["placements"]["rubble"]["cell"]
+		focus = Vector2(cell[0], cell[1]) + Coordinates.CENTER
 	coordinates.follow(Vector2i(map["width_cells"], map["height_cells"]), focus, _lab_door_bounds.end.x)
 
 
@@ -200,8 +216,9 @@ func _draw() -> void:
 	if not pose.is_empty():
 		actors.append(pose)
 	for placement: Dictionary in _frame["placements"].values():
+		var preview_rubble: bool = placement["id"] == "rubble" and _rescue_shot == "return_hold"
 		if (not _show_placement(placement) or placement["kind"] == "activation" or placement["id"] in hidden
-				or placement["id"] in _illustrated_ids):
+				or (placement["id"] in _illustrated_ids and not preview_rubble)):
 			continue
 		var cell: Array = placement["cell"]
 		var kind := "actor_sprite" if placement["kind"] == "npc" else "map_object"
@@ -212,6 +229,8 @@ func _draw() -> void:
 		var feet := Vector2(cell[0], cell[1]) + Coordinates.CENTER
 		if _rescue_shot == "sea_fall" and placement["id"] == "skiff":
 			feet.x += 3.0 * _skiff_departure()
+		if placement["id"] == "child_trapped" and _bridge_shot in ["reach", "stake", "planks"]:
+			feet += Vector2(0.46, 0.18)
 		actors.append({"id": placement["id"], "feet": feet,
 			"asset": asset, "kind": kind, "clip": "idle_" + placement["facing"], "ms": 0.0})
 	if _location.get("map_id") == _frame["map"]["id"] and "" not in hidden:
@@ -237,6 +256,7 @@ func _draw() -> void:
 			# Small diagnostic silhouettes also make absent optional art legible in a fixture.
 			draw_rect(Rect2(feet - Vector2(4, 10), Vector2(8, 10)), Color("#94b8ae"))
 			draw_rect(Rect2(feet - Vector2(2, 14), Vector2(4, 4)), Color("#e5d4b3"))
+	_draw_bridge_tube()
 	if foreground_target:
 		_draw_target()
 
@@ -244,11 +264,22 @@ func _draw() -> void:
 func _placement_asset(placement: Dictionary) -> Variant:
 	if _lift_shot and placement["id"] == "lift":
 		return "astera_event_lift_closed"
+	if not _bridge_shot.is_empty():
+		match placement["id"]:
+			"bridge_far_plank":
+				if _bridge_shot != "reach" and _bridge_shot != "stake":
+					return "astera_event_bridge_lifted"
+			"bridge_edge":
+				if _bridge_shot in ["flight", "caught", "departed"]:
+					return "astera_event_bridge_broken"
+			"child_trapped":
+				if _bridge_shot in ["reach", "stake", "planks"]:
+					return "astera_pose_child_reach"
 	return placement.get("asset_id")
 
 
 func _carrying_child() -> bool:
-	return _rescue_shot in ["carry", "sea_fall", "return_hold"]
+	return _rescue_shot in ["carry", "sea_fall", "return_hold", "return_party"]
 
 
 func _rescue_player_asset() -> String:
@@ -258,11 +289,13 @@ func _rescue_player_asset() -> String:
 
 
 func _show_placement(placement: Dictionary) -> bool:
+	if not _bridge_shot.is_empty():
+		return _bridge_visible(placement)
 	match placement["id"]:
 		"child_trapped":
 			return placement["enabled"] and not _carrying_child()
 		"skiff":
-			return placement["enabled"] and _rescue_shot != "return_hold" and _skiff_departure() < 1.0
+			return placement["enabled"] and _rescue_shot not in ["return_hold", "return_party"] and _skiff_departure() < 1.0
 		"rubble":
 			return placement["enabled"] or _rescue_shot == "return_hold"
 	return placement["enabled"]
@@ -271,6 +304,35 @@ func _show_placement(placement: Dictionary) -> bool:
 func _skiff_departure() -> float:
 	var timer: Timer = _rescue_timer.get_ref() if _rescue_timer != null else null
 	return clampf((timer.wait_time - timer.time_left) / 0.38, 0.0, 1.0) if timer != null else 0.0
+
+
+func _bridge_visible(placement: Dictionary) -> bool:
+	if not _bridge_shot.is_empty():
+		match placement["id"]:
+			"stake": return _bridge_shot != "reach"
+			"mina": return placement["enabled"] and _bridge_shot != "departed"
+			"bridge_far_plank": return placement["enabled"] and _bridge_shot != "departed"
+			"child_trapped": return true
+			"skiff": return _bridge_shot == "departed"
+			"map_tube": return false
+	return placement["enabled"]
+
+
+func _draw_bridge_tube() -> void:
+	if _bridge_shot not in ["flight", "caught", "departed"]:
+		return
+	var hand := _feet(_location) + Vector2(0.30, -0.62)
+	var point := hand
+	if _bridge_shot == "flight" and not _pose.is_empty():
+		var timer: Timer = _pose["timer"].get_ref()
+		if timer != null:
+			var elapsed := timer.wait_time - timer.time_left
+			var travel := clampf((elapsed - 0.22) / 0.47, 0.0, 1.0)
+			var cell: Array = _frame["placements"]["mina"]["cell"]
+			var from := Vector2(cell[0] + 0.25, cell[1] - 0.20)
+			point = from.lerp(hand, travel) - Vector2(0.0, 0.81 * sin(PI * travel))
+	var asset := art.get_asset("astera_event_map_tube", "map_object")
+	_draw_frame(asset, asset.get("default_frame_id"), Coordinates.logical_to_world(point).round())
 
 
 func _active_pose() -> Dictionary:
