@@ -230,7 +230,8 @@ async function play(browser, origin, [width, height, dpr]) {
     async function finishEvent(node) {
         for (let advance = 0; advance < 35; advance++) {
             const f = await wait((f, node) => (f.input_ready && f.state.scenario_node_id === node)
-                || f.cg || f.page >= 0 || f.battle || f.pose || f.retry_step || f.cue === "astera_emergency_lever_cut",
+                || f.cg || f.page >= 0 || f.battle || f.pose || f.retry_step || f.cue === "astera_emergency_lever_cut"
+                || (f.return_shot && f.cue),
                 "step toward " + node, node);
             if (f.retry_step) {
                 assert.equal(process.env.ASTERA_DEFEAT, "1");
@@ -246,6 +247,13 @@ async function play(browser, origin, [width, height, dpr]) {
                 assert.notDeepEqual(cell(f), [19, 4], "The emergency travel is still staged during the cut");
                 record("PASS E14 blackout before travel to the emergency lever");
                 await wait(f => !f.cut_visible, "E14 clears the cut");
+            } else if (f.return_shot && f.cue) {
+                assert.equal(f.event, "vs_s03_return_bakery");
+                assert.equal(f.location, "astera_backstreet", "E23 keeps the event at its original rollback point");
+                assert.equal(f.staged_map, "astera_harbor");
+                assert.equal(f.input_ready, false);
+                if (f.return_shot === "astera_clinic_front_entrance") await capture("clinic-entrance");
+                await wait((next, shot) => next.return_shot !== shot, "E23 scene advances", f.return_shot);
             } else if (f.pose) {
                 if (f.cue === "astera_cue_abduction_east") {
                     await wait(f => f.pose && f.cue_remaining <= 0.71, "soldier carries Mina");
@@ -254,6 +262,12 @@ async function play(browser, origin, [width, height, dpr]) {
                 if (f.pose === "child_trapped") await capture("08-rescue");
                 await wait(f => !f.pose, "pose cleanup");
             } else if (f.cg || f.page >= 0) {
+                if (f.return_shot === "toko_return") {
+                    assert.equal(f.staged_map, "astera_harbor");
+                    assert.equal(f.location, "astera_backstreet");
+                    assert.equal(f.input_ready, false);
+                    await capture("clinic-bakery-return");
+                }
                 if (f.cg) await capture(f.event === "vs_s00_window" ? "02-cg01" : "05-cg02");
                 if (openingLayoutPending && f.cg && !openingCgChecked) {
                     await layout(f);
@@ -538,6 +552,9 @@ async function play(browser, origin, [width, height, dpr]) {
         assert.equal(inbound.minimap.clear_of_actor, true, "The east arrival sprite clears the right-hand HUD");
         await capture("backstreet-east-entry");
         const clinic = await sayAt("west_exit", 1, 7, "vs_s03_back_at_bakery");
+        assert.ok(screens.has("clinic-bakery-return") && screens.has("clinic-entrance"),
+            "The bakery dialogue and the exterior entrance both precede the clinic arrival");
+        assert.equal(clinic.return_shot, "", "The transient harbor view leaves the scene on commit");
         assert.equal(clinic.location, "astera_clinic");
         assert.deepEqual(cell(clinic), [5, 5]);
         assert.equal(clinic.minimap.map, clinic.location);

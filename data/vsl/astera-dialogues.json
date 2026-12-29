@@ -548,7 +548,12 @@
       "pages": [
         {
           "speaker_kind": "narrator",
-          "text": "裏木戸を抜けると、トコがかまどの前で待っていた。赤い帽子を見つけるなり、駆け寄ってくる。"
+          "text": "パン屋の前でおたまの音がした。トコが赤い帽子を見つけて駆け寄る。カイは子を降ろすと、膝をついた。"
+        },
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_child_red",
+          "text": "トコさん……。"
         },
         {
           "speaker_kind": "npc",
@@ -593,11 +598,11 @@
         {
           "speaker_kind": "npc",
           "speaker_id": "astera_yui",
-          "text": "そう。……包帯、少しきつくするね。"
+          "text": "そう。……包帯の端、持ってて。少しきつくするね。"
         },
         {
           "speaker_kind": "narrator",
-          "text": "ユイは包帯を結んでから、カイの手を包んだ。そのまま目を伏せて泣いた。"
+          "text": "カイが端を押さえ、ユイが最後のひと巻きを結んだ。ユイはその手を包み、目を伏せて泣いた。"
         },
         {
           "speaker_kind": "narrator",

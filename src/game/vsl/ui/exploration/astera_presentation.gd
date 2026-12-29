@@ -3,6 +3,8 @@ extends "res://src/game/vsl/presentation_port.gd"
 
 const H2 := preload("res://src/view/vsl/ui/exploration/exploration_h2.gd")
 const CgView := preload("res://src/view/vsl/ui/dialogue/cg.gd")
+const BakeryReturn := preload("res://src/game/vsl/ui/exploration/astera_bakery_return.gd")
+const Components := preload("res://src/view/vsl/ui/common/horizon_components.gd")
 const PROTECTED_CGS := ["astera_cg01_opening_r1", "astera_cg02_wind_r1"]
 const POSE_ASSETS := [
 	"astera_cue_art_abduction", "astera_cue_art_rescue",
@@ -16,10 +18,15 @@ var _replacements: Dictionary
 var _showing_pose := false
 var _showing_lift := false
 var _blackout: ColorRect
+var _bundle: Dictionary
+var _return_shot := ""
+var _scene_motion: Tween
+var _scene_label: PanelContainer
 
 
 func _init(bundle: Dictionary, surface: View, host: Host, world: H2, replacements: Dictionary) -> void:
 	super(bundle, surface, host, world.cell_to_viewport)
+	_bundle = bundle
 	_world = weakref(world)
 	_replacements = replacements.duplicate(true)
 
@@ -36,6 +43,9 @@ func _show_cg(view: View, step: Dictionary) -> void:
 func _show_page(view: View) -> void:
 	# The worker's line is the cut from the retreating beast to the closed lift.
 	_show_lift(_dialogue_id == "beast_withdraws" and _page == 1)
+	if _dialogue_id == BakeryReturn.DIALOGUE and _return_shot.is_empty():
+		if not _show_return_shot(BakeryReturn.DIALOGUE, view):
+			return
 	super(view)
 
 
@@ -56,6 +66,10 @@ func awaits_player(run_token: String, step_index: int) -> bool:
 
 func _show_cue(view: View, step: Dictionary) -> void:
 	var cue: Dictionary = _tables["cues"].get(step.get("cue_id"), {})
+	if cue.get("id") in [BakeryReturn.ARRIVAL_CUE, BakeryReturn.ENTRANCE_CUE]:
+		if _show_return_shot(cue["id"], view, cue["duration_ms"]):
+			view.show_cue(cue["duration_ms"], null, [], false, Callable())
+		return
 	if cue.get("id") == "astera_glow":
 		var harbor: H2 = _world.get_ref()
 		if harbor == null or not harbor.show_guidance(view.timer):
@@ -107,6 +121,36 @@ func _show_cue(view: View, step: Dictionary) -> void:
 	_fail("invalid_reference", "cue.clip_id", "The approved pose clip is absent.")
 
 
+func _show_return_shot(shot: String, view: View, duration_ms := 0) -> bool:
+	var world: H2 = _world.get_ref()
+	if world == null or not world.is_inside_tree():
+		_fail("presentation_unavailable", "astera_bakery_return", "到着場面を表示できません。")
+		return false
+	var staged := BakeryReturn.project(_bundle, _host.snapshot(), shot)
+	if staged["error"] != null:
+		_finish("failed", staged["error"])
+		return false
+	_return_shot = shot
+	var location: Dictionary = staged["location"]
+	world.show_presentation_scene(staged["frame"], location)
+	if shot == BakeryReturn.ENTRANCE_CUE:
+		_scene_label = Components.panel(&"HorizonPaper")
+		_scene_label.add_child(Components.label("診療所", &"HorizonSection"))
+		view.add_child(_scene_label)
+		_scene_label.position = Vector2(32, 26)
+		var from := Vector2(location["position_cell"][0], location["position_cell"][1])
+		_scene_motion = view.create_tween()
+		_scene_motion.tween_interval(0.30)
+		_scene_motion.tween_method(_move_return_actor.bind(world, location), from, staged["threshold"],
+			maxf(0.0, float(duration_ms) / 1000.0 - 0.52))
+	return true
+
+
+func _move_return_actor(feet: Vector2, world: H2, location: Dictionary) -> void:
+	if is_instance_valid(world):
+		world.move_presentation_actor(location.merged({"position_cell": [feet.x, feet.y]}, true), 2.0)
+
+
 # Short, synthesized Foley. The bell's onset follows the blackout.
 static func _opening_sound(bell: bool) -> AudioStreamWAV:
 	var pcm := PackedByteArray()
@@ -128,6 +172,18 @@ static func _opening_sound(bell: bool) -> AudioStreamWAV:
 
 func _clear() -> void:
 	_show_lift(false)
+	if not _return_shot.is_empty():
+		if is_instance_valid(_scene_motion):
+			_scene_motion.kill()
+		_scene_motion = null
+		if is_instance_valid(_scene_label):
+			_scene_label.hide()
+			_scene_label.queue_free()
+		_scene_label = null
+		var scene_world: H2 = _world.get_ref()
+		if scene_world != null:
+			scene_world.clear_presentation_scene()
+		_return_shot = ""
 	if is_instance_valid(_blackout):
 		_blackout.hide()
 		_blackout.queue_free()

@@ -654,8 +654,16 @@
       "repeat": "once",
       "steps": [
         {
+          "kind": "play_effect",
+          "cue_id": "astera_bakery_return"
+        },
+        {
           "kind": "dialogue",
           "dialogue_id": "toko_return"
+        },
+        {
+          "kind": "play_effect",
+          "cue_id": "astera_clinic_front_entrance"
         },
         {
           "kind": "set_node",
