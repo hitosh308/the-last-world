@@ -30,7 +30,7 @@ func _ready() -> void:
 	_diagram.custom_minimum_size = Vector2(560, 132)
 	_diagram.mouse_filter = MOUSE_FILTER_IGNORE
 	column.add_child(_diagram)
-	_caption = Parts.label("", &"HorizonMuted", true)
+	_caption = Parts.label("", &"HorizonMuted")
 	column.add_child(_caption)
 	set_cut(cut)
 

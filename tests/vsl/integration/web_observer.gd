@@ -93,6 +93,7 @@ func _frame() -> Dictionary:
 	var state := game.host.snapshot() if game.host != null else {}
 	var projection := game.host.projection() if not state.is_empty() else {}
 	var astera_presentation := game._presentation as Launch.AsteraPresentation
+	var armor := astera_presentation._armor_demonstration if astera_presentation != null else null
 	var return_shot := astera_presentation._return_shot if astera_presentation != null else ""
 	var dawn_crew := astera_presentation != null and astera_presentation._dawn_crew_visible
 	frame.merge({
@@ -155,8 +156,9 @@ func _frame() -> Dictionary:
 		"event": str(game._runner._event.get("id", "")) if game._runner != null else "",
 		"step": game._runner._step_index if game._runner != null else -1,
 		"page": game._presentation._page if surface.dialogue.visible else -1,
-		"armor_demo": ("cut" if astera_presentation._armor_demonstration.cut else "both")
-			if astera_presentation != null and is_instance_valid(astera_presentation._armor_demonstration) else "",
+		"armor_demo": ("cut" if armor.cut else "both") if is_instance_valid(armor) else "",
+		"armor_above_dialogue": is_instance_valid(armor)
+			and armor.get_rect().end.y + 20.0 <= surface.dialogue.get_rect().position.y,
 		"cue": game._runner._event["steps"][game._runner._step_index].get("cue_id", "")
 			if surface.timer.time_left > 0 and game._runner._step_index < game._runner._event.get("steps", []).size() else "",
 		"retry_step": is_instance_valid(game._step_prompt),

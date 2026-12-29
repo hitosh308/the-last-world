@@ -294,6 +294,7 @@ async function play(browser, origin, [width, height, dpr]) {
                 if (f.event === "vs_s06_test_empty_armor" || f.event === "vs_s06_lift_exterior_clasp") {
                     const stage = f.event === "vs_s06_test_empty_armor" ? "both" : "cut";
                     assert.equal(f.armor_demo, stage);
+                    assert.equal(f.armor_above_dialogue, true, "The diagram leaves the dialogue readable");
                     assert.equal(f.audio_levels[1], 0, "The experiment remains visible with effects muted");
                     assert.equal(f.input_ready, false, "The diagram shares the dialogue input lock");
                     await capture("chapter-one-armor-" + stage);

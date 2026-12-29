@@ -95,10 +95,9 @@ func _show_armor_demo(view: View, cut: bool) -> void:
 	_armor_demonstration = ArmorDemonstration.new()
 	_armor_demonstration.cut = cut
 	view.add_child(_armor_demonstration)
-	_armor_demonstration.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_armor_demonstration.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_armor_demonstration.offset_top = 28
-	_armor_demonstration.offset_bottom += 28
+	_armor_demonstration.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_armor_demonstration.position.y = 28
 
 
 func _show_lift(active: bool) -> void:
