@@ -439,7 +439,7 @@ func _check_clinic_morning(rig: Route, bundle: Dictionary) -> bool:
 	var before := rig.host.snapshot()
 	field.show_world(rig.host.projection())
 	field.show_position(before["location"], 0.0, true)
-	field.set_world_tone(AsteraPresentation.CLINIC_NIGHT)
+	field.set_world_tone(AsteraPresentation.CLINIC_NIGHT, true)
 	var presenter := AsteraPresentation.new(bundle, surface, rig.host, field, {})
 	var events: Dictionary = bundle["tables"]["events"]
 	presenter.play(events["vs_s03_clinic"]["steps"][0], "clinic-light", 0)
@@ -463,7 +463,7 @@ func _check_clinic_morning(rig: Route, bundle: Dictionary) -> bool:
 		var harbor := rig.host.projection()
 		field.show_world(harbor)
 		field.show_position(dawn["location"], 0.0, true)
-		field.set_world_tone(AsteraPresentation.DAWN_LIGHT)
+		field.set_world_tone(AsteraPresentation.DAWN_LIGHT, true)
 		presenter.play(events["vs_s03_dawn"]["steps"][0], "dawn-crew", 0)
 		var seen: Array = field._world._frame["placements"]["port_worker"]["cell"]
 		_check(presenter._dawn_crew_visible and Data.cell_key(seen) == Vector2i(7, 10)

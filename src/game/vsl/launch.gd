@@ -368,7 +368,7 @@ func _show_world(frame: Dictionary) -> void:
 				tone = AsteraPresentation.CLINIC_NIGHT
 			"vs_s03_dawn_ready", "vs_s03_complete":
 				tone = AsteraPresentation.DAWN_LIGHT
-		_world.set_world_tone(tone)
+		_world.set_world_tone(tone, true)
 	_map_music = frame["map"].get("bgm_asset_id")
 	if not is_instance_valid(_battle_scene):
 		_set_music(_map_music)
