@@ -9,6 +9,7 @@ const Rules := preload("res://src/domain/vsl/event_rules.gd")
 const Growth := preload("res://src/domain/lynx/growth_rules.gd")
 const Data := preload("res://src/data/vsl/content_validation.gd")
 const AsteraNavigation := preload("res://src/game/vsl/ui/exploration/astera_navigation.gd")
+const FirstMoveHint := preload("res://src/game/vsl/ui/exploration/first_move_hint.gd")
 
 signal menu_requested
 signal details_requested
@@ -41,6 +42,10 @@ var _accept_hint := ""
 var _menu_enabled := false
 var _menu_action: StringName
 var _details_action: StringName
+var _pad_controls := false
+var _first_move := FirstMoveHint.new()
+var _moved := false
+var _feet := Vector2.ZERO
 
 
 ## Bind before controller.configure(). For an existing controller, bind it with automatic_input
@@ -89,13 +94,30 @@ func set_input_owner(owner: Owner) -> void:
 func set_menu_available(enabled: bool, action: StringName = &"") -> void:
 	_menu_enabled = enabled
 	_menu_action = action if InputMap.has_action(action) else &""
-	var key := key_hint(_menu_action)
-	_view.set_menu_hint(enabled, "メニュー [%s]" % key if not key.is_empty() else "メニュー")
+	_show_menu_hint()
 
 
 func set_details_available(action: StringName) -> void:
 	_details_action = action if InputMap.has_action(action) else &""
 	_view.enable_details(_details_action != &"")
+
+
+func enable_initial_move_hint() -> void:
+	_first_move.active = not FirstMoveHint.profile_has_seen()
+
+
+func set_pad_controls(pad: bool) -> void:
+	if _pad_controls == pad:
+		return
+	_pad_controls = pad
+	_show_menu_hint()
+	_show_target(true)
+	_update_move_hint(0.0)
+
+
+func _show_menu_hint() -> void:
+	var key := "Start" if _pad_controls and _menu_action != &"" else key_hint(_menu_action)
+	_view.set_menu_hint(_menu_enabled, "メニュー [%s]" % key if not key.is_empty() else "メニュー")
 
 
 ## Call when an external display provider becomes available between host commits.
@@ -113,6 +135,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_sync_input()
 	if not _world_has_input:
+		_update_move_hint(delta)
 		_runner.poll()
 		_sync_input()
 		return
@@ -121,10 +144,12 @@ func _physics_process(delta: float) -> void:
 	var accept := Input.is_action_pressed("ui_accept")
 	if _release_required:
 		if _input_held():
+			_update_move_hint(delta)
 			_runner.poll()
 			return
 		_release_required = false
 		_show_target()
+	_update_move_hint(delta)
 
 	var direction := Vector2i.ZERO
 	if not input.is_zero_approx():
@@ -148,6 +173,14 @@ func _physics_process(delta: float) -> void:
 	if direction == Vector2i.ZERO:
 		_view.stop_walk()
 	_sync_input()
+
+
+func _update_move_hint(delta: float) -> void:
+	var ready := _world_has_input and not _release_required
+	if _first_move.advance(delta, ready, ready and _target.is_empty(), _moved):
+		FirstMoveHint.record_profile()
+	_view.set_move_hint(("十字キー　移動" if _pad_controls else "方向キー　移動")
+		if _first_move.active and ready else "")
 
 
 func _input_held() -> bool:
@@ -217,6 +250,11 @@ func _show_world(frame: Dictionary) -> void:
 
 func _show_position(location: Dictionary, nearby: String) -> void:
 	var token := _host.map_entry_token()
+	var position: Array = location["position_cell"]
+	var feet := Vector2(position[0], position[1])
+	if _first_move.active and token == _entry_token and feet != _feet:
+		_moved = true
+	_feet = feet
 	_view.show_position(location, _controller.speed_cells_per_second, token != _entry_token)
 	_entry_token = token
 	_nearby = nearby
@@ -230,9 +268,9 @@ func _show_navigation(location: Dictionary) -> void:
 	_view.show_minimap(model, location)
 
 
-func _show_target() -> void:
+func _show_target(force := false) -> void:
 	var id := _nearby if _world_has_input and not _release_required and _can_interact(_nearby) else ""
-	if id == _target:
+	if id == _target and not force:
 		return
 	_target = id
 	var caption := ""
@@ -256,7 +294,8 @@ func _show_target() -> void:
 		if placement["kind"] == "npc":
 			var npc: Dictionary = _bundle["tables"]["npcs"][placement["npc_id"]]
 			action = "%sと話す" % npc["name"]
-		caption = "[%s]  %s" % [_accept_hint, action] if not _accept_hint.is_empty() else action
+		var key := "A" if _pad_controls else _accept_hint
+		caption = "[%s]  %s" % [key, action] if not key.is_empty() else action
 	_view.show_target(id, caption)
 
 

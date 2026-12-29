@@ -67,6 +67,8 @@ var _hp: Components.Gauge
 var _ap: Components.Gauge
 var _context_card: PanelContainer
 var _context: Label
+var _target_caption := ""
+var _move_hint := ""
 var _menu: Button
 var _pixel_transform := Transform2D.IDENTITY
 var _layout_size := Vector2.ZERO
@@ -220,12 +222,27 @@ func _minimap_visible() -> bool:
 
 func show_target(id: String, caption: String) -> void:
 	_world.show_target(id)
-	_context.text = caption
-	_context_card.visible = not id.is_empty()
+	_target_caption = caption
+	_show_context()
+
+
+func set_move_hint(caption: String) -> void:
+	if _move_hint == caption:
+		return
+	_move_hint = caption
+	_show_context()
+
+
+func _show_context() -> void:
+	_context.text = _move_hint if _target_caption.is_empty() else _target_caption
+	_context_card.visible = not _context.text.is_empty()
 
 
 func set_hud_visible(enabled: bool) -> void:
+	if _hud.visible == enabled:
+		return
 	_hud.visible = enabled
+	_layout_minimap()
 
 
 func set_menu_hint(enabled: bool, hint: String) -> void:
@@ -311,7 +328,6 @@ func _layout() -> void:
 	_hud_margin = margin
 	var half := region.size.x / 2.0
 	var lead_width := clampf(region.size.x * 0.177, 172.0, 310.0)
-	var context_width := minf(half, 288.0)
 	_objective_width = clampf(region.size.x * 0.25, 190.0, 384.0)
 	_fit_objective()
 	_fit_region(margin)
@@ -319,7 +335,18 @@ func _layout() -> void:
 	_layout_minimap()
 	_place(_leader_card, Vector2.DOWN, Vector2.DOWN, Rect2(margin, -margin, lead_width, 0))
 	_place(_menu, Vector2.ONE, Vector2.ONE, Rect2(-margin, -margin, 0, 0))
-	_place(_context_card, Vector2(0.5, 1), Vector2(0.5, 1), Rect2(-context_width / 2.0, -margin - 8.0, context_width, 0))
+	_layout_context(half)
+
+
+func _layout_context(half: float) -> void:
+	var width := minf(half, 288.0)
+	var left := _hud_margin + _leader_card.size.x + HUD_GAP
+	var right := _hud.size.x - _hud_margin - _menu.size.x - HUD_GAP
+	var rise := 0.0
+	if half - width / 2.0 < left or half + width / 2.0 > right:
+		rise = maxf(_leader_card.size.y, _menu.size.y)
+	_place(_context_card, Vector2(0.5, 1), Vector2(0.5, 1),
+		Rect2(-width / 2.0, -_hud_margin - HUD_GAP - rise, width, 0))
 
 
 func _fit_region(margin: float) -> void:
@@ -347,7 +374,7 @@ func _layout_minimap() -> void:
 	if _minimap != null:
 		var width := maxf(_objective_width, MinimapPanel.MIN_WIDTH)
 		_place(_minimap, Vector2.RIGHT, Vector2.RIGHT, Rect2(-width - _hud_margin, _hud_margin, width, 0))
-		if _minimap_visible() and _hud.size.x > 0.0:
+		if _hud.visible and _minimap_visible() and _hud.size.x > 0.0:
 			var left := (_hud.size.x - width - _hud_margin) * Coordinates.SIZE.x / _hud.size.x
 			var padding := Coordinates.ACTOR / 2.0 + HUD_GAP
 			limit = maxf(padding, left - padding)
@@ -441,6 +468,8 @@ func _build_hud() -> void:
 	_menu.pressed.connect(menu_requested.emit)
 	_hud.add_child(_menu)
 	_menu.hide()
+	_menu.resized.connect(func() -> void: _layout_context(_hud.size.x / 2.0))
+	_leader_card.resized.connect(func() -> void: _layout_context(_hud.size.x / 2.0))
 
 
 static func _vital(kind: Components.GaugeKind) -> Components.Gauge:

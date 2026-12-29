@@ -393,11 +393,14 @@ async function play(browser, origin, [width, height, dpr]) {
         assert.equal(laboratory.placements.fogged_window?.asset_id, "astera_opening_fogged_window");
         assert.equal(laboratory.collision[5][11], true);
         assert.deepEqual(laboratory.minimap.goals, [[3, 2]]);
+        assert.equal(laboratory.minimap.clear_of_lab_door, true, "The closed door clears the upper-right HUD");
+        assert.deepEqual(laboratory.hud_context, { text: "方向キー　移動", is_clear: true });
         await capture("laboratory-opening");
         await page.keyboard.down("Tab");
         const details = await wait(f => f.buttons.some(b => b.text === "閉じる"), "exploration details via Tab");
         await layout(details);
         assert.deepEqual(details.minimap, {});
+        assert.deepEqual(details.hud_context, {}, "The exploration hint is hidden behind details");
         assert.equal(details.input_ready, false);
         assert.deepEqual(details.state, laboratory.state, "opening the details preserves the current run");
         await capture("laboratory-exploration-details");
@@ -412,6 +415,9 @@ async function play(browser, origin, [width, height, dpr]) {
         const labOpened = await sayAt("lab_door", 11, 6, "vs_s00_exit_ready");
         assert.equal(labOpened.collision[5][11], false);
         assert.deepEqual(labOpened.minimap.goals, [[11, 5]]);
+        assert.equal(labOpened.minimap.clear_of_lab_door, true, "The open door clears the upper-right HUD");
+        assert.notEqual(labOpened.hud_context.text, "方向キー　移動", "The first-move hint expires");
+        assert.equal(await page.evaluate(() => localStorage.getItem("the-last-world-vsl-first-move-hint")), "1");
         await capture("laboratory-door-open");
         await walk(11, 5, true);
         const morning = await finishEvent("vs_s01_morning");
@@ -558,6 +564,7 @@ async function play(browser, origin, [width, height, dpr]) {
             await button("ロードする");
             const restored = await wait((f, node) => f.input_ready && f.state.scenario_node_id === node, "restart " + slot, complete);
             assert.equal(restored.opening_page, -1);
+            assert.notEqual(restored.hud_context.text, "方向キー　移動", "Loading a save does not repeat the opening hint");
             assert.deepEqual(restored.minimap, {}, "Loading dawn does not resurrect the old return guidance");
             assert.deepEqual(restored.state.growth, done.state.growth);
             assert.deepEqual(restored.state.claimed_reward_ids, done.state.claimed_reward_ids);

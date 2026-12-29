@@ -21,6 +21,7 @@ var _walking := false
 var _milliseconds := 0.0
 var _pose := {}
 var _lift_shot := false
+var _lab_door_bounds := Rect2()
 var _guidance_timer: WeakRef
 const GUIDANCE_LIGHTS := ["guide_outer", "guide_middle", "guide_inner"]
 
@@ -76,6 +77,7 @@ func show_world(frame: Dictionary) -> void:
 	_frame = frame
 	if frame["map"]["id"] != "astera_harbor":
 		_lift_shot = false
+	_lab_door_bounds = _object_bounds(frame["placements"].get("lab_door", {})) if frame["map"]["id"] == "astera_lab" else Rect2()
 	_follow()
 	queue_redraw()
 
@@ -119,7 +121,19 @@ func _follow() -> void:
 	elif _lift_shot:
 		var cell: Array = _frame["placements"]["lift"]["cell"]
 		focus = Vector2(cell[0], cell[1]) + Coordinates.CENTER
-	coordinates.follow(Vector2i(map["width_cells"], map["height_cells"]), focus)
+	coordinates.follow(Vector2i(map["width_cells"], map["height_cells"]), focus, _lab_door_bounds.end.x)
+
+
+func _object_bounds(placement: Dictionary) -> Rect2:
+	if art == null or not placement.get("enabled", false):
+		return Rect2()
+	var asset := art.get_asset(placement["asset_id"], "map_object")
+	var frame: Dictionary = asset.get("frames", {}).get(asset.get("default_frame_id"), {})
+	if frame.is_empty():
+		return Rect2()
+	var cell: Array = placement["cell"]
+	var feet := Coordinates.logical_to_world(Vector2(cell[0], cell[1]) + Coordinates.CENTER).round()
+	return Rect2(feet - frame["anchor"], frame["rect"].size)
 
 
 func set_illustration(active: bool, replaced: Array) -> void:

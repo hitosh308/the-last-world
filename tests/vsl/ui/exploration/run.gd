@@ -5,6 +5,7 @@ const Art := preload("res://src/view/vsl/ui/exploration/world_art.gd")
 const Fixture := preload("res://tests/vsl/ui/exploration/fixture.gd")
 const Scene := preload("res://tests/vsl/ui/exploration/fixture.tscn")
 const Details := preload("res://src/view/vsl/ui/exploration/details.gd")
+const FirstMoveHint := preload("res://src/game/vsl/ui/exploration/first_move_hint.gd")
 
 var _checks := 0
 var _failures := 0
@@ -16,6 +17,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_coordinates()
+	_first_move()
 	var game: Fixture = Scene.instantiate()
 	root.add_child(game)
 	_check(game.failure == null, "Fixture content loads through ContentLoader")
@@ -23,6 +25,7 @@ func _run() -> void:
 		_art(game)
 		await _explore(game)
 		await _region_labels(game)
+		await _context_priority(game)
 		await _details(game)
 	game.free()
 	print("UI-IMP-03: %d checks, %d failures" % [_checks, _failures])
@@ -64,6 +67,47 @@ func _coordinates() -> void:
 		"Input uses the same shifted camera as the world")
 	_check(coords.limit_focus_right(float(Coordinates.SIZE.x)) and coords.camera_origin == Vector2(-24, -15),
 		"Closing the panel restores the map-centered camera")
+	var door_right := 324.0
+	coords.follow(Vector2i(15, 10), Vector2(4.5, 7.5), door_right)
+	coords.limit_focus_right(302.0)
+	_check(door_right - coords.camera_origin.x <= 302.0, "The lab door fits clear of the minimap")
+	var door := Vector2(11.5, 5.5)
+	_check(coords.local_to_cell(coords.logical_to_local(door)) == Vector2i(11, 5),
+		"The compensated camera hits the existing lab door cell")
+	coords.follow(Vector2i(15, 10), Vector2(1.5, 7.5), door_right)
+	coords.limit_focus_right(200.0)
+	_check(36.0 - coords.camera_origin.x >= Coordinates.ACTOR / 2.0,
+		"On a very narrow display the hero remains visible at the west edge")
+	coords.limit_focus_right(float(Coordinates.SIZE.x))
+	_check(coords.camera_origin == Vector2(-60, -15), "Hiding the HUD releases the door clearance")
+
+
+func _first_move() -> void:
+	var early := FirstMoveHint.new()
+	early.active = true
+	_check(not early.advance(20.0, false, false, false), "Opening and held inputs do not start the hint clock")
+	_check(not early.advance(1.0, true, true, true), "The first walk leaves the hint visible until two seconds")
+	_check(not early.advance(2.0, true, false, true), "An interaction prompt does not count as visible hint time")
+	_check(early.advance(1.0, true, true, true), "The hint ends after two visible seconds and a walk")
+	var idle := FirstMoveHint.new()
+	idle.active = true
+	_check(not idle.advance(7.99, true, true, false) and idle.advance(0.01, true, true, false),
+		"The hint expires after eight seconds even when the hero stays put")
+
+
+func _context_priority(game: Fixture) -> void:
+	var view = game.h2
+	view.show_target("", "")
+	view.set_move_hint("十字キー　移動")
+	_check(view._context_card.visible and view._context.text == "十字キー　移動",
+		"The move hint uses the existing bottom context slot")
+	view.show_target("guide", "[A] 案内人と話す")
+	_check(view._context.text == "[A] 案内人と話す", "The interaction prompt takes precedence")
+	view.show_target("", "")
+	_check(view._context.text == "十字キー　移動", "Leaving the target restores a still-active move hint")
+	view.set_move_hint("")
+	await _frames(2)
+	_check(not view._context_card.visible, "The bottom context closes after the hint expires")
 
 
 func _art(game: Fixture) -> void:
