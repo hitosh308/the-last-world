@@ -28,7 +28,7 @@ if ($Mode -in 'Test', 'Web') {
 }
 
 function Invoke-VslSuite {
-    param([string]$Suite, [string]$Label, [string[]]$UserArgs = @())
+    param([string]$Suite, [string]$Label, [string[]]$UserArgs = @(), [string]$ProjectPath = $vslProject)
 
     $profile = Join-Path $build ("vsl-test-" + [guid]::NewGuid())
     New-Item -ItemType Directory -Path $profile | Out-Null
@@ -41,7 +41,7 @@ function Invoke-VslSuite {
         $env:XDG_DATA_HOME = $profile
         $env:VSL_TEST_PROFILE = $profile
         $ErrorActionPreference = 'Continue'
-        $output = & $godot --headless --path $vslProject --script "res://tests/vsl/$Suite.gd" -- @UserArgs 2>&1
+        $output = & $godot --headless --path $ProjectPath --script "res://tests/vsl/$Suite.gd" -- @UserArgs 2>&1
         $code = $LASTEXITCODE
     }
     finally {
@@ -67,6 +67,10 @@ function Invoke-VslSuite {
         $lines -cmatch '^UI-IMP-03: [1-9][0-9]* checks, 0 failures$'
     } elseif ($Suite -eq 'ui/battle/run') {
         $lines -cmatch '^HORIZON BATTLE UI: [1-9][0-9]* passed, 0 failed, [1-9][0-9]* total$'
+    } elseif ($Suite -eq 'astera/run') {
+        $lines -cmatch '^ASTERA G1: [1-9][0-9]* passed, 0 failed$'
+    } elseif ($Suite -eq 'astera/controls') {
+        $lines -cmatch '^ASTERA CONTROLS: [1-9][0-9]* passed, 0 failed$'
     } else {
         $lines -cmatch '^(VSL .*: [1-9][0-9]* passed, 0 failed(, [0-9]+ total)?|PASS: native boot [a-z0-9-]+)$'
     }
@@ -146,6 +150,10 @@ if ($Mode -in 'Test', 'VslTest') {
     Invoke-VslSuite 'contracts/boot' 'boot-005' @('--probe=005', '--prototype=005', '--demo')
     Invoke-VslSuite 'contracts/boot' 'boot-006' @('--probe=006', '--prototype=006', '--exploration-art', '--battle-fx')
     Invoke-VslSuite 'integration/native_isolation' 'native-isolation'
+    if ($Mode -eq 'Test' -and (Test-Path (Join-Path $root 'data/vsl/manifest.json'))) {
+        Invoke-VslSuite 'astera/run' 'astera-g1' @('--g1') -ProjectPath $root
+        Invoke-VslSuite 'astera/controls' 'astera-controls' @('--mode=vsl') -ProjectPath $root
+    }
     exit 0
 }
 if ($Mode -eq 'VslWeb') {

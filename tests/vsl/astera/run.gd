@@ -320,6 +320,7 @@ func _check_g1() -> void:
 					_check(final["status"] == "ok" and final["candidate"]["scenario_node_id"] == "vs_s03_complete"
 						and rig.saves.capture_manual()["status"] == "ok"
 						and rig.encounter_rolls == 0, "Official sequence ends at the dawn save point without a normal encounter")
+					await _check_resume(rig, loaded["bundle"], 2)
 	rig.controller.free()
 
 
@@ -566,26 +567,30 @@ func _check_rescue_shots(rig: Route) -> void:
 	field.free()
 
 
-func _check_resume(rig: Route, bundle: Dictionary) -> void:
-	_check(rig.writes.size() == 1 and rig.writes[0]["status"] == "saved", "Dawn fixture commits one autosave")
+func _check_resume(rig: Route, bundle: Dictionary, auto_generation := 1) -> void:
+	_check(rig.writes.size() == auto_generation and rig.writes.all(func(write: Dictionary) -> bool:
+		return write["status"] == "saved"), "Each expected checkpoint commits one autosave")
 	var captured := rig.saves.capture_manual()
 	var empty := await rig.saves.load("manual")
 	if captured["status"] != "ok" or empty["status"] != "empty":
-		_check(false, "Capture eligible fixture manual save")
+		_check(false, "Capture eligible dawn manual save")
 		return
-	var manual := await rig.saves.save("manual", captured["candidate"], empty["expected"], "astera-fixture-manual")
-	_check(manual["status"] == "saved", "Write eligible fixture manual save")
+	var manual := await rig.saves.save("manual", captured["candidate"], empty["expected"], "astera-dawn-manual-test")
+	_check(manual["status"] == "saved", "Write eligible dawn manual save")
 	for slot in ["auto", "manual"]:
 		var resumed := _new_route(bundle)
 		if resumed == null:
 			return
 		var loaded := await resumed.saves.load(slot)
-		_check(loaded["status"] == "ok" and loaded["generation"] == 1, "Read isolated fixture %s slot" % slot)
+		var generation := auto_generation if slot == "auto" else 1
+		_check(loaded["status"] == "ok" and loaded["generation"] == generation, "Read isolated dawn %s slot" % slot)
 		if loaded["status"] == "ok":
 			var acquired := resumed.host.acquire("load", resumed.host.snapshot()["revision"])
 			var commit := resumed.host.commit(acquired["base_revision"], acquired["run_token"], loaded["candidate"])
 			var live := resumed.host.snapshot()
 			_check(commit["error"] == null and live["scenario_node_id"] == "vs_s03_complete"
+				and live["checkpoint_id"] == rig.host.snapshot()["checkpoint_id"]
+				and live["location"] == rig.host.snapshot()["location"]
 				and live["growth"] == rig.host.snapshot()["growth"]
 				and live["claimed_reward_ids"] == rig.host.snapshot()["claimed_reward_ids"]
 				and live["completed_event_ids"] == rig.host.snapshot()["completed_event_ids"],

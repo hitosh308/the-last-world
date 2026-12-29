@@ -467,7 +467,7 @@ jobs:
         shell: bash
     env:
       PLAYWRIGHT_BROWSERS_PATH: *browser-path
-      ASTERA_ROUTE: ${{ matrix.size == '1120x704' && matrix.dpr == 1 && 'full' || (github.event_name == 'workflow_dispatch' && 'full-with-layout' || 'smoke') }}
+      ASTERA_ROUTE: ${{ matrix.size == '1120x704' && matrix.dpr == 1 && 'full' || ((matrix.size == '1024x768' && matrix.dpr == 1 || github.event_name == 'workflow_dispatch') && 'full-with-layout' || 'smoke') }}
       ASTERA_VIEWPORT: "${{ matrix.size }}x${{ matrix.dpr }}"
       ASTERA_DEFEAT: "${{ matrix.size == '1120x704' && matrix.dpr == 1 && '1' || '0' }}"
     steps:

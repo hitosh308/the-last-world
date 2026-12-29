@@ -27,3 +27,9 @@ XDG_DATA_HOME="$root/$stage/g1-profile" "$godot" --headless --path "$root"     -
 if grep -E '^(SCRIPT )?ERROR:' "$stage/g1.log"; then
     exit 1
 fi
+
+XDG_DATA_HOME="$root/$stage/controls-profile" "$godot" --headless --path "$root" \
+    --script res://tests/vsl/astera/controls.gd -- --mode=vsl 2>&1 | tee "$stage/controls.log"
+if grep -E '^(SCRIPT )?ERROR:' "$stage/controls.log"; then
+    exit 1
+fi
