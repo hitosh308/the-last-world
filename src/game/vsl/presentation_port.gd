@@ -74,11 +74,7 @@ func play(step: Dictionary, run_token: String, step_index: int) -> void:
 			_page = 0
 			_show_page(view)
 		"show_cg":
-			var cg := _assets.resolve(step.get("asset_id") if Data.valid_id(step.get("asset_id")) else "", "cg")
-			if cg["error"] != null:
-				_finish("failed", cg["error"])
-				return
-			view.cg.show_picture(cg["resource"], cg["definition"].get("caption", ""), _allow_cancel)
+			_show_cg(view, step)
 		"play_effect":
 			_show_cue(view, step)
 		_:
@@ -89,6 +85,14 @@ func play(step: Dictionary, run_token: String, step_index: int) -> void:
 func cancel(run_token: String) -> void:
 	if not _token.is_empty() and run_token == _token:
 		_clear()
+
+
+func _show_cg(view: View, step: Dictionary) -> void:
+	var asset := _assets.resolve(step.get("asset_id") if Data.valid_id(step.get("asset_id")) else "", "cg")
+	if asset["error"] != null:
+		_finish("failed", asset["error"])
+		return
+	view.cg.show_picture(asset["resource"], asset["definition"].get("caption", ""), _allow_cancel)
 
 
 func _show_page(view: View) -> void:

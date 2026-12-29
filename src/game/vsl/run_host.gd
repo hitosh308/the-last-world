@@ -40,6 +40,10 @@ const SAVE_STATUSES := ["saved", "ok", "recovered", "empty", "corrupt", "unsuppo
 	@abstract func play(step: Dictionary, run_token: String, step_index: int) -> void
 	@abstract func cancel(run_token: String) -> void
 
+	## A live interactive surface may stay open until the player confirms it.
+	func awaits_player(_run_token: String, _step_index: int) -> bool:
+		return false
+
 
 signal committed(revision: int, map_entry_token: String)
 signal operation_closed(run_token: String)
