@@ -280,6 +280,8 @@ func _check_g1() -> void:
 	var rig := _new_route(loaded["bundle"])
 	if rig == null:
 		return
+	# Match the Web route fixture for the scripted black beast victory.
+	rig.runner._rng.seed = 17
 	var auto := await rig.saves.load("auto")
 	_check(auto["status"] == "empty", "G1 test profile starts empty")
 	rig.runner.configure_autosave("auto", auto["expected"], rig.saves.reconcile)
