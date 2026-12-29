@@ -342,6 +342,7 @@ func _check_chapter_one(rig: Route) -> void:
 			and _event(rig, Vector2i(7, 5), "vs_s04_reach_iron_beast")):
 		return
 	var pending := rig.host.snapshot()
+	_check_chapter_join_slots(rig, pending["growth"])
 	_check(pending["scenario_node_id"] == "vs_s04_m01_pending" and pending["checkpoint_id"] == "eden_iron_approach"
 		and pending["growth"] == prologue["growth"] and pending["claimed_reward_ids"] == prologue["claimed_reward_ids"],
 		"The dawn save leads into Chapter 1 without changing the party or prologue rewards")
@@ -437,6 +438,21 @@ func _check_maintenance_patrols(rig: Route) -> bool:
 		and rig.host.snapshot()["claimed_reward_ids"].keys() == [VICTORY_KEY],
 		"Both ordinary battles award EXP without consuming story or fixed rewards")
 	return true
+
+
+func _check_chapter_join_slots(rig: Route, growth: Dictionary) -> void:
+	var moved := growth.duplicate(true)
+	moved["active_slots"] = [null, "astera_kai", null, null]
+	var rina := rig.party.prepare_join(moved, "eden_rina_join", rig.runner._bundle)
+	_check(rina["error"] == null and rina["state"]["active_slots"] == ["eden_rina", "astera_kai", null, null],
+		"Rina can join when the player moved Kai into her usual slot")
+	if rina["error"] != null:
+		return
+	moved = rina["state"]
+	moved["active_slots"] = ["eden_rina", null, "astera_kai", null]
+	var gald := rig.party.prepare_join(moved, "novapolis_gald_join", rig.runner._bundle)
+	_check(gald["error"] == null and gald["state"]["active_slots"] == ["eden_rina", "novapolis_gald", "astera_kai", null],
+		"Gald fills another open slot without displacing a player-arranged party")
 
 
 func _check_workwear(rig: Route) -> void:

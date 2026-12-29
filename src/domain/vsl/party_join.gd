@@ -35,12 +35,21 @@ static func join(growth: Dictionary, preset_id: String, bundle: Dictionary) -> D
 		for id: String in additions[key]:
 			if candidate[key].has(id):
 				return _invalid("duplicate_id", "growth.%s.%s" % [key, id], "The instance ID is already owned.")
+	var waiting: Array[String] = []
 	for index in range(4):
 		var unit: Variant = additions["active_slots"][index]
 		if unit == null:
 			continue
 		if candidate["active_slots"][index] != null:
-			return _invalid("slot_occupied", "growth.active_slots[%d]" % index, "The battle slot is already occupied.")
+			if not preset.get("allow_slot_fallback", false):
+				return _invalid("slot_occupied", "growth.active_slots[%d]" % index, "The battle slot is already occupied.")
+			waiting.append(unit)
+		else:
+			candidate["active_slots"][index] = unit
+	for unit: String in waiting:
+		var index: int = candidate["active_slots"].find(null)
+		if index == -1:
+			break
 		candidate["active_slots"][index] = unit
 	for id: String in additions["inventory"]:
 		var count: int = candidate["inventory"].get(id, 0) + int(additions["inventory"][id])

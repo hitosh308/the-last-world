@@ -487,7 +487,7 @@ async function play(browser, origin, [width, height, dpr]) {
         await button("選んだ品を装備");
         await wait(f => f.state.growth.members.astera_kai.equipment_slots.armor === "eden_light_workwear_01",
             "light workwear commits through the menu");
-        await button("探索へ戻る");
+        await button("メニューへ戻る");
         await button("戻る");
         await ready();
         await interact("pressure_gate", 7, 5);

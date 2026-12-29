@@ -29,6 +29,7 @@
     {
       "id": "eden_rina_join",
       "kind": "join",
+      "allow_slot_fallback": true,
       "members": [
         {
           "unit_id": "eden_rina",
@@ -52,6 +53,7 @@
     {
       "id": "novapolis_gald_join",
       "kind": "join",
+      "allow_slot_fallback": true,
       "members": [
         {
           "unit_id": "novapolis_gald",

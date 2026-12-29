@@ -78,7 +78,7 @@ func _ready() -> void:
 	Style.place(Style.label(_text("Growth & Formation"), 34), canvas, Rect2(22, 21, 660, 50))
 	_mode = Style.label("", 14, Style.MINT)
 	Style.place(_mode, canvas, Rect2(24, 74, 780, 26))
-	var close := Style.button(_text("Close"))
+	var close := Style.button("メニューへ戻る" if _embedded else _text("Close"))
 	close.pressed.connect(close_selected.emit)
 	Style.place(close, canvas, Rect2(974, 32, 126, 36))
 

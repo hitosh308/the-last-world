@@ -49,7 +49,7 @@ const SCHEMAS := {
 	"checkpoints": {"map_id": "id", "spawn_id": "id", "conditions": "array",
 		"allow_manual": "bool", "autosave_on_reach": "bool"},
 	"party_presets": {"kind": ["initial", "join"], "members": "members", "inventory": "object",
-		"equipment": "equipment_instances"},
+		"equipment": "equipment_instances", "allow_slot_fallback?": "bool"},
 	"scenario_nodes": {"label?": "string"},
 	"flag_defs": {"type": ["bool", "int", "enum"], "default": "any", "min?": "int", "max?": "int", "values?": "nonempty_array"},
 	"rewards": {"item_counts": "object", "equipment": "equipment_instances"},
@@ -964,6 +964,8 @@ static func _equipment_instance(row: Dictionary, tables: Dictionary) -> Dictiona
 
 
 func _preset(row: Dictionary, path: String) -> bool:
+	if row.has("allow_slot_fallback") and row["kind"] != "join":
+		return _fail("invalid_record", path + ".allow_slot_fallback", "Only joining presets can use slot fallback.")
 	if (row["members"].is_empty() or not _counts(row["inventory"], 0, path + ".inventory")
 			or not _equipment(row["equipment"], path + ".equipment")):
 		return _fail("invalid_record", path, "A party preset requires at least one member.")
