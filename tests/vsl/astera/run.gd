@@ -16,6 +16,10 @@ const Session := preload("res://src/domain/battle/battle_session.gd")
 const HARBOR := "astera_harbor"
 const ALLEY := "astera_backstreet"
 const FIXED := "astera_black_beast"
+const TRIAL_DIR_ARG := "--trial-dir="
+const TRIAL_FILES := ["dawn.json", "m01.json", "b01.json", "ending.json", "chapter-balance.json"]
+const BALANCE_SEEDS := 24
+const BALANCE_POLICIES := ["part_first", "core_first", "attack_only"]
 const VICTORY_KEY := "fixed:astera_quay_beast"
 const CARDINALS := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 
@@ -39,10 +43,19 @@ class Route extends RefCounted:
 		return encounter_default if encounter_values.is_empty() else encounter_values.pop_front()
 
 
+var _trial_dir := ""
+var _balance_rows: Array[Dictionary] = []
+
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args == PackedStringArray(["--g1"]):
+	if not args.is_empty() and args[0] == "--g1":
+		if not _prepare_trial_dir(args):
+			quit(1)
+			return
 		await _check_g1()
+		if not _trial_dir.is_empty():
+			_write_trial_evidence()
 		await process_frame
 		print("ASTERA G1: %d passed, %d failed" % [_passed, _failed])
 		quit(1 if _failed else 0)
@@ -62,6 +75,61 @@ func _run() -> void:
 	await process_frame
 	print("ASTERA 02: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed else 0)
+
+
+func _prepare_trial_dir(args: PackedStringArray) -> bool:
+	if args.size() == 1:
+		return true
+	if args.size() != 2 or not args[1].begins_with(TRIAL_DIR_ARG):
+		printerr("Use --g1 [--trial-dir=<new absolute directory>].")
+		return false
+	var path := args[1].trim_prefix(TRIAL_DIR_ARG)
+	if not path.is_absolute_path() or DirAccess.dir_exists_absolute(path) or FileAccess.file_exists(path):
+		printerr("Trial evidence needs a new absolute directory: ", path)
+		return false
+	var error := DirAccess.make_dir_absolute(path)
+	if error != OK:
+		printerr("Cannot create trial evidence directory: ", error_string(error))
+		return false
+	_trial_dir = path
+	return true
+
+
+func _capture_trial_slot(name: String, loaded: Dictionary, node: String, generation: int) -> void:
+	if _trial_dir.is_empty():
+		return
+	var ready: bool = (loaded["status"] == "ok" and loaded["generation"] == generation
+		and loaded["candidate"]["scenario_node_id"] == node)
+	_check(ready, "Trial save is readable at %s generation %d" % [name, generation])
+	if not ready:
+		return
+	var bytes := FileAccess.get_file_as_bytes("user://vsl/auto.json")
+	_check(not bytes.is_empty() and _write_trial_file(name + ".json", bytes), "Capture trial save " + name)
+
+
+func _write_trial_file(name: String, bytes: PackedByteArray) -> bool:
+	var path := _trial_dir.path_join(name)
+	if FileAccess.file_exists(path):
+		return false
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return false
+	var stored := file.store_buffer(bytes)
+	file.close()
+	return stored and FileAccess.get_file_as_bytes(path) == bytes
+
+
+func _write_trial_evidence() -> void:
+	var expected := 2 * BALANCE_POLICIES.size() * BALANCE_SEEDS
+	_check(_balance_rows.size() == expected, "Chapter balance records %d scheduled battles" % expected)
+	if _failed != 0:
+		return
+	var report := {"schema_version": 1, "kind": "independent_boss_simulations",
+		"source": "official_route_live_battle_starts", "runs": _balance_rows}
+	_check(_write_trial_file("chapter-balance.json", (JSON.stringify(report, "  ") + "\n").to_utf8_buffer()),
+		"Write the chapter balance report")
+	for name: String in TRIAL_FILES:
+		_check(FileAccess.file_exists(_trial_dir.path_join(name)), "Trial evidence includes " + name)
 
 
 func _check_map_data(bundle: Dictionary) -> void:
@@ -329,6 +397,7 @@ func _check_g1() -> void:
 					_check(final["status"] == "ok" and final["candidate"]["scenario_node_id"] == "vs_s03_complete"
 						and rig.saves.capture_manual()["status"] == "ok"
 						and rig.encounter_rolls == 0, "Official sequence ends at the dawn save point without a normal encounter")
+					_capture_trial_slot("dawn", final, "vs_s03_complete", 2)
 					await _check_resume(rig, loaded["bundle"], 2)
 					await _check_chapter_one(rig)
 	rig.controller.free()
@@ -358,6 +427,7 @@ func _check_chapter_one(rig: Route) -> void:
 	_check(saved["status"] == "ok" and saved["generation"] == 5
 		and saved["candidate"]["scenario_node_id"] == "vs_s04_m01_pending",
 		"The official playable route can resume immediately before M01")
+	_capture_trial_slot("m01", saved, "vs_s04_m01_pending", 5)
 	if not _check_maintenance_patrols(rig):
 		return
 	rig.encounter_default = 0.99999
@@ -409,6 +479,7 @@ func _check_chapter_one(rig: Route) -> void:
 			VICTORY_KEY, "fixed:eden_iron_battle", "fixed:novapolis_captain_battle", "eden_workwear_supplies"])
 		and rig.saves.capture_manual()["status"] == "ok",
 		"Chapter-end save includes both boss victories, the optional reward and the original prologue reward")
+	_capture_trial_slot("ending", ending, "vs_s07_complete", 11)
 	if ending["status"] == "ok":
 		var restored := _new_route(rig.runner._bundle)
 		var state := restored.host.snapshot()
@@ -431,6 +502,7 @@ func _check_captain_recovery(route: Route) -> void:
 		and saved["candidate"]["claimed_reward_ids"].has("fixed:eden_iron_battle")
 		and not saved["candidate"]["claimed_reward_ids"].has("fixed:novapolis_captain_battle"))
 	_check(ready, "B01's real autosave preserves M01 and leaves B01 pending")
+	_capture_trial_slot("b01", saved, "vs_s07_b01_pending", 9)
 	if not ready:
 		return
 	var rig := _new_route(route.runner._bundle)
@@ -587,6 +659,8 @@ func _fight_chapter_boss(rig: Route, approach: Vector2i, encounter: String, core
 	if not aim_first:
 		wanted.append("novapolis_gald")
 	_check(battle.start["active_slots"].slice(0, wanted.size()) == wanted, "Roster at the start of " + encounter)
+	if not _trial_dir.is_empty():
+		_measure_chapter_boss(battle, encounter, core, part)
 	if aim_first:
 		_check(_play(battle.session, [], "guard").get("outcome") == "defeat", "Guard-only M01 reaches defeat")
 		_check(rig.runner.battle_exit(_exit(battle, "retry", 1), battle.scene)["error"] == null
@@ -625,7 +699,39 @@ func _fight_chapter_boss(rig: Route, approach: Vector2i, encounter: String, core
 	return rewarded
 
 
-func _play_chapter(session: RefCounted, core: String, part: String, target_part: bool) -> Dictionary:
+func _measure_chapter_boss(battle: RefCounted, encounter: String, core: String, part: String) -> void:
+	for policy: String in BALANCE_POLICIES:
+		var victories := 0
+		var defeats := 0
+		var breaks := 0
+		for seed in range(1, BALANCE_SEEDS + 1):
+			var rng := RandomNumberGenerator.new()
+			rng.seed = seed
+			var setup := Session.create_lynx(battle.start, battle.catalog, battle.lynx["context"],
+				battle.lynx["rules"], func(_tag: String) -> float: return rng.randi() / 4294967296.0)
+			if setup["error"] != null:
+				_check(false, "Balance setup failed for %s/%s/%d: %s" % [encounter, policy, seed, setup["error"]])
+				return
+			var run := _play_chapter(setup["session"], core, part, policy == "part_first", policy == "attack_only")
+			var outcome: String = run["result"].get("outcome", "")
+			if outcome not in ["victory", "defeat"]:
+				_check(false, "Balance encounter did not finish: %s/%s/%d" % [encounter, policy, seed])
+				return
+			var snap: Dictionary = run["snapshot"]
+			var part_broken: bool = snap["units"][part]["hp"] == 0
+			victories += int(outcome == "victory")
+			defeats += int(outcome == "defeat")
+			breaks += int(part_broken)
+			_balance_rows.append({"encounter": encounter, "policy": policy, "seed": seed,
+				"outcome": outcome, "rounds": snap["round"], "part_broken": part_broken,
+				"leader_hp": snap["units"]["astera_kai"]["hp"]})
+		print("BALANCE %s %s: %d wins, %d losses, %d part breaks" % [encounter, policy, victories, defeats, breaks])
+		_check(policy == "attack_only" or (victories > 0 and (breaks > 0) == (policy == "part_first")),
+			"Chapter balance preserves a viable %s strategy for %s" % [policy, encounter])
+
+
+func _play_chapter(session: RefCounted, core: String, part: String, target_part: bool,
+		attack_only := false) -> Dictionary:
 	var events: Array[String] = []
 	for step in 320:
 		var snap: Dictionary = session.get_snapshot()
@@ -645,13 +751,13 @@ func _play_chapter(session: RefCounted, core: String, part: String, target_part:
 		var heal := _option(snap, "art/eden_first_aid")
 		var bandage := _option(snap, "item/bandage")
 		var art := _option(snap, "art/astera_aimed_cut" if actor == "astera_kai" else "art/novapolis_rescue_strike")
-		if kai["hp"] > 0 and kai["hp"] <= 24 and heal.get("enabled", false):
+		if not attack_only and kai["hp"] > 0 and kai["hp"] <= 24 and heal.get("enabled", false):
 			command = heal
 			target = "astera_kai"
-		elif kai["hp"] > 0 and kai["hp"] <= 19 and bandage.get("enabled", false):
+		elif not attack_only and kai["hp"] > 0 and kai["hp"] <= 19 and bandage.get("enabled", false):
 			command = bandage
 			target = "astera_kai"
-		elif art.get("enabled", false):
+		elif not attack_only and art.get("enabled", false):
 			command = art
 		var submitted: Dictionary = session.submit({"battle_id": snap["battle_id"], "attempt": snap["attempt"],
 			"request_id": snap["request"]["request_id"], "actor_id": actor, "option_id": command["option_id"],

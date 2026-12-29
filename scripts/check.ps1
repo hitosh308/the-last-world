@@ -151,7 +151,11 @@ if ($Mode -in 'Test', 'VslTest') {
     Invoke-VslSuite 'contracts/boot' 'boot-006' @('--probe=006', '--prototype=006', '--exploration-art', '--battle-fx')
     Invoke-VslSuite 'integration/native_isolation' 'native-isolation'
     if ($Mode -eq 'Test' -and (Test-Path (Join-Path $root 'data/vsl/manifest.json'))) {
-        Invoke-VslSuite 'astera/run' 'astera-g1' @('--g1') -ProjectPath $root
+        $officialArgs = @('--g1')
+        if ($env:VSL_TRIAL_EVIDENCE_DIR) {
+            $officialArgs += "--trial-dir=$env:VSL_TRIAL_EVIDENCE_DIR"
+        }
+        Invoke-VslSuite 'astera/run' 'astera-g1' $officialArgs -ProjectPath $root
         Invoke-VslSuite 'astera/controls' 'astera-controls' @('--mode=vsl') -ProjectPath $root
     }
     exit 0
