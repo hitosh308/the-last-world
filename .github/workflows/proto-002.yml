@@ -658,7 +658,7 @@ jobs:
         with:
           artifact-ids: ${{ needs.web-build.outputs.artifact-id }}
           path: build
-      - name: Verify and cold-resume the release PCK
+      - name: Verify the release build commit and hashes
         shell: bash
         run: bash scripts/ci-web-build.sh verify release
       - name: Check four isolated Windows portable resumes

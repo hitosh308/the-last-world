@@ -28,7 +28,9 @@ done
 snapshot() (
     printf 'commit %s\npurpose %s\n' "$source_sha" "$purpose"
     cd "build/$site"
-    find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum
+    # Hash bytes on every platform and keep the same manifest format.
+    find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum --binary |
+        sed 's/^\([0-9a-f]\{64\}\) \*/\1  /'
 )
 
 manifest="build/$site.manifest"
