@@ -73,6 +73,13 @@ func release(owner: int) -> void:
 	hide()
 
 
+func discard_pending_action() -> void:
+	_armed = null
+	_armed_action = ""
+	# Do not deliver a pointer release to a page other than the one it started on.
+	_drop_mouse_release = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
+
 func play_se(stream: AudioStream) -> void:
 	stop_se()
 	if stream != null:

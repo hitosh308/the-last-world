@@ -6,6 +6,8 @@ const Resolver := preload("res://src/view/vsl/asset_resolver.gd")
 const Runner := preload("res://src/game/vsl/event_runner.gd")
 const World := preload("res://src/game/vsl/world_projection.gd")
 const Controller := preload("res://src/game/vsl/exploration_controller.gd")
+const Opening := preload("res://src/view/vsl/ui/dialogue/opening_narration.gd")
+const HorizonSurface := preload("res://scenes/vsl/ui/dialogue/presentation.tscn")
 const MANIFEST := "res://tests/vsl/presentation/fixtures/manifest.json"
 const DIALOGUE := {"kind": "dialogue", "dialogue_id": "hello"}
 const CG := {"kind": "show_cg", "asset_id": "memory"}
@@ -23,6 +25,7 @@ class ExplorationInput extends Node:
 
 
 func _run() -> void:
+	await _opening_narration()
 	var loaded := Fixture.Loader.load(MANIFEST)
 	_check(loaded["error"] == null, "Load the fictional bundle using the real ContentLoader")
 	if loaded["error"] == null:
@@ -37,6 +40,53 @@ func _run() -> void:
 	await process_frame
 	print("VSL PRESENTATION: %d passed, %d failed, %d total" % [_passed, _failed, _passed + _failed])
 	quit(1 if _failed else 0)
+
+
+func _opening_narration() -> void:
+	var surface := HorizonSurface.instantiate()
+	root.add_child(surface)
+	var opening := Opening.new()
+	root.add_child(opening)
+	var released := [false]
+	var completed := []
+	opening.finished.connect(func() -> void: completed.append(true))
+	_check(opening.start(surface, null, func() -> bool: return released[0]),
+		"N01 takes modal ownership of the actual HORIZON dialogue")
+	opening.set_process(false)
+	await process_frame
+	_tap(KEY_ENTER)
+	_check(opening._page == 0 and surface.dialogue.advance.disabled,
+		"N01 ignores confirmation until the new game input is released")
+	released[0] = true
+	opening._process(6.99)
+	_check(opening._page == 0 and surface.dialogue.body.text.begins_with("地球から、月へ。"),
+		"N01 keeps its first subtitle until seven seconds")
+	_key(KEY_ENTER, true)
+	released[0] = false
+	opening._process(0.01)
+	_key(KEY_ENTER, false)
+	_check(opening._page == 1 and opening._backdrop.projection_visible and surface.audio.stream == null,
+		"N01 switches to the silent Lux beat without carrying over a held confirmation")
+	released[0] = true
+	opening._process(3.0)
+	_check(opening._page == 1 and not opening._backdrop.projection_visible,
+		"N01 retains the subtitle after the short projection")
+	opening._process(7.0)
+	opening._process(9.0)
+	await process_frame
+	_check(opening._page == 2 and completed.is_empty() and surface.visible,
+		"N01 retains the final subtitle past 24 seconds until a fresh confirmation")
+	_tap(KEY_ESCAPE)
+	await process_frame
+	_tap(KEY_ENTER)
+	_check(opening._closing and completed.is_empty() and surface.visible,
+		"N01 accepts a fresh confirmation and keeps the surface through the fade")
+	opening._process(Opening.FADE_SECONDS)
+	_check(completed.size() == 1 and not surface.visible and surface.claim(1),
+		"N01 finishes once and returns the shared presentation surface")
+	surface.release(1)
+	opening.free()
+	surface.free()
 
 
 func _assets(bundle: Dictionary) -> void:

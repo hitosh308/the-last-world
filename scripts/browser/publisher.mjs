@@ -203,7 +203,8 @@ async function inputs(browser, url) {
     assert.equal(frame.location, "");
     assert.ok(frame.buttons.some(b => b.text === "はじめから"));
     await page.keyboard.press("Enter");
-    await wait(page, f => f.location === "astera_lab", "Fresh Enter starts the game once");
+    const opening = await wait(page, f => f.opening_page === 0, "Fresh Enter starts N01 without advancing it");
+    assert.equal(opening.world_visible, false);
     await page.reload();
     await logo(page);
     await wait(page, f => f.publisher?.elapsed >= 400, "Tap skip window after reload");
