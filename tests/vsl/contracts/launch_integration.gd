@@ -290,7 +290,9 @@ func _fixed_defeat_and_restore() -> void:
 	var help := first.find_child("RecoveryInputHelp", true, false) as Label
 	var retry := first.find_child("Exit_retry", true, false) as Button
 	var checkpoint := first.find_child("Exit_load_checkpoint", true, false) as Button
-	if not _check(retry != null and checkpoint != null and retry.has_focus(), "Fixed defeat focuses retry"):
+	var recovery_ready := retry != null and checkpoint != null and retry.has_focus()
+	_check(recovery_ready, "Fixed defeat focuses retry")
+	if not recovery_ready:
 		return
 	_check(recovery != null and recovery.text.contains("戦闘開始時") and recovery.text.contains("保存地点"),
 		"Fixed defeat describes only the offered recovery routes")
@@ -302,8 +304,9 @@ func _fixed_defeat_and_restore() -> void:
 	_check(retry.has_focus(), "Gamepad can move focus back to retry")
 	await _pad(JOY_BUTTON_A)
 	var second := game._battle_scene
-	if not _check(is_instance_valid(second) and second != first and game.host.snapshot() == before,
-			"Gamepad retries on a new BT3-R1 without changing committed state"):
+	var retried := is_instance_valid(second) and second != first and game.host.snapshot() == before
+	_check(retried, "Gamepad retries on a new BT3-R1 without changing committed state")
+	if not retried:
 		return
 	var battle_help := second.find_child("BattleInputHelp", true, false) as Label
 	_check(battle_help != null and battle_help.text.contains("A 決定"), "Retry inherits the active input device")
