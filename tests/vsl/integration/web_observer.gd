@@ -66,7 +66,10 @@ func _prepare_proto_route(args: Array) -> void:
 		return
 	var encounter_roll: float = values["roll"]
 	# After one scripted encounter, further distance checks fail until the next case.
-	var rolls: Array[float] = [] if encounter_roll < 0.0 else [0.0, encounter_roll]
+	var rolls: Array[float] = []
+	if encounter_roll >= 0.0:
+		rolls.append(0.0)
+		rolls.append(encounter_roll)
 	game._meter._roll = func() -> float: return 1.0 if rolls.is_empty() else rolls.pop_front()
 	game._battle_seeds.seed = int(values["seed"])
 	_window.protoVerificationResult = JSON.stringify({"ready": true})
