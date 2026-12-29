@@ -303,6 +303,20 @@ async function play(browser, origin, [width, height, dpr]) {
                     assert.deepEqual(f.staged_feet, [4.5, 9.5], "Kai clears the gate to meet Toko at the bakery");
                     await capture("clinic-bakery-return");
                 }
+                if (f.event === "vs_s03_clinic" && f.dialogue.startsWith("窓が白む頃")) {
+                    const firstLight = await wait(next => next.world_tone === "f8dfd5", "E24 first light inside the clinic");
+                    assert.equal(firstLight.clinic_illustrated, true);
+                    assert.equal(firstLight.input_ready, false);
+                    assert.equal(firstLight.state.scenario_node_id, "vs_s03_back_at_bakery");
+                    await capture("clinic-first-light");
+                }
+                if (f.event === "vs_s03_dawn" && f.page === 0) {
+                    const crew = await wait(next => next.event === "vs_s03_dawn" && next.harbor_illustrated,
+                        "E24 crew against the illustrated harbor");
+                    assert.deepEqual(crew.dawn_crew, [7, 10]);
+                    assert.equal(crew.input_ready, false);
+                    await capture("harbor-e24-crew");
+                }
                 if (f.event === "vs_s03_rescue_child") {
                     if (f.dialogue.startsWith("カイは小艇に足をかけようとした。")) assert.equal(f.rescue_shot, "skiff");
                     if (f.dialogue === "お兄ちゃん、足が抜けないよ") assert.equal(f.rescue_shot, "child_trapped");
@@ -609,15 +623,20 @@ async function play(browser, origin, [width, height, dpr]) {
         assert.deepEqual(clinic.minimap.markers, ["goal"], "Only the reachable clinic interaction remains");
         assert.deepEqual(clinic.minimap.exits, []);
         assert.equal(clinic.minimap.within_hud, true);
-        await wait(f => f.location === "astera_clinic" && f.target === "yui",
-            "Yui is selectable from the clinic arrival cell");
+        await wait(f => f.location === "astera_clinic" && f.target === "yui"
+            && f.clinic_illustrated && f.world_tone === "a4b2d5", "Yui is selectable in the illustrated clinic at night");
         await capture("clinic-arrival");
         const dawn = await sayAt("yui", 5, 5, "vs_s03_dawn_ready");
         assert.equal(dawn.location, "astera_harbor");
+        assert.ok(screens.has("clinic-first-light"), "Dawn follows the first light inside the clinic");
         assert.deepEqual(cell(dawn), [5, 10]);
         assert.equal(dawn.minimap.map, "astera_harbor");
         assert.deepEqual(dawn.minimap.goals, [[5, 10]], "The harbor rendezvous replaces the clinic objective");
+        await wait(f => f.harbor_illustrated && f.world_tone === "f8dfd5", "The illustrated harbor remains visible at dawn");
+        await capture("harbor-e24-dawn");
         const done = await sayAt("dawn", 5, 10, complete);
+        assert.ok(screens.has("harbor-e24-crew"));
+        assert.deepEqual(done.dawn_crew, [], "The scene-only crew placement clears on commit");
         segmentTimes.S03 = (performance.now() - begin) / 1000 - segmentTimes.S00 - segmentTimes.S01 - segmentTimes.S02;
         assert.equal(Object.keys(done.state.completed_event_ids).length, 20);
         assert.deepEqual(done.state.claimed_reward_ids, cleared.state.claimed_reward_ids);
@@ -638,7 +657,8 @@ async function play(browser, origin, [width, height, dpr]) {
             await button("つづきから");
             await button(slot === "auto" ? "オートセーブ" : "01");
             await button("ロードする");
-            const restored = await wait((f, node) => f.input_ready && f.state.scenario_node_id === node, "restart " + slot, complete);
+            const restored = await wait((f, node) => f.input_ready && f.state.scenario_node_id === node
+                && f.harbor_illustrated && f.world_tone === "f8dfd5", "restart at dawn via " + slot, complete);
             assert.equal(restored.opening_page, -1);
             assert.notEqual(restored.hud_context.text, "方向キー　移動", "Loading a save does not repeat the opening hint");
             assert.deepEqual(restored.minimap, {}, "Loading dawn does not resurrect the old return guidance");

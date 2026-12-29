@@ -365,9 +365,9 @@ func _show_world(frame: Dictionary) -> void:
 		var tone := Color.WHITE
 		match host.snapshot()["scenario_node_id"]:
 			"vs_s03_back_at_bakery":
-				tone = Color("#a4b2d5")
+				tone = AsteraPresentation.CLINIC_NIGHT
 			"vs_s03_dawn_ready", "vs_s03_complete":
-				tone = Color("#f8dfd5")
+				tone = AsteraPresentation.DAWN_LIGHT
 		_world.set_world_tone(tone)
 	_map_music = frame["map"].get("bgm_asset_id")
 	if not is_instance_valid(_battle_scene):
