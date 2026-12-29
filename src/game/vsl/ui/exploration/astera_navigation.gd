@@ -55,6 +55,8 @@ const ALLEY_CELLS := Rect2i(1, 2, 16, 7)
 const CLINIC_CELLS := Rect2i(1, 1, 10, 6)
 const HARBOR_EXIT := {"id": "upper_alley", "anchorId": "upper_alley", "direction": "out",
 	"instructionKey": "帰路の木戸へ進む"}
+const HILL_EXIT := {"id": "hill_route", "anchorId": "hill_route", "direction": "out",
+	"instructionKey": "南西の丘道から観測所へ"}
 const ALLEY_ENTRY := {"id": "east_exit", "anchorId": "east_exit", "direction": "in"}
 const ALLEY_EXIT := {"id": "west_exit", "anchorId": "west_exit", "direction": "out",
 	"instructionKey": "西の木戸へ進む"}
@@ -95,6 +97,9 @@ func project(frame: Dictionary, snapshot: Dictionary, location: Dictionary, entr
 	elif map_id == HARBOR and HARBOR_GOALS.has(objective_id):
 		revealed = HARBOR_PUBLIC_CELLS
 		local_target = HARBOR_GOALS[objective_id]
+	elif map_id == HARBOR and objective_id == "vs_s03_complete":
+		revealed = HARBOR_PUBLIC_CELLS
+		exits = [HILL_EXIT]
 	elif map_id in CHAPTER_MAPS:
 		var map: Dictionary = frame["map"]
 		revealed = Rect2i(1, 1, map["width_cells"] - 2, map["height_cells"] - 2)

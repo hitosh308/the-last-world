@@ -255,10 +255,10 @@ func _render(route: SlotRoute) -> void:
 			action = "書き込みを照合" if pending == "unconfirmed" else "保存を再試行"
 			hint = Slots.state_name(pending)
 	route.view.status.text = "処理中…" if _busy else (route.message if not route.message.is_empty() else hint)
-	var maps := {}
+	var summaries := {}
 	for slot: String in Ports.SLOTS:
-		maps[slot] = _ports.map_label(route.receipts.get(slot, {}))
-	route.view.render(route.slot, route.receipts, maps, _busy, available, action,
+		summaries[slot] = _ports.slot_summary(route.receipts.get(slot, {}))
+	route.view.render(route.slot, route.receipts, summaries, _busy, available, action,
 		"busy" if _busy else route.status)
 
 

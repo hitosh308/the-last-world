@@ -134,6 +134,7 @@ func _frame() -> Dictionary:
 	var dawn_crew := astera_presentation != null and astera_presentation._dawn_crew_visible
 	frame.merge({
 		"status": top.status.text if top is Flow.Title or top is Flow.Slots else "",
+		"saved_progress": top._details.text if top is Flow.Slots else "",
 		"ui_width": game._flow.size.x,
 		"auto_text": top.auto_status.text if top is Flow.Menu or top is Flow.Slots else "",
 		"auto": game._save_ports.autosave_state() if game._save_ports != null else {},

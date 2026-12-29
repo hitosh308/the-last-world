@@ -554,6 +554,20 @@ async function play(browser, origin, [width, height, dpr]) {
         await sayAt("seawall_exit", 12, 5, "vs_s07_seawall_arrived");
         measure("S06");
         await sayAt("pile_driver", 11, 4, "vs_s07_b01_pending");
+        await wait(f => f.auto?.reason === "saved" && !f.locked, "B01 approach autosave");
+        const beforeCaptain = JSON.parse((await readSlot("auto")).primary);
+        assert.equal(beforeCaptain.checkpoint_id, "novapolis_captain_approach");
+        assert.equal(beforeCaptain.scenario_node_id, "vs_s07_b01_pending");
+        assert.equal(beforeCaptain.generation, 9);
+        await button("メニュー");
+        await button("ロード");
+        const beforeCaptainSlot = await wait(f => f.saved_progress.includes("隊長に挑む"), "B01 approach is distinguishable in the load screen");
+        assert.match(beforeCaptainSlot.saved_progress, /ノヴァポリス・北の防潮堤/);
+        await capture("chapter-one-b01-resume");
+        await page.keyboard.press("Escape");
+        await wait(f => f.buttons.some(b => b.text === "ロード"), "back to the exploration menu");
+        await page.keyboard.press("Escape");
+        await ready();
         await interact("pile_driver", 11, 4);
         const b01 = await wait(f => f.battle_request && f.buttons.some(b => b.text === "攻撃"), "B01 battle");
         const driver = b01.battle_units.pile_driver;
@@ -584,6 +598,9 @@ async function play(browser, origin, [width, height, dpr]) {
         await page.reload();
         await button("つづきから");
         await button("オートセーブ");
+        const endingSlot = await wait(f => f.saved_progress.includes("第1章「二つの鐘」終了"), "ending save shows the saved chapter completion");
+        assert.match(endingSlot.saved_progress, /ノヴァポリス・北の防潮堤/);
+        await capture("chapter-one-ending-resume");
         await button("ロードする");
         const ending = await wait(f => f.input_ready && f.state.scenario_node_id === "vs_s07_complete",
             "Chapter 1 ending resumes");
@@ -840,7 +857,9 @@ async function play(browser, origin, [width, height, dpr]) {
                 && f.harbor_illustrated && f.world_tone === "f8dfd5", "restart at dawn via " + slot, complete);
             assert.equal(restored.opening_page, -1);
             assert.notEqual(restored.hud_context.text, "方向キー　移動", "Loading a save does not repeat the opening hint");
-            assert.deepEqual(restored.minimap, {}, "Loading dawn does not resurrect the old return guidance");
+            assert.equal(restored.minimap.guide, "南西の丘道から観測所へ", "Both dawn saves guide toward Chapter 1");
+            assert.deepEqual(restored.minimap.exits, [["out", "open", true]]);
+            assert.deepEqual(restored.minimap.markers, ["exit"], "Dawn reveals the hill road and removes the rescue guide");
             assert.deepEqual(restored.state.growth, done.state.growth);
             assert.deepEqual(restored.state.claimed_reward_ids, done.state.claimed_reward_ids);
             assert.equal(restored.auto.status, slot === "auto" ? "enabled" : "protected");
@@ -867,6 +886,9 @@ async function play(browser, origin, [width, height, dpr]) {
         await page.reload();
         await button("つづきから");
         await button("オートセーブ");
+        const pendingSlot = await wait(f => f.saved_progress.includes("鉄の獣に挑む"), "M01 save shows the saved objective");
+        assert.match(pendingSlot.saved_progress, /地下送水路/);
+        await capture("chapter-one-m01-resume");
         await button("ロードする");
         const resumedChapter = await wait(f => f.input_ready && f.state.scenario_node_id === "vs_s04_m01_pending",
             "resume Chapter 1 before M01");

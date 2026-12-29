@@ -9,6 +9,7 @@ const Coordinates := preload("res://src/view/vsl/ui/exploration/world_coordinate
 const Canvas := preload("res://src/view/vsl/ui/exploration/world_canvas.gd")
 const Saves := preload("res://src/data/vsl/save_service.gd")
 const AsteraPresentation := preload("res://src/game/vsl/ui/exploration/astera_presentation.gd")
+const AsteraNavigation := preload("res://src/game/vsl/ui/exploration/astera_navigation.gd")
 const Field := preload("res://scenes/vsl/ui/exploration/exploration_h2.tscn")
 const Surface := preload("res://scenes/vsl/ui/dialogue/presentation.tscn")
 const Session := preload("res://src/domain/battle/battle_session.gd")
@@ -335,6 +336,12 @@ func _check_g1() -> void:
 
 func _check_chapter_one(rig: Route) -> void:
 	var prologue := rig.host.snapshot()
+	var navigation := AsteraNavigation.new().project(rig.host.projection(), prologue, prologue["location"],
+		rig.host.map_entry_token(), rig.runner._bundle, "序章完了", rig.runner.interaction_radius)
+	_check(navigation["instruction"] == "南西の丘道から観測所へ"
+		and navigation["markers"] == [{"kind": "exit", "cell": Vector2i(3, 12),
+			"state": "open", "direction": "out", "guide": true}],
+		"The dawn checkpoint guides to the actual Chapter 1 exit")
 	if not (_event(rig, Vector2i(3, 11), "vs_s04_leave_harbor")
 			and _event(rig, Vector2i(4, 6), "vs_s04_meet_researcher")
 			and _event(rig, Vector2i(10, 5), "vs_s04_review_recording")
