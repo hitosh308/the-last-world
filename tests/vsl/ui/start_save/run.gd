@@ -191,7 +191,10 @@ func _run() -> void:
 	quit(0 if _failures == 0 else 1)
 
 
-func _title_and_delayed(bundle: Dictionary) -> void:
+func _title_and_delayed(source: Dictionary) -> void:
+	var bundle := source.duplicate(true)
+	const SAVED_GOAL := "見張り台に着いた"
+	bundle["tables"]["scenario_nodes"]["goal"]["label"] = SAVED_GOAL
 	var world := Demo.World.new()
 	var host := Demo.Host.new(bundle, world)
 	var party := Demo.Party.new(host, bundle)
@@ -218,6 +221,13 @@ func _title_and_delayed(bundle: Dictionary) -> void:
 	var slots: Demo.Flow.Slots = scene.navigation.top()
 	_check(slots.rows["auto"].has_focus() and slots.rows["auto"].text.contains("正常"),
 		"Title load defaults to available autosave")
+	_check(slots._details.text.contains("進行  " + SAVED_GOAL)
+		and slots.rows["auto"].tooltip_text.contains(SAVED_GOAL),
+		"The load screen describes the saved progress even before a run starts")
+	slots.rows["manual"].pressed.emit()
+	_check(slots._details.text.contains("保存世代") and not slots._details.text.contains("進行"),
+		"A legacy slot without a scenario label still shows its location and generation")
+	slots.rows["auto"].pressed.emit()
 	scene.navigation.request_cancel()
 	_check(title.resume.has_focus(), "Title load returns focus to Continue")
 	title.new_game.pressed.emit()

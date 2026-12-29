@@ -136,7 +136,7 @@ func set_autosave(state: Dictionary) -> void:
 		auto_saved.emit()
 
 
-func render(slot: String, receipts: Dictionary, maps: Dictionary, busy: bool, available: bool,
+func render(slot: String, receipts: Dictionary, summaries: Dictionary, busy: bool, available: bool,
 		action_text: String, operation_status: String) -> void:
 	_busy = busy
 	back.disabled = busy
@@ -144,12 +144,16 @@ func render(slot: String, receipts: Dictionary, maps: Dictionary, busy: bool, av
 	for key: String in rows:
 		var row := rows[key]
 		var receipt: Dictionary = receipts.get(key, {})
-		var location: String = maps[key]
+		var summary: Dictionary = summaries[key]
+		var location: String = summary.get("map", "")
 		var state := state_name(receipt.get("status", "unconfirmed"))
 		row.text = "%s  ·  %s" % [NAMES[key] if key == "auto" else "01", state]
 		if not location.is_empty():
 			row.text += "  /  " + location
 		row.tooltip_text = row.text
+		var progress: String = summary.get("progress", "")
+		if not progress.is_empty():
+			row.tooltip_text += "\n" + progress
 		row.set_pressed_no_signal(key == slot)
 		row.icon = Layout.Tokens.nav_cursor() if key == slot else null
 		row.disabled = busy
@@ -159,8 +163,13 @@ func render(slot: String, receipts: Dictionary, maps: Dictionary, busy: bool, av
 	_state.text = state_name(code)
 	_state.theme_type_variation = _style(code)
 	_state_badge.theme_type_variation = _panel_style(code)
-	var location: String = maps[slot]
-	_details.text = "再開地点  %s\n保存世代  %d" % [location, selected_receipt["generation"]] if not location.is_empty() else ""
+	var info: Dictionary = summaries[slot]
+	_details.text = ""
+	if not info.is_empty():
+		_details.text = "再開地点  %s" % info["map"]
+		if not info["progress"].is_empty():
+			_details.text += "\n進行  %s" % info["progress"]
+		_details.text += "\n保存世代  %d" % selected_receipt["generation"]
 	if code == "recovered":
 		_details.text += "\nバックアップから再開できます。"
 	if code == "empty":

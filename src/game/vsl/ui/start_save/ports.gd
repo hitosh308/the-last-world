@@ -99,12 +99,15 @@ func read_slots() -> Dictionary:
 	return slots
 
 
-func map_label(receipt: Dictionary) -> String:
+func slot_summary(receipt: Dictionary) -> Dictionary:
 	var candidate: Dictionary = receipt.get("candidate", {})
 	if candidate.is_empty():
-		return ""
-	var id: String = candidate["location"]["map_id"]
-	return _bundle["tables"]["maps"][id]["label"]
+		return {}
+	var tables: Dictionary = _bundle["tables"]
+	return {
+		"map": tables["maps"][candidate["location"]["map_id"]]["label"],
+		"progress": tables["scenario_nodes"][candidate["scenario_node_id"]].get("label", ""),
+	}
 
 
 func start_new() -> Dictionary:
