@@ -174,6 +174,7 @@ func _build_footer(page: VBoxContainer, result: Dictionary) -> void:
 	_cancel.hide()
 	actions.add_child(_cancel)
 	_cancel.pressed.connect(cancel_selected.emit)
+	var previous: Button
 	for action: String in result["available_actions"]:
 		if action == "return" and result["outcome"] == "victory" and _projection.is_empty():
 			continue
@@ -185,6 +186,10 @@ func _build_footer(page: VBoxContainer, result: Dictionary) -> void:
 		actions.add_child(button)
 		_actions[action] = button
 		button.pressed.connect(exit_selected.emit.bind(action))
+		if previous != null:
+			previous.focus_neighbor_right = previous.get_path_to(button)
+			button.focus_neighbor_left = button.get_path_to(previous)
+		previous = button
 		if _primary == null:
 			_primary = button
 			_style_primary(button)

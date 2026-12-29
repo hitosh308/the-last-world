@@ -286,6 +286,7 @@ func _fixed_defeat_and_restore() -> void:
 	var defeated := _resolve(first, "guard")
 	if not _check_outcome(defeated, "defeat", "Fixed battle"):
 		return
+	await process_frame
 	var recovery := first.find_child("RecoveryDirections", true, false) as Label
 	var help := first.find_child("RecoveryInputHelp", true, false) as Label
 	var retry := first.find_child("Exit_retry", true, false) as Button
@@ -313,6 +314,7 @@ func _fixed_defeat_and_restore() -> void:
 	var repeated := _resolve(second, "guard")
 	_check(repeated.get("outcome") == "defeat" and repeated.get("attempt") == 2,
 		"The second R1-R2 belongs to the retried fixed encounter")
+	await process_frame
 	await _pad(JOY_BUTTON_DPAD_RIGHT)
 	var second_checkpoint := second.find_child("Exit_load_checkpoint", true, false) as Button
 	_check(second_checkpoint != null and second_checkpoint.has_focus(), "Gamepad selects the checkpoint after retry")
