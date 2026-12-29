@@ -36,7 +36,7 @@ static func scope_for(host: Host) -> Dictionary:
 
 static func project(scope: Dictionary, sequence: int, state: Dictionary, frame: Dictionary,
 		bundle: Dictionary, disclose: bool) -> Dictionary:
-	var navigation := Guidance.project(scope, sequence, frame, state, bundle, OBJECTIVE, EXIT if disclose else {}, 1.25)
+	var navigation := Guidance.project(scope, sequence, frame, state, bundle, OBJECTIVE, [EXIT] if disclose else [], 1.25)
 	var closures: Array[Vector2i] = []
 	var rubble: Dictionary = frame.get("placements", {}).get("rubble", {})
 	if rubble.get("enabled", false):

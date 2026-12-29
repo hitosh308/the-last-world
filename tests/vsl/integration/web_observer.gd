@@ -152,9 +152,12 @@ func _minimap(world: Control) -> Dictionary:
 	var center := _normalize(bounds.get_center())
 	return {
 		"status": panel.displayed["status"],
+		"map": panel.displayed["scope"]["mapId"],
 		"summary": panel.displayed["summary"],
 		"guide": panel.displayed["instruction"],
 		"markers": panel.displayed["markers"].map(func(marker: Dictionary) -> String: return marker["kind"]),
+		"exits": panel.displayed["markers"].filter(func(marker: Dictionary) -> bool: return marker["kind"] == "exit")
+			.map(func(marker: Dictionary) -> Array: return [marker["direction"], marker["state"], marker["guide"]]),
 		"within_hud": world._hud.get_global_rect().encloses(bounds),
 		"center": [center.x, center.y],
 		"objective_visible": world._objective_card.is_visible_in_tree(),
