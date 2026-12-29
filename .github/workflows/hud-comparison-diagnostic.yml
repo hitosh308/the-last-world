@@ -1,0 +1,41 @@
+name: HUD comparison diagnostic
+on:
+  push:
+    branches: [codex/g1-hud-nav-01-browser-check]
+permissions:
+  contents: read
+jobs:
+  comparison:
+    name: Astera minimap on Chromium
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install verified Godot and Web templates
+        run: ./scripts/install-godot-linux.sh
+      - name: Build the independent comparison
+        run: |
+          mkdir -p build/g1-hud-nav-01-evidence
+          site="$(GODOT_BIN="$PWD/.godot-toolchain/Godot_v4.8-stable_linux.x86_64" bash tests/vsl/g1-hud-nav-01/build_preview.sh)"
+          printf '%s\n' "$site" > build/g1-hud-nav-01-evidence/site-path.txt
+      - name: Install browser dependencies
+        working-directory: scripts/browser
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run the six viewport conditions
+        run: |
+          set -o pipefail
+          node tests/vsl/g1-hud-nav-01/browser.mjs "$(cat build/g1-hud-nav-01-evidence/site-path.txt)" build/g1-hud-nav-01-evidence | tee build/g1-hud-nav-01-evidence/verification.log
+      - name: Upload comparison images and log
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: g1-hud-nav-01-evidence
+          path: |
+            build/g1-hud-nav-01-evidence/*.png
+            build/g1-hud-nav-01-evidence/verification.log
+            build/hud-comparison.*/import.log
+            build/hud-comparison.*/export.log
