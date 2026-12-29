@@ -162,8 +162,11 @@ func _playthrough(bundle: Dictionary, boundaries: bool) -> void:
 		if _check_fixed(rig, boundaries) and _finish_route(rig):
 			_check(rig.encounter_rolls == 0 and rig.battle_starts.size() == (3 if boundaries else 1),
 				"No random encounter rolls; fixed counts match the route and explicit retries")
-			_check(rig.host.snapshot()["completed_event_ids"].size() == bundle["tables"]["events"].size(),
-				"Reach dawn with every route event completed")
+			var prologue: Array = bundle["tables"]["events"].keys().filter(func(id: String) -> bool:
+				return id.substr(0, 6) in ["vs_s00", "vs_s01", "vs_s02", "vs_s03"])
+			var completed: Dictionary = rig.host.snapshot()["completed_event_ids"]
+			_check(completed.has_all(prologue) and completed.size() == prologue.size(),
+				"Reach dawn with every prologue event completed")
 			if boundaries:
 				await _check_resume(rig, bundle)
 			else:
@@ -321,7 +324,81 @@ func _check_g1() -> void:
 						and rig.saves.capture_manual()["status"] == "ok"
 						and rig.encounter_rolls == 0, "Official sequence ends at the dawn save point without a normal encounter")
 					await _check_resume(rig, loaded["bundle"], 2)
+					await _check_chapter_one(rig)
 	rig.controller.free()
+
+
+func _check_chapter_one(rig: Route) -> void:
+	var prologue := rig.host.snapshot()
+	if not (_event(rig, Vector2i(3, 11), "vs_s04_leave_harbor")
+			and _event(rig, Vector2i(4, 6), "vs_s04_meet_researcher")
+			and _event(rig, Vector2i(10, 5), "vs_s04_review_recording")
+			and _event(rig, Vector2i(7, 3), "vs_s04_descend")
+			and _event(rig, Vector2i(7, 5), "vs_s04_reach_iron_beast")):
+		return
+	var pending := rig.host.snapshot()
+	_check(pending["scenario_node_id"] == "vs_s04_m01_pending" and pending["checkpoint_id"] == "eden_iron_approach"
+		and pending["growth"] == prologue["growth"] and pending["claimed_reward_ids"] == prologue["claimed_reward_ids"],
+		"The dawn save leads into Chapter 1 without changing the party or prologue rewards")
+	_check(_press_at(rig, Vector2i(7, 5)) and not rig.host.locked()
+		and not World.walkable(rig.host.projection(), Vector2i(8, 5)), "The pressure gate cannot skip M01")
+	var saved := await rig.saves.load("auto")
+	_check(saved["status"] == "ok" and saved["generation"] == 5
+		and saved["candidate"]["scenario_node_id"] == "vs_s04_m01_pending",
+		"The official playable route can resume immediately before M01")
+
+	if not (_complete_battle_fixture(rig, "vs_s04_m01_cleared")
+			and _event(rig, Vector2i(7, 5), "vs_s05_pass_pressure_gate")
+			and _event(rig, Vector2i(13, 5), "vs_s05_meet_gald")
+			and _event(rig, Vector2i(11, 6), "vs_s05_enter_underfloor")):
+		return
+	_check(_cell(rig) == Vector2i(16, 7) and not World.walkable(rig.host.projection(), Vector2i(14, 5)),
+		"The maintenance route reaches the far side with the fire door still closed")
+	if not _event(rig, Vector2i(16, 7), "vs_s05_turn_release_wheel"):
+		return
+	_check(World.walkable(rig.host.projection(), Vector2i(14, 5)), "The emergency wheel opens the fire door")
+	if not (_event(rig, Vector2i(16, 5), "vs_s05_check_evacuees")
+			and _event(rig, Vector2i(16, 2), "vs_s05_return_observatory")
+			and _event(rig, Vector2i(4, 4), "vs_s05_read_ines_ledger")
+			and _event(rig, Vector2i(12, 5), "vs_s05_to_capital")
+			and _event(rig, Vector2i(4, 5), "vs_s06_observe_prisoner")
+			and _event(rig, Vector2i(10, 5), "vs_s06_test_empty_armor")):
+		return
+	_check(_press_at(rig, Vector2i(4, 5)) and not rig.host.locked()
+		and not rig.host.snapshot()["completed_event_ids"].has("vs_s06_treat_prisoner"),
+		"The prisoner interaction waits for the clasp experiment")
+	if not (_event(rig, Vector2i(11, 7), "vs_s06_lift_exterior_clasp")
+			and _event(rig, Vector2i(4, 5), "vs_s06_treat_prisoner")
+			and _event(rig, Vector2i(13, 7), "vs_s06_receive_dispatch")
+			and _event(rig, Vector2i(12, 5), "vs_s06_to_seawall")
+			and _event(rig, Vector2i(11, 4), "vs_s07_reach_captain")):
+		return
+	_check(_press_at(rig, Vector2i(15, 7)) and not rig.host.locked()
+		and rig.host.snapshot()["scenario_node_id"] == "vs_s07_b01_pending",
+		"The tracking console cannot skip B01")
+	if not (_complete_battle_fixture(rig, "vs_s07_b01_cleared")
+			and _event(rig, Vector2i(15, 7), "vs_s07_trace_skiff")
+			and _event(rig, Vector2i(16, 7), "vs_s07_family_call")):
+		return
+	var ending := await rig.saves.load("auto")
+	_check(ending["status"] == "ok" and ending["generation"] == 9
+		and ending["candidate"]["scenario_node_id"] == "vs_s07_complete"
+		and ending["candidate"]["claimed_reward_ids"] == prologue["claimed_reward_ids"]
+		and rig.saves.capture_manual()["status"] == "ok" and rig.battle_starts.size() == 1,
+		"Chapter 1 ends after the phone call and preserves the real prologue battle ledger")
+
+
+func _complete_battle_fixture(rig: Route, post_battle_node: String) -> bool:
+	# The two outcome nodes are supplied by VSL-006B. Only this test supplies them directly.
+	var staged := rig.host.snapshot()
+	var token := rig.host.acquire("event", staged["revision"])
+	_check(token["error"] == null, "Acquire a test-only battle outcome")
+	if token["error"] != null:
+		return false
+	staged["scenario_node_id"] = post_battle_node
+	var committed := rig.host.commit(token["base_revision"], token["run_token"], staged)["error"] == null
+	_check(committed, "Inject the outcome %s for the subsequent exploration" % post_battle_node)
+	return committed
 
 
 func _check_emergency_cut(rig: Route, bundle: Dictionary) -> void:

@@ -286,6 +286,8 @@ func _show_target(force := false) -> void:
 					action = "裏道に入る"
 				elif id == "child_trapped":
 					action = "赤帽子の子を助ける"
+				elif id == "hill_route":
+					action = "丘の観測所へ向かう"
 			"astera_backstreet":
 				if id == "east_exit":
 					action = "港へ出る"

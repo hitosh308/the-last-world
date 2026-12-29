@@ -668,6 +668,35 @@ async function play(browser, origin, [width, height, dpr]) {
             assert.deepEqual(restored.state.growth, done.state.growth);
             assert.deepEqual(restored.state.claimed_reward_ids, done.state.claimed_reward_ids);
         }
+        const chapter = await sayAt("hill_route", 3, 11, "vs_s04_eden_arrived");
+        assert.equal(chapter.location, "eden_observatory");
+        assert.deepEqual(chapter.minimap.goals, [[4, 5]], "The recording scene starts at the observatory bench");
+        await capture("chapter-one-observatory");
+        await sayAt("research_bench", 4, 6, "vs_s04_recording_ready");
+        const reviewed = await sayAt("recording_console", 10, 5, "vs_s04_descent_ready");
+        assert.equal(reviewed.collision[2][7], false, "Reviewing the recording opens the descent");
+        const water = await sayAt("underground_hatch", 7, 3, "vs_s04_waterworks_entered");
+        assert.equal(water.location, "eden_waterworks");
+        assert.deepEqual(water.minimap.goals, [[8, 5]]);
+        await capture("chapter-one-waterworks");
+        const approach = await sayAt("pressure_gate", 7, 5, "vs_s04_m01_pending");
+        assert.equal(approach.collision[5][8], true, "The M01 gate is still closed at the checkpoint");
+        assert.deepEqual(approach.state.claimed_reward_ids, done.state.claimed_reward_ids);
+        await wait(f => f.auto?.reason === "saved" && !f.locked, "Chapter 1 saves at the M01 approach");
+        const preBattle = JSON.parse((await readSlot("auto")).primary);
+        assert.equal(preBattle.scenario_node_id, "vs_s04_m01_pending");
+        assert.equal(preBattle.checkpoint_id, "eden_iron_approach");
+        assert.equal(preBattle.generation, 5);
+        await page.reload();
+        await button("つづきから");
+        await button("オートセーブ");
+        await button("ロードする");
+        const resumedChapter = await wait(f => f.input_ready && f.state.scenario_node_id === "vs_s04_m01_pending",
+            "resume Chapter 1 before M01");
+        assert.deepEqual(cell(resumedChapter), [7, 5]);
+        assert.equal(resumedChapter.opening_page, -1);
+        assert.equal(resumedChapter.collision[5][8], true);
+        record("PASS Chapter 1 entry, observatory, waterworks and M01 checkpoint restore");
         assert.deepEqual(errors, []);
         record("PASS scripted input only " + JSON.stringify(segmentTimes));
     } catch (error) {

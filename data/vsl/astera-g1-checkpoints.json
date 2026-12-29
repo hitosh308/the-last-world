@@ -34,6 +34,97 @@
       ],
       "allow_manual": true,
       "autosave_on_reach": true
+    },
+    {
+      "id": "eden_public_entry",
+      "map_id": "eden_observatory",
+      "spawn_id": "entry",
+      "conditions": [
+        {
+          "kind": "event_completed",
+          "event_id": "vs_s04_leave_harbor"
+        }
+      ],
+      "allow_manual": true,
+      "autosave_on_reach": true
+    },
+    {
+      "id": "eden_waterworks_entry",
+      "map_id": "eden_waterworks",
+      "spawn_id": "entry",
+      "conditions": [
+        {
+          "kind": "event_completed",
+          "event_id": "vs_s04_descend"
+        }
+      ],
+      "allow_manual": true,
+      "autosave_on_reach": true
+    },
+    {
+      "id": "eden_iron_approach",
+      "map_id": "eden_waterworks",
+      "spawn_id": "iron_approach",
+      "conditions": [
+        {
+          "kind": "event_completed",
+          "event_id": "vs_s04_reach_iron_beast"
+        }
+      ],
+      "allow_manual": true,
+      "autosave_on_reach": true
+    },
+    {
+      "id": "novapolis_clinic_entry",
+      "map_id": "novapolis_clinic",
+      "spawn_id": "entry",
+      "conditions": [
+        {
+          "kind": "event_completed",
+          "event_id": "vs_s05_to_capital"
+        }
+      ],
+      "allow_manual": true,
+      "autosave_on_reach": true
+    },
+    {
+      "id": "novapolis_seawall_entry",
+      "map_id": "novapolis_seawall",
+      "spawn_id": "entry",
+      "conditions": [
+        {
+          "kind": "event_completed",
+          "event_id": "vs_s06_to_seawall"
+        }
+      ],
+      "allow_manual": true,
+      "autosave_on_reach": true
+    },
+    {
+      "id": "novapolis_captain_approach",
+      "map_id": "novapolis_seawall",
+      "spawn_id": "captain_approach",
+      "conditions": [
+        {
+          "kind": "event_completed",
+          "event_id": "vs_s07_reach_captain"
+        }
+      ],
+      "allow_manual": true,
+      "autosave_on_reach": true
+    },
+    {
+      "id": "novapolis_departure",
+      "map_id": "novapolis_seawall",
+      "spawn_id": "departure",
+      "conditions": [
+        {
+          "kind": "event_completed",
+          "event_id": "vs_s07_family_call"
+        }
+      ],
+      "allow_manual": true,
+      "autosave_on_reach": true
     }
   ]
 }

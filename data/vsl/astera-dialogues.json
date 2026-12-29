@@ -643,6 +643,353 @@
           "text": "序章　おわり"
         }
       ]
+    },
+    {
+      "id": "vs_s04_leave_harbor",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "npc",
+          "speaker_id": "astera_lux",
+          "text": "港で見た光の記録は、丘の観測所にもあった。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "行こう。ミナが地図に書き足した道だ。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "第1章　二つの鐘"
+        }
+      ]
+    },
+    {
+      "id": "vs_s04_stars",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "古い灯台を包むように増築されたエデン観測所。一般公開棟には、兄妹が子どもの頃に貼った星のシールが残っている。"
+        }
+      ]
+    },
+    {
+      "id": "vs_s04_meet_researcher",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "ベンチで研究者のリーナとキツネ型リンクスのミューが一つの録画を繰り返し見ている。ミューは再生のたびに「今度こそ最後」の札を裏返す。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "リーナ「兵の足元を見て。落ちたネジの軌道が途中で変わってる。端末で止めてみよう。」"
+        }
+      ]
+    },
+    {
+      "id": "vs_s04_review_recording",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "録画を止める。兵の足元ではネジが横へ落ちる。兵が足を引いたとたん、ネジは床に落ちた。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "リーナ「足を引いた瞬間だけ戻る。町じゅうで起きているなら、あの兵の足には合わせられない。」"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "この光は、港でも見た。保守端末に記録が残ってる。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "リーナ「そのまま見せて。きれいに直すと、手掛かりまで消えそうだから。」"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "観測所に逃げ込んだ見学客と港の作業員が、地下で救助を待っている。リーナとミューはカイとともに地下へ向かう。"
+        }
+      ]
+    },
+    {
+      "id": "vs_s04_descend",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "リーナ「送水路を通れば、地下にいる人たちのところへ行ける。」"
+        }
+      ]
+    },
+    {
+      "id": "vs_s04_inspect_shelf",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "点検棚に厚い胸当てと、身軽に動ける軽作業服が掛かっている。"
+        }
+      ]
+    },
+    {
+      "id": "vs_s04_reach_iron_beast",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "青い給水管の先で小さな機械が鉄の獣の傷をふさいでいる。獣は片脚を起こし、また通路へ立ちはだかった。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "奥に人がいる。管から先に調べよう。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "探索検証版のプレイはここまで。鉄の獣の戦闘手前から再開できます。"
+        }
+      ]
+    },
+    {
+      "id": "vs_s05_pass_pressure_gate",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "鉄の獣が動きを止める。圧力戸を開けると、向こうで人が扉を叩く音がした。"
+        }
+      ]
+    },
+    {
+      "id": "vs_s05_meet_gald",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "防火扉を両側から叩く音。元軍人のガルドは、相棒のバルトが動かす外骨格で扉を支えている。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "ガルド「外から壊せば内側の人を巻き込む。床下の保守路なら反対側へ抜けられるぞ。」"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "非常開放輪を回してきます。そちらは頼みます。"
+        }
+      ]
+    },
+    {
+      "id": "vs_s05_enter_underfloor",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "ハッチから床下の保守路へ入る。低い天井の下を抜けると、防火扉の反対側に出た。"
+        }
+      ]
+    },
+    {
+      "id": "vs_s05_turn_release_wheel",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "カイが非常開放輪を回し、ガルドとバルトが扉を支える。隙間が広がり、避難者が一人ずつ通り抜けた。"
+        }
+      ]
+    },
+    {
+      "id": "vs_s05_check_evacuees",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "ガルド「よし、点呼は済んだ。……俺を入れてなかったな。」"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "リーナ「技師長のイネスが公開棟にいる。港の記録と照らし合わせよう。」"
+        }
+      ]
+    },
+    {
+      "id": "vs_s05_return_observatory",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "北の階段から一般公開棟に戻る。"
+        }
+      ]
+    },
+    {
+      "id": "vs_s05_read_ines_ledger",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "技師長イネスは、十二年前にミナを見失った日の帳簿を開く。仕組みの異なる時計が、離れた比較局よりも同時期に遅れていた。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "イネス「ずれたのはほんの少し。ずれが広がり続けたのが、八十三秒。」"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "八十三秒なら、長いよ。子供一人、見失うくらいには。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "観測所を出た部隊の足取りは首都ノヴァポリスへ続いている。"
+        }
+      ]
+    },
+    {
+      "id": "vs_s05_to_capital",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "リーナとガルドとともに、首都ノヴァポリスの防衛局へ向かう。"
+        }
+      ]
+    },
+    {
+      "id": "vs_s06_observe_prisoner",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "捕虜の周りでは看護師が落としたネジが回り続ける。兵の袖から出た包帯は、先から崩れていた。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "ガルド「装置を止めたら、着ている本人までああなるのか？」"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "リーナ「空の鎧で先に確かめよう。同じ包帯を入れて、外のネジと一緒に見る。」"
+        }
+      ]
+    },
+    {
+      "id": "vs_s06_test_empty_armor",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "空の鎧に包帯を入れて動かすと、二つの鐘が鳴った。蓋の中では二本の線が別々の留め金につながっている。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "ミューのコアを点検器に差す。リーナが片方の振動に合わせてネジの軌道をなぞった。"
+        }
+      ]
+    },
+    {
+      "id": "vs_s06_lift_exterior_clasp",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "カイが外側に作用する留め金を浮かせる。ネジは真下へ落ちた。鎧の中の包帯はつながったままだ。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "リーナ「外に出てる力だけ止めよう。中の人はそのまま守れる。この働きを、異界場と呼ぼう。」"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "ガルドは捕虜から実験の結果が見えるよう、窓の覆いを上げた。"
+        }
+      ]
+    },
+    {
+      "id": "vs_s06_treat_prisoner",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "捕虜は胸の片側を打って示した。カイがそちらの留め金だけを浮かせると、ネジが寝台の下へ落ちる。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "看護師が膝をつく。捕虜も寝台から手を伸ばして、一緒にネジを探した。"
+        }
+      ]
+    },
+    {
+      "id": "vs_s06_receive_dispatch",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "防衛局の無線「北の防潮堤、杭がまた一本増えた！」"
+        }
+      ]
+    },
+    {
+      "id": "vs_s06_to_seawall",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "カイたちは北の防潮堤へ向かう。"
+        }
+      ]
+    },
+    {
+      "id": "vs_s07_reach_captain",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "杭を打ち込んでいる隊長は、兜の左角が折れている。胸元には、診療室で確かめた二つの鐘があった。"
+        },
+        {
+          "speaker_kind": "companion",
+          "speaker_id": "astera_kai",
+          "text": "ミナはどこだ！"
+        }
+      ]
+    },
+    {
+      "id": "vs_s07_trace_skiff",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "打ち込み機が止まる。隊長は白い荷箱から転がり出た子ども用の呼吸器を拾い、小艇で逃げた。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "防衛局「月の追跡局が、小艇を捉えた。リーナ、ガルド、追跡を頼む。カイも救助技師として同行してほしい。」"
+        }
+      ]
+    },
+    {
+      "id": "vs_s07_family_call",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "ユイ「診療所に届くはずの薬が来ないの。港で見なかった？」"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "カイは鞄の底の小銭に手を伸ばし、母に返事をした。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "第1章　二つの鐘　おわり"
+        }
+      ]
     }
   ]
 }

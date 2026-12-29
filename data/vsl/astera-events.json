@@ -815,6 +815,748 @@
           "spawn_id": "dawn"
         }
       ]
+    },
+    {
+      "id": "vs_s04_leave_harbor",
+      "map_id": "astera_harbor",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "hill_route"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s03_complete"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s04_leave_harbor"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s04_eden_arrived"
+        },
+        {
+          "kind": "travel",
+          "map_id": "eden_observatory",
+          "spawn_id": "entry"
+        },
+        {
+          "kind": "set_checkpoint",
+          "checkpoint_id": "eden_public_entry"
+        }
+      ]
+    },
+    {
+      "id": "vs_s04_stars",
+      "map_id": "eden_observatory",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "star_stickers"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s04_eden_arrived"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s04_stars"
+        }
+      ]
+    },
+    {
+      "id": "vs_s04_meet_researcher",
+      "map_id": "eden_observatory",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "research_bench"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s04_eden_arrived"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s04_meet_researcher"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s04_recording_ready"
+        }
+      ]
+    },
+    {
+      "id": "vs_s04_review_recording",
+      "map_id": "eden_observatory",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "recording_console"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s04_recording_ready"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s04_review_recording"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "eden_observatory",
+          "target_id": "underground_access",
+          "variant_id": "open"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s04_descent_ready"
+        }
+      ]
+    },
+    {
+      "id": "vs_s04_descend",
+      "map_id": "eden_observatory",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "underground_hatch"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s04_descent_ready"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s04_descend"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s04_waterworks_entered"
+        },
+        {
+          "kind": "travel",
+          "map_id": "eden_waterworks",
+          "spawn_id": "entry"
+        },
+        {
+          "kind": "set_checkpoint",
+          "checkpoint_id": "eden_waterworks_entry"
+        }
+      ]
+    },
+    {
+      "id": "vs_s04_inspect_shelf",
+      "map_id": "eden_waterworks",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "supply_shelf"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s04_waterworks_entered"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s04_inspect_shelf"
+        }
+      ]
+    },
+    {
+      "id": "vs_s04_reach_iron_beast",
+      "map_id": "eden_waterworks",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "pressure_gate"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s04_waterworks_entered"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s04_reach_iron_beast"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s04_m01_pending"
+        },
+        {
+          "kind": "travel",
+          "map_id": "eden_waterworks",
+          "spawn_id": "iron_approach"
+        },
+        {
+          "kind": "set_checkpoint",
+          "checkpoint_id": "eden_iron_approach"
+        }
+      ]
+    },
+    {
+      "id": "vs_s05_pass_pressure_gate",
+      "map_id": "eden_waterworks",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "pressure_gate"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s04_m01_cleared"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s05_pass_pressure_gate"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "eden_waterworks",
+          "target_id": "pressure_access",
+          "variant_id": "open"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s05_at_fire_door"
+        },
+        {
+          "kind": "travel",
+          "map_id": "eden_waterworks",
+          "spawn_id": "maintenance_landing"
+        }
+      ]
+    },
+    {
+      "id": "vs_s05_meet_gald",
+      "map_id": "eden_waterworks",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "fire_door"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s05_at_fire_door"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s05_meet_gald"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "eden_waterworks",
+          "target_id": "underfloor_access",
+          "variant_id": "open"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s05_underfloor_ready"
+        }
+      ]
+    },
+    {
+      "id": "vs_s05_enter_underfloor",
+      "map_id": "eden_waterworks",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "underfloor_hatch"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s05_underfloor_ready"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s05_enter_underfloor"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s05_at_release_wheel"
+        },
+        {
+          "kind": "travel",
+          "map_id": "eden_waterworks",
+          "spawn_id": "underfloor_landing"
+        }
+      ]
+    },
+    {
+      "id": "vs_s05_turn_release_wheel",
+      "map_id": "eden_waterworks",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "release_wheel"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s05_at_release_wheel"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s05_turn_release_wheel"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "eden_waterworks",
+          "target_id": "fire_door_access",
+          "variant_id": "open"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s05_fire_door_open"
+        }
+      ]
+    },
+    {
+      "id": "vs_s05_check_evacuees",
+      "map_id": "eden_waterworks",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "evacuee_register"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s05_fire_door_open"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s05_check_evacuees"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s05_evacuees_clear"
+        }
+      ]
+    },
+    {
+      "id": "vs_s05_return_observatory",
+      "map_id": "eden_waterworks",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "return_ladder"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s05_evacuees_clear"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s05_return_observatory"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s05_ledger_ready"
+        },
+        {
+          "kind": "travel",
+          "map_id": "eden_observatory",
+          "spawn_id": "underground_return"
+        }
+      ]
+    },
+    {
+      "id": "vs_s05_read_ines_ledger",
+      "map_id": "eden_observatory",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "ines_ledger"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s05_ledger_ready"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s05_read_ines_ledger"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "eden_observatory",
+          "target_id": "capital_access",
+          "variant_id": "open"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s05_ledger_read"
+        }
+      ]
+    },
+    {
+      "id": "vs_s05_to_capital",
+      "map_id": "eden_observatory",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "capital_exit"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s05_ledger_read"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s05_to_capital"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s06_clinic_arrived"
+        },
+        {
+          "kind": "travel",
+          "map_id": "novapolis_clinic",
+          "spawn_id": "entry"
+        },
+        {
+          "kind": "set_checkpoint",
+          "checkpoint_id": "novapolis_clinic_entry"
+        }
+      ]
+    },
+    {
+      "id": "vs_s06_observe_prisoner",
+      "map_id": "novapolis_clinic",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "prisoner_bed"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s06_clinic_arrived"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s06_observe_prisoner"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s06_test_armor_ready"
+        }
+      ]
+    },
+    {
+      "id": "vs_s06_test_empty_armor",
+      "map_id": "novapolis_clinic",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "empty_armor"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s06_test_armor_ready"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s06_test_empty_armor"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s06_clasp_identified"
+        }
+      ]
+    },
+    {
+      "id": "vs_s06_lift_exterior_clasp",
+      "map_id": "novapolis_clinic",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "external_clasp"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s06_clasp_identified"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s06_lift_exterior_clasp"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "novapolis_clinic",
+          "target_id": "external_field",
+          "variant_id": "off"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s06_exterior_stopped"
+        }
+      ]
+    },
+    {
+      "id": "vs_s06_treat_prisoner",
+      "map_id": "novapolis_clinic",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "prisoner_bed"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s06_exterior_stopped"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s06_treat_prisoner"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s06_prisoner_treated"
+        }
+      ]
+    },
+    {
+      "id": "vs_s06_receive_dispatch",
+      "map_id": "novapolis_clinic",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "corridor_radio"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s06_prisoner_treated"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s06_receive_dispatch"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "novapolis_clinic",
+          "target_id": "seawall_access",
+          "variant_id": "open"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s06_seawall_report"
+        }
+      ]
+    },
+    {
+      "id": "vs_s06_to_seawall",
+      "map_id": "novapolis_clinic",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "seawall_exit"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s06_seawall_report"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s06_to_seawall"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s07_seawall_arrived"
+        },
+        {
+          "kind": "travel",
+          "map_id": "novapolis_seawall",
+          "spawn_id": "entry"
+        },
+        {
+          "kind": "set_checkpoint",
+          "checkpoint_id": "novapolis_seawall_entry"
+        }
+      ]
+    },
+    {
+      "id": "vs_s07_reach_captain",
+      "map_id": "novapolis_seawall",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "pile_driver"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s07_seawall_arrived"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s07_reach_captain"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s07_b01_pending"
+        },
+        {
+          "kind": "travel",
+          "map_id": "novapolis_seawall",
+          "spawn_id": "captain_approach"
+        },
+        {
+          "kind": "set_checkpoint",
+          "checkpoint_id": "novapolis_captain_approach"
+        }
+      ]
+    },
+    {
+      "id": "vs_s07_trace_skiff",
+      "map_id": "novapolis_seawall",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "tracking_console"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s07_b01_cleared"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s07_trace_skiff"
+        },
+        {
+          "kind": "set_map_state",
+          "map_id": "novapolis_seawall",
+          "target_id": "departure_radio",
+          "variant_id": "tracking"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s07_departure_ready"
+        }
+      ]
+    },
+    {
+      "id": "vs_s07_family_call",
+      "map_id": "novapolis_seawall",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "family_line"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s07_departure_ready"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s07_family_call"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s07_complete"
+        },
+        {
+          "kind": "travel",
+          "map_id": "novapolis_seawall",
+          "spawn_id": "departure"
+        },
+        {
+          "kind": "set_checkpoint",
+          "checkpoint_id": "novapolis_departure"
+        }
+      ]
     }
   ]
 }
