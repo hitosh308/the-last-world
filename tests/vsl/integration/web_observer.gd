@@ -145,6 +145,7 @@ func _frame() -> Dictionary:
 		"input_ready": game._exploration._world_has_input and not game._exploration._release_required,
 		"world_visible": game._world.visible,
 		"hud_context": _hud_context(game._world),
+		"autosave_notice": _autosave_notice(game._world),
 		"lift_shot": game._world._world._lift_shot,
 		"bridge_shot": game._world._world._bridge_shot,
 		"return_shot": return_shot,
@@ -246,6 +247,20 @@ func _minimap(world: Control, location: Dictionary) -> Dictionary:
 		"clear_of_lab_door": door.has_area() and door_right.x <= bounds.position.x,
 		"center": [center.x, center.y],
 		"objective_visible": world._objective_card.is_visible_in_tree(),
+	}
+
+
+func _autosave_notice(world: Control) -> Dictionary:
+	var notice: Control = world._save_notice
+	if notice == null or not notice.is_visible_in_tree():
+		return {}
+	var plate: Control = world._minimap if world._minimap_visible() else world._objective_card
+	var rect := notice.get_global_rect()
+	return {
+		"text": world._save_notice_text.text,
+		"clear": world._hud.get_global_rect().encloses(rect)
+			and not rect.intersects(world._region_card.get_global_rect())
+			and not rect.intersects(plate.get_global_rect()),
 	}
 
 

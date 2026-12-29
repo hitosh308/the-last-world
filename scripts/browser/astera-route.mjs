@@ -600,7 +600,10 @@ async function play(browser, origin, [width, height, dpr]) {
         await wait(f => f.input_ready && f.state.scenario_node_id === "vs_s07_b01_cleared", "B01 commits its victory");
         await sayAt("tracking_console", 15, 7, "vs_s07_departure_ready");
         await sayAt("family_line", 16, 7, "vs_s07_complete");
-        await wait(f => f.input_ready && f.auto?.reason === "saved", "Chapter 1 ending autosave");
+        const saved = await wait(f => f.input_ready && f.auto?.reason === "saved"
+            && f.autosave_notice.text === "オートセーブ完了", "Chapter 1 ending autosave notice");
+        assert.equal(saved.autosave_notice.clear, true);
+        await capture("chapter-one-autosave-complete");
         measure("S07");
         const slot = JSON.parse((await readSlot("auto")).primary);
         assert.equal(slot.checkpoint_id, "novapolis_departure");
@@ -848,9 +851,13 @@ async function play(browser, origin, [width, height, dpr]) {
         assert.equal(Object.keys(done.state.completed_event_ids).length, 20);
         assert.deepEqual(done.state.claimed_reward_ids, cleared.state.claimed_reward_ids);
         await capture("12-dawn");
-        await wait(asyncFrame => asyncFrame.auto?.reason === "saved", "dawn autosave");
+        const savedDawn = await wait(f => f.auto?.reason === "saved"
+            && f.autosave_notice.text === "オートセーブ完了", "dawn autosave notice");
+        assert.equal(savedDawn.autosave_notice.clear, true);
         await button("メニュー");
         await button("セーブ");
+        const saveScreen = await wait(f => f.buttons.some(b => b.text === "保存する"), "manual save screen");
+        assert.deepEqual(saveScreen.autosave_notice, {}, "Navigation hides the exploration save notice");
         await button("保存する");
         await wait(f => f.status.includes("保存完了"), "manual save confirmed");
         await capture("13-save");
@@ -876,6 +883,8 @@ async function play(browser, origin, [width, height, dpr]) {
             assert.deepEqual(restored.state.growth, done.state.growth);
             assert.deepEqual(restored.state.claimed_reward_ids, done.state.claimed_reward_ids);
             assert.equal(restored.auto.status, slot === "auto" ? "enabled" : "protected");
+            assert.deepEqual(restored.autosave_notice,
+                slot === "auto" ? {} : { text: "オートセーブ枠は保護中", clear: true });
         }
         const chapter = await sayAt("hill_route", 3, 11, "vs_s04_eden_arrived");
         assert.equal(chapter.location, "eden_observatory");
