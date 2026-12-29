@@ -87,6 +87,26 @@ func show_pose(feet: Vector2, facing: String) -> void:
 		_map.show_pose(feet, facing)
 
 
+func fit_objective(plate_width: float, full_objective: String) -> bool:
+	var width := maxf(1.0, plate_width - 16.0)
+	var summary_limit := 2 if _instruction.visible else 3
+	var summary_lines := _limit_lines(_summary, width, summary_limit)
+	var instruction_limit := 3 - mini(summary_lines, summary_limit)
+	var instruction_lines := _limit_lines(_instruction, width, maxi(1, instruction_limit))
+	return (_summary.text != full_objective or summary_lines > summary_limit
+		or (_instruction.visible and instruction_lines > instruction_limit))
+
+
+static func _limit_lines(label: Label, width: float, limit: int) -> int:
+	label.max_lines_visible = limit
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var font := label.get_theme_font(&"font")
+	var font_size := label.get_theme_font_size(&"font_size")
+	var flags := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	var measurement := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, width, font_size, limit + 1, flags)
+	return roundi(measurement.y / font.get_height(font_size))
+
+
 func _show_data() -> void:
 	_map.model = displayed
 	_map.show_pose(displayed.get("feet", Vector2.ZERO), displayed.get("facing", ""))

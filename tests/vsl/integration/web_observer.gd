@@ -96,6 +96,7 @@ func _frame() -> Dictionary:
 		"locked": game.host != null and game.host.locked(),
 		"input_ready": game._exploration._world_has_input and not game._exploration._release_required,
 		"world_visible": game._world.visible,
+		"lift_shot": game._world._world._lift_shot,
 		"minimap": _minimap(game._world, location),
 		"opening_page": game._opening._page if is_instance_valid(game._opening) else -1,
 		"opening_projection": is_instance_valid(game._opening) and game._opening._backdrop.projection_visible

@@ -10,6 +10,7 @@ const Components := preload("res://src/view/vsl/ui/common/horizon_components.gd"
 const MinimapPanel := preload("res://src/view/vsl/ui/exploration/minimap_panel.gd")
 
 signal menu_requested
+signal details_requested
 signal asset_issue(issue: Dictionary)
 
 
@@ -51,6 +52,9 @@ var coordinates := Coordinates.new()
 
 var _region_card: PanelContainer
 var _region: Label
+var _details_button: Button
+var _details_enabled := false
+var _objective_overflow := false
 var _objective_card: PanelContainer
 var _objective: Label
 var _objective_scroll: ScrollContainer
@@ -167,6 +171,7 @@ func show_status(leader: Dictionary, objective: String) -> void:
 		_objective.text = objective
 		_objective_scroll.set_deferred("scroll_vertical", 0)
 		_fit_objective()
+		_fit_region(_hud_margin)
 	_objective_card.visible = not objective.is_empty() and not _minimap_visible()
 	_leader_card.visible = not leader.is_empty()
 	_world.player_asset_id = leader.get("asset_id")
@@ -198,6 +203,7 @@ func show_minimap(model: Dictionary, location: Dictionary) -> void:
 	if _minimap.displayed.get("sequence") != model["sequence"]:
 		_minimap.expect(model["scope"], model["sequence"], model["objective_id"], model["summary"])
 		_minimap.apply_projection(model)
+		_fit_region(_hud_margin)
 	var position: Array = location["position_cell"]
 	_minimap.show_pose(Vector2(position[0], position[1]), location.get("facing", ""))
 
@@ -226,6 +232,23 @@ func set_menu_hint(enabled: bool, hint: String) -> void:
 	_menu.visible = enabled
 	_menu.text = hint
 	_menu.accessibility_name = hint
+
+
+func enable_details(enabled: bool) -> void:
+	_details_enabled = enabled
+	_region.max_lines_visible = 2 if enabled else -1
+	_region.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if enabled else TextServer.OVERRUN_NO_TRIMMING
+	_objective.max_lines_visible = 3 if enabled else -1
+	_objective.text_overrun_behavior = _region.text_overrun_behavior
+	_fit_objective()
+	_fit_region(_hud_margin)
+
+
+func details_contents() -> Dictionary:
+	var instruction := ""
+	if _minimap_visible():
+		instruction = _minimap.displayed.get("instruction", "")
+	return {"region": _region.text, "objective": _objective.text, "instruction": instruction}
 
 
 ## Parent viewport coordinates (the same space as InputEventMouseButton.position).
@@ -290,13 +313,13 @@ func _layout() -> void:
 	var lead_width := clampf(region.size.x * 0.177, 172.0, 310.0)
 	var context_width := minf(half, 288.0)
 	_objective_width = clampf(region.size.x * 0.25, 190.0, 384.0)
+	_fit_objective()
 	_fit_region(margin)
 	_place(_objective_card, Vector2.RIGHT, Vector2.RIGHT, Rect2(-_objective_width - margin, margin, _objective_width, 0))
 	_layout_minimap()
 	_place(_leader_card, Vector2.DOWN, Vector2.DOWN, Rect2(margin, -margin, lead_width, 0))
 	_place(_menu, Vector2.ONE, Vector2.ONE, Rect2(-margin, -margin, 0, 0))
 	_place(_context_card, Vector2(0.5, 1), Vector2(0.5, 1), Rect2(-context_width / 2.0, -margin - 8.0, context_width, 0))
-	_fit_objective()
 
 
 func _fit_region(margin: float) -> void:
@@ -308,6 +331,14 @@ func _fit_region(margin: float) -> void:
 	var preferred := clampf(_hud.size.x * 0.162, 142.0, 284.0)
 	var measured := ceilf(text_width) + PANEL_PAD * 2.0 + ICON_SIZE + HUD_GAP + 2.0
 	var width := minf(available, maxf(preferred, measured))
+	if _details_enabled:
+		var region_text_width := maxf(1.0, width - PANEL_PAD * 2.0 - ICON_SIZE - HUD_GAP)
+		var objective_is_shortened := _objective_overflow
+		if _minimap_visible():
+			objective_is_shortened = _minimap.fit_objective(objective_width, _objective.text)
+		_details_button.visible = objective_is_shortened or _text_lines(_region, region_text_width, 3) > 2
+		if _details_button.visible:
+			width = minf(available, width + _details_button.get_combined_minimum_size().x + HUD_GAP)
 	_place(_region_card, Vector2.ZERO, Vector2.ZERO, Rect2(margin, margin, width, 0))
 
 
@@ -330,23 +361,37 @@ func _fit_objective() -> void:
 		return
 	var font := _objective.get_theme_font(&"font")
 	var font_size := _objective.get_theme_font_size(&"font_size")
-	var break_flags := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
-	var measured := font.get_multiline_string_size(_objective.text, HORIZONTAL_ALIGNMENT_LEFT,
-		text_width, font_size, 4, break_flags)
 	var spacing := _objective.get_theme_constant(&"line_spacing")
 	var line_height := font.get_height(font_size)
 	# Label adds line spacing beyond the font's paragraph measurement.
-	var lines := clampi(roundi(measured.y / line_height), 1, 4)
+	var lines := _text_lines(_objective, text_width, 4)
+	_objective_overflow = lines > 3
 	_objective_scroll.vertical_scroll_mode = (
-		ScrollContainer.SCROLL_MODE_AUTO if lines > 3 else ScrollContainer.SCROLL_MODE_DISABLED)
+		ScrollContainer.SCROLL_MODE_AUTO if _objective_overflow and not _details_enabled
+		else ScrollContainer.SCROLL_MODE_DISABLED)
 	_objective_scroll.custom_minimum_size.y = ceilf((line_height + spacing) * mini(lines, 3))
+
+
+static func _text_lines(label: Label, width: float, limit: int) -> int:
+	var font := label.get_theme_font(&"font")
+	var font_size := label.get_theme_font_size(&"font_size")
+	var flags := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	var measured := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, width, font_size, limit, flags)
+	return clampi(roundi(measured.y / font.get_height(font_size)), 1, limit)
 
 
 func _build_hud() -> void:
 	_region_card = _plate(&"RegionName")
 	_region = Components.label("", &"HorizonSection", true)
 	_region.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_region_card.add_child(_icon_row(HudIcon.Kind.PIN, _region))
+	var region_row := _icon_row(HudIcon.Kind.PIN, _region)
+	_details_button = Components.button("詳細")
+	_details_button.custom_minimum_size.y = 44
+	_details_button.focus_mode = Control.FOCUS_NONE
+	_details_button.pressed.connect(details_requested.emit)
+	_details_button.hide()
+	region_row.add_child(_details_button)
+	_region_card.add_child(region_row)
 	_hud.add_child(_region_card)
 
 	_objective_card = _plate(&"Objective")

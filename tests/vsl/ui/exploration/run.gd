@@ -4,6 +4,7 @@ const Coordinates := preload("res://src/view/vsl/ui/exploration/world_coordinate
 const Art := preload("res://src/view/vsl/ui/exploration/world_art.gd")
 const Fixture := preload("res://tests/vsl/ui/exploration/fixture.gd")
 const Scene := preload("res://tests/vsl/ui/exploration/fixture.tscn")
+const Details := preload("res://src/view/vsl/ui/exploration/details.gd")
 
 var _checks := 0
 var _failures := 0
@@ -22,6 +23,7 @@ func _run() -> void:
 		_art(game)
 		await _explore(game)
 		await _region_labels(game)
+		await _details(game)
 	game.free()
 	print("UI-IMP-03: %d checks, %d failures" % [_checks, _failures])
 	quit(0 if _failures == 0 else 1)
@@ -176,6 +178,46 @@ func _region_labels(game: Fixture) -> void:
 	view.size = original_size
 	frame["map"]["label"] = original_name
 	view.show_world(frame)
+
+
+func _details(game: Fixture) -> void:
+	var view = game.h2
+	var frame := game.host.projection().duplicate(true)
+	var full_label := "アステラ港臨海研究区画".repeat(20)
+	var full_objective := ("ゴム長靴をはいた港の作業員に、避難の進み具合と待ち合わせ場所を確認する。\n").repeat(30)
+	frame["map"]["label"] = full_label
+	view.enable_details(true)
+	view.show_world(frame)
+	view.show_status({}, full_objective)
+	await _frames(2)
+	_check(view._details_button.visible and view._details_button.size.y >= 44
+		and view._region.max_lines_visible == 2 and view._objective.max_lines_visible == 3,
+		"Compressed map and objective labels expose a 44-pixel details button")
+	var requests := []
+	view.details_requested.connect(func() -> void: requests.append(true))
+	_click(view._details_button.get_global_rect().get_center())
+	await _frames(2)
+	_check(requests == [true], "The details affordance takes the pointer click")
+	var values: Dictionary = view.details_contents()
+	_check(values["region"] == full_label and values["objective"] == full_objective,
+		"Opening details retains the complete formal place name and objective")
+
+	var panel := Details.new()
+	panel.configure(values["region"], values["objective"], values["instruction"])
+	panel.show_controls("操作案内の末尾")
+	root.add_child(panel)
+	panel.size = Vector2(1024, 768)
+	await _frames(3)
+	var bar := panel._scroll.get_v_scroll_bar()
+	_check(bar.visible and bar.max_value > bar.page, "Long text scrolls within the details panel")
+	var down := InputEventAction.new()
+	down.action = &"ui_down"
+	down.pressed = true
+	for index in 100:
+		panel.scroll_input(down)
+	_check(is_equal_approx(bar.value, bar.max_value - bar.page),
+		"Directions can read through the end of a long details panel")
+	panel.free()
 
 
 func _click(point: Vector2) -> void:
