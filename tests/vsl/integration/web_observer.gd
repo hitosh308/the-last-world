@@ -122,6 +122,9 @@ func _frame() -> Dictionary:
 	var battle_snapshot: Dictionary = battle._snapshot if is_instance_valid(battle) else {}
 	var battle_view := battle.get_node_or_null("View") as BattleView if is_instance_valid(battle) else null
 	var battle_art := battle_view.astera_art if battle_view != null else null
+	var stage := battle_view._stage if battle_view != null else null
+	var driver_caption := stage.illustrated_caption("pile_driver", stage._units["pile_driver"], true) \
+		if stage != null and stage._units.has("pile_driver") else {}
 	var battle_request: Variant = battle_snapshot.get("request")
 	var state := game.host.snapshot() if game.host != null else {}
 	var projection := game.host.projection() if not state.is_empty() else {}
@@ -206,6 +209,7 @@ func _frame() -> Dictionary:
 			"rina": battle_art.icon("eden_rina") != null, "quay": battle_art.quay_presentation}
 			if battle_art != null else {},
 		"battle_units": battle_snapshot.get("units", {}),
+		"driver_caption": driver_caption,
 		"battle_hp": battle_snapshot.get("units", {}).get("astera_kai", {}).get("hp"),
 		"beast_hp": battle_snapshot.get("units", {}).get("enemy_first", {}).get("hp"),
 		"battle_feedback": _battle_feedback(battle) if is_instance_valid(battle) else {},

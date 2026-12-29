@@ -46,6 +46,10 @@ func _check_compact_enemy_hp() -> void:
 	var label := stage.illustrated_caption("beast", Rect2(0, 0, 72, 60))
 	_check(label["text"].ends_with("12345/67890") and label["text_width"] + 8.0 <= label["width"],
 		"Compact four-enemy captions keep the complete HP suffix within the caption")
+	units["beast"] = {"side": "enemy", "name": "杭の打ち込み機", "hp": 146, "max_hp": 146}
+	var chapter := stage.illustrated_caption("beast", Rect2(0, 0, 148.8, 60), true)
+	_check(chapter["text"].ends_with("146/146") and chapter["text_width"] + 8.0 <= chapter["width"]
+		and chapter["width"] < 148.8, "Compact pixel-art encounters keep the complete B01 HP within the sprite lane")
 	stage.free()
 
 

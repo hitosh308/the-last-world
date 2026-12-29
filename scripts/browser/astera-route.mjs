@@ -556,6 +556,9 @@ async function play(browser, origin, [width, height, dpr]) {
         await sayAt("pile_driver", 11, 4, "vs_s07_b01_pending");
         await interact("pile_driver", 11, 4);
         const b01 = await wait(f => f.battle_request && f.buttons.some(b => b.text === "攻撃"), "B01 battle");
+        const driver = b01.battle_units.pile_driver;
+        assert.ok(b01.driver_caption.text.endsWith(`${driver.hp}/${driver.max_hp}`));
+        assert.ok(b01.driver_caption.text_width + 8 <= b01.driver_caption.width, "The complete B01 HP fits below the sprite");
         await capture("chapter-one-b01");
         if (process.env.ASTERA_DEFEAT === "1") {
             const start = performance.now();
