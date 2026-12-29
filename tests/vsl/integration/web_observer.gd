@@ -96,6 +96,7 @@ func _frame() -> Dictionary:
 		"locked": game.host != null and game.host.locked(),
 		"input_ready": game._exploration._world_has_input and not game._exploration._release_required,
 		"world_visible": game._world.visible,
+		"hud_context": _hud_context(game._world),
 		"lift_shot": game._world._world._lift_shot,
 		"minimap": _minimap(game._world, location),
 		"opening_page": game._opening._page if is_instance_valid(game._opening) else -1,
@@ -154,6 +155,8 @@ func _minimap(world: Control, location: Dictionary) -> Dictionary:
 	var center := _normalize(bounds.get_center())
 	var feet: Array = location["position_cell"]
 	var actor_right: Vector2 = world.cell_to_viewport(Vector2(feet[0] + Coordinates.ACTOR / (2.0 * Coordinates.TILE), feet[1]))
+	var door: Rect2 = world._world._lab_door_bounds
+	var door_right: Vector2 = world.cell_to_viewport(door.end / Coordinates.TILE)
 	return {
 		"status": panel.displayed["status"],
 		"map": panel.displayed["scope"]["mapId"],
@@ -166,9 +169,19 @@ func _minimap(world: Control, location: Dictionary) -> Dictionary:
 			.map(func(marker: Dictionary) -> Array: return [marker["direction"], marker["state"], marker["guide"]]),
 		"within_hud": world._hud.get_global_rect().encloses(bounds),
 		"clear_of_actor": actor_right.x <= bounds.position.x,
+		"clear_of_lab_door": door.has_area() and door_right.x <= bounds.position.x,
 		"center": [center.x, center.y],
 		"objective_visible": world._objective_card.is_visible_in_tree(),
 	}
+
+
+func _hud_context(world: Control) -> Dictionary:
+	if not world._context_card.is_visible_in_tree():
+		return {}
+	var prompt: Rect2 = world._context_card.get_global_rect()
+	return {"text": world._context.text, "is_clear": (
+		not prompt.intersects(world._leader_card.get_global_rect())
+		and not prompt.intersects(world._menu.get_global_rect()))}
 
 
 func _battle_feedback(battle: Control) -> Dictionary:

@@ -263,6 +263,9 @@ func _begin_exploration(restored: bool) -> void:
 		_exploration.set_menu_available(true, MENU_ACTION)
 		if _astera:
 			_exploration.set_details_available(DETAILS_ACTION)
+			_exploration.set_pad_controls(_last_input_pad)
+			if not restored:
+				_exploration.enable_initial_move_hint()
 		_controller.configure(host, _runner, _bundle, restored)
 	_sync_input_owner()
 
@@ -416,6 +419,8 @@ func _input(event: InputEvent) -> void:
 		var pad := event is InputEventJoypadButton
 		if pad != _last_input_pad:
 			_last_input_pad = pad
+			if _astera and _playing:
+				_exploration.set_pad_controls(pad)
 			var details := _flow.navigation.top() as ExplorationDetails
 			if details != null:
 				details.show_controls(_exploration_control_text())
