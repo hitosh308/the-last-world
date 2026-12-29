@@ -17,3 +17,21 @@ godot --headless --path . --script res://tests/vsl/g1-hud-nav-01/run.gd
 ```
 
 17件。未発見の秘匿、開放・閉鎖、進行条件、着地不能、通常経路・迂回・到達不能、別の入場や版への切替、描画データを除いた場合の経路維持を確認する。実データを使うためリポジトリの通常プロジェクトで実行する。製品VSLデータを除いたnative stageはこのフィクスチャの対象外。
+
+## ミニマップの画面比較
+
+同じRunHostと論理地形で、港のR3描画・タイル描画・背景非表示を切り替える。H2の地域名、HP/AP、メニューは既存の画面を使う。地図と目的札は比較シーンにだけ載せる。ミニマップへ渡すのは公開範囲の衝突、現在地、開示済みの出入口、その時点で有効な案内。閉鎖・再入場・ロードでは以前の表示を取り除き、対象の版・位置・目的が一致する更新を受け付ける。
+
+- 1・2・3で既存の通常通行・迂回・到達不能を比較。Hで試験上の出入口の開示を切り替える。
+- TでR3とタイル、Bで背景のみの表示を切り替える。F1・F2・F3で灯台・階段・岸壁へ移る。
+- 左右キーで試験位置を移動。Rで港に再入場。Lで開始時の研究室のチェックポイントに戻る。地図は表示専用。
+
+```sh
+godot --headless --path . --script res://tests/vsl/g1-hud-nav-01/minimap_test.gd
+godot --path . res://tests/vsl/g1-hud-nav-01/preview.tscn
+preview="$(bash tests/vsl/g1-hud-nav-01/build_preview.sh)"
+npm --prefix scripts/browser ci
+node tests/vsl/g1-hud-nav-01/browser.mjs "$preview" build/g1-hud-nav-01-evidence
+```
+
+Web比較の起動には既存チーム環境のGodot 4.8 WebテンプレートとPlaywrightのChromiumを使う。発見済み出入口と公開地形は比較条件に合わせてシーンが供給する。正式H2では確定済みの公開範囲、出入口の開示、進行・入場・位置の通知を接続する。製品の進行・保存・発見ルールには追加定義を入れていない。
