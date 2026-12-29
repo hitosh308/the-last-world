@@ -2,6 +2,8 @@ extends "res://src/game/vsl/presentation_port.gd"
 ## Draw pose cues in H2's native pixel canvas. The existing port owns the timer and receipt.
 
 const H2 := preload("res://src/view/vsl/ui/exploration/exploration_h2.gd")
+const CgView := preload("res://src/view/vsl/ui/dialogue/cg.gd")
+const PROTECTED_CGS := ["astera_cg01_opening_r1", "astera_cg02_wind_r1"]
 const POSE_ASSETS := [
 	"astera_cue_art_abduction", "astera_cue_art_rescue",
 	"astera_cue_art_mina_rescue_reach", "astera_cue_art_mina_throw",
@@ -18,6 +20,23 @@ func _init(bundle: Dictionary, surface: View, host: Host, world: H2, replacement
 	super(bundle, surface, host, world.cell_to_viewport)
 	_world = weakref(world)
 	_replacements = replacements.duplicate(true)
+
+
+func _show_cg(view: View, step: Dictionary) -> void:
+	var epoch := _epoch
+	super(view, step)
+	if _kind == "show_cg" and not _token.is_empty() and _epoch == epoch and step.get("asset_id") in PROTECTED_CGS:
+		var cg := view.cg as CgView
+		if cg != null:
+			cg.start_playback()
+
+
+func awaits_player(run_token: String, step_index: int) -> bool:
+	var view := _view()
+	if _kind != "show_cg" or not _matches(run_token, step_index, _epoch) or view == null:
+		return false
+	var cg := view.cg as CgView
+	return cg != null and cg.playback_active and cg.is_visible_in_tree()
 
 
 func _show_cue(view: View, step: Dictionary) -> void:

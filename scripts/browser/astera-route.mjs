@@ -187,6 +187,46 @@ async function play(browser, origin, [width, height, dpr]) {
     let presentationRetries = 0;
     let openingCgChecked = false;
     let openingLayoutPending = checkLayout;
+    async function prepareCgConfirmation(frame) {
+        if (!frame.cg_playback) return;
+        const cg01 = frame.event === "vs_s00_window";
+        const waitWithoutSkipping = cg01 && width === 1120 && dpr === 1;
+        const current = await wait(f => f.cg_playback && f.locked, "protected CG owns input");
+        if (cg01 && checkLayout) await capture("laboratory-cg01-input");
+        if (current.cg_elapsed < 5) {
+            await enter();
+            assert.equal((await page.evaluate(observe)).step, current.step, "A short press does not advance the CG");
+        }
+        if (!waitWithoutSkipping) {
+            const active = await wait(f => f.cg_can_confirm || f.buttons.some(b => b.text.includes("長押しでスキップ")),
+                "CG skip becomes available or the CG finishes naturally");
+            if (!active.cg_can_confirm) {
+                const mouse = !cg01;
+                if (mouse) {
+                    const point = active.buttons.find(b => b.text.includes("長押しでスキップ"));
+                    const canvas = await page.locator("canvas").boundingBox();
+                    await page.mouse.move(canvas.x + canvas.width * point.x, canvas.y + canvas.height * point.y);
+                    await page.mouse.down();
+                } else {
+                    await page.keyboard.down("s");
+                }
+                try {
+                    await wait(f => f.cg_holding_skip, "Dedicated CG skip input is held");
+                    const held = await wait(f => f.cg_holding_skip && f.cg_elapsed >= 10, "CG hold reaches the final image");
+                    assert.equal(held.step, current.step, "Completion of a hold does not advance the event");
+                    assert.equal(held.cg_can_confirm, false, "The skip control must be released");
+                } finally {
+                    if (mouse) await page.mouse.up();
+                    else await page.keyboard.up("s");
+                }
+                record(`${frame.event} CG skip held with ${mouse ? "pointer" : "keyboard"}`);
+            }
+        }
+        const final = await wait(f => f.cg_can_confirm && f.cg && f.locked, "CG allows a separate confirmation");
+        assert.equal(final.step, current.step);
+        if (waitWithoutSkipping) record(`${frame.event} CG natural playback completed`);
+    }
+
     async function finishEvent(node) {
         for (let advance = 0; advance < 35; advance++) {
             const f = await wait((f, node) => (f.input_ready && f.state.scenario_node_id === node)
@@ -217,6 +257,7 @@ async function play(browser, origin, [width, height, dpr]) {
                 }
                 if (f.portrait) await capture("04-d2-companion");
                 if (f.dialogue === "ミナお姉ちゃん！") await capture("06-d2-npc");
+                if (f.cg) await prepareCgConfirmation(f);
                 await enter();
                 await wait((f, [index, page, event]) => f.event !== event || f.step !== index || f.page !== page,
                     "presentation acknowledges advance", [f.step, f.page, f.event]);

@@ -8,6 +8,7 @@ const World := preload("res://src/game/vsl/world_projection.gd")
 const Controller := preload("res://src/game/vsl/exploration_controller.gd")
 const Opening := preload("res://src/view/vsl/ui/dialogue/opening_narration.gd")
 const HorizonSurface := preload("res://scenes/vsl/ui/dialogue/presentation.tscn")
+const AsteraPresentation := preload("res://src/game/vsl/ui/exploration/astera_presentation.gd")
 const MANIFEST := "res://tests/vsl/presentation/fixtures/manifest.json"
 const DIALOGUE := {"kind": "dialogue", "dialogue_id": "hello"}
 const CG := {"kind": "show_cg", "asset_id": "memory"}
@@ -36,6 +37,7 @@ func _run() -> void:
 		await _mouse_actions(bundle)
 		await _cue_lifecycle(bundle)
 		_runner_dialogue(bundle)
+		_astera_cg_playback(bundle)
 		await _runner_battle(bundle)
 	await process_frame
 	print("VSL PRESENTATION: %d passed, %d failed, %d total" % [_passed, _failed, _passed + _failed])
@@ -378,6 +380,118 @@ func _runner_dialogue(bundle: Dictionary) -> void:
 		"Only successful presentation completion lets EventRunner commit the event effects")
 	controller.free()
 	view.free()
+
+
+func _astera_cg_playback(fixture_bundle: Dictionary) -> void:
+	var bundle := fixture_bundle.duplicate(true)
+	var ids := AsteraPresentation.PROTECTED_CGS
+	for id: String in ids:
+		bundle["tables"]["assets"][id] = bundle["tables"]["assets"]["memory"].merged({"id": id}, true)
+	bundle["tables"]["events"]["meet_guide"]["steps"][1]["asset_id"] = ids[0]
+	var view := HorizonSurface.instantiate()
+	root.add_child(view)
+	var cg: AsteraPresentation.CgView = view.cg
+	var world := World.new()
+	var host := Host.new(bundle, world)
+	var party := Party.new(host, bundle)
+	var field := AsteraPresentation.H2.new()
+	var presentation := AsteraPresentation.new(bundle, view, host, field, {})
+	var runner := Runner.new(host, bundle, party, presentation, null, null, world)
+	var replies := []
+	runner.finished.connect(_collect.bind(replies))
+	_check(host.initialize(party)["error"] == null, "Initialize the real host and protected-CG event")
+	var before := host.snapshot()
+	var trigger := {"kind": "interact", "map_id": "glade", "map_entry_token": host.map_entry_token(), "source_id": "guide"}
+	_check(runner.start(trigger), "Start the authored CG through the real runner")
+	_tap(KEY_ENTER)
+	_tap(KEY_ENTER)
+	_check(cg.playback_active and cg.picture.texture != null and not cg.advance.visible,
+		"Astera CG01 opens the original with protected input")
+	runner.poll(runner._deadline + 1)
+	_check(host.locked() and host.snapshot() == before and replies.is_empty()
+		and not presentation.awaits_player("stale", 1), "A live matching CG may wait without timing out")
+	cg.advance_playback(0.79, 0, true)
+	cg.consume_playback_input(_skip_key(true), 0)
+	cg.advance_playback(0.01, 1600, false)
+	cg.consume_playback_input(_skip_key(false), 1600)
+	_check(not cg.advance.visible, "A hold begun during the initial lockout does not carry through it")
+	cg.advance_playback(0.01, 1600, true)
+	for i in 100:
+		_tap(KEY_ENTER)
+		_tap(KEY_S)
+	cg.advance_playback(0, 1600, true)
+	cg.consume_playback_input(_skip_key(true), 2000)
+	cg.consume_playback_input(_skip_key(false), 3499)
+	_check(not cg.advance.visible and replies.is_empty(), "Short presses and a 1499 ms hold never advance CG01")
+	cg.advance_playback(0, 3500, true)
+	cg.consume_playback_input(_skip_key(true), 3500)
+	cg.advance_playback(0.5, 4000, false)
+	cg.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	cg.advance_playback(9.0, 5500, false)
+	cg.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	cg.consume_playback_input(_skip_key(false), 5500)
+	_check(not cg.advance.visible and cg.playback_elapsed < 2.0, "Focus loss pauses playback and discards a hold")
+	cg.advance_playback(0, 5500, true)
+	cg.consume_playback_input(_skip_pad(true, 1), 5500)
+	cg.consume_playback_input(_skip_pad(false, 2), 6900)
+	_check(cg._skip_input != null and cg._skip_input.device == 1, "Only the same gamepad can release the held skip")
+	cg._joy_connection_changed(1, false)
+	cg.advance_playback(0, 7000, true)
+	_check(cg._skip_input == null and not cg.advance.visible, "Disconnecting the gamepad drops an incomplete hold")
+	cg.consume_playback_input(_skip_key(true), 7000)
+	cg.advance_playback(1.5, 8500, false)
+	_tap(KEY_ENTER)
+	_check(cg.playback_elapsed == cg.PLAYBACK_SECONDS and not cg.advance.visible and replies.is_empty(),
+		"A 1500 ms hold reaches the final CG without confirming it")
+	cg.consume_playback_input(_skip_key(false), 8500)
+	_check(cg.advance.visible and cg.advance.disabled and host.snapshot() == before,
+		"The skip release does not publish pending event changes")
+	cg.advance_playback(0, 8500, true)
+	var old_action: Callable = presentation.get("_action_callback")
+	_tap(KEY_ENTER)
+	old_action.call("ui_accept")
+	_check(replies.size() == 1 and replies[0]["status"] == "completed" and not host.locked()
+		and host.snapshot()["flags"]["met_guide"] and not cg.playback_active,
+		"Fresh confirmation commits once and retires the old presentation callback")
+
+	var results := []
+	presentation.finished.connect(_collect.bind(results))
+	presentation.play(CG.merged({"asset_id": ids[1]}, true), "storm", 1)
+	cg.advance_playback(9.99, 9000, true)
+	_key(KEY_ENTER, true)
+	cg.advance_playback(0.01, 9100, false)
+	_key(KEY_ENTER, false)
+	_check(results.is_empty() and cg.advance.visible and cg.advance.disabled,
+		"A confirm key held across the natural end of CG02 does not carry over")
+	cg.advance_playback(0, 9100, true)
+	_tap(KEY_ENTER)
+	_check(results.size() == 1 and results[0]["status"] == "done" and not cg.visible,
+		"CG02 naturally reaches its confirmation and releases the surface")
+	presentation.play(CG, "ordinary", 1)
+	_tap(KEY_ENTER)
+	_check(results.size() == 2 and not cg.visible, "Other CGs keep the ordinary D2 confirmation")
+	bundle["tables"]["assets"].erase(ids[1])
+	presentation.play(CG.merged({"asset_id": ids[1]}, true), "missing", 1)
+	_check(results.size() == 3 and results.back()["status"] == "failed" and not cg.playback_active,
+		"A missing registered CG takes the existing failure path without leaving input owned")
+	runner.shutdown()
+	field.free()
+	view.free()
+
+
+func _skip_key(pressed: bool) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.physical_keycode = KEY_S
+	event.pressed = pressed
+	return event
+
+
+func _skip_pad(pressed: bool, device: int) -> InputEventJoypadButton:
+	var event := InputEventJoypadButton.new()
+	event.button_index = JOY_BUTTON_Y
+	event.device = device
+	event.pressed = pressed
+	return event
 
 
 func _runner_battle(presentation_bundle: Dictionary) -> void:

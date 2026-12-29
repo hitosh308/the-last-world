@@ -614,6 +614,8 @@ func poll(now_ms: int = Time.get_ticks_msec()) -> void:
 	if _phase == "battle" and _battle_source.get_ref() == null:
 		_complete("failed", _error("battle_source_lost", "battle", "The battle screen was destroyed."))
 	elif _deadline > 0 and now_ms >= _deadline:
+		if _phase == "presentation" and _presentation.awaits_player(_token(), _step_index):
+			return
 		_complete("failed", _error("event_timeout", _phase, "The port did not complete before its deadline."))
 
 
