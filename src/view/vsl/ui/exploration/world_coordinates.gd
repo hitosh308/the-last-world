@@ -9,6 +9,8 @@ const CENTER := Vector2(0.5, 0.5)
 var fitted_rect := Rect2()
 var camera_origin := Vector2.ZERO
 var map_cells := Vector2i.ZERO
+var _focus := Vector2.ZERO
+var _focus_right := float(SIZE.x)
 
 
 ## Fit in drawable pixels, then express the result in the presentation Control's space.
@@ -29,12 +31,25 @@ func fit(area: Vector2, local_to_pixels: Transform2D) -> void:
 
 func follow(cells: Vector2i, feet: Vector2) -> void:
 	map_cells = cells
+	_focus = feet
 	var map_px := Vector2(cells * TILE)
 	var view_px := Vector2(SIZE)
-	var wanted := logical_to_world(feet) - view_px / 2.0
+	var focus_px := logical_to_world(feet)
+	var wanted := focus_px - view_px / 2.0
 	for axis in range(2):
 		var travel := map_px[axis] - view_px[axis]
 		camera_origin[axis] = roundf(travel / 2.0 if travel <= 0.0 else clampf(wanted[axis], 0.0, travel))
+	# Small maps may leave world padding behind a HUD panel to keep the actor clear of it.
+	camera_origin.x = maxf(camera_origin.x, ceilf(focus_px.x - _focus_right))
+
+
+func limit_focus_right(limit: float) -> bool:
+	if _focus_right == limit:
+		return false
+	_focus_right = limit
+	if map_cells != Vector2i.ZERO:
+		follow(map_cells, _focus)
+	return true
 
 
 static func logical_to_world(point: Vector2) -> Vector2:
