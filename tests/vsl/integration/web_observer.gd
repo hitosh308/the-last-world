@@ -214,6 +214,7 @@ func _frame() -> Dictionary:
 		"battle_hp": battle_snapshot.get("units", {}).get("astera_kai", {}).get("hp"),
 		"beast_hp": battle_snapshot.get("units", {}).get("enemy_first", {}).get("hp"),
 		"battle_feedback": _battle_feedback(battle) if is_instance_valid(battle) else {},
+		"focused_control": str(get_viewport().gui_get_focus_owner().name) if get_viewport().gui_get_focus_owner() != null else "",
 		"guard": projection.get("placements", {}).get("guard", {}).get("enabled"),
 		"goal_blocked": projection["collision"][1][3] if state.get("location", {}).get("map_id") == "lookout" else null,
 	})
@@ -275,7 +276,7 @@ func _save_preview(slots: Flow.Slots) -> Dictionary:
 
 func _battle_feedback(battle: Control) -> Dictionary:
 	var feedback := {}
-	for node_name in ["BattleGuide", "CommandAvailability", "BattleInputHelp"]:
+	for node_name in ["BattleGuide", "CommandAvailability", "BattleInputHelp", "RecoveryDirections", "RecoveryInputHelp"]:
 		var label := battle.find_child(node_name, true, false) as Label
 		if label == null or not label.is_visible_in_tree():
 			continue

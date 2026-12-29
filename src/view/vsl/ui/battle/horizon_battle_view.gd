@@ -31,6 +31,8 @@ const PAD_INPUT := {
 	JOY_BUTTON_DPAD_LEFT: &"ui_left", JOY_BUTTON_DPAD_RIGHT: &"ui_right",
 	JOY_BUTTON_A: &"ui_accept", JOY_BUTTON_B: &"ui_cancel",
 }
+const KEYBOARD_HELP := "矢印・Tab 移動 / Enter 決定 / Esc 戻る"
+const GAMEPAD_HELP := "十字キー 移動 / A 決定 / B 戻る"
 
 # The existing controller configures these properties on its View child.
 var design_enabled := false
@@ -82,6 +84,8 @@ var _status: Label
 var _guide: Label
 var _notice: Label
 var _command_availability: Label
+var _input_help: Label
+var _pad_controls := false
 var _result_view: Result
 var _result_victory := false
 
@@ -150,11 +154,19 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not event is InputEventJoypadButton or not is_visible_in_tree():
+	if not is_visible_in_tree():
+		return
+	if event.is_pressed() and (event is InputEventKey or event is InputEventMouseButton):
+		set_pad_controls(false)
+	if not event is InputEventJoypadButton:
 		return
 	var action: StringName = PAD_INPUT.get(event.button_index, &"")
 	var focus := get_viewport().gui_get_focus_owner()
-	if action.is_empty() or focus == null or not is_ancestor_of(focus):
+	if action.is_empty():
+		return
+	if event.is_pressed():
+		set_pad_controls(true)
+	if focus == null or not is_ancestor_of(focus):
 		return
 	if PAD_INPUT.values().any(func(bound_action: StringName) -> bool: return event.is_action(bound_action)):
 		return
@@ -165,6 +177,16 @@ func _input(event: InputEvent) -> void:
 	mapped.device = event.device
 	get_viewport().push_input(mapped, true)
 	get_viewport().set_input_as_handled()
+
+
+func set_pad_controls(enabled: bool) -> void:
+	if _pad_controls == enabled:
+		return
+	_pad_controls = enabled
+	if _input_help != null:
+		_input_help.text = GAMEPAD_HELP if enabled else KEYBOARD_HELP
+	if is_instance_valid(_result_view):
+		_result_view.show_recovery_controls(enabled)
 
 
 func _build_header() -> void:
@@ -272,10 +294,10 @@ func _build_feedback() -> void:
 	_command_availability.add_theme_font_size_override("font_size", 14)
 	line.add_child(_command_availability)
 	_command_availability.hide()
-	var help := UI.label("方向キー・Tab  移動   /   決定   /   Esc  戻る", &"HorizonMuted")
-	help.name = "BattleInputHelp"
-	help.add_theme_font_size_override("font_size", 14)
-	line.add_child(help)
+	_input_help = UI.label(GAMEPAD_HELP if _pad_controls else KEYBOARD_HELP, &"HorizonMuted")
+	_input_help.name = "BattleInputHelp"
+	_input_help.add_theme_font_size_override("font_size", 14)
+	line.add_child(_input_help)
 
 
 func _build_dock() -> void:
@@ -822,6 +844,7 @@ func show_result(result: Dictionary) -> void:
 	_result_view.exit_selected.connect(_select_exit.bind(result))
 	_result_view.cancel_selected.connect(_cancel_unavailable_result)
 	_result_view.present(result, _projection, _catalogs, _stage)
+	_result_view.show_recovery_controls(_pad_controls)
 
 
 

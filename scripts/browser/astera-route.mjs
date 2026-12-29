@@ -496,8 +496,17 @@ async function play(browser, origin, [width, height, dpr]) {
             const frame = await wait(f => f.buttons.some(b => b.text === "再戦")
                 || (f.battle_request && f.buttons.some(b => b.text === "防御")), "B01 guard or defeat");
             if (frame.buttons.some(b => b.text === "再戦")) {
+                const { RecoveryDirections: directions, RecoveryInputHelp: help } = frame.battle_feedback;
+                assert.match(directions.text, /戦闘開始時.*\n.*保存地点/);
+                assert.match(help.text, /Enter 決定/);
+                assert.equal(directions.lines, directions.visible_lines);
+                assert.equal(frame.focused_control, "Exit_retry");
                 await capture("chapter-one-b01-defeat");
-                await button("再戦");
+                await page.keyboard.press("ArrowRight");
+                await wait(f => f.focused_control === "Exit_load_checkpoint", "keyboard selects B01 checkpoint");
+                await page.keyboard.press("ArrowLeft");
+                await wait(f => f.focused_control === "Exit_retry", "keyboard returns to B01 retry");
+                await enter();
                 const retry = await wait(f => f.battle_attempt === 2 && f.battle_request, "B01 retry commands");
                 assert.equal(retry.battle_actor, entry.battle_actor);
                 assert.deepEqual(retry.battle_units, entry.battle_units);

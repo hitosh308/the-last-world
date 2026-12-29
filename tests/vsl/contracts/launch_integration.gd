@@ -286,14 +286,39 @@ func _fixed_defeat_and_restore() -> void:
 	var defeated := _resolve(first, "guard")
 	if not _check_outcome(defeated, "defeat", "Fixed battle"):
 		return
-	_press(first.find_child("Exit_retry", true, false))
+	await process_frame
+	var recovery := first.find_child("RecoveryDirections", true, false) as Label
+	var help := first.find_child("RecoveryInputHelp", true, false) as Label
+	var retry := first.find_child("Exit_retry", true, false) as Button
+	var checkpoint := first.find_child("Exit_load_checkpoint", true, false) as Button
+	var recovery_ready := retry != null and checkpoint != null and retry.has_focus()
+	_check(recovery_ready, "Fixed defeat focuses retry")
+	if not recovery_ready:
+		return
+	_check(recovery != null and recovery.text.contains("戦闘開始時") and recovery.text.contains("保存地点"),
+		"Fixed defeat describes only the offered recovery routes")
+	_check(help != null and help.text.contains("Enter"), "Keyboard help appears after keyboard play")
+	await _pad(JOY_BUTTON_DPAD_RIGHT)
+	_check(checkpoint.has_focus() and help != null and help.text.contains("A 決定"),
+		"Gamepad selects checkpoint and updates the recovery help")
+	await _pad(JOY_BUTTON_DPAD_LEFT)
+	_check(retry.has_focus(), "Gamepad can move focus back to retry")
+	await _pad(JOY_BUTTON_A)
 	var second := game._battle_scene
-	_check(second != first and first.is_queued_for_deletion() and game.host.snapshot() == before,
-		"Fixed defeat retries on a new BT3-R1 without changing the committed state")
+	var retried := is_instance_valid(second) and second != first and game.host.snapshot() == before
+	_check(retried, "Gamepad retries on a new BT3-R1 without changing committed state")
+	if not retried:
+		return
+	var battle_help := second.find_child("BattleInputHelp", true, false) as Label
+	_check(battle_help != null and battle_help.text.contains("A 決定"), "Retry inherits the active input device")
 	var repeated := _resolve(second, "guard")
 	_check(repeated.get("outcome") == "defeat" and repeated.get("attempt") == 2,
 		"The second R1-R2 belongs to the retried fixed encounter")
-	_press(second.find_child("Exit_load_checkpoint", true, false))
+	await process_frame
+	await _pad(JOY_BUTTON_DPAD_RIGHT)
+	var second_checkpoint := second.find_child("Exit_load_checkpoint", true, false) as Button
+	_check(second_checkpoint != null and second_checkpoint.has_focus(), "Gamepad selects the checkpoint after retry")
+	await _pad(JOY_BUTTON_A)
 	var recovered := game.host.snapshot()
 	_check(not game.host.locked() and game._battle_scene == null and recovered["location"] == saved["location"]
 		and recovered["growth"] == saved["growth"] and recovered["claimed_reward_ids"].is_empty(),
