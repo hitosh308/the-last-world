@@ -6,6 +6,7 @@ const Controller := preload("res://src/game/battle/battle.gd")
 const AsteraArt := preload("res://src/view/vsl/ui/battle/astera_battle_art.gd")
 const Observer := preload("res://src/game/vsl/ui/battle/astera_action_observer.gd")
 const BattleAttempt := preload("res://src/game/battle_integration/battle_attempt.gd")
+const CHAPTER_MAPS := ["eden_observatory", "eden_waterworks", "novapolis_clinic", "novapolis_seawall"]
 
 
 static func install(request: Dictionary, attempt: Dictionary, catalogs: Dictionary,
@@ -31,17 +32,21 @@ static func install(request: Dictionary, attempt: Dictionary, catalogs: Dictiona
 	view.astera_guide_enabled = (request.get("kind") == "fixed" and request.get("encounter_id") == "astera_black_beast"
 		or formation.has("linked_part"))
 	var encounter: Dictionary = bundle.get("tables", {}).get("encounters", {}).get(request.get("encounter_id"), {})
-	if encounter.get("background_asset_id") == AsteraArt.BACKGROUND_ID:
-		var art := _astera_art(bundle, battle, growth)
+	var background: Variant = encounter.get("background_asset_id")
+	var quay: bool = request.get("encounter_id") == "astera_black_beast" and background == AsteraArt.BACKGROUND_ID
+	var chapter: bool = request.get("origin", {}).get("map_id") in CHAPTER_MAPS
+	if quay or chapter:
+		var art := _astera_art(bundle, battle, growth, background, quay)
 		if art == null:
 			view.free()
 			return false
-		var observer := Observer.new(battle.session)
-		if screen.bind_session(observer) != null:
-			view.free()
-			return false
 		view.astera_art = art
-		view.confirmed_cast = observer.take_cast
+		if quay:
+			var observer := Observer.new(battle.session)
+			if screen.bind_session(observer) != null:
+				view.free()
+				return false
+			view.confirmed_cast = observer.take_cast
 	screen.remove_child(original)
 	original.free()
 	view.name = "View"
@@ -51,7 +56,8 @@ static func install(request: Dictionary, attempt: Dictionary, catalogs: Dictiona
 	screen.battle_fx_enabled = true
 	return true
 
-static func _astera_art(bundle: Dictionary, battle: BattleAttempt, growth: Dictionary) -> AsteraArt:
+static func _astera_art(bundle: Dictionary, battle: BattleAttempt, growth: Dictionary,
+		background: Variant, quay: bool) -> AsteraArt:
 	var tables: Dictionary = bundle["tables"]
 	var characters := {}
 	var enemies := {}
@@ -75,4 +81,4 @@ static func _astera_art(bundle: Dictionary, battle: BattleAttempt, growth: Dicti
 	for enemy: Dictionary in formation["enemy_slots"]:
 		units[enemy["unit_id"]] = enemies.get(enemy["enemy_id"])
 	var art := AsteraArt.new()
-	return art if art.configure(bundle, units, lynxes) else null
+	return art if art.configure(bundle, units, lynxes, background, quay) else null

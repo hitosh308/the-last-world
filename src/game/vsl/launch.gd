@@ -20,6 +20,8 @@ const OpeningNarration := preload("res://src/view/vsl/ui/dialogue/opening_narrat
 const AsteraPresentation := preload("res://src/game/vsl/ui/exploration/astera_presentation.gd")
 const Confirmation := preload("res://src/view/vsl/ui/common/horizon_confirmation.gd")
 const Publisher := preload("res://src/view/vsl/ui/publisher/splash.gd")
+const AudioSettings := preload("res://src/view/vsl/ui/start_save/audio_settings.gd")
+const VolumePreferences := preload("res://src/game/vsl/audio/volume_preferences.gd")
 const PUBLISHER_SCENE := preload("res://scenes/vsl/ui/publisher/splash.tscn")
 
 const SCENE := "res://scenes/vsl/exploration.tscn"
@@ -52,6 +54,7 @@ var _battle_scene: Control
 var _map_music: Variant
 var _music_id: Variant
 var _audio_available := not OS.has_feature("web")
+var _volume := VolumePreferences.new()
 var _playing := false
 var _astera := false
 var _opening: OpeningNarration
@@ -197,9 +200,12 @@ func _initialize() -> void:
 	_flow.bind(_save_ports)
 	if not _astera:
 		_flow.open_title(null, Callable(), get_tree().quit)
-	elif not AsteraTitle.open(_flow, Callable(), get_tree().quit):
-		_show_startup_error(Loader.Validation.error("title_unavailable", AsteraTitle.BACKGROUND,
-			"タイトルの素材を読み込めませんでした。"))
+	else:
+		_volume.read()
+		_apply_volume()
+		if not AsteraTitle.open(_flow, _open_audio_settings, get_tree().quit):
+			_show_startup_error(Loader.Validation.error("title_unavailable", AsteraTitle.BACKGROUND,
+				"タイトルの素材を読み込めませんでした。"))
 
 
 func _show_startup_error(problem: Dictionary) -> void:
@@ -275,7 +281,24 @@ func _objective(snapshot: Dictionary) -> String:
 
 
 func _open_menu() -> void:
-	_flow.open_menu()
+	_flow.open_menu(null, _open_audio_settings if _astera else Callable())
+
+
+func _open_audio_settings(entry: Control) -> void:
+	var panel := AudioSettings.new()
+	panel.build(_volume.levels)
+	panel.closed.connect(_flow.navigation.request_cancel)
+	panel.level_changed.connect(func(channel: String, level: int) -> void:
+		var saved := _volume.set_level(channel, level)
+		_apply_volume()
+		panel.show_saved(saved))
+	if not _flow.navigation.push(panel, panel.initial_focus, false, true, entry):
+		panel.free()
+
+
+func _apply_volume() -> void:
+	_music.volume_linear = float(_volume.levels["music"]) / 100.0
+	_surface.audio.volume_linear = float(_volume.levels["effects"]) / 100.0
 
 
 func _open_exploration_details() -> void:

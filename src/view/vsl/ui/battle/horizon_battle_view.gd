@@ -109,7 +109,8 @@ func _ready() -> void:
 	add_child(ground)
 	ground.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_backdrop = TextureRect.new()
-	_backdrop.texture = astera_art.background if astera_art != null else (MineBackdrop if in_mine else BACKDROP)
+	_backdrop.texture = (astera_art.background if astera_art != null and astera_art.background != null
+		else (MineBackdrop if in_mine else BACKDROP))
 	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	if astera_art != null and astera_art.illustrated:
 		_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED

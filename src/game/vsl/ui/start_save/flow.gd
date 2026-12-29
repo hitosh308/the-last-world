@@ -121,7 +121,7 @@ func _start_new(title: Title) -> void:
 		title.status.text = "ゲームを開始できませんでした。"
 
 
-func open_menu(entry: Control = null) -> bool:
+func open_menu(entry: Control = null, settings := Callable()) -> bool:
 	if _ports == null or not _ports.can_open_menu() or navigation.depth() != 0:
 		return false
 	var party := _ports.party_view()
@@ -129,7 +129,11 @@ func open_menu(entry: Control = null) -> bool:
 		return false
 	var menu: Menu = MENU_SCENE.instantiate()
 	var growth := _ports.chapter_growth()
-	menu.build(party, growth != null)
+	menu.build(party, growth != null, settings.is_valid())
+	if menu.settings != null:
+		menu.settings.pressed.connect(func() -> void:
+			if not _busy and navigation.top() == menu:
+				settings.call(menu.settings))
 	if growth != null:
 		var tabs := [0, 4, 1, 2]
 		for index in tabs.size():

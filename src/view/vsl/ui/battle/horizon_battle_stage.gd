@@ -59,7 +59,7 @@ func present(snapshot: Dictionary, effect: Dictionary, fx: Dictionary) -> void:
 			_tween = create_tween()
 			_tween.tween_method(_set_motion, 1.0, 0.0, 0.28).set_trans(Tween.TRANS_CUBIC)
 	_fx.clear()
-	if astera_art != null:
+	if astera_art != null and astera_art.quay_presentation:
 		_official_fx = fx
 	elif not fx.is_empty() and _units.has(fx["target"]):
 		var target: Vector2 = _units[fx["target"]].get_center()
@@ -82,10 +82,11 @@ func art_for_unit(id: String, info: Dictionary) -> int:
 
 
 func unit_icon(id: String, index: int, extent: Vector2) -> TextureRect:
-	if astera_art == null:
+	var texture: Texture2D = astera_art.icon(id) if astera_art != null else null
+	if texture == null:
 		return portrait(index, extent)
 	var picture := _picture(extent)
-	picture.texture = astera_art.icon(id)
+	picture.texture = texture
 	picture.texture_filter = texture_filter
 	return picture
 
@@ -95,7 +96,7 @@ func lynx_icon(id: String) -> Texture2D:
 		return LYNX
 	if astera_art.illustrated:
 		return astera_art.illustrated_lynx(id, {}, "").get("texture")
-	return astera_art.lynx_pose(id, {}).get("texture")
+	return astera_art.lynx_pose(id, {}).get("texture", LYNX)
 
 
 func result_portraits(id: String, has_lynx: bool) -> Array[TextureRect]:
@@ -196,7 +197,7 @@ func _result_art_for(id: String, images: Dictionary) -> Dictionary:
 			figure = astera_art.unit_pose(id, unit, {}, {}, true, 0.0)
 			if needs_lynx:
 				lynx = astera_art.lynx_pose(id, {})
-	elif needs_lynx:
+	if needs_lynx and lynx.is_empty():
 		lynx = {"texture": LYNX}
 	if figure.is_empty():
 		figure = {"texture": ATLAS, "frame": Rect2i(party_art(id) * 64, 0, 64, 72), "mirrored": true}
@@ -358,7 +359,7 @@ func _draw() -> void:
 		return
 	for id: String in _units:
 		_draw_unit(id, _units[id])
-	if astera_art == null:
+	if astera_art == null or not astera_art.quay_presentation:
 		return
 	var impact_id: String = _effect.get("id", "")
 	if _units.has(impact_id) and _effect.get("motion") == "damage":
@@ -556,22 +557,28 @@ func _draw_unit(id: String, bounds: Rect2) -> void:
 	if active or targeted:
 		draw_line(center - Vector2(width * 0.40, 0), center + Vector2(width * 0.40, 0),
 			Color("#9ceaff") if active else Color("#f7dfa4"), 3.0, true)
-	if unit["guarding"] and astera_art == null:
+	var quay := astera_art != null and astera_art.quay_presentation
+	if unit["guarding"] and not quay:
 		draw_arc(center - Vector2(0, art_size.y * 0.45), width * 0.44,
 			PI, TAU, 24, Color("#ade5f7"), 2.0, true)
 	var art_rect := Rect2(center - Vector2(art_size.x * 0.5 - shift, art_size.y), art_size)
+	var picture := {}
 	if astera_art != null:
 		var fields: Dictionary = _snapshot.get("lynx", {})
 		var field: Dictionary = fields.get("fields", {}).get(fields.get("field_id_by_enemy", {}).get(id), {})
-		var picture := astera_art.unit_pose(id, unit, effect, field, _result_pose, _motion)
+		picture = astera_art.unit_pose(id, unit, effect, field, _result_pose, _motion)
+	if not picture.is_empty():
 		var scale := maxf(2.0, floorf(minf(bounds.size.x / 60.0, bounds.size.y / 89.0)))
 		if astera_art.is_beast(id):
 			scale = clampf(minf(bounds.size.x * 1.40 / 128.0, bounds.size.y / 86.0), 1.0, 3.0)
+		elif not quay:
+			var texture: Texture2D = picture["texture"]
+			scale = minf(art_size.x / texture.get_width(), art_size.y / texture.get_height())
 		art_rect = _draw_art(picture, center + Vector2(shift, 0), scale, color)
-		if party and unit["guarding"] and not _result_pose:
+		if quay and party and unit["guarding"] and not _result_pose:
 			var cart_pos := center + Vector2(bounds.size.x * 0.23, 4)
 			_draw_art(astera_art.cart(effect.get("motion") == "damage"), cart_pos, scale * 0.9)
-		if active or targeted:
+		if quay and (active or targeted):
 			_draw_art(astera_art.fx("fx_target_ring" if targeted else "fx_focus_ring"), center, 0.85)
 	else:
 		draw_set_transform(center, 0.0, Vector2(-1.0, 1.0))
@@ -582,10 +589,13 @@ func _draw_unit(id: String, bounds: Rect2) -> void:
 		var tip := art_rect.get_center() - Vector2(0, art_rect.size.y / 2.0 + 7.0)
 		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-7, -8), tip + Vector2(7, -8)]),
 			Color("#f7dfa4"))
-	if party and unit["lynx_name"] != null and astera_art != null:
+	var lynx := astera_art.lynx_pose(id, effect) if astera_art != null else {}
+	if party and unit["lynx_name"] != null and not lynx.is_empty():
 		var point := center + Vector2(-bounds.size.x * 0.40, -16)
-		_draw_art(astera_art.lynx_pose(id, effect), point, 2.0, color)
-		if effect.get("motion") == "cast":
+		var companion: Texture2D = lynx["texture"]
+		var scale := 2.0 if quay else minf(38.0, bounds.size.x * 0.35) / float(companion.get_height())
+		_draw_art(lynx, point, scale, color)
+		if quay and effect.get("motion") == "cast":
 			var option: String = effect.get("option_id", "")
 			if option.begins_with("link_art/"):
 				_draw_art(astera_art.fx("fx_lux_projection"), point - Vector2(0, 18), 1.0)

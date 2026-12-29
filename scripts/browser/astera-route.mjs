@@ -291,6 +291,13 @@ async function play(browser, origin, [width, height, dpr]) {
                 }
                 await wait(f => !f.pose, "pose cleanup");
             } else if (f.cg || f.page >= 0) {
+                if (f.event === "vs_s06_test_empty_armor" || f.event === "vs_s06_lift_exterior_clasp") {
+                    const stage = f.event === "vs_s06_test_empty_armor" ? "both" : "cut";
+                    assert.equal(f.armor_demo, stage);
+                    assert.equal(f.audio_levels[1], 0, "The experiment remains visible with effects muted");
+                    assert.equal(f.input_ready, false, "The diagram shares the dialogue input lock");
+                    await capture("chapter-one-armor-" + stage);
+                }
                 if (f.event === "vs_s02_bridge") {
                     if (f.dialogue === "兵が黒い杭を打った。") assert.equal(f.bridge_shot, "stake");
                     if (f.dialogue === "橋板が音を立ててめくれる。") {
@@ -476,6 +483,12 @@ async function play(browser, origin, [width, height, dpr]) {
     }
 
     async function playChapterBattles() {
+        let sectionStarted = performance.now();
+        const measure = (name) => {
+            const now = performance.now();
+            segmentTimes[name] = (now - sectionStarted) / 1000;
+            sectionStarted = now;
+        };
         await sayAt("workwear_rack", 7, 8, "vs_s04_m01_pending");
         await button("メニュー");
         await button("装備");
@@ -492,10 +505,12 @@ async function play(browser, origin, [width, height, dpr]) {
         await ready();
         await interact("pressure_gate", 7, 5);
         await finishEvent("vs_s04_m01_cleared");
-        await wait(f => f.battle_request && f.buttons.some(b => b.text === "攻撃"), "M01 battle");
+        const m01 = await wait(f => f.battle_request && f.buttons.some(b => b.text === "攻撃"), "M01 battle");
+        assert.deepEqual(m01.chapter_art, { kai: true, lux: true, rina: false, quay: false });
         await capture("chapter-one-m01");
         await winChapterBoss("iron_beast", "feed_pipe", true);
         await wait(f => f.input_ready && f.state.scenario_node_id === "vs_s04_m01_cleared", "M01 commits its victory");
+        measure("S04_after_M01_reload");
         await sayAt("pressure_gate", 7, 5, "vs_s05_at_fire_door");
         await sayAt("fire_door", 13, 5, "vs_s05_underfloor_ready");
         await sayAt("underfloor_hatch", 11, 6, "vs_s05_at_release_wheel");
@@ -504,12 +519,17 @@ async function play(browser, origin, [width, height, dpr]) {
         await sayAt("return_ladder", 16, 2, "vs_s05_ledger_ready");
         await sayAt("ines_ledger", 4, 4, "vs_s05_ledger_read");
         await sayAt("capital_exit", 12, 5, "vs_s06_clinic_arrived");
+        measure("S05");
         await sayAt("prisoner_bed", 4, 5, "vs_s06_test_armor_ready");
         await sayAt("empty_armor", 10, 5, "vs_s06_clasp_identified");
         await sayAt("external_clasp", 11, 7, "vs_s06_exterior_stopped");
+        assert.ok(screens.has("chapter-one-armor-both") && screens.has("chapter-one-armor-cut"));
+        assert.equal((await ready()).armor_demo, "", "The experiment closes before walking resumes");
+        record("PASS muted armor experiment shows both states and clears before exploration");
         await sayAt("prisoner_bed", 4, 5, "vs_s06_prisoner_treated");
         await sayAt("corridor_radio", 13, 7, "vs_s06_seawall_report");
         await sayAt("seawall_exit", 12, 5, "vs_s07_seawall_arrived");
+        measure("S06");
         await sayAt("pile_driver", 11, 4, "vs_s07_b01_pending");
         await interact("pile_driver", 11, 4);
         await wait(f => f.battle_request && f.buttons.some(b => b.text === "攻撃"), "B01 battle");
@@ -519,6 +539,7 @@ async function play(browser, origin, [width, height, dpr]) {
         await sayAt("tracking_console", 15, 7, "vs_s07_departure_ready");
         await sayAt("family_line", 16, 7, "vs_s07_complete");
         await wait(f => f.input_ready && f.auto?.reason === "saved", "Chapter 1 ending autosave");
+        measure("S07");
         const slot = JSON.parse((await readSlot("auto")).primary);
         assert.equal(slot.checkpoint_id, "novapolis_departure");
         assert.equal(slot.generation, 11);
@@ -556,6 +577,20 @@ async function play(browser, origin, [width, height, dpr]) {
         assert.equal(Math.round(title.ui_width), width);
         if (checkLayout) await layout(title);
         await capture("01-t3");
+        if (chapterBattles) {
+            await button("設定");
+            await button("BGMを下げる");
+            for (let i = 0; i < 10; i++) await button("効果音を下げる");
+            const quiet = await wait(f => f.audio_levels[0] === 90 && f.audio_levels[1] === 0, "sound settings take effect");
+            await layout(quiet);
+            await capture("chapter-one-volume-settings");
+            await button("戻る");
+            await page.reload();
+            const reopened = await wait(f => f.buttons?.some(b => b.text === "はじめから"), "title after reloading settings");
+            assert.deepEqual(reopened.audio_levels, [90, 0]);
+            assert.equal(reopened.location, "");
+            record("PASS independent audio settings persist on browser reload");
+        }
         await button("はじめから");
         const firstPage = await wait(f => f.opening_page === 0 && f.buttons.some(b => b.text.startsWith("次へ")), "N01 starts");
         assert.match(firstPage.dialogue, /^地球から、月へ。/);
