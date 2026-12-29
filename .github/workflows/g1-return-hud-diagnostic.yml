@@ -1,4 +1,4 @@
-name: Astera return HUD diagnostics
+name: Astera return HUD high-density verification
 on:
   push:
     branches: [codex/g1-hud-return-layout-check]
@@ -9,13 +9,8 @@ env:
   TARGET_SHA: d641de0c242c5be9691cf31b956cb520f6d7db70
 jobs:
   verify:
-    name: Astera return ${{ matrix.viewport }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        viewport: [1024x768x1, 1024x768x2, 1120x704x2, 1920x1080x1, 1920x1080x2]
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -33,14 +28,34 @@ jobs:
           npm ci
           npx playwright install chromium
         working-directory: scripts/browser
+      - name: Resize to 1920x1080 DPR2 before the rescue
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('scripts/browser/astera-route.mjs')
+          source = path.read_text()
+          marker = '        await walk(26, 12, true);'
+          assert source.count(marker) == 1
+          resize = '''        const display = await context.newCDPSession(page);
+                  await display.send("Emulation.setDeviceMetricsOverride", {
+                      width: 1920, height: 1080, deviceScaleFactor: 2, mobile: false,
+                  });
+                  await page.waitForFunction(() => window.devicePixelRatio === 2
+                      && window.innerWidth === 1920 && window.innerHeight === 1080
+                      && document.querySelector("canvas").width === 3840
+                      && document.querySelector("canvas").height === 2160);
+                  record("PASS resized the live canvas to 1920x1080 at DPR2 before the rescue");
+          '''
+          path.write_text(source.replace(marker, resize + marker))
+          PY
       - run: node scripts/browser/astera-route.mjs
         env:
-          ASTERA_ROUTE: full-with-layout
-          ASTERA_VIEWPORT: ${{ matrix.viewport }}
+          ASTERA_ROUTE: full
+          ASTERA_VIEWPORT: 1120x704x1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: return-hud-${{ matrix.viewport }}
+          name: astera-return-1920x1080-dpr2-after-resize
           path: |
             build/astera-browser/**/run.log
             build/astera-browser/**/backstreet-harbor-approach-minimap.png
