@@ -72,6 +72,13 @@ func _check_map_data(bundle: Dictionary) -> void:
 		return gate["kind"] == "object" and gate["asset_id"] in [
 			"astera_object_gate_left_open", "astera_object_gate_right_open"]),
 		"Both alley approaches reuse visible gates")
+	var guidance_cells := []
+	for id: String in Canvas.GUIDANCE_LIGHTS:
+		var placement: Dictionary = map["placements"].filter(func(record: Dictionary) -> bool:
+			return record["id"] == id).front()
+		guidance_cells.append(Data.cell_key(placement["cell"]))
+	_check(guidance_cells == [Vector2i(30, 16), Vector2i(27, 17), Vector2i(24, 17)],
+		"The lighthouse cue lights the offshore, middle, then near-shore anchors")
 	var shore: Array = map["terrain_layers"][1]["tiles"]
 	var cliff: Array = map["terrain_layers"][2]["tiles"]
 	var stairs: Array = map["terrain_layers"][3]["tiles"]
