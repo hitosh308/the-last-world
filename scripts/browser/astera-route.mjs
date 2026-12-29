@@ -230,7 +230,8 @@ async function play(browser, origin, [width, height, dpr]) {
     async function finishEvent(node) {
         for (let advance = 0; advance < 35; advance++) {
             const f = await wait((f, node) => (f.input_ready && f.state.scenario_node_id === node)
-                || f.cg || f.page >= 0 || f.battle || f.pose || f.retry_step, "step toward " + node, node);
+                || f.cg || f.page >= 0 || f.battle || f.pose || f.retry_step || f.cue === "astera_emergency_lever_cut",
+                "step toward " + node, node);
             if (f.retry_step) {
                 assert.equal(process.env.ASTERA_DEFEAT, "1");
                 assert.equal(f.event, "vs_s02_bridge");
@@ -238,6 +239,13 @@ async function play(browser, origin, [width, height, dpr]) {
                 await capture("07-retry");
                 await button("再試行");
                 await wait(f => !f.retry_step, "presentation retry accepted");
+            } else if (f.cue === "astera_emergency_lever_cut") {
+                assert.equal(f.cut_visible, true);
+                assert.equal(f.input_ready, false);
+                assert.equal(f.state.scenario_node_id, "vs_s01_boat_seen");
+                assert.notDeepEqual(cell(f), [19, 4], "The emergency travel is still staged during the cut");
+                record("PASS E14 blackout before travel to the emergency lever");
+                await wait(f => !f.cut_visible, "E14 clears the cut");
             } else if (f.pose) {
                 if (f.cue === "astera_cue_abduction_east") {
                     await wait(f => f.pose && f.cue_remaining <= 0.71, "soldier carries Mina");
@@ -453,7 +461,10 @@ async function play(browser, origin, [width, height, dpr]) {
         await sayAt("keeper_terminal", 21, 4, "vs_s01_lighthouse_seen");
         await sayAt("boat_view", 21, 15, "vs_s01_boat_seen");
         segmentTimes.S01 = (performance.now() - begin) / 1000 - segmentTimes.S00;
-        await sayAt("seaward_view", 24, 15, "vs_s02_ship_seen");
+        const emergency = await sayAt("seaward_view", 24, 15, "vs_s02_ship_seen");
+        assert.deepEqual(cell(emergency), [19, 4], "E14 uses the existing emergency lever landing");
+        assert.equal(emergency.cut_visible, false);
+        assert.ok(log.some(line => line.startsWith("PASS E14")), "E14 displays the cut before travel");
         await sayAt("white_lever", 19, 4, "vs_s02_lights_cut");
         await sayAt("port_worker", 11, 11, started);
         await wait(f => f.auto?.reason === "saved", "evacuation autosave");

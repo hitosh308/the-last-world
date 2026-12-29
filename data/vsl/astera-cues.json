@@ -80,6 +80,12 @@
       "kind": "visual",
       "duration_ms": 950,
       "visual_asset_id": "astera_fx_receive_pulse"
+    },
+    {
+      "id": "astera_emergency_lever_cut",
+      "kind": "visual",
+      "duration_ms": 550,
+      "visual_asset_id": "astera_fx_ship_dark"
     }
   ]
 }

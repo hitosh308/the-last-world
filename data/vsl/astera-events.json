@@ -338,6 +338,10 @@
           "dialogue_id": "reverse_guidance"
         },
         {
+          "kind": "play_effect",
+          "cue_id": "astera_emergency_lever_cut"
+        },
+        {
           "kind": "set_map_state",
           "map_id": "astera_harbor",
           "target_id": "ship_alert",

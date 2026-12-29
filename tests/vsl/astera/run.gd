@@ -198,7 +198,10 @@ func _reach_evacuation(rig: Route, boundaries: bool, official := false) -> bool:
 	var before := rig.host.projection()
 	_check(not before["placements"]["astera_quay_beast"]["enabled"]
 		and not before["placements"]["upper_alley"]["enabled"], "Combat and alley return are initially unavailable")
-	if not _event(rig, Vector2i(24, 15), "vs_s02_black_ship") 			or not _event(rig, Vector2i(19, 4), "vs_s02_cut_guidance") 			or not _event(rig, Vector2i(11, 11), "vs_s02_evacuation"):
+	if not _event(rig, Vector2i(24, 15), "vs_s02_black_ship"):
+		return false
+	_check(_cell(rig) == Vector2i(19, 4), "The ship sequence arrives at the existing emergency lever landing")
+	if not _event(rig, Vector2i(19, 4), "vs_s02_cut_guidance") or not _event(rig, Vector2i(11, 11), "vs_s02_evacuation"):
 		return false
 	var frame := rig.host.projection()
 	_check(not World.walkable(frame, Vector2i(16, 5)) and not World.walkable(frame, Vector2i(17, 5))
@@ -295,6 +298,7 @@ func _check_g1() -> void:
 	var auto := await rig.saves.load("auto")
 	_check(auto["status"] == "empty", "G1 test profile starts empty")
 	rig.runner.configure_autosave("auto", auto["expected"], rig.saves.reconcile)
+	_check_emergency_cut(rig, loaded["bundle"])
 	if _check_opening_and_morning(rig) and _reach_evacuation(rig, false, true) and _press_at(rig, Vector2i(17, 11)):
 		_complete_presentation(rig)
 		if _check_battle_start(rig, 1):
@@ -317,6 +321,30 @@ func _check_g1() -> void:
 						and rig.saves.capture_manual()["status"] == "ok"
 						and rig.encounter_rolls == 0, "Official sequence ends at the dawn save point without a normal encounter")
 	rig.controller.free()
+
+
+func _check_emergency_cut(rig: Route, bundle: Dictionary) -> void:
+	var field := Field.instantiate() as AsteraPresentation.H2
+	var surface := Surface.instantiate() as AsteraPresentation.View
+	root.add_child(field)
+	root.add_child(surface)
+	var presenter := AsteraPresentation.new(bundle, surface, rig.host, field, {})
+	var before := rig.host.snapshot()
+	var steps: Array = bundle["tables"]["events"]["vs_s02_black_ship"]["steps"]
+	var cuts := steps.filter(func(step: Dictionary) -> bool:
+		return step.get("cue_id") == AsteraPresentation.EMERGENCY_CUT)
+	_check(cuts.size() == 1 and steps.find(cuts.front()) == 4 and steps.back().get("spawn_id") == "lever_emergency",
+		"The emergency cut follows the reversed lights dialogue before the existing travel step")
+	if not cuts.is_empty():
+		presenter.play(cuts.front(), "lever-cut-test", 0)
+		_check(is_instance_valid(presenter._blackout) and presenter._blackout.color.a == 1.0
+			and surface.timer.time_left > 0.0 and rig.host.snapshot() == before,
+			"The real cut starts an opaque timed overlay")
+		presenter.cancel("lever-cut-test")
+		_check(presenter._blackout == null and not surface.visible and rig.host.snapshot() == before,
+			"Cancelling the timed overlay clears it and preserves the existing snapshot")
+	surface.free()
+	field.free()
 
 
 func _check_lift_shot(rig: Route, bundle: Dictionary, before: Dictionary) -> void:
