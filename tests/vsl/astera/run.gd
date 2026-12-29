@@ -553,8 +553,48 @@ func _event(rig: Route, approach: Vector2i, event_id: String) -> bool:
 func _contact(rig: Route, approach: Vector2i, event_id: String) -> bool:
 	if not _walk(rig, approach):
 		return false
+	if event_id == "vs_s02_bridge" and rig.host.locked():
+		_check_bridge_shots(rig)
 	_complete_presentation(rig)
 	return _assert_completed(rig, event_id)
+
+
+func _check_bridge_shots(rig: Route) -> void:
+	var bundle: Dictionary = rig.runner._bundle
+	var field := Field.instantiate() as AsteraPresentation.H2
+	var surface := Surface.instantiate() as AsteraPresentation.View
+	root.add_child(field)
+	root.add_child(surface)
+	var before := rig.host.snapshot()
+	var committed: Dictionary = rig.host.projection()
+	field.configure_art(bundle)
+	field.show_world(committed)
+	field.show_position(before["location"], 0.0, true)
+	var world := field._world as Canvas
+	var presenter := AsteraPresentation.new(bundle, surface, rig.host, field,
+		{"astera_cue_mina_throw": {"mina": ["mina"]}})
+	var event: Dictionary = bundle["tables"]["events"]["vs_s02_bridge"]
+	var props: Dictionary = committed["placements"]
+	presenter.play(event["steps"][2], "bridge-stake", 2)
+	_check(world._bridge_visible(props["stake"]) and world._placement_asset(props["bridge_far_plank"]) == "astera_event_bridge_plank",
+		"The stake lands before the boards lift")
+	surface.action_requested.emit("ui_accept")
+	_check(world._placement_asset(props["bridge_far_plank"]) == "astera_event_bridge_lifted"
+		and not props["stake"]["enabled"] and rig.host.snapshot() == before,
+		"The lifted board is visible while committed bridge state stays intact")
+	presenter.cancel("bridge-stake")
+	presenter.play(event["steps"][3], "bridge-flight", 3)
+	_check(world._bridge_shot == "flight" and world._pose.get("target") == "mina" and rig.host.snapshot() == before,
+		"The tube follows the existing timed throwing pose")
+	presenter.cancel("bridge-flight")
+	presenter.play(event["steps"][6], "bridge-departure", 6)
+	_check(not world._bridge_visible(props["mina"]) and world._bridge_visible(props["skiff"])
+		and props["mina"]["enabled"] and rig.host.snapshot() == before, "The boat is revealed after Mina leaves")
+	presenter.cancel("bridge-departure")
+	_check(world._bridge_shot.is_empty() and world._bridge_visible(props["mina"]) and rig.host.snapshot() == before,
+		"Cancelling the bridge scene restores the original placements and state")
+	surface.free()
+	field.free()
 
 
 func _assert_completed(rig: Route, event_id: String) -> bool:

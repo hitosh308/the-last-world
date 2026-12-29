@@ -99,6 +99,7 @@ func _frame() -> Dictionary:
 		"world_visible": game._world.visible,
 		"hud_context": _hud_context(game._world),
 		"lift_shot": game._world._world._lift_shot,
+		"bridge_shot": game._world._world._bridge_shot,
 		"return_shot": return_shot,
 		"staged_map": game._world._world._frame.get("map", {}).get("id", "") if not return_shot.is_empty() else "",
 		"staged_feet": game._world._world._location.get("position_cell", []) if not return_shot.is_empty() else [],
