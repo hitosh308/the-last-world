@@ -136,6 +136,8 @@ func _frame() -> Dictionary:
 			if surface.timer.time_left > 0 and game._runner._step_index < game._runner._event.get("steps", []).size() else "",
 		"retry_step": is_instance_valid(game._step_prompt),
 		"cue_remaining": surface.timer.time_left,
+		"cut_visible": game._presentation is Launch.AsteraPresentation
+			and is_instance_valid(game._presentation._blackout) and game._presentation._blackout.is_visible_in_tree(),
 		"battle_attempt": battle_snapshot.get("attempt", 0),
 		"battle_request": battle_request["request_id"] if battle_request is Dictionary else "",
 		"battle_hp": battle_snapshot.get("units", {}).get("astera_kai", {}).get("hp"),

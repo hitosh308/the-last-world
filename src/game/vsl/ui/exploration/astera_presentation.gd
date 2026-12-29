@@ -8,6 +8,7 @@ const POSE_ASSETS := [
 	"astera_cue_art_abduction", "astera_cue_art_rescue",
 	"astera_cue_art_mina_rescue_reach", "astera_cue_art_mina_throw",
 ]
+const EMERGENCY_CUT := "astera_emergency_lever_cut"
 const RATE := 22050
 
 var _world: WeakRef
@@ -63,14 +64,14 @@ func _show_cue(view: View, step: Dictionary) -> void:
 		view.show_cue(cue["duration_ms"], null, [], false, Callable())
 		_showing_pose = true
 		return
-	if cue.get("id") == "astera_bakery_bell":
+	if cue.get("id") in ["astera_bakery_bell", EMERGENCY_CUT]:
 		_blackout = ColorRect.new()
 		_blackout.color = Color("#080a0c")
 		_blackout.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		view.add_child(_blackout)
 		_blackout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		view.show_cue(cue["duration_ms"], null, [], false, Callable())
-		if _audio_available:
+		if _audio_available and cue["id"] == "astera_bakery_bell":
 			view.play_se(_opening_sound(true))
 		return
 	if cue.get("visual_asset_id") not in POSE_ASSETS:
