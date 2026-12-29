@@ -30,7 +30,12 @@ var _heading: Label
 var _state: Label
 var _state_badge: PanelContainer
 var _op_panel: PanelContainer
-var _details: Label
+var _summary: GridContainer
+var _place: Label
+var _progress_caption: Label
+var _progress: Label
+var _generation: Label
+var _detail_note: Label
 
 
 func build(save_mode: bool) -> void:
@@ -86,9 +91,20 @@ func build(save_mode: bool) -> void:
 	var details_scroll := ScrollContainer.new()
 	details_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	details_scroll.size_flags_vertical = SIZE_EXPAND_FILL
-	_details = Parts.label("", &"HorizonSection", true)
-	_details.add_theme_constant_override(&"line_spacing", 11)
-	details_scroll.add_child(_details)
+	var details_content := VBoxContainer.new()
+	details_content.size_flags_horizontal = SIZE_EXPAND_FILL
+	details_scroll.add_child(details_content)
+	_summary = GridContainer.new()
+	_summary.columns = 2
+	_summary.add_theme_constant_override(&"h_separation", Layout.Tokens.GAP_SMALL)
+	_summary.add_theme_constant_override(&"v_separation", Layout.Tokens.GAP_SMALL)
+	details_content.add_child(_summary)
+	_place = _add_fact(Parts.label("再開地点", &"HorizonMuted"))
+	_progress_caption = Parts.label("進行", &"HorizonMuted")
+	_progress = _add_fact(_progress_caption)
+	_generation = _add_fact(Parts.label("保存世代", &"HorizonMuted"))
+	_detail_note = Parts.label("", &"HorizonMuted", true)
+	details_content.add_child(_detail_note)
 	details.add_child(details_scroll)
 	var actions := HBoxContainer.new()
 	details.add_child(actions)
@@ -106,6 +122,14 @@ func build(save_mode: bool) -> void:
 	_op_panel = Parts.panel(&"HorizonPaper")
 	_op_panel.add_child(status)
 	body.add_child(_op_panel)
+
+
+func _add_fact(caption: Label) -> Label:
+	caption.size_flags_vertical = SIZE_SHRINK_BEGIN
+	_summary.add_child(caption)
+	var value := Parts.label("", &"HorizonSection", true)
+	_summary.add_child(value)
+	return value
 
 
 func _add_row(parent: VBoxContainer, slot: String, group: ButtonGroup) -> void:
@@ -163,21 +187,7 @@ func render(slot: String, receipts: Dictionary, summaries: Dictionary, busy: boo
 	_state.text = state_name(code)
 	_state.theme_type_variation = _style(code)
 	_state_badge.theme_type_variation = _panel_style(code)
-	var info: Dictionary = summaries[slot]
-	_details.text = ""
-	if not info.is_empty():
-		_details.text = "再開地点  %s" % info["map"]
-		if not info["progress"].is_empty():
-			_details.text += "\n進行  %s" % info["progress"]
-		_details.text += "\n保存世代  %d" % selected_receipt["generation"]
-	if code == "recovered":
-		_details.text += "\nバックアップから再開できます。"
-	if code == "empty":
-		_details.text = "保存データはありません。"
-	if code == "corrupt":
-		_details.text = "保存データを読み取れません。"
-	if code in ["unsupported_version", "incompatible_content", "wrong_build"]:
-		_details.text = "このビルドでは読み込めません。"
+	_render_summary(summaries[slot], selected_receipt, code)
 	action.text = action_text
 	action.disabled = busy or _auto_waiting or not available
 	refresh.disabled = busy or _auto_waiting
@@ -185,6 +195,27 @@ func render(slot: String, receipts: Dictionary, summaries: Dictionary, busy: boo
 	auto_retry.disabled = busy or _auto_waiting
 	status.theme_type_variation = _style(operation_status)
 	_op_panel.theme_type_variation = _panel_style(operation_status)
+
+
+func _render_summary(info: Dictionary, receipt: Dictionary, code: String) -> void:
+	_place.text = info.get("map", "")
+	_progress.text = info.get("progress", "")
+	_progress.visible = not _progress.text.is_empty()
+	_progress_caption.visible = _progress.visible
+	_generation.text = str(receipt["generation"]) if not info.is_empty() else ""
+	_summary.visible = not info.is_empty() and code not in [
+		"empty", "corrupt", "unsupported_version", "incompatible_content", "wrong_build"]
+	_detail_note.text = ""
+	match code:
+		"recovered":
+			_detail_note.text = "バックアップから再開できます。"
+		"empty":
+			_detail_note.text = "保存データはありません。"
+		"corrupt":
+			_detail_note.text = "保存データを読み取れません。"
+		"unsupported_version", "incompatible_content", "wrong_build":
+			_detail_note.text = "このビルドでは読み込めません。"
+	_detail_note.visible = not _detail_note.text.is_empty()
 
 
 static func state_name(code: String) -> String:

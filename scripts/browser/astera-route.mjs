@@ -62,7 +62,7 @@ function pathTo(frame, goal) {
 
 async function play(browser, origin, [width, height, dpr]) {
     const id = `${width}x${height}-dpr${dpr}`;
-    const chapterBattles = width === 1120 && height === 704 && dpr === 1;
+    const chapterBattles = dpr === 1 && ((width === 1120 && height === 704) || (width === 1024 && height === 768));
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr });
     const page = await context.newPage();
     const log = [];
@@ -125,6 +125,14 @@ async function play(browser, origin, [width, height, dpr]) {
         const b = f.buttons.find(b => b.text.startsWith(text));
         await click([b.x, b.y], text);
     };
+    async function checkSavePreview(expectedProgress, expectedPlace, generation, screenshot) {
+        const frame = await wait(f => f.save_preview?.progress?.includes(expectedProgress)
+            && f.save_preview.readable, "readable save preview for " + expectedProgress);
+        assert.match(frame.save_preview.place, expectedPlace);
+        assert.equal(frame.save_preview.generation, String(generation));
+        await layout(frame);
+        await capture(screenshot);
+    }
     const enter = () => page.keyboard.press("Enter", { delay: 35 });
     const ready = () => wait(f => f.input_ready && !f.locked, "exploration accepts input");
     async function walk(x, y, contact = false) {
@@ -561,9 +569,7 @@ async function play(browser, origin, [width, height, dpr]) {
         assert.equal(beforeCaptain.generation, 9);
         await button("メニュー");
         await button("ロード");
-        const beforeCaptainSlot = await wait(f => f.saved_progress.includes("隊長に挑む"), "B01 approach is distinguishable in the load screen");
-        assert.match(beforeCaptainSlot.saved_progress, /ノヴァポリス・北の防潮堤/);
-        await capture("chapter-one-b01-resume");
+        await checkSavePreview("隊長に挑む", /ノヴァポリス・北の防潮堤/, 9, "chapter-one-b01-resume");
         await page.keyboard.press("Escape");
         await wait(f => f.buttons.some(b => b.text === "ロード"), "back to the exploration menu");
         await page.keyboard.press("Escape");
@@ -598,9 +604,7 @@ async function play(browser, origin, [width, height, dpr]) {
         await page.reload();
         await button("つづきから");
         await button("オートセーブ");
-        const endingSlot = await wait(f => f.saved_progress.includes("第1章「二つの鐘」終了"), "ending save shows the saved chapter completion");
-        assert.match(endingSlot.saved_progress, /ノヴァポリス・北の防潮堤/);
-        await capture("chapter-one-ending-resume");
+        await checkSavePreview("第1章「二つの鐘」終了", /ノヴァポリス・北の防潮堤/, 11, "chapter-one-ending-resume");
         await button("ロードする");
         const ending = await wait(f => f.input_ready && f.state.scenario_node_id === "vs_s07_complete",
             "Chapter 1 ending resumes");
@@ -886,9 +890,7 @@ async function play(browser, origin, [width, height, dpr]) {
         await page.reload();
         await button("つづきから");
         await button("オートセーブ");
-        const pendingSlot = await wait(f => f.saved_progress.includes("鉄の獣に挑む"), "M01 save shows the saved objective");
-        assert.match(pendingSlot.saved_progress, /地下送水路/);
-        await capture("chapter-one-m01-resume");
+        await checkSavePreview("鉄の獣に挑む", /地下送水路/, 5, "chapter-one-m01-resume");
         await button("ロードする");
         const resumedChapter = await wait(f => f.input_ready && f.state.scenario_node_id === "vs_s04_m01_pending",
             "resume Chapter 1 before M01");

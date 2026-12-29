@@ -84,14 +84,19 @@ async function settledFrame() {
 }
 
 async function approach(name) {
+  let seen = false;
   for (let step = 0; step < 12; step++) {
     const { frame } = await settledFrame();
     const target = spot(frame, name);
     const from = player(frame);
+    const visible = target.count > 14;
     const dx = target.x - from.x;
     const dy = target.y - from.y;
-    if (target.count > 14 && Math.hypot(dx, dy) < 39 && hasPrompt(frame)) return;
-    assert(target.count > 14, `The ${name} is visible`);
+    // A character standing on a landmark can cover its colored marker. The
+    // live interaction prompt and the subsequent panel still verify arrival.
+    if (hasPrompt(frame) && from.count > 25 && (visible ? Math.hypot(dx, dy) < 39 : seen)) return;
+    assert(visible, `The ${name} is visible`);
+    seen = true;
     const horizontal = Math.abs(dx) >= Math.abs(dy);
     const distance = horizontal ? dx : dy;
     const key = horizontal ? (distance > 0 ? 'd' : 'a') : (distance > 0 ? 's' : 'w');
