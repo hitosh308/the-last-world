@@ -94,6 +94,10 @@ func _frame() -> Dictionary:
 		"target_point": screen_point,
 		"locked": game.host != null and game.host.locked(),
 		"input_ready": game._exploration._world_has_input and not game._exploration._release_required,
+		"world_visible": game._world.visible,
+		"opening_page": game._opening._page if is_instance_valid(game._opening) else -1,
+		"opening_projection": is_instance_valid(game._opening) and game._opening._backdrop.projection_visible
+			and game._opening._backdrop.projection != null,
 		"audio_available": game._audio_available,
 		"music_playing": game._music.playing,
 		"publisher": {

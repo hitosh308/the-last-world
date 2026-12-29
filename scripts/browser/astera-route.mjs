@@ -324,7 +324,22 @@ async function play(browser, origin, [width, height, dpr]) {
         if (checkLayout) await layout(title);
         await capture("01-t3");
         await button("はじめから");
+        const firstPage = await wait(f => f.opening_page === 0 && f.buttons.some(b => b.text.startsWith("次へ")), "N01 starts");
+        assert.match(firstPage.dialogue, /^地球から、月へ。/);
+        assert.equal(firstPage.input_ready, false);
+        assert.equal(firstPage.world_visible, false);
+        await capture("laboratory-n01-earth-moon");
+        await enter();
+        const secondPage = await wait(f => f.opening_page === 1 && f.opening_projection, "N01 Lux projection");
+        assert.match(secondPage.dialogue, /リンクスと呼ばれる相棒AI/);
+        await capture("laboratory-n01-lux");
+        await button("次へ");
+        const finalPage = await wait(f => f.opening_page === 2, "N01 Astera subtitle");
+        assert.match(finalPage.dialogue, /^地球の海沿いの町、アステラ。/);
+        assert.equal(finalPage.world_visible, false);
+        await button("閉じる");
         const laboratory = await ready();
+        assert.equal(laboratory.opening_page, -1);
         assert.equal(laboratory.placements.fogged_window?.asset_id, "astera_opening_fogged_window");
         assert.equal(laboratory.collision[5][11], true);
         await capture("laboratory-opening");
@@ -441,6 +456,7 @@ async function play(browser, origin, [width, height, dpr]) {
             await button(slot === "auto" ? "オートセーブ" : "01");
             await button("ロードする");
             const restored = await wait((f, node) => f.input_ready && f.state.scenario_node_id === node, "restart " + slot, complete);
+            assert.equal(restored.opening_page, -1);
             assert.deepEqual(restored.state.growth, done.state.growth);
             assert.deepEqual(restored.state.claimed_reward_ids, done.state.claimed_reward_ids);
         }

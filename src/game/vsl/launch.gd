@@ -15,6 +15,7 @@ const StartSavePorts := preload("res://src/game/vsl/ui/start_save/ports.gd")
 const Exploration := preload("res://src/game/vsl/ui/exploration/exploration_adapter.gd")
 const BattleBinding := preload("res://src/game/vsl/ui/battle/horizon_battle_binding.gd")
 const AsteraTitle := preload("res://src/game/vsl/ui/start_save/astera_title.gd")
+const OpeningNarration := preload("res://src/view/vsl/ui/dialogue/opening_narration.gd")
 const AsteraPresentation := preload("res://src/game/vsl/ui/exploration/astera_presentation.gd")
 const Confirmation := preload("res://src/view/vsl/ui/common/horizon_confirmation.gd")
 const Publisher := preload("res://src/view/vsl/ui/publisher/splash.gd")
@@ -50,6 +51,7 @@ var _music_id: Variant
 var _audio_available := not OS.has_feature("web")
 var _playing := false
 var _astera := false
+var _opening: OpeningNarration
 var _step_prompt: Confirmation
 var _publisher: Publisher
 var _pad_bindings: Dictionary[StringName, InputEventJoypadButton] = {}
@@ -128,7 +130,7 @@ func _ready() -> void:
 	_window.size_changed.connect(_resize_viewport)
 	_resize_viewport()
 	_bind_input()
-	_flow.run_ready.connect(_begin_exploration)
+	_flow.run_ready.connect(_run_ready)
 	_flow.navigation.depth_changed.connect(_sync_input_owner.unbind(1))
 	_surface.visibility_changed.connect(_sync_input_owner)
 	_exploration.menu_requested.connect(_open_menu)
@@ -219,6 +221,31 @@ func _load_content(path: String) -> Dictionary:
 
 func _new_save_service() -> Save:
 	return Save.new(_bundle, host)
+
+
+func _run_ready(restored: bool) -> void:
+	if _playing:
+		_begin_exploration(restored)
+		return
+	if is_instance_valid(_opening):
+		return
+	if _astera and not restored:
+		var lux: Dictionary = _bundle["tables"]["lynxes"].get("astera_lux", {})
+		var projection: Texture2D = _assets.resolve(lux.get("battle_sprite_asset_id"), "battle_sprite")["resource"]
+		_opening = OpeningNarration.new()
+		add_child(_opening)
+		if _opening.start(_surface, projection, _flow.navigation.input_is_released):
+			_opening.finished.connect(_opening_finished, CONNECT_ONE_SHOT)
+			return
+		_opening.queue_free()
+		_opening = null
+	_begin_exploration(restored)
+
+
+func _opening_finished() -> void:
+	_opening.queue_free()
+	_opening = null
+	_begin_exploration(false)
 
 
 func _begin_exploration(restored: bool) -> void:
