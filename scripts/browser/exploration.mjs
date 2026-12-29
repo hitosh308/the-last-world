@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { capture, launch, matchingPixels, waitForFrame } from './rendered.mjs';
 import { battleControls, isBattle, outcome } from './battle.mjs';
+import { observeProtoBattle, prepareProtoEncounter } from './proto-verification.mjs';
 
 const roadOnly = process.argv.includes('--road');
 const seeded = process.argv.includes('--seeded');
@@ -98,18 +99,12 @@ let escapedInField = false;
 
 async function prepareEncounter(roll = -1, seed = 17) {
   if (!seeded) return;
-  assert.equal(await page.evaluate(({ roll, seed }) => {
-    window.protoVerificationRoute(roll, seed);
-    return window.protoVerificationReady;
-  }, { roll, seed }), true, 'The verification build accepts a fixture before movement or battle');
+  await prepareProtoEncounter(page, roll, seed);
 }
 
 async function battleEvidence(label, formation, seed = 657052957, attempt = 1) {
   if (!seeded) return;
-  const info = await page.evaluate(() => {
-    window.vslContractObserve();
-    return JSON.parse(window.vslContractFrame).proto_battle;
-  });
+  const info = await observeProtoBattle(page);
   console.log(`D04 ${label} ${JSON.stringify(info)}`);
   assert(info, `${label} starts a real battle`);
   assert.deepEqual([info.formation, info.seed, info.attempt], [formation, seed, attempt],

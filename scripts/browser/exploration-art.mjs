@@ -48,6 +48,8 @@ const violet = (bytes, i) => bytes[i] > 105 && bytes[i + 2] - bytes[i] > 16
 const region = (frame, match) => hero(frame).count > 2 && !modal(frame)
   && spot(frame, typeLabel, match).count > 8;
 const town = frame => region(frame, green);
+const talkPrompt = frame => town(frame)
+  && spot(frame, [886, 462, 985, 486], exact([250, 212, 145], 35)).count > 20;
 const road = frame => region(frame, ochre);
 const mine = frame => region(frame, violet);
 const active = frame => at(frame, 404, 490, [16, 29, 40]);
@@ -164,7 +166,7 @@ async function run(width, height) {
     assert.fail('battle exceeded the turn budget');
   }
 
-  async function approach(find, label, southOffset = 0) {
+  async function approach(find, label, southOffset = 0, reachable = () => false) {
     const scale = Math.min(width / 1120, height / 704);
     for (let step = 0; step < 25; step++) {
       const { frame } = await capture();
@@ -174,6 +176,7 @@ async function run(width, height) {
         await wait(f => road(f) || mine(f), 'return from random encounter');
         continue;
       }
+      if (reachable(frame)) return;
       const player = hero(frame);
       const target = find(frame);
       assert(player.count > 2 && target.count > 5, `player and ${label} are visible`);
@@ -242,7 +245,7 @@ async function run(width, height) {
     }
     console.log(`${width}: four directions, stop and held input against a fence`);
 
-    await approach(frame => marker(frame, [96, 61, 91]), 'Mara');
+    await approach(frame => marker(frame, [96, 61, 91]), 'Mara', 0, talkPrompt);
     const nearMara = await capture();
     await press('e');
     const talking = await wait(dialogue, 'visible lower dialogue card and Japanese lines');

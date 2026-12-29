@@ -208,6 +208,7 @@ jobs:
   chromium:
     name: Chromium (${{ matrix.shard }})
     needs: [web-build, astera-web-build]
+    if: ${{ !cancelled() && needs.web-build.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
@@ -283,9 +284,23 @@ jobs:
           python3 -m http.server 8766 --bind 127.0.0.1 --directory build/astera-browser-web > build/http-d04.log 2>&1 &
           curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 "$PROTO_WEB_URL" -o /dev/null
           npm --prefix scripts/browser run smoke:seeded 2>&1 | tee build/browser-d04.log
+      - name: Verify the PROTO-007E dialogue and save route at both sizes
+        if: matrix.shard == 'smoke'
+        run: node scripts/browser/exploration-art.mjs 2>&1 | tee build/browser-exploration-art.log
       - name: Run PROTO-007C town, dialogue and save compatibility
         if: ${{ !cancelled() && matrix.shard == 'equipment-design' && steps.server.outcome == 'success' }}
         run: npm --prefix scripts/browser run smoke:design 2>&1 | tee build/browser-design.log
+      - name: Verify the independent PROTO-006B Web save harness
+        if: matrix.shard == 'equipment-design'
+        run: |
+          export GODOT_TOOLCHAIN_DIR="$RUNNER_TEMP/godot-4.8-save-harness"
+          export XDG_DATA_HOME="$RUNNER_TEMP/godot-data-save-harness"
+          export GODOT_BIN="$GODOT_TOOLCHAIN_DIR/Godot_v4.8-stable_linux.x86_64"
+          ./scripts/install-godot-linux.sh
+          python3 tests/save/runtime/export_web.py > build/browser-006b-export.log 2>&1
+          python3 -m http.server 8767 --bind 127.0.0.1 --directory build/proto-006b/web > build/http-006b.log 2>&1 &
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8767/ -o /dev/null
+          node tests/save/runtime/browser.mjs 2>&1 | tee build/browser-006b.log
       - &upload-chromium
         name: Upload Chromium verification output
         if: ${{ !cancelled() }}
@@ -301,7 +316,7 @@ jobs:
 
   chromium-battle-design:
     name: Chromium (battle-design)
-    needs: [web-build, battle-fixtures]
+    needs: [web-build, battle-fixtures, astera-web-build]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
@@ -310,6 +325,7 @@ jobs:
     env:
       SHARD: battle-design
       PLAYWRIGHT_BROWSERS_PATH: *browser-path
+      PROTO_VERIFICATION_URL: http://127.0.0.1:8766/
     steps:
       - *validate-target
       - *checkout
@@ -323,6 +339,17 @@ jobs:
       - *restore-chromium
       - *install-chromium
       - *start-server
+      - name: Download verification data for the fixed Warden FX case
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.astera-web-build.outputs.artifact-id }}
+          digest-mismatch: error
+          path: build
+      - name: Serve the verified Warden fixture
+        run: |
+          bash scripts/ci-web-build.sh verify astera-verification
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory build/astera-browser-web > build/http-warden.log 2>&1 &
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 "$PROTO_VERIFICATION_URL" -o /dev/null
       - *run-chromium
       - *upload-chromium
 

@@ -5,7 +5,6 @@ const Launch := preload("res://src/game/vsl/launch.gd")
 const Flow := preload("res://src/game/vsl/ui/start_save/flow.gd")
 const Coordinates := preload("res://src/view/vsl/ui/exploration/world_coordinates.gd")
 const BattleView := preload("res://src/view/vsl/ui/battle/horizon_battle_view.gd")
-const Exploration := preload("res://src/game/exploration.gd")
 
 var _window: JavaScriptObject
 var _callback: JavaScriptObject
@@ -54,16 +53,23 @@ func _observe(_args: Array) -> void:
 
 
 func _prepare_proto_route(args: Array) -> void:
-	_window.protoVerificationReady = false
-	var game := get_tree().current_scene as Exploration
-	if game == null or game._mode != game.Mode.EXPLORE or game._meter == null or args.size() != 2:
+	var game := get_tree().current_scene
+	if game == null or game.scene_file_path != "res://scenes/exploration.tscn":
+		_window.protoVerificationResult = JSON.stringify({"ready": false, "reason": "wrong scene"})
 		return
-	var encounter_roll := float(args[0])
+	if game._mode != game.Mode.EXPLORE or game._meter == null:
+		_window.protoVerificationResult = JSON.stringify({"ready": false, "mode": game._mode})
+		return
+	var values: Variant = JSON.parse_string(args[0]) if args.size() == 1 and args[0] is String else null
+	if not values is Dictionary or not values.get("roll") is float or not values.get("seed") is float:
+		_window.protoVerificationResult = JSON.stringify({"ready": false, "args": args.size()})
+		return
+	var encounter_roll: float = values["roll"]
 	# After one scripted encounter, further distance checks fail until the next case.
 	var rolls: Array[float] = [] if encounter_roll < 0.0 else [0.0, encounter_roll]
 	game._meter._roll = func() -> float: return 1.0 if rolls.is_empty() else rolls.pop_front()
-	game._battle_seeds.seed = int(args[1])
-	_window.protoVerificationReady = true
+	game._battle_seeds.seed = int(values["seed"])
+	_window.protoVerificationResult = JSON.stringify({"ready": true})
 
 
 func _observe_motion(_args: Array) -> void:
@@ -89,6 +95,7 @@ func _frame() -> Dictionary:
 			frame["proto_battle"] = {
 				"formation": attempt.start["formation_id"], "seed": attempt.seed,
 				"attempt": attempt.start["attempt"], "party": attempt.start["party"],
+				"actor": attempt.session.get_snapshot()["actor_id"],
 			}
 	if scene is not Launch:
 		return frame
