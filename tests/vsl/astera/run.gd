@@ -8,6 +8,9 @@ const World := preload("res://src/game/vsl/world_projection.gd")
 const Coordinates := preload("res://src/view/vsl/ui/exploration/world_coordinates.gd")
 const Canvas := preload("res://src/view/vsl/ui/exploration/world_canvas.gd")
 const Saves := preload("res://src/data/vsl/save_service.gd")
+const AsteraPresentation := preload("res://src/game/vsl/ui/exploration/astera_presentation.gd")
+const Field := preload("res://scenes/vsl/ui/exploration/exploration_h2.tscn")
+const Surface := preload("res://scenes/vsl/ui/dialogue/presentation.tscn")
 const HARBOR := "astera_harbor"
 const ALLEY := "astera_backstreet"
 const FIXED := "astera_black_beast"
@@ -302,6 +305,7 @@ func _check_g1() -> void:
 			if result.get("outcome") == "victory":
 				_check(rig.runner.battle_exit(_exit(attempt, "return", 1), attempt.scene)["error"] == null
 					and rig.host.snapshot() == before, "Official result waits for retreat presentation")
+				_check_lift_shot(rig, loaded["bundle"], before)
 				_complete_presentation(rig)
 				var won := rig.host.snapshot()
 				_check(won["growth"]["members"]["astera_kai"]["exp"] == 20
@@ -313,6 +317,41 @@ func _check_g1() -> void:
 						and rig.saves.capture_manual()["status"] == "ok"
 						and rig.encounter_rolls == 0, "Official sequence ends at the dawn save point without a normal encounter")
 	rig.controller.free()
+
+
+func _check_lift_shot(rig: Route, bundle: Dictionary, before: Dictionary) -> void:
+	var field := Field.instantiate() as AsteraPresentation.H2
+	var surface := Surface.instantiate() as AsteraPresentation.View
+	root.add_child(field)
+	root.add_child(surface)
+	var projection := rig.host.projection()
+	field.configure_art(bundle)
+	field.show_world(projection)
+	field.show_position(before["location"], 0.0, true)
+	var world := field._world as Canvas
+	var lift: Dictionary = projection["placements"]["lift"]
+	var normal_camera := field.coordinates.camera_origin
+	var presenter := AsteraPresentation.new(bundle, surface, rig.host, field, {})
+	var step: Dictionary = rig.presentation.calls.back()["step"]
+	presenter.play(step, "lift-shot-test", 0)
+	_check(not world._lift_shot and world._placement_asset(lift) == "astera_event_lift_open",
+		"The retreat page keeps the lift open until the worker speaks")
+	surface.action_requested.emit("ui_accept")
+	_check(world._lift_shot and world._placement_asset(lift) == "astera_event_lift_closed"
+		and field.coordinates.camera_origin.x < normal_camera.x and rig.host.locked()
+		and rig.host.snapshot() == before and rig.host.projection()["placements"]["lift"]["asset_id"] == "astera_event_lift_open",
+		"The worker page cuts to the closed lift while the committed state stays open and locked")
+	surface.action_requested.emit("ui_accept")
+	_check(not world._lift_shot and world._placement_asset(lift) == "astera_event_lift_open"
+		and field.coordinates.camera_origin == normal_camera, "The bridge dialogue restores the original view")
+	presenter.cancel("lift-shot-test")
+	presenter.play(step, "lift-shot-retry", 0)
+	surface.action_requested.emit("ui_accept")
+	presenter.cancel("lift-shot-retry")
+	_check(not world._lift_shot and field.coordinates.camera_origin == normal_camera
+		and rig.host.snapshot() == before, "Cancelling the lift shot clears it without changing the run")
+	surface.free()
+	field.free()
 
 
 func _check_battle_start(rig: Route, expected: int) -> bool:

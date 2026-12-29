@@ -13,6 +13,7 @@ const RATE := 22050
 var _world: WeakRef
 var _replacements: Dictionary
 var _showing_pose := false
+var _showing_lift := false
 var _blackout: ColorRect
 
 
@@ -29,6 +30,19 @@ func _show_cg(view: View, step: Dictionary) -> void:
 		var cg := view.cg as CgView
 		if cg != null:
 			cg.start_playback()
+
+
+func _show_page(view: View) -> void:
+	# The worker's line is the cut from the retreating beast to the closed lift.
+	_show_lift(_dialogue_id == "beast_withdraws" and _page == 1)
+	super(view)
+
+
+func _show_lift(active: bool) -> void:
+	if not active and not _showing_lift:
+		return
+	var world: H2 = _world.get_ref()
+	_showing_lift = world != null and world.is_node_ready() and world.show_lift_shot(active)
 
 
 func awaits_player(run_token: String, step_index: int) -> bool:
@@ -112,6 +126,7 @@ static func _opening_sound(bell: bool) -> AudioStreamWAV:
 
 
 func _clear() -> void:
+	_show_lift(false)
 	if is_instance_valid(_blackout):
 		_blackout.hide()
 		_blackout.queue_free()

@@ -20,6 +20,7 @@ var _target := ""
 var _walking := false
 var _milliseconds := 0.0
 var _pose := {}
+var _lift_shot := false
 var _guidance_timer: WeakRef
 const GUIDANCE_LIGHTS := ["guide_outer", "guide_middle", "guide_inner"]
 
@@ -55,6 +56,14 @@ func clear_pose() -> void:
 	queue_redraw()
 
 
+func show_lift_shot(active: bool) -> bool:
+	var lift: Dictionary = _frame.get("placements", {}).get("lift", {})
+	_lift_shot = active and _frame.get("map", {}).get("id") == "astera_harbor" and lift.get("enabled", false)
+	_follow()
+	queue_redraw()
+	return _lift_shot
+
+
 func _ready() -> void:
 	set_process(false)
 
@@ -65,6 +74,8 @@ func _process(_delta: float) -> void:
 
 func show_world(frame: Dictionary) -> void:
 	_frame = frame
+	if frame["map"]["id"] != "astera_harbor":
+		_lift_shot = false
 	_follow()
 	queue_redraw()
 
@@ -104,6 +115,9 @@ func _follow() -> void:
 	var focus := _feet(_location)
 	if _guidance_timer != null:
 		var cell: Array = _frame["placements"]["guide_middle"]["cell"]
+		focus = Vector2(cell[0], cell[1]) + Coordinates.CENTER
+	elif _lift_shot:
+		var cell: Array = _frame["placements"]["lift"]["cell"]
 		focus = Vector2(cell[0], cell[1]) + Coordinates.CENTER
 	coordinates.follow(Vector2i(map["width_cells"], map["height_cells"]), focus)
 
@@ -153,7 +167,7 @@ func _draw() -> void:
 			continue
 		var cell: Array = placement["cell"]
 		var kind := "actor_sprite" if placement["kind"] == "npc" else "map_object"
-		var asset: Variant = placement.get("asset_id")
+		var asset: Variant = _placement_asset(placement)
 		var light := GUIDANCE_LIGHTS.find(placement["id"])
 		if light >= 0 and light < lights:
 			asset = "astera_event_guidance_white"
@@ -180,6 +194,12 @@ func _draw() -> void:
 			draw_rect(Rect2(feet - Vector2(2, 14), Vector2(4, 4)), Color("#e5d4b3"))
 	if foreground_target:
 		_draw_target()
+
+
+func _placement_asset(placement: Dictionary) -> Variant:
+	if _lift_shot and placement["id"] == "lift":
+		return "astera_event_lift_closed"
+	return placement.get("asset_id")
 
 
 func _active_pose() -> Dictionary:
