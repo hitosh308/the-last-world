@@ -12,6 +12,10 @@ const POSE_ASSETS := [
 ]
 const EMERGENCY_CUT := "astera_emergency_lever_cut"
 const SEA_FALL := "astera_sea_wall_falls"
+const DAWN_LIGHT := Color("#f8dfd5")
+const CLINIC_NIGHT := Color("#a4b2d5")
+const DAWN_CREW_CELL := Vector2i(7, 10)
+const World := preload("res://src/game/vsl/world_projection.gd")
 const RATE := 22050
 
 var _world: WeakRef
@@ -26,6 +30,8 @@ var _scene_motion: Tween
 var _scene_label: PanelContainer
 var _rescue_shot := ""
 var _sea_fade: Tween
+var _first_light: Tween
+var _dawn_crew_visible := false
 
 
 func _init(bundle: Dictionary, surface: View, host: Host, world: H2, replacements: Dictionary) -> void:
@@ -58,6 +64,12 @@ func _show_page(view: View) -> void:
 	if _dialogue_id == BakeryReturn.DIALOGUE and _return_shot.is_empty():
 		if not _show_return_shot(BakeryReturn.DIALOGUE, view):
 			return
+	if (_dialogue_id == "clinic_night" and _page == _pages.size() - 1
+			and _at_story_point("astera_clinic", "vs_s03_back_at_bakery")):
+		_show_first_light()
+	if (_dialogue_id == "dawn_wrench" and _page == 0
+			and _at_story_point("astera_harbor", "vs_s03_dawn_ready")):
+		_show_dawn_crew()
 	var shot := ""
 	match _dialogue_id:
 		"two_hands":
@@ -90,11 +102,36 @@ func _show_rescue_shot(shot: String, timer: Timer = null) -> bool:
 
 
 func _at_main_bridge() -> bool:
+	return _at_story_point("astera_harbor", "vs_s02_beast_cleared")
+
+
+func _at_story_point(map_id: String, node_id: String) -> bool:
 	if _host == null:
 		return false
 	var state := _host.snapshot()
-	return (state.get("scenario_node_id") == "vs_s02_beast_cleared"
-		and state.get("location", {}).get("map_id") == "astera_harbor")
+	return state.get("scenario_node_id") == node_id and state.get("location", {}).get("map_id") == map_id
+
+
+func _show_first_light() -> void:
+	var world := _world.get_ref() as H2
+	if world == null or not world.is_node_ready():
+		return
+	_first_light = world.create_tween()
+	_first_light.tween_method(world.show_first_light.bind(DAWN_LIGHT), 0.0, 1.0, 1.35)
+
+
+func _show_dawn_crew() -> void:
+	var world := _world.get_ref() as H2
+	if world == null or not world.is_node_ready():
+		return
+	var frame := _host.projection()
+	var worker: Dictionary = frame.get("placements", {}).get("port_worker", {})
+	if not worker.get("enabled", false) or not World.walkable(frame, DAWN_CREW_CELL):
+		return
+	worker["cell"] = [DAWN_CREW_CELL.x, DAWN_CREW_CELL.y]
+	worker["facing"] = "west"
+	_dawn_crew_visible = true
+	world.show_presentation_scene(frame, _host.snapshot()["location"])
 
 
 func _show_bridge_shot(shot: String) -> bool:
@@ -255,10 +292,18 @@ func _clear() -> void:
 			_scene_label.hide()
 			_scene_label.queue_free()
 		_scene_label = null
+	if not _return_shot.is_empty() or _dawn_crew_visible:
 		var scene_world: H2 = _world.get_ref()
 		if scene_world != null:
 			scene_world.clear_presentation_scene()
 		_return_shot = ""
+		_dawn_crew_visible = false
+	if is_instance_valid(_first_light):
+		_first_light.kill()
+		_first_light = null
+		var world: H2 = _world.get_ref()
+		if world != null:
+			world.clear_first_light()
 	if is_instance_valid(_sea_fade):
 		_sea_fade.kill()
 		_sea_fade = null

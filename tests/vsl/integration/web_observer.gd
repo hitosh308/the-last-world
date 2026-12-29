@@ -85,7 +85,9 @@ func _frame() -> Dictionary:
 	var battle_request: Variant = battle_snapshot.get("request")
 	var state := game.host.snapshot() if game.host != null else {}
 	var projection := game.host.projection() if not state.is_empty() else {}
-	var return_shot: String = game._presentation._return_shot if game._presentation is Launch.AsteraPresentation else ""
+	var astera_presentation := game._presentation as Launch.AsteraPresentation
+	var return_shot := astera_presentation._return_shot if astera_presentation != null else ""
+	var dawn_crew := astera_presentation != null and astera_presentation._dawn_crew_visible
 	frame.merge({
 		"status": top.status.text if top is Flow.Title or top is Flow.Slots else "",
 		"ui_width": game._flow.size.x,
@@ -103,6 +105,9 @@ func _frame() -> Dictionary:
 		"return_shot": return_shot,
 		"staged_map": game._world._world._frame.get("map", {}).get("id", "") if not return_shot.is_empty() else "",
 		"staged_feet": game._world._world._location.get("position_cell", []) if not return_shot.is_empty() else [],
+		"dawn_crew": game._world._world._frame["placements"]["port_worker"]["cell"] if dawn_crew else [],
+		"clinic_illustrated": game._world._astera_floor.is_visible_in_tree() and location.get("map_id") == "astera_clinic",
+		"world_tone": game._world._world_surface.self_modulate.to_html(false),
 		"rescue_shot": game._world._world._rescue_shot,
 		"skiff_departure": game._world._world._skiff_departure(),
 		"effect_alpha": surface.effect.modulate.a,

@@ -77,7 +77,8 @@ var _astera_floor: AsteraFloorLayer
 var _illustrated_replacements: Array
 var _suspend_illustration_for_pose := false
 var _illustrated_guidance := false
-var _illustrated_tone := Color.WHITE
+var _world_tone := Color.WHITE
+var _retain_illustration_for_tone := false
 var _committed_frame := {}
 var _committed_location := {}
 var _presenting_scene := false
@@ -104,7 +105,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_sync_layout()
-	var suspended := _suspend_illustration_for_pose or _illustrated_guidance or _illustrated_tone != Color.WHITE
+	var suspended := (_suspend_illustration_for_pose or _illustrated_guidance
+		or (_world_tone != Color.WHITE and not _retain_illustration_for_tone))
 	var harbor_active := _illustration != null and _illustration.present(coordinates, suspended, delta)
 	var floor_active := _astera_floor.present(coordinates, suspended)
 	var active := harbor_active or floor_active
@@ -205,9 +207,25 @@ func clear_presentation_scene() -> void:
 		_draw_position(_committed_location, 0.0, true)
 
 
-func set_world_tone(tone: Color) -> void:
-	_illustrated_tone = tone
-	_world.self_modulate = tone
+func set_world_tone(tone: Color, retain_illustration := false) -> void:
+	_world_tone = tone
+	_retain_illustration_for_tone = retain_illustration
+	_apply_world_tone(tone)
+
+
+func show_first_light(weight: float, to: Color) -> void:
+	_apply_world_tone(_world_tone.lerp(to, weight))
+
+
+func clear_first_light() -> void:
+	_apply_world_tone(_world_tone)
+
+
+func _apply_world_tone(tone: Color) -> void:
+	_world_surface.self_modulate = tone
+	_astera_floor.modulate = tone
+	if _illustration != null:
+		_illustration.modulate = tone
 
 
 func stop_walk() -> void:

@@ -420,10 +420,63 @@ func _finish_route(rig: Route, official_bundle := {}) -> bool:
 		"The lower detour opens the wooden door from its approach and arrives at the east alley spawn")
 	var bakery := (_event(rig, Vector2i(1, 7), "vs_s03_return_bakery") if official_bundle.is_empty()
 		else _check_bakery_return(rig, official_bundle))
-	return (alley_landing["map_id"] == ALLEY
-		and bakery
-		and _event(rig, Vector2i(5, 5), "vs_s03_clinic")
-		and _event(rig, Vector2i(5, 10), "vs_s03_dawn"))
+	if alley_landing["map_id"] != ALLEY or not bakery:
+		return false
+	if official_bundle.is_empty():
+		return (_event(rig, Vector2i(5, 5), "vs_s03_clinic")
+			and _event(rig, Vector2i(5, 10), "vs_s03_dawn"))
+	return _check_clinic_morning(rig, official_bundle)
+
+
+func _check_clinic_morning(rig: Route, bundle: Dictionary) -> bool:
+	if not _press_at(rig, Vector2i(5, 5)) or not rig.host.locked():
+		return false
+	var field := Field.instantiate() as AsteraPresentation.H2
+	var surface := Surface.instantiate() as AsteraPresentation.View
+	root.add_child(field)
+	root.add_child(surface)
+	field.configure_art(bundle)
+	var before := rig.host.snapshot()
+	field.show_world(rig.host.projection())
+	field.show_position(before["location"], 0.0, true)
+	field.set_world_tone(AsteraPresentation.CLINIC_NIGHT, true)
+	var presenter := AsteraPresentation.new(bundle, surface, rig.host, field, {})
+	var events: Dictionary = bundle["tables"]["events"]
+	presenter.play(events["vs_s03_clinic"]["steps"][0], "clinic-light", 0)
+	for page in range(presenter._pages.size() - 1):
+		surface.action_requested.emit("ui_accept")
+	var light := presenter._first_light
+	_check(light != null, "The clinic's last page begins the first light")
+	if light != null:
+		light.custom_step(1.35)
+	_check(field._astera_floor.modulate == AsteraPresentation.DAWN_LIGHT
+		and field._world_surface.self_modulate == AsteraPresentation.DAWN_LIGHT
+		and rig.host.snapshot() == before, "E24 warms the floor and actors under the original lock")
+	presenter.cancel("clinic-light")
+	_check(field._astera_floor.modulate == AsteraPresentation.CLINIC_NIGHT
+		and rig.host.snapshot() == before, "Cancelling E24 restores the clinic lighting and snapshot")
+	_complete_presentation(rig)
+	var clinic_committed := _assert_completed(rig, "vs_s03_clinic")
+	var dawn := rig.host.snapshot()
+	var checkpoint_completed := false
+	if clinic_committed and _press_at(rig, Vector2i(5, 10)) and rig.host.locked():
+		var harbor := rig.host.projection()
+		field.show_world(harbor)
+		field.show_position(dawn["location"], 0.0, true)
+		field.set_world_tone(AsteraPresentation.DAWN_LIGHT, true)
+		presenter.play(events["vs_s03_dawn"]["steps"][0], "dawn-crew", 0)
+		var seen: Array = field._world._frame["placements"]["port_worker"]["cell"]
+		_check(presenter._dawn_crew_visible and Data.cell_key(seen) == Vector2i(7, 10)
+			and Data.cell_key(harbor["placements"]["port_worker"]["cell"]) == Vector2i(10, 11)
+			and rig.host.snapshot() == dawn, "The crew arrives beside Kai only during the dawn dialogue")
+		presenter.cancel("dawn-crew")
+		_check(not field._presenting_scene and field._world._frame == harbor and rig.host.snapshot() == dawn,
+			"Cancelling the crew view restores the committed harbor projection")
+		_complete_presentation(rig)
+		checkpoint_completed = _assert_completed(rig, "vs_s03_dawn")
+	surface.free()
+	field.free()
+	return checkpoint_completed
 
 
 func _check_bakery_return(rig: Route, bundle: Dictionary) -> bool:
