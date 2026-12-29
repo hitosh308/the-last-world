@@ -571,6 +571,15 @@
           "dialogue_id": "skiff_leaves"
         },
         {
+          "kind": "play_effect",
+          "cue_id": "astera_sea_wall_falls",
+          "target_placement_id": "skiff"
+        },
+        {
+          "kind": "dialogue",
+          "dialogue_id": "return_under_rubble"
+        },
+        {
           "kind": "set_map_state",
           "map_id": "astera_harbor",
           "target_id": "rescue_site",

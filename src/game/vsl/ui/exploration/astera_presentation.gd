@@ -9,6 +9,7 @@ const POSE_ASSETS := [
 	"astera_cue_art_mina_rescue_reach", "astera_cue_art_mina_throw",
 ]
 const EMERGENCY_CUT := "astera_emergency_lever_cut"
+const SEA_FALL := "astera_sea_wall_falls"
 const RATE := 22050
 
 var _world: WeakRef
@@ -16,6 +17,8 @@ var _replacements: Dictionary
 var _showing_pose := false
 var _showing_lift := false
 var _blackout: ColorRect
+var _rescue_shot := ""
+var _sea_fade: Tween
 
 
 func _init(bundle: Dictionary, surface: View, host: Host, world: H2, replacements: Dictionary) -> void:
@@ -36,6 +39,14 @@ func _show_cg(view: View, step: Dictionary) -> void:
 func _show_page(view: View) -> void:
 	# The worker's line is the cut from the retreating beast to the closed lift.
 	_show_lift(_dialogue_id == "beast_withdraws" and _page == 1)
+	var shot := ""
+	match _dialogue_id:
+		"two_hands": shot = "skiff" if _page == 0 else "child_trapped"
+		"skiff_leaves": shot = "carry"
+		"return_under_rubble": shot = "return_hold"
+	if not shot.is_empty() and not _show_rescue_shot(shot):
+		_fail("invalid_projection", "astera_rescue_shot", "救助の場面を表示できません。")
+		return
 	super(view)
 
 
@@ -44,6 +55,16 @@ func _show_lift(active: bool) -> void:
 		return
 	var world: H2 = _world.get_ref()
 	_showing_lift = world != null and world.is_node_ready() and world.show_lift_shot(active)
+
+
+func _show_rescue_shot(shot: String, timer: Timer = null) -> bool:
+	if _rescue_shot == shot:
+		return true
+	var world: H2 = _world.get_ref()
+	if world == null or not world.is_node_ready() or not world.show_rescue_shot(shot, timer):
+		return false
+	_rescue_shot = shot
+	return true
 
 
 func awaits_player(run_token: String, step_index: int) -> bool:
@@ -56,6 +77,18 @@ func awaits_player(run_token: String, step_index: int) -> bool:
 
 func _show_cue(view: View, step: Dictionary) -> void:
 	var cue: Dictionary = _tables["cues"].get(step.get("cue_id"), {})
+	if cue.get("id") == SEA_FALL:
+		if not _show_rescue_shot("sea_fall", view.timer):
+			_fail("invalid_projection", "cue.target_placement_id", "小艇と救助の場面を表示できません。")
+			return
+		super(view, step)
+		if not _token.is_empty():
+			view.effect.modulate.a = 0.0
+			_sea_fade = view.create_tween()
+			_sea_fade.tween_interval(0.38)
+			_sea_fade.tween_property(view.effect, "modulate:a", 1.0, 0.18)
+			_sea_fade.tween_property(view.effect, "modulate:a", 0.0, 0.48)
+		return
 	if cue.get("id") == "astera_glow":
 		var harbor: H2 = _world.get_ref()
 		if harbor == null or not harbor.show_guidance(view.timer):
@@ -128,6 +161,15 @@ static func _opening_sound(bell: bool) -> AudioStreamWAV:
 
 func _clear() -> void:
 	_show_lift(false)
+	if is_instance_valid(_sea_fade):
+		_sea_fade.kill()
+		_sea_fade = null
+		var view := _view()
+		if view != null:
+			view.effect.modulate.a = 1.0
+	if not _rescue_shot.is_empty():
+		_show_rescue_shot("")
+		_rescue_shot = ""
 	if is_instance_valid(_blackout):
 		_blackout.hide()
 		_blackout.queue_free()

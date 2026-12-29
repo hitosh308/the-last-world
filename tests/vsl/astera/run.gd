@@ -404,6 +404,7 @@ func _finish_route(rig: Route) -> bool:
 		"The committed cut ends at the center of the existing rescue approach")
 	rig.controller.tick(Vector2i.ZERO, 0.0, false)
 	rig.controller.tick(Vector2i.ZERO, 0.0, true)
+	_check_rescue_shots(rig)
 	_complete_presentation(rig)
 	if not _assert_completed(rig, "vs_s03_rescue_child"):
 		return false
@@ -421,6 +422,43 @@ func _finish_route(rig: Route) -> bool:
 		and _event(rig, Vector2i(1, 7), "vs_s03_return_bakery")
 		and _event(rig, Vector2i(5, 5), "vs_s03_clinic")
 		and _event(rig, Vector2i(5, 10), "vs_s03_dawn"))
+
+
+func _check_rescue_shots(rig: Route) -> void:
+	var bundle: Dictionary = rig.runner._bundle
+	var event: Dictionary = bundle["tables"]["events"]["vs_s03_rescue_child"]
+	var effects: Array = event["steps"].filter(func(step: Dictionary) -> bool:
+		return step.get("cue_id") == AsteraPresentation.SEA_FALL)
+	if effects.is_empty():
+		return
+	var field := Field.instantiate() as AsteraPresentation.H2
+	var surface := Surface.instantiate() as AsteraPresentation.View
+	root.add_child(field)
+	root.add_child(surface)
+	var before := rig.host.snapshot()
+	var projection := rig.host.projection()
+	field.configure_art(bundle)
+	field.show_world(projection)
+	field.show_position(before["location"], 0.0, true)
+	var world := field._world as Canvas
+	var presenter := AsteraPresentation.new(bundle, surface, rig.host, field, {})
+	presenter.play(event["steps"][0], "rescue-frame", 0)
+	var boat_camera := field.coordinates.camera_origin
+	_check(world._rescue_shot == "skiff" and rig.host.locked(), "E20 frames the skiff while rescue owns input")
+	surface.action_requested.emit("ui_accept")
+	_check(world._rescue_shot == "child_trapped" and field.coordinates.camera_origin != boat_camera,
+		"The child's call changes the view without moving its logical anchor")
+	presenter.cancel("rescue-frame")
+	presenter.play(effects.front(), "sea-fall-test", 0)
+	_check(world._carrying_child() and not world._show_placement(projection["placements"]["child_trapped"])
+		and world._show_placement(projection["placements"]["skiff"]) and surface.effect.modulate.a == 0.0,
+		"The carry sprite replaces the child while water waits for the skiff")
+	presenter.cancel("sea-fall-test")
+	_check(world._rescue_shot.is_empty() and surface.effect.modulate.a == 1.0
+		and rig.host.snapshot() == before and World.walkable(rig.host.projection(), Vector2i(13, 10)),
+		"Cancelling the shot restores the world before the rubble commits")
+	surface.free()
+	field.free()
 
 
 func _check_resume(rig: Route, bundle: Dictionary) -> void:

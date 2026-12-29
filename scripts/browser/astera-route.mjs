@@ -230,7 +230,8 @@ async function play(browser, origin, [width, height, dpr]) {
     async function finishEvent(node) {
         for (let advance = 0; advance < 35; advance++) {
             const f = await wait((f, node) => (f.input_ready && f.state.scenario_node_id === node)
-                || f.cg || f.page >= 0 || f.battle || f.pose || f.retry_step || f.cue === "astera_emergency_lever_cut",
+                || f.cg || f.page >= 0 || f.battle || f.pose || f.retry_step
+                || ["astera_emergency_lever_cut", "astera_sea_wall_falls"].includes(f.cue),
                 "step toward " + node, node);
             if (f.retry_step) {
                 assert.equal(process.env.ASTERA_DEFEAT, "1");
@@ -246,6 +247,15 @@ async function play(browser, origin, [width, height, dpr]) {
                 assert.notDeepEqual(cell(f), [19, 4], "The emergency travel is still staged during the cut");
                 record("PASS E14 blackout before travel to the emergency lever");
                 await wait(f => !f.cut_visible, "E14 clears the cut");
+            } else if (f.cue === "astera_sea_wall_falls") {
+                assert.equal(f.rescue_shot, "sea_fall");
+                assert.equal(f.input_ready, false);
+                assert.equal(f.state.scenario_node_id, "vs_s03_bridge_closed", "Return access waits for the scene to finish");
+                const fall = await wait(next => next.cue === "astera_sea_wall_falls" && next.effect_alpha > 0.2,
+                    "E22 sea wall falls after the skiff leaves");
+                assert.equal(fall.skiff_departure, 1);
+                await capture("harbor-e22-sea-fall");
+                await wait(next => next.cue !== "astera_sea_wall_falls", "E22 clears the effect");
             } else if (f.pose) {
                 if (f.cue === "astera_cue_abduction_east") {
                     await wait(f => f.pose && f.cue_remaining <= 0.71, "soldier carries Mina");
@@ -254,6 +264,11 @@ async function play(browser, origin, [width, height, dpr]) {
                 if (f.pose === "child_trapped") await capture("08-rescue");
                 await wait(f => !f.pose, "pose cleanup");
             } else if (f.cg || f.page >= 0) {
+                if (f.event === "vs_s03_rescue_child") {
+                    if (f.dialogue.startsWith("カイは小艇に足をかけようとした。")) assert.equal(f.rescue_shot, "skiff");
+                    if (f.dialogue === "お兄ちゃん、足が抜けないよ") assert.equal(f.rescue_shot, "child_trapped");
+                    if (f.dialogue.startsWith("大通りは瓦礫で通れない。")) assert.equal(f.rescue_shot, "return_hold");
+                }
                 if (f.cg) await capture(f.event === "vs_s00_window" ? "02-cg01" : "05-cg02");
                 if (openingLayoutPending && f.cg && !openingCgChecked) {
                     await layout(f);
@@ -513,6 +528,8 @@ async function play(browser, origin, [width, height, dpr]) {
         segmentTimes.S02 = (performance.now() - begin) / 1000 - segmentTimes.S00 - segmentTimes.S01;
         await click(broken.target_point, "child_trapped");
         const rescued = await finishEvent("vs_s03_child_rescued");
+        assert.ok(screens.has("harbor-e22-sea-fall"), "The sea wall cut played on the route");
+        assert.equal(rescued.rescue_shot, "", "Rescue staging clears before the HUD returns");
         assert.equal(rescued.minimap.status, "ready", "The committed rescue mounts the return map");
         assert.equal(rescued.minimap.guide, "帰路の木戸へ進む");
         assert.deepEqual(rescued.minimap.markers, ["blocked", "exit"]);

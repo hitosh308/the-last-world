@@ -141,6 +141,10 @@ func show_lift_shot(active: bool) -> bool:
 	return _world.show_lift_shot(active)
 
 
+func show_rescue_shot(shot: String, timer: Timer = null) -> bool:
+	return _world.show_rescue_shot(shot, timer)
+
+
 func show_world(frame: Dictionary) -> void:
 	_world.show_world(frame)
 	_astera_floor.show_world(frame)

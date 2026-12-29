@@ -98,6 +98,9 @@ func _frame() -> Dictionary:
 		"world_visible": game._world.visible,
 		"hud_context": _hud_context(game._world),
 		"lift_shot": game._world._world._lift_shot,
+		"rescue_shot": game._world._world._rescue_shot,
+		"skiff_departure": game._world._world._skiff_departure(),
+		"effect_alpha": surface.effect.modulate.a,
 		"minimap": _minimap(game._world, location),
 		"opening_page": game._opening._page if is_instance_valid(game._opening) else -1,
 		"opening_projection": is_instance_valid(game._opening) and game._opening._backdrop.projection_visible
