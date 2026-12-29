@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "eden_maintenance_patrols",
+      "encounter_ids": [
+        "eden_drain_patrol",
+        "eden_pipe_patrol"
+      ],
+      "interval_cells": 2.0,
+      "chance": 0.55,
+      "entry_grace_cells": 0.5
+    }
+  ]
+}

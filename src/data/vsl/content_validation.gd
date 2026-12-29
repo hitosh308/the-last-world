@@ -24,7 +24,7 @@ const SCHEMAS := {
 	"maps": {"label": "string", "width_cells": "positive", "height_cells": "positive",
 		"terrain_layers": "layers", "collision": "array", "spawns": "spawns",
 		"placements": "placements", "state_targets": "state_targets",
-		"encounter_table_id?": "id", "bgm_asset_id?": "id"},
+		"encounter_table_id?": "id", "encounter_cells?": "nonempty_array", "bgm_asset_id?": "id"},
 	"characters": {"name": "string", "battle_character_id": "key", "growth_character_id": "key",
 		"sprite_asset_id": "id", "portrait_asset_id?": "id", "battle_sprite_asset_id?": "id"},
 	"npcs": {"name": "string", "sprite_asset_id": "id", "character_id?": "id"},
@@ -49,7 +49,7 @@ const SCHEMAS := {
 	"checkpoints": {"map_id": "id", "spawn_id": "id", "conditions": "array",
 		"allow_manual": "bool", "autosave_on_reach": "bool"},
 	"party_presets": {"kind": ["initial", "join"], "members": "members", "inventory": "object",
-		"equipment": "equipment_instances"},
+		"equipment": "equipment_instances", "allow_slot_fallback?": "bool"},
 	"scenario_nodes": {"label?": "string"},
 	"flag_defs": {"type": ["bool", "int", "enum"], "default": "any", "min?": "int", "max?": "int", "values?": "nonempty_array"},
 	"rewards": {"item_counts": "object", "equipment": "equipment_instances"},
@@ -464,6 +464,17 @@ func _map(row: Dictionary, path: String) -> bool:
 			or not _optional_ref(row, "encounter_table_id", "encounter_tables", path)
 			or not _asset_refs(row, {"bgm_asset_id": "bgm"}, path)):
 		return false
+	if row.has("encounter_cells"):
+		if not row.has("encounter_table_id"):
+			return _fail("invalid_record", path + ".encounter_cells", "Encounter cells require an encounter table.")
+		var seen := {}
+		for cell: Variant in row["encounter_cells"]:
+			var field := path + ".encounter_cells"
+			if not _matches(cell, "cell", field):
+				return _fail("invalid_record", field, "Expected a map cell.")
+			if (not _inside(cell, row, field)
+					or not _unique(seen, Vector2i(int(cell[0]), int(cell[1])), field)):
+				return false
 	for layer: Dictionary in row["terrain_layers"]:
 		var field := path + ".terrain_layers." + str(layer["id"])
 		if not _asset_refs(layer, {"tileset_asset_id": "tileset"}, field):
@@ -953,6 +964,8 @@ static func _equipment_instance(row: Dictionary, tables: Dictionary) -> Dictiona
 
 
 func _preset(row: Dictionary, path: String) -> bool:
+	if row.has("allow_slot_fallback") and row["kind"] != "join":
+		return _fail("invalid_record", path + ".allow_slot_fallback", "Only joining presets can use slot fallback.")
 	if (row["members"].is_empty() or not _counts(row["inventory"], 0, path + ".inventory")
 			or not _equipment(row["equipment"], path + ".equipment")):
 		return _fail("invalid_record", path, "A party preset requires at least one member.")

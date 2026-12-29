@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "eden_light_workwear",
+      "catalog_equipment_id": "eden_light_workwear"
+    },
+    {
+      "id": "eden_maintenance_plate",
+      "catalog_equipment_id": "eden_maintenance_plate"
+    },
+    {
+      "id": "eden_pipe_wrench",
+      "catalog_equipment_id": "eden_pipe_wrench"
+    },
+    {
+      "id": "novapolis_resonance_clasp",
+      "catalog_equipment_id": "novapolis_resonance_clasp"
+    }
+  ]
+}

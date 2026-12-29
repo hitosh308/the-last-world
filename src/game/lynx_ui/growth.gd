@@ -24,11 +24,14 @@ var _submitting := false
 @onready var _view := $View
 
 
-func bind_growth_port(port: RefCounted) -> void:
+func bind_growth_port(port: RefCounted, initial_tab := -1) -> void:
 	assert(not is_node_ready(), "Bind the growth port before adding the scene to the tree.")
 	_port = port
 	# Older growth ports and mocks do not provide a display mode.
 	$View.design_enabled = port != null and port.has_method("is_design_enabled") and port.call("is_design_enabled")
+	if initial_tab >= 0:
+		$View.design_enabled = true
+		$View.embed(initial_tab)
 
 
 func _ready() -> void:
@@ -50,11 +53,15 @@ func refresh_growth_view() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_echo() and event.is_action("ui_accept"):
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("ui_cancel") and not _pending_confirmation.is_empty():
+	elif event.is_action_pressed("ui_cancel") and cancel_detail():
 		get_viewport().set_input_as_handled()
+
+
+func cancel_detail() -> bool:
+	if not _pending_confirmation.is_empty():
 		_cancel_confirmation()
-	elif event.is_action_pressed("ui_cancel") and _view.cancel_equipment_preview():
-		get_viewport().set_input_as_handled()
+		return true
+	return _view.cancel_equipment_preview()
 
 
 func _choose(choice: Dictionary) -> void:

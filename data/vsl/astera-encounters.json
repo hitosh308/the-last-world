@@ -7,6 +7,28 @@
       "formation_id": "astera_black_beast",
       "fixed_placement_id": "astera_quay_beast",
       "background_asset_id": "astera_bg_astella_battle_background"
+    },
+    {
+      "id": "eden_drain_patrol",
+      "kind": "random",
+      "formation_id": "eden_drain_patrol"
+    },
+    {
+      "id": "eden_pipe_patrol",
+      "kind": "random",
+      "formation_id": "eden_pipe_patrol"
+    },
+    {
+      "id": "eden_iron_beast",
+      "kind": "fixed",
+      "formation_id": "eden_iron_beast",
+      "fixed_placement_id": "eden_iron_battle"
+    },
+    {
+      "id": "novapolis_captain",
+      "kind": "fixed",
+      "formation_id": "novapolis_captain",
+      "fixed_placement_id": "novapolis_captain_battle"
     }
   ]
 }

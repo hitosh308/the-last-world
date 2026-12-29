@@ -23,6 +23,7 @@ var _frame := {}
 var _rng := RandomNumberGenerator.new()
 var _roll := Callable()
 var _encounter_table := {}
+var _encounter_cells := {}
 var _encounter_distance := 0.0
 var _grace_remaining := 0.0
 var _entry_token := ""
@@ -189,13 +190,21 @@ func _publish_position() -> void:
 
 
 func _reset_encounters() -> void:
-	_encounter_table = _bundle["tables"]["encounter_tables"].get(_frame["map"].get("encounter_table_id"), {})
+	var map: Dictionary = _frame["map"]
+	_encounter_table = _bundle["tables"]["encounter_tables"].get(map.get("encounter_table_id"), {})
+	_encounter_cells.clear()
+	for cell: Array in map.get("encounter_cells", []):
+		_encounter_cells[Vector2i(int(cell[0]), int(cell[1]))] = true
 	_encounter_distance = 0.0
 	_grace_remaining = float(_encounter_table.get("entry_grace_cells", 0.0))
 
 
 func _encounter_candidate(travelled: float) -> String:
 	if travelled <= 0.0 or _encounter_table.is_empty() or _encounter_table["chance"] == 0.0:
+		return ""
+	if not _encounter_cells.is_empty() and not _encounter_cells.has(
+			State.location_cell(_host.snapshot()["location"])):
+		_encounter_distance = 0.0
 		return ""
 	var grace_used := minf(_grace_remaining, travelled)
 	_grace_remaining -= grace_used

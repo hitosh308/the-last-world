@@ -20,10 +20,19 @@ def stage(directory):
     tables = manifest["tables"]
     tables["party_presets"] = f"{fixture}/party_presets.json"
     tables["lynxes"] = "res://tests/vsl/contracts/fixtures/lynxes.json"
-    tables["arts"] = "res://data/vsl/astera-empty.json"
+    for table in ("arts", "encounter_tables", "equipment", "rewards"):
+        tables[table] = "res://data/vsl/astera-empty.json"
     for catalog, source in manifest["catalogs"].items():
         name = Path(source).name.removeprefix("astera-g1-")
         manifest["catalogs"][catalog] = f"{fixture}/{name}"
+
+    # This fixture uses substitute prologue catalogs. The production --g1 run
+    # loads the unmodified manifest and covers the real battles through Chapter 1.
+    for table in ("maps", "characters", "enemies", "encounters", "events"):
+        rows = read(tables[table].removeprefix("res://"))
+        prefixes = ("vs_s00_", "vs_s01_", "vs_s02_", "vs_s03_") if table == "events" else ("astera_",)
+        rows["records"] = [row for row in rows["records"] if row["id"].startswith(prefixes)]
+        tables[table] = write(directory / f"prologue-{table}.json", rows)
 
     checkpoints = read(Path("tests/vsl/astera/fixtures/checkpoints.json"))
     tables["checkpoints"] = write(directory / "entry-only.json", {

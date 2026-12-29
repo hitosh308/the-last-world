@@ -85,7 +85,10 @@
       "map_id": "astera_lab",
       "trigger": {
         "kind": "enter_cell",
-        "cell": [11, 5]
+        "cell": [
+          11,
+          5
+        ]
       },
       "priority": 0,
       "conditions": [
@@ -469,7 +472,10 @@
       "map_id": "astera_harbor",
       "trigger": {
         "kind": "enter_cell",
-        "cell": [26, 12]
+        "cell": [
+          26,
+          12
+        ]
       },
       "priority": 0,
       "conditions": [
@@ -1176,6 +1182,10 @@
           "dialogue_id": "vs_s05_check_evacuees"
         },
         {
+          "kind": "join",
+          "party_preset_id": "novapolis_gald_join"
+        },
+        {
           "kind": "set_node",
           "scenario_node_id": "vs_s05_evacuees_clear"
         }
@@ -1555,6 +1565,107 @@
         {
           "kind": "set_checkpoint",
           "checkpoint_id": "novapolis_departure"
+        }
+      ]
+    },
+    {
+      "id": "vs_s04_take_workwear",
+      "map_id": "eden_waterworks",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "workwear_rack"
+      },
+      "priority": 0,
+      "conditions": [],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s04_take_workwear"
+        },
+        {
+          "kind": "grant_reward",
+          "reward_id": "eden_workwear_supplies"
+        }
+      ]
+    },
+    {
+      "id": "vs_s04_fight_iron_beast",
+      "map_id": "eden_waterworks",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "pressure_gate"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s04_m01_pending"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "dialogue",
+          "dialogue_id": "vs_s04_fight_iron_beast"
+        },
+        {
+          "kind": "join",
+          "party_preset_id": "eden_rina_join"
+        },
+        {
+          "kind": "battle",
+          "encounter_id": "eden_iron_beast",
+          "fixed_placement_id": "eden_iron_battle"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s04_m01_cleared"
+        },
+        {
+          "kind": "travel",
+          "map_id": "eden_waterworks",
+          "spawn_id": "iron_approach"
+        },
+        {
+          "kind": "set_checkpoint",
+          "checkpoint_id": "eden_iron_victory"
+        }
+      ]
+    },
+    {
+      "id": "vs_s07_fight_captain",
+      "map_id": "novapolis_seawall",
+      "trigger": {
+        "kind": "interact",
+        "source_id": "pile_driver"
+      },
+      "priority": 0,
+      "conditions": [
+        {
+          "kind": "scenario_node_is",
+          "scenario_node_id": "vs_s07_b01_pending"
+        }
+      ],
+      "repeat": "once",
+      "steps": [
+        {
+          "kind": "battle",
+          "encounter_id": "novapolis_captain",
+          "fixed_placement_id": "novapolis_captain_battle"
+        },
+        {
+          "kind": "set_node",
+          "scenario_node_id": "vs_s07_b01_cleared"
+        },
+        {
+          "kind": "travel",
+          "map_id": "novapolis_seawall",
+          "spawn_id": "captain_approach"
+        },
+        {
+          "kind": "set_checkpoint",
+          "checkpoint_id": "novapolis_captain_victory"
         }
       ]
     }

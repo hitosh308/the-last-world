@@ -1484,6 +1484,8 @@
       "label": "エデン観測所・地下送水路",
       "width_cells": 19,
       "height_cells": 11,
+      "encounter_table_id": "eden_maintenance_patrols",
+      "encounter_cells": [[2, 6], [3, 6], [4, 6], [5, 6], [6, 6], [7, 6], [5, 7], [6, 7], [7, 7], [4, 8], [5, 8], [6, 8], [7, 8], [2, 9], [3, 9], [4, 9], [5, 9], [6, 9], [7, 9]],
       "terrain_layers": [
         {
           "id": "floor",
@@ -1622,7 +1624,8 @@
           ],
           "kind": "object",
           "asset_id": "astera_event_lift_open"
-        }
+        },
+        {"id": "workwear_rack", "cell": [6, 8], "kind": "object", "asset_id": "astera_object_crate_stack"}
       ],
       "state_targets": [
         {

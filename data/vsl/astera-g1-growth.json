@@ -14,7 +14,33 @@
       "level_exp": [
         0,
         20,
-        60
+        60,
+        120,
+        200
+      ],
+      "growth_per_level": {
+        "max_hp": 3,
+        "physical_attack": 1
+      }
+    },
+    "eden_rina": {
+      "level_exp": [
+        0,
+        26,
+        65,
+        120
+      ],
+      "growth_per_level": {
+        "max_hp": 3,
+        "physical_attack": 1
+      }
+    },
+    "novapolis_gald": {
+      "level_exp": [
+        0,
+        26,
+        65,
+        120
       ],
       "growth_per_level": {
         "max_hp": 3,
@@ -26,6 +52,22 @@
     "astera_lux": {
       "name": "ルクス",
       "base_job_id": "scout",
+      "stage_modifiers": [
+        {}
+      ],
+      "story_unique": true
+    },
+    "eden_miu": {
+      "name": "ミュー",
+      "base_job_id": "researcher",
+      "stage_modifiers": [
+        {}
+      ],
+      "story_unique": true
+    },
+    "novapolis_balt": {
+      "name": "バルト",
+      "base_job_id": "rescue",
       "stage_modifiers": [
         {}
       ],
@@ -43,6 +85,30 @@
       "support_ids": [],
       "native_art_min_stage": {
         "astera_aimed_cut": 0
+      }
+    },
+    "researcher": {
+      "name": "測定支援",
+      "capabilities": [],
+      "native_art_ids": [
+        "eden_first_aid"
+      ],
+      "link_art_candidate_ids": [],
+      "support_ids": [],
+      "native_art_min_stage": {
+        "eden_first_aid": 0
+      }
+    },
+    "rescue": {
+      "name": "救助支援",
+      "capabilities": [],
+      "native_art_ids": [
+        "novapolis_rescue_strike"
+      ],
+      "link_art_candidate_ids": [],
+      "support_ids": [],
+      "native_art_min_stage": {
+        "novapolis_rescue_strike": 0
       }
     }
   },

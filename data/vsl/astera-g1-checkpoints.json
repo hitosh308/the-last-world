@@ -125,6 +125,32 @@
       ],
       "allow_manual": true,
       "autosave_on_reach": true
+    },
+    {
+      "id": "eden_iron_victory",
+      "map_id": "eden_waterworks",
+      "spawn_id": "iron_approach",
+      "conditions": [
+        {
+          "kind": "event_completed",
+          "event_id": "vs_s04_fight_iron_beast"
+        }
+      ],
+      "allow_manual": true,
+      "autosave_on_reach": true
+    },
+    {
+      "id": "novapolis_captain_victory",
+      "map_id": "novapolis_seawall",
+      "spawn_id": "captain_approach",
+      "conditions": [
+        {
+          "kind": "event_completed",
+          "event_id": "vs_s07_fight_captain"
+        }
+      ],
+      "allow_manual": true,
+      "autosave_on_reach": true
     }
   ]
 }

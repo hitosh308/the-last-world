@@ -10,7 +10,9 @@ signal close_selected
 const Style := preload("res://src/view/battle/battle_style.gd")
 const EquipmentView := preload("res://src/view/lynx/equipment_view.gd")
 const TextJA := preload("res://src/view/lynx/growth_text_ja.gd")
+const Horizon := preload("res://src/view/vsl/ui/common/horizon_theme.gd")
 const EQUIPMENT_TAB := 4
+const CANVAS_SIZE := Vector2(1120, 704)
 const REASONS := {
 	"not_learned": "Not learned",
 	"not_inheritable": "Cannot be inherited",
@@ -36,6 +38,7 @@ var _data: Dictionary
 var _member_id: Variant
 var _lynx_id: Variant
 var _tab := 0
+var _embedded := false
 var _notice: Label
 var _mode: Label
 var _members: VBoxContainer
@@ -46,26 +49,36 @@ var _tabs: HBoxContainer
 var _modal: ConfirmationDialog
 
 
+func embed(tab: int) -> void:
+	_embedded = true
+	_tab = tab
+
+
 func _ready() -> void:
 	theme = Style.theme()
 	if design_enabled:
-		theme.default_font = TextJA.FONT
+		theme.default_font = Horizon.JAPANESE_FONT if _embedded else TextJA.FONT
 	var background := ColorRect.new()
 	background.color = Style.BG
 	add_child(background)
 	background.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var canvas := Control.new()
 	add_child(canvas)
-	canvas.set_anchors_and_offsets_preset(PRESET_CENTER)
-	canvas.offset_left = -560
-	canvas.offset_right = 560
-	canvas.offset_top = -352
-	canvas.offset_bottom = 352
+	if _embedded:
+		canvas.size = CANVAS_SIZE
+		resized.connect(_fit_canvas.bind(canvas))
+		_fit_canvas(canvas)
+	else:
+		canvas.set_anchors_and_offsets_preset(PRESET_CENTER)
+		canvas.offset_left = -CANVAS_SIZE.x / 2
+		canvas.offset_right = CANVAS_SIZE.x / 2
+		canvas.offset_top = -CANVAS_SIZE.y / 2
+		canvas.offset_bottom = CANVAS_SIZE.y / 2
 
 	Style.place(Style.label(_text("Growth & Formation"), 34), canvas, Rect2(22, 21, 660, 50))
 	_mode = Style.label("", 14, Style.MINT)
 	Style.place(_mode, canvas, Rect2(24, 74, 780, 26))
-	var close := Style.button(_text("Close"))
+	var close := Style.button("メニューへ戻る" if _embedded else _text("Close"))
 	close.pressed.connect(close_selected.emit)
 	Style.place(close, canvas, Rect2(974, 32, 126, 36))
 
@@ -106,7 +119,15 @@ func _ready() -> void:
 	_modal.confirmed.connect(confirmed.emit)
 	_modal.canceled.connect(confirmation_cancelled.emit)
 	add_child(_modal)
-	render({}, "")
+	if not _embedded:
+		render({}, "")
+
+
+func _fit_canvas(canvas: Control) -> void:
+	var factor := minf(1.0, minf(size.x / CANVAS_SIZE.x, size.y / CANVAS_SIZE.y))
+	if factor > 0.0:
+		canvas.scale = Vector2.ONE * factor
+		canvas.position = (size - CANVAS_SIZE * factor) / 2
 
 
 func render(value: Dictionary, notice: String) -> void:

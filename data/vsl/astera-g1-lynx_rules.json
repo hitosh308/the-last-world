@@ -49,6 +49,36 @@
         },
         "dependent_action_id": "astera_swollen_slam"
       }
+    },
+    "eden_drain_drone": {
+      "learning": 2,
+      "sync": 1,
+      "field": null
+    },
+    "eden_crawler": {
+      "learning": 2,
+      "sync": 1,
+      "field": null
+    },
+    "eden_iron_beast": {
+      "learning": 6,
+      "sync": 3,
+      "field": null
+    },
+    "eden_feed_pipe": {
+      "learning": 0,
+      "sync": 0,
+      "field": null
+    },
+    "novapolis_pile_driver": {
+      "learning": 8,
+      "sync": 4,
+      "field": null
+    },
+    "novapolis_outer_clasp": {
+      "learning": 0,
+      "sync": 0,
+      "field": null
     }
   }
 }

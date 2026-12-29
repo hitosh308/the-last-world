@@ -62,6 +62,7 @@ function pathTo(frame, goal) {
 
 async function play(browser, origin, [width, height, dpr]) {
     const id = `${width}x${height}-dpr${dpr}`;
+    const chapterBattles = width === 1120 && height === 704 && dpr === 1;
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr });
     const page = await context.newPage();
     const log = [];
@@ -440,6 +441,102 @@ async function play(browser, origin, [width, height, dpr]) {
         }
         assert.fail("Guard-only play did not reach defeat");
     }
+    async function winChapterBoss(core, part, targetPart) {
+        for (let turn = 0; turn < 24; turn++) {
+            const frame = await wait(f => f.buttons?.some(b => b.text === "つづける" || b.text === "再戦")
+                || (f.battle_request && f.buttons?.some(b => b.text === "攻撃")), "Chapter 1 command or result");
+            if (frame.buttons.some(b => b.text === "つづける")) {
+                assert.equal(frame.battle_units[part]?.hp === 0, targetPart, "The chosen strategy reaches victory");
+                await button("つづける");
+                return;
+            }
+            assert.ok(frame.battle_request, "Chapter 1 party reaches victory");
+            const units = frame.battle_units;
+            const kai = units.astera_kai;
+            const actor = frame.battle_actor;
+            const target = targetPart && units[part].hp > 0 ? units[part] : units[core];
+            if (actor === "eden_rina" && units[actor].ap >= 3 && kai.hp > 0 && kai.hp <= 26) {
+                await button("アーツ");
+                await button("ミュー・応急処置");
+                await button("カイ  /");
+            } else {
+                const art = actor === "novapolis_gald" ? "バルト・救助用打撃"
+                    : actor === "astera_kai" ? "ルクス照準・工具斬り" : null;
+                if (art && units[actor].ap >= 3) {
+                    await button("アーツ");
+                    await button(art);
+                } else {
+                    await button("攻撃");
+                }
+                await button(target.name + "  /");
+            }
+            await nextTurn(frame.battle_request, target.name);
+        }
+        assert.fail("Chapter 1 battle did not reach victory");
+    }
+
+    async function playChapterBattles() {
+        await sayAt("workwear_rack", 7, 8, "vs_s04_m01_pending");
+        await button("メニュー");
+        await button("装備");
+        await button("防具");
+        await button("軽作業服");
+        const preview = await wait(f => f.buttons.some(b => b.text === "選んだ品を装備"), "workwear preview and apply");
+        await layout(preview);
+        await capture("chapter-one-equipment");
+        await button("選んだ品を装備");
+        await wait(f => f.state.growth.members.astera_kai.equipment_slots.armor === "eden_light_workwear_01",
+            "light workwear commits through the menu");
+        await button("メニューへ戻る");
+        await button("戻る");
+        await ready();
+        await interact("pressure_gate", 7, 5);
+        await finishEvent("vs_s04_m01_cleared");
+        await wait(f => f.battle_request && f.buttons.some(b => b.text === "攻撃"), "M01 battle");
+        await capture("chapter-one-m01");
+        await winChapterBoss("iron_beast", "feed_pipe", true);
+        await wait(f => f.input_ready && f.state.scenario_node_id === "vs_s04_m01_cleared", "M01 commits its victory");
+        await sayAt("pressure_gate", 7, 5, "vs_s05_at_fire_door");
+        await sayAt("fire_door", 13, 5, "vs_s05_underfloor_ready");
+        await sayAt("underfloor_hatch", 11, 6, "vs_s05_at_release_wheel");
+        await sayAt("release_wheel", 16, 7, "vs_s05_fire_door_open");
+        await sayAt("evacuee_register", 16, 5, "vs_s05_evacuees_clear");
+        await sayAt("return_ladder", 16, 2, "vs_s05_ledger_ready");
+        await sayAt("ines_ledger", 4, 4, "vs_s05_ledger_read");
+        await sayAt("capital_exit", 12, 5, "vs_s06_clinic_arrived");
+        await sayAt("prisoner_bed", 4, 5, "vs_s06_test_armor_ready");
+        await sayAt("empty_armor", 10, 5, "vs_s06_clasp_identified");
+        await sayAt("external_clasp", 11, 7, "vs_s06_exterior_stopped");
+        await sayAt("prisoner_bed", 4, 5, "vs_s06_prisoner_treated");
+        await sayAt("corridor_radio", 13, 7, "vs_s06_seawall_report");
+        await sayAt("seawall_exit", 12, 5, "vs_s07_seawall_arrived");
+        await sayAt("pile_driver", 11, 4, "vs_s07_b01_pending");
+        await interact("pile_driver", 11, 4);
+        await wait(f => f.battle_request && f.buttons.some(b => b.text === "攻撃"), "B01 battle");
+        await capture("chapter-one-b01");
+        await winChapterBoss("pile_driver", "outer_clasp", false);
+        await wait(f => f.input_ready && f.state.scenario_node_id === "vs_s07_b01_cleared", "B01 commits its victory");
+        await sayAt("tracking_console", 15, 7, "vs_s07_departure_ready");
+        await sayAt("family_line", 16, 7, "vs_s07_complete");
+        await wait(f => f.input_ready && f.auto?.reason === "saved", "Chapter 1 ending autosave");
+        const slot = JSON.parse((await readSlot("auto")).primary);
+        assert.equal(slot.checkpoint_id, "novapolis_departure");
+        assert.equal(slot.generation, 11);
+        assert.deepEqual(slot.growth.roster, ["astera_kai", "eden_rina", "novapolis_gald"]);
+        for (const reward of ["fixed:astera_quay_beast", "fixed:eden_iron_battle",
+            "fixed:novapolis_captain_battle", "eden_workwear_supplies"]) {
+            assert.ok(slot.claimed_reward_ids.includes(reward), reward);
+        }
+        await page.reload();
+        await button("つづきから");
+        await button("オートセーブ");
+        await button("ロードする");
+        const ending = await wait(f => f.input_ready && f.state.scenario_node_id === "vs_s07_complete",
+            "Chapter 1 ending resumes");
+        assert.deepEqual(ending.state.growth.roster, slot.growth.roster);
+        await capture("chapter-one-ending");
+        record("PASS Chapter 1 equipment, M01, B01, chapter ending and checkpoint restore");
+    }
     async function readSlot(slot) {
         return page.evaluate(slot => new Promise(resolve => window.theLastWorldVslSave.request(
             "read", slot, null, null, value => resolve(JSON.parse(value).pair))), slot);
@@ -447,6 +544,9 @@ async function play(browser, origin, [width, height, dpr]) {
     const begin = performance.now();
     const segmentTimes = {};
     try {
+        if (chapterBattles) {
+            await page.addInitScript(() => { window.vslAsteraChapter = true; window.vslContractSeed = 17; });
+        }
         if (process.env.ASTERA_DEFEAT === "1") {
             await page.addInitScript(() => { window.vslAsteraRetry = true; });
         }
@@ -700,6 +800,7 @@ async function play(browser, origin, [width, height, dpr]) {
         assert.equal(resumedChapter.opening_page, -1);
         assert.equal(resumedChapter.collision[5][8], true);
         record("PASS Chapter 1 entry, observatory, waterworks and M01 checkpoint restore");
+        if (chapterBattles) await playChapterBattles();
         assert.deepEqual(errors, []);
         record("PASS scripted input only " + JSON.stringify(segmentTimes));
     } catch (error) {

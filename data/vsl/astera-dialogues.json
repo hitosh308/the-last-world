@@ -732,6 +732,10 @@
         {
           "speaker_kind": "narrator",
           "text": "点検棚に厚い胸当てと、身軽に動ける軽作業服が掛かっている。"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "荷札には「予備は奥の作業着棚」とある。下の点検路には小型機が残っている。"
         }
       ]
     },
@@ -750,7 +754,7 @@
         },
         {
           "speaker_kind": "narrator",
-          "text": "探索検証版のプレイはここまで。鉄の獣の戦闘手前から再開できます。"
+          "text": "ここで一息つける。準備ができたら、圧力戸をもう一度調べよう。"
         }
       ]
     },
@@ -814,6 +818,10 @@
         {
           "speaker_kind": "narrator",
           "text": "リーナ「技師長のイネスが公開棟にいる。港の記録と照らし合わせよう。」"
+        },
+        {
+          "speaker_kind": "narrator",
+          "text": "点呼が済むと、ガルドとバルトはカイたちに合流した。"
         }
       ]
     },
@@ -988,6 +996,26 @@
         {
           "speaker_kind": "narrator",
           "text": "第1章　二つの鐘　おわり"
+        }
+      ]
+    },
+    {
+      "id": "vs_s04_take_workwear",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "軽作業服、厚い胸当て、応急包帯2個を受け取った。「メニュー」から装備の違いを比べられる。"
+        }
+      ]
+    },
+    {
+      "id": "vs_s04_fight_iron_beast",
+      "locale": "ja",
+      "pages": [
+        {
+          "speaker_kind": "narrator",
+          "text": "リーナ「ここは私とミューも手伝う。青い管を断てば修理は止まる。通路を開けよう。」"
         }
       ]
     }

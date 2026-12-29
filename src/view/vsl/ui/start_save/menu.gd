@@ -8,12 +8,14 @@ const LUX_ART := "res://assets/vsl/astera/actor/lux.png"
 var save: Button
 var load_game: Button
 var back: Button
+var growth_entries: Array[Button] = []
 var active: GridContainer
 var standby: GridContainer
 var auto_status: Label
+var _groups: VBoxContainer
 
 
-func build(party: Dictionary) -> void:
+func build(party: Dictionary, growth_enabled := false) -> void:
 	var page := Parts.panel(&"HorizonPage")
 	add_child(page)
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -40,7 +42,8 @@ func build(party: Dictionary) -> void:
 	columns.add_child(actions)
 	for text: String in ["ステータス", "装備", "リンクス", "アーツ"]:
 		var button := Parts.nav_button(text)
-		button.disabled = true
+		button.disabled = not growth_enabled
+		growth_entries.append(button)
 		actions.add_child(button)
 	actions.add_child(Layout.rule())
 	save = Parts.nav_button("セーブ")
@@ -54,16 +57,23 @@ func build(party: Dictionary) -> void:
 	scroll.size_flags_horizontal = SIZE_EXPAND_FILL
 	scroll.size_flags_stretch_ratio = 78
 	columns.add_child(scroll)
-	var groups := VBoxContainer.new()
-	groups.size_flags_horizontal = SIZE_EXPAND_FILL
-	groups.add_theme_constant_override("separation", 10)
-	scroll.add_child(groups)
-	active = _group(groups, "アクティブ  %d / 4" % party["active"].size(), party["active"], false)
-	standby = _group(groups, "スタンバイ  %d人" % party["standby"].size(), party["standby"], true)
+	_groups = VBoxContainer.new()
+	_groups.size_flags_horizontal = SIZE_EXPAND_FILL
+	_groups.add_theme_constant_override("separation", 10)
+	scroll.add_child(_groups)
+	set_party(party)
 
 	auto_status = Parts.label("", &"HorizonMuted", true)
 	body.add_child(Layout.rule())
 	body.add_child(auto_status)
+
+
+func set_party(party: Dictionary) -> void:
+	for item: Node in _groups.get_children():
+		_groups.remove_child(item)
+		item.queue_free()
+	active = _group(_groups, "アクティブ  %d / 4" % party["active"].size(), party["active"], false)
+	standby = _group(_groups, "スタンバイ  %d人" % party["standby"].size(), party["standby"], true)
 
 
 func set_autosave(state: Dictionary) -> void:

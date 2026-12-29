@@ -25,6 +25,54 @@
         "bandage": 1
       },
       "equipment": []
+    },
+    {
+      "id": "eden_rina_join",
+      "kind": "join",
+      "allow_slot_fallback": true,
+      "members": [
+        {
+          "unit_id": "eden_rina",
+          "character_id": "eden_rina",
+          "lynx_instance_id": "eden_rina_lynx",
+          "lynx_id": "eden_miu",
+          "exp": 0,
+          "hp": 59,
+          "ap": 12,
+          "active_slot": 1,
+          "equipment_slots": {
+            "weapon": null,
+            "armor": null,
+            "accessory": null
+          }
+        }
+      ],
+      "inventory": {},
+      "equipment": []
+    },
+    {
+      "id": "novapolis_gald_join",
+      "kind": "join",
+      "allow_slot_fallback": true,
+      "members": [
+        {
+          "unit_id": "novapolis_gald",
+          "character_id": "novapolis_gald",
+          "lynx_instance_id": "novapolis_gald_lynx",
+          "lynx_id": "novapolis_balt",
+          "exp": 0,
+          "hp": 85,
+          "ap": 9,
+          "active_slot": 2,
+          "equipment_slots": {
+            "weapon": null,
+            "armor": null,
+            "accessory": null
+          }
+        }
+      ],
+      "inventory": {},
+      "equipment": []
     }
   ]
 }

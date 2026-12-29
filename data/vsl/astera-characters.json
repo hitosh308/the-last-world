@@ -9,6 +9,20 @@
       "sprite_asset_id": "astera_actor_kai",
       "portrait_asset_id": "astera_portrait_kai_neutral",
       "battle_sprite_asset_id": "astera_battle_kai_ready"
+    },
+    {
+      "id": "eden_rina",
+      "name": "リーナ",
+      "battle_character_id": "eden_rina",
+      "growth_character_id": "eden_rina",
+      "sprite_asset_id": "astera_actor_kai"
+    },
+    {
+      "id": "novapolis_gald",
+      "name": "ガルド",
+      "battle_character_id": "novapolis_gald",
+      "growth_character_id": "novapolis_gald",
+      "sprite_asset_id": "astera_actor_kai"
     }
   ]
 }

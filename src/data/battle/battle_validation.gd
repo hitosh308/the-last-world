@@ -233,10 +233,38 @@ func _formation(value: Variant, enemies: Dictionary, path: String) -> Dictionary
 		exp_total += exp_value
 		seen[slot["unit_id"]] = true
 		slots.append({"unit_id": slot["unit_id"], "enemy_id": slot["enemy_id"]})
-	return {
+	var formation := {
 		"encounter_id": value["encounter_id"], "kind": value["kind"], "name": value["name"],
 		"escape_allowed": value["escape_allowed"], "enemy_slots": slots,
 	}
+	if value.has("linked_part"):
+		formation["linked_part"] = _linked_part(value["linked_part"], seen, path + ".linked_part")
+	return formation
+
+
+func _linked_part(value: Variant, units: Dictionary, path: String) -> Dictionary:
+	if (not _object(value, ["core_id", "part_id", "kind"], path)
+			or not _id(value["core_id"], path + ".core_id")
+			or not _id(value["part_id"], path + ".part_id")
+			or not _one_of(value["kind"], ["repair", "interference"], path + ".kind")):
+		return {}
+	if value["core_id"] == value["part_id"] or not units.has_all([value["core_id"], value["part_id"]]):
+		_fail(path, "The core and the part must be distinct units in the formation.")
+		return {}
+	var part := {"core_id": value["core_id"], "part_id": value["part_id"], "kind": value["kind"]}
+	if value["kind"] == "repair":
+		if (not _object(value, ["amount", "charges"], path)
+				or not _integer(value["amount"], path + ".amount", 1)
+				or not _integer(value["charges"], path + ".charges", 1)):
+			return {}
+		part["amount"] = int(value["amount"])
+		part["charges"] = int(value["charges"])
+	else:
+		if (not _object(value, ["damage_multiplier"], path)
+				or not _number(value["damage_multiplier"], path + ".damage_multiplier", 0.0, 1.0, false)):
+			return {}
+		part["damage_multiplier"] = float(value["damage_multiplier"])
+	return part
 
 
 func _action(value: Variant, defaults: Dictionary, path: String, is_art: bool) -> Dictionary:
