@@ -650,7 +650,9 @@ async function play(browser, origin, [width, height, dpr]) {
         await button("保存する");
         await wait(f => f.status.includes("保存完了"), "manual save confirmed");
         await capture("13-save");
-        for (const slot of ["auto", "manual"]) {
+        // Resume the autosave last so this run can advance it. A cold manual
+        // load deliberately protects a separate pre-existing autosave.
+        for (const slot of ["manual", "auto"]) {
             const pair = await readSlot(slot);
             const envelope = JSON.parse(pair.primary);
             assert.equal(envelope.scenario_node_id, complete);
@@ -667,6 +669,7 @@ async function play(browser, origin, [width, height, dpr]) {
             assert.deepEqual(restored.minimap, {}, "Loading dawn does not resurrect the old return guidance");
             assert.deepEqual(restored.state.growth, done.state.growth);
             assert.deepEqual(restored.state.claimed_reward_ids, done.state.claimed_reward_ids);
+            assert.equal(restored.auto.status, slot === "auto" ? "enabled" : "protected");
         }
         const chapter = await sayAt("hill_route", 3, 11, "vs_s04_eden_arrived");
         assert.equal(chapter.location, "eden_observatory");
