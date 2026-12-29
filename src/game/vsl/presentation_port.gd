@@ -17,6 +17,7 @@ var _index := -1
 var _epoch := 0
 var _kind := ""
 var _allow_cancel := false
+var _dialogue_id := ""
 var _pages: Array = []
 var _page := 0
 var _action_callback: Callable
@@ -66,7 +67,8 @@ func play(step: Dictionary, run_token: String, step_index: int) -> void:
 
 	match _kind:
 		"dialogue":
-			var dialogue: Variant = _tables["dialogues"].get(step.get("dialogue_id"))
+			_dialogue_id = step.get("dialogue_id", "")
+			var dialogue: Variant = _tables["dialogues"].get(_dialogue_id)
 			if dialogue == null:
 				_fail("invalid_reference", "dialogue.dialogue_id", "Unknown dialogue.")
 				return
@@ -230,6 +232,7 @@ func _clear() -> void:
 	var view := _view()
 	_token = ""
 	_index = -1
+	_dialogue_id = ""
 	_pages = []
 	if view != null and _action_callback.is_valid():
 		view.action_requested.disconnect(_action_callback)
