@@ -483,6 +483,28 @@ async function play(browser, origin, [width, height, dpr]) {
         assert.fail("Chapter 1 battle did not reach victory");
     }
 
+    async function retryCaptainAfterDefeat(entry) {
+        for (let turn = 0; turn < 40; turn++) {
+            const frame = await wait(f => f.buttons.some(b => b.text === "再戦")
+                || (f.battle_request && f.buttons.some(b => b.text === "防御")), "B01 guard or defeat");
+            if (frame.buttons.some(b => b.text === "再戦")) {
+                await capture("chapter-one-b01-defeat");
+                await button("再戦");
+                const retry = await wait(f => f.battle_attempt === 2 && f.battle_request, "B01 retry commands");
+                assert.equal(retry.battle_actor, entry.battle_actor);
+                assert.deepEqual(retry.battle_units, entry.battle_units);
+                assert.deepEqual(retry.state.growth, entry.state.growth);
+                assert.deepEqual(retry.state.claimed_reward_ids, entry.state.claimed_reward_ids);
+                await capture("chapter-one-b01-retry");
+                record("PASS B01 defeat and retry restore the start of combat");
+                return;
+            }
+            await button("防御");
+            await nextTurn(frame.battle_request, "B01 guard");
+        }
+        assert.fail("B01 guard-only play did not reach defeat");
+    }
+
     async function playChapterBattles() {
         let sectionStarted = performance.now();
         const measure = (name) => {
@@ -533,8 +555,18 @@ async function play(browser, origin, [width, height, dpr]) {
         measure("S06");
         await sayAt("pile_driver", 11, 4, "vs_s07_b01_pending");
         await interact("pile_driver", 11, 4);
-        await wait(f => f.battle_request && f.buttons.some(b => b.text === "攻撃"), "B01 battle");
+        const b01 = await wait(f => f.battle_request && f.buttons.some(b => b.text === "攻撃"), "B01 battle");
+        const driver = b01.battle_units.pile_driver;
+        assert.ok(b01.driver_caption.text.endsWith(`${driver.hp}/${driver.max_hp}`));
+        assert.ok(b01.driver_caption.text_width + 8 <= b01.driver_caption.width, "The complete B01 HP fits below the sprite");
         await capture("chapter-one-b01");
+        if (process.env.ASTERA_DEFEAT === "1") {
+            const start = performance.now();
+            await retryCaptainAfterDefeat(b01);
+            const elapsed = performance.now() - start;
+            segmentTimes.B01_retry_check = elapsed / 1000;
+            sectionStarted += elapsed;
+        }
         await winChapterBoss("pile_driver", "outer_clasp", false);
         await wait(f => f.input_ready && f.state.scenario_node_id === "vs_s07_b01_cleared", "B01 commits its victory");
         await sayAt("tracking_console", 15, 7, "vs_s07_departure_ready");

@@ -5,6 +5,9 @@ import { launch, matchingPixels } from './rendered.mjs';
 
 const output = new URL('../../build/browser-smoke/proto-007e/', import.meta.url);
 const url = new URL(process.env.PROTO_WEB_URL ?? 'http://127.0.0.1:8765/');
+const args = process.argv.slice(2);
+const dialogueOnly = args.includes('--dialogue-only');
+const requestedWidth = args.find(arg => !arg.startsWith('--'));
 url.search = '?prototype=006';
 await mkdir(output, { recursive: true });
 const browser = await launch();
@@ -48,10 +51,10 @@ const violet = (bytes, i) => bytes[i] > 105 && bytes[i + 2] - bytes[i] > 16
 const region = (frame, match) => hero(frame).count > 2 && !modal(frame)
   && spot(frame, typeLabel, match).count > 8;
 const town = frame => region(frame, green);
-const talkPrompt = frame => town(frame)
-  && spot(frame, [886, 462, 985, 486], exact([250, 212, 145], 35)).count > 20;
 const road = frame => region(frame, ochre);
 const mine = frame => region(frame, violet);
+const interactionPrompt = frame => spot(frame, [886, 462, 985, 486], exact([250, 212, 145], 35)).count > 20;
+const obscuredLandmark = inRegion => (frame, target) => target.count <= 5 && inRegion(frame) && interactionPrompt(frame);
 const active = frame => at(frame, 404, 490, [16, 29, 40]);
 const defeat = frame => at(frame, 247, 178, [17, 31, 40])
   && spot(frame, [268, 114, 415, 166], exact([255, 166, 142], 5)).count > 100;
@@ -176,10 +179,11 @@ async function run(width, height) {
         await wait(f => road(f) || mine(f), 'return from random encounter');
         continue;
       }
-      if (reachable(frame)) return;
       const player = hero(frame);
       const target = find(frame);
-      assert(player.count > 2 && target.count > 5, `player and ${label} are visible`);
+      if (reachable(frame, target)) return;
+      assert(player.count > 2 && target.count > 5,
+        `player and ${label} are visible (player ${player.count}, landmark ${target.count})`);
       const dx = (target.x - player.x) / scale;
       const dy = (target.y - player.y) / scale - 11;
       if (Math.hypot(dx, dy) < (southOffset ? 42 : 35)) return;
@@ -245,7 +249,7 @@ async function run(width, height) {
     }
     console.log(`${width}: four directions, stop and held input against a fence`);
 
-    await approach(frame => marker(frame, [96, 61, 91]), 'Mara', 0, talkPrompt);
+    await approach(frame => marker(frame, [96, 61, 91]), 'Mara', 0, frame => town(frame) && interactionPrompt(frame));
     const nearMara = await capture();
     await press('e');
     const talking = await wait(dialogue, 'visible lower dialogue card and Japanese lines');
@@ -267,19 +271,24 @@ async function run(width, height) {
     await wait(frame => town(frame) && !dialogue(frame), 'acceptance closes the dialogue');
 
     console.log(`${width}: Mara dialogue, held-key recovery and quest autosave`);
-    await approach(waystone, 'town waystone');
+    if (dialogueOnly) {
+      assert.deepEqual(errors, []);
+      console.log(`PASS ${width}×${height}: Mara dialogue, held-key recovery and quest autosave`);
+      return;
+    }
+    await approach(waystone, 'town waystone', 0, obscuredLandmark(town));
     await press('e');
     await wait(modal, 'region selector');
     await press('Enter');
     await shot('reedmarch', await wait(road, 'Reedmarch road'));
-    await approach(entrance, 'mine entrance', 35);
+    await approach(entrance, 'mine entrance', 35, obscuredLandmark(road));
     await press('e');
     await shot('hollow-mine', await wait(mine, 'the mine landing'));
     console.log(`${width}: traversed Reedmarch and entered Hollow Mine`);
     const arrived = await generation('auto', 2);
     assert.equal(arrived.progress.map_id, 'hollow_mine');
 
-    await approach(seal, 'warden seal');
+    await approach(seal, 'warden seal', 0, obscuredLandmark(mine));
     await press('e');
     await shot('warden', await wait(ready, 'Gate Warden command menu'));
     await fight(defeat, true);
@@ -310,7 +319,7 @@ async function run(width, height) {
 
 try {
   for (const [width, height] of [[1120, 704], [1024, 768]]) {
-    if (!process.argv[2] || Number(process.argv[2]) === width) await run(width, height);
+    if (!requestedWidth || Number(requestedWidth) === width) await run(width, height);
   }
 } finally {
   await browser.close();

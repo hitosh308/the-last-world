@@ -390,6 +390,7 @@ func _check_chapter_one(rig: Route) -> void:
 	_check(_press_at(rig, Vector2i(15, 7)) and not rig.host.locked()
 		and rig.host.snapshot()["scenario_node_id"] == "vs_s07_b01_pending",
 		"The tracking console cannot skip B01")
+	await _check_captain_recovery(rig)
 	if not (_fight_chapter_boss(rig, Vector2i(11, 4), "novapolis_captain", "pile_driver", "outer_clasp", false)
 			and _event(rig, Vector2i(15, 7), "vs_s07_trace_skiff")
 			and _event(rig, Vector2i(16, 7), "vs_s07_family_call")):
@@ -413,6 +414,76 @@ func _check_chapter_one(rig: Route) -> void:
 		_check(restored.battle_starts.is_empty() and restored.host.snapshot()["growth"] == after["growth"],
 			"Loading the chapter end cannot replay B01 or its reward")
 		restored.controller.free()
+
+
+func _check_captain_recovery(route: Route) -> void:
+	var saved := await route.saves.load("auto")
+	var ready: bool = (saved["status"] == "ok"
+		and saved["candidate"]["checkpoint_id"] == "novapolis_captain_approach"
+		and saved["candidate"]["scenario_node_id"] == "vs_s07_b01_pending"
+		and saved["candidate"]["claimed_reward_ids"].has("fixed:eden_iron_battle")
+		and not saved["candidate"]["claimed_reward_ids"].has("fixed:novapolis_captain_battle"))
+	_check(ready, "B01's real autosave preserves M01 and leaves B01 pending")
+	if not ready:
+		return
+	var rig := _new_route(route.runner._bundle)
+	if rig == null:
+		return
+	var lock := rig.host.acquire("load", rig.host.snapshot()["revision"])
+	var loaded := rig.host.commit(lock["base_revision"], lock["run_token"], saved["candidate"], true)
+	_check(loaded["error"] == null, "A fresh session resumes the B01 checkpoint")
+	if loaded["error"] == null:
+		rig.encounter_default = 0.99999
+		rig.runner._rng.seed = 17
+		rig.runner.remember_recovery(rig.host.snapshot())
+		_exercise_captain_recovery(rig)
+	var after := await route.saves.load("auto")
+	_check(after == saved, "B01 defeats and checkpoint recovery do not overwrite the saved slot")
+	rig.controller.free()
+
+
+func _exercise_captain_recovery(rig: Route) -> void:
+	var before := rig.host.snapshot()
+	if not _press_at(rig, Vector2i(11, 4)) or rig.battle_starts.size() != 1:
+		_check(false, "Open the real B01 encounter after loading")
+		return
+	var battle: RefCounted = rig.battle_starts[0]["battle"]
+	var engaged := rig.host.snapshot()
+	var defeated: bool = _play(battle.session, [], "guard").get("outcome") == "defeat"
+	_check(defeated, "B01 can reach the defeat screen through actual battle turns")
+	if not defeated:
+		return
+	var retried := rig.runner.battle_exit(_exit(battle, "retry", 1), battle.scene)
+	var retry_open: bool = retried["error"] == null and rig.battle_starts.size() == 2
+	_check(retry_open and rig.host.locked() and rig.host.snapshot() == engaged,
+		"Retry keeps the live checkpoint and applies no intermediate battle rewards")
+	if not retry_open:
+		return
+	var retry: RefCounted = rig.battle_starts[1]["battle"]
+	_check(retry.start == battle.start.merged({"attempt": 2}, true) and retry.seed == battle.seed
+		and retry.loot_context == battle.loot_context, "B01 retry reuses the start state and battle and loot seeds")
+	_code(rig.runner.battle_exit(_exit(battle, "load_checkpoint", 2), retry.scene),
+		"stale_battle_exit", "A delayed B01 attempt 1 exit cannot affect attempt 2")
+	defeated = _play(retry.session, [], "guard").get("outcome") == "defeat"
+	_check(defeated, "Repeating the same B01 input reproduces the defeat")
+	if not defeated:
+		return
+	var restored := rig.runner.battle_exit(_exit(retry, "load_checkpoint", 1), retry.scene)
+	var live := rig.host.snapshot()
+	var recovered: bool = restored["error"] == null and not rig.host.locked() and rig.failures.is_empty()
+	_check(recovered and live["location"] == before["location"] and live["checkpoint_id"] == before["checkpoint_id"]
+		and live["scenario_node_id"] == before["scenario_node_id"] and live["growth"] == before["growth"]
+		and live["claimed_reward_ids"] == before["claimed_reward_ids"]
+		and live["completed_event_ids"] == before["completed_event_ids"],
+		"Checkpoint return restores B01's real approach, party, items and event progress")
+	if not recovered or not _press_at(rig, Vector2i(11, 4)) or rig.battle_starts.size() != 3:
+		_check(false, "B01 is playable again from the restored checkpoint")
+		return
+	var resumed: RefCounted = rig.battle_starts[2]["battle"]
+	_check(resumed.start["attempt"] == 1 and resumed.start["battle_id"] != battle.start["battle_id"]
+		and resumed.start["formation_id"] == battle.start["formation_id"]
+		and resumed.start["party"] == battle.start["party"] and resumed.start["inventory"] == battle.start["inventory"],
+		"Checkpoint return allows a fresh B01 battle with the original party and inventory")
 
 
 func _check_armor_demo(rig: Route, event_id: String, cut: bool) -> void:

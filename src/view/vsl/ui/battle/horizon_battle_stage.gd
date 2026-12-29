@@ -483,7 +483,7 @@ func _draw_illustrated_effects() -> void:
 			_draw_art(astera_art.illustration("fx_shield"), _units[target].get_center(), 0.17)
 
 
-func illustrated_caption(id: String, bounds: Rect2) -> Dictionary:
+func illustrated_caption(id: String, bounds: Rect2, fit_sprite_lane := false) -> Dictionary:
 	var unit: Dictionary = _snapshot["units"][id]
 	var font := get_theme_default_font()
 	var font_size := clampi(roundi(size.x * 0.011), 16, 21)
@@ -492,8 +492,10 @@ func illustrated_caption(id: String, bounds: Rect2) -> Dictionary:
 	var hp := ""
 	if unit["side"] == "enemy":
 		hp = "%d/%d" % [unit["hp"], unit["max_hp"]]
-		width = size.x * 0.43 / _snapshot["enemy_order"].size() - 4.0
-		# Enlarge the caption's lane independently from the sprite, then reserve the HP suffix.
+		if not fit_sprite_lane:
+			width = size.x * 0.43 / _snapshot["enemy_order"].size()
+		width -= 4.0
+		# Reserve room for the entire HP value before fitting the name.
 		while font_size > 1 and font.get_string_size(hp, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 8.0 > width:
 			font_size -= 1
 		var suffix := "  " + hp
@@ -518,8 +520,8 @@ func _ellipsize_caption(value: String, width: float, font: Font, font_size: int)
 	return value + "…"
 
 
-func _draw_illustrated_caption(id: String, bounds: Rect2) -> void:
-	var caption := illustrated_caption(id, bounds)
+func _draw_illustrated_caption(id: String, bounds: Rect2, fit_sprite_lane := false) -> void:
+	var caption := illustrated_caption(id, bounds, fit_sprite_lane)
 	var font_size: int = caption["font_size"]
 	var width: float = caption["text_width"] + 8.0
 	var baseline := minf(bounds.end.y + 18.0, size.y - 5.0)
@@ -609,9 +611,12 @@ func _draw_unit(id: String, bounds: Rect2) -> void:
 			Vector2.ONE * lynx_size), false, color)
 	if not _result_pose:
 		var caption := BattleField.unit_name(_snapshot, id, true)
-		if not party:
-			caption += "  %d/%d" % [unit["hp"], unit["max_hp"]]
-		_draw_caption(caption, center + Vector2(0, 20), bounds.size.x, Color.WHITE)
+		if not party and astera_art != null and not quay:
+			_draw_illustrated_caption(id, bounds, true)
+		else:
+			if not party:
+				caption += "  %d/%d" % [unit["hp"], unit["max_hp"]]
+			_draw_caption(caption, center + Vector2(0, 20), bounds.size.x, Color.WHITE)
 	if not effect.is_empty():
 		var caption: String = effect["text"]
 		var tint: Color = effect["color"]
