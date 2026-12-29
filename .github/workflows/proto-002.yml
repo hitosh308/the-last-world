@@ -69,7 +69,7 @@ jobs:
         run: |
           export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/astera.XXXXXX")"
           "$GODOT_BIN" --headless --path . --script res://tests/vsl/contracts/boot.gd -- --probe=astera --mode=vsl
-          ./scripts/check-astera.sh 2>&1 | tee build/tests-astera-02.log
+          VSL_TRIAL_EVIDENCE_DIR="$PWD/build/astera-acceptance" ./scripts/check-astera.sh 2>&1 | tee build/tests-astera-02.log
           "$GODOT_BIN" --headless --path . --max-fps 60 res://tests/vsl/astera-presentation/fixture.tscn -- --self-test 2>&1 | tee build/tests-astera-03.log
       - name: Verify fixture tests with a production manifest present
         run: |
@@ -98,6 +98,7 @@ jobs:
           path: |
             build/import.log
             build/tests-*.log
+            build/astera-acceptance/chapter-balance.json
           if-no-files-found: warn
           overwrite: true
 
@@ -626,6 +627,7 @@ jobs:
 
   windows-tests:
     name: Windows PowerShell import and tests
+    needs: web-build
     runs-on: windows-2025
     timeout-minutes: 10
     defaults:
@@ -648,7 +650,25 @@ jobs:
           Expand-Archive -LiteralPath $archive -DestinationPath $engineDir
           "GODOT_BIN=$(Join-Path $engineDir 'Godot_v4.8-stable_win64_console.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Import and run tests
-        run: ./scripts/check.ps1
+        run: |
+          $env:VSL_TRIAL_EVIDENCE_DIR = Join-Path $PWD 'build/astera-acceptance'
+          ./scripts/check.ps1
+      - name: Download the release PCK and its manifest
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.web-build.outputs.artifact-id }}
+          path: build
+      - name: Verify the release build commit and hashes
+        shell: bash
+        run: bash scripts/ci-web-build.sh verify release
+      - name: Check four isolated Windows portable resumes
+        run: ./scripts/check-portable-trial.ps1 -Pack build/web/index.pck -EvidenceDir build/astera-acceptance
+      - name: Upload generated trial seeds and battle measurements
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: astera-trial-acceptance-${{ env.TARGET_SHA }}
+          path: build/astera-acceptance/
+          if-no-files-found: error
       - name: Upload Windows VSL verification output
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
