@@ -134,7 +134,9 @@ func consume_playback_input(event: InputEvent, now_ms: int = Time.get_ticks_msec
 	var dedicated: bool = ((event is InputEventKey and (event.physical_keycode == KEY_S
 		or (event.physical_keycode == 0 and event.keycode == KEY_S)))
 		or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_Y))
-	var matching := _skip_input != null and event.device == _skip_input.device and event.is_match(_skip_input)
+	# A modifier may be released before the skip key or mouse button.
+	var matching := (_skip_input != null and event.device == _skip_input.device
+		and event.is_match(_skip_input, false))
 	if over_skip or dedicated or matching:
 		if matching and event.is_released():
 			if (not left_button or over_skip) and _focused and not _tab_hidden and now_ms - _skip_started_ms >= HOLD_MS:
