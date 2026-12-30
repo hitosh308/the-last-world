@@ -5,7 +5,7 @@ signal cancel_requested
 
 const Components := preload("res://src/view/vsl/ui/common/horizon_components.gd")
 const Tokens := preload("res://src/view/vsl/ui/common/horizon_theme.gd")
-const AsteraMotion := preload("res://src/view/vsl/ui/dialogue/astera_cg_motion.gd")
+const AsteraMotion := preload("res://src/view/vsl/ui/dialogue/astera_cg_layers.gd")
 const PLAYBACK_SECONDS := 10.0
 const LOCKOUT_SECONDS := 0.8
 const HOLD_MS := 1500
@@ -100,7 +100,9 @@ func clear() -> void:
 	scroll.scroll_vertical = 0
 
 
-func start_playback(shot := "", receiver_off: Texture2D = null, receiver_on: Texture2D = null) -> void:
+func start_playback(shot := "", receiver_off: Texture2D = null, receiver_on: Texture2D = null,
+		layers := {}) -> void:
+	motion.install_layers(layers)
 	motion.begin(shot, picture.texture, receiver_off, receiver_on)
 	playback_active = true
 	playback_elapsed = 0.0
