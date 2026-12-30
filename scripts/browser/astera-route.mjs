@@ -597,6 +597,7 @@ async function play(browser, origin, [width, height, dpr]) {
         await ready();
         await interact("pile_driver", 11, 4);
         const b01 = await wait(f => f.battle_request && f.buttons.some(b => b.text === "攻撃"), "B01 battle");
+        assert.deepEqual(b01.chapter_art, { kai: true, lux: true, rina: false, quay: false });
         const driver = b01.battle_units.pile_driver;
         assert.ok(b01.driver_caption.text.endsWith(`${driver.hp}/${driver.max_hp}`));
         assert.ok(b01.driver_caption.text_width + 8 <= b01.driver_caption.width, "The complete B01 HP fits below the sprite");

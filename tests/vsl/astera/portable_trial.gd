@@ -82,7 +82,8 @@ func _replay() -> void:
 			var state: Dictionary = game._battle_scene._snapshot
 			var view := game._battle_scene.get_node_or_null("View") as BattleView
 			if (state.get("units", {}).has_all(entry["units"]) and view != null and view.astera_art != null
-					and view.astera_art.icon("astera_kai") != null and not view.astera_art.quay_presentation):
+					and view.astera_art.has_illustrated_unit("astera_kai")
+					and view.astera_art.has_illustrated_lynx("astera_kai") and not view.astera_art.quay_presentation):
 				_pass(route, seed, bytes)
 				return
 	_fail(route, "Timed out waiting for title, load, exploration or battle")

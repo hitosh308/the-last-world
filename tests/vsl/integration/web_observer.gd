@@ -208,8 +208,8 @@ func _frame() -> Dictionary:
 		"battle_attempt": battle_snapshot.get("attempt", 0),
 		"battle_request": battle_request["request_id"] if battle_request is Dictionary else "",
 		"battle_actor": battle_snapshot.get("actor_id"),
-		"chapter_art": {"kai": battle_art.icon("astera_kai") != null,
-			"lux": not battle_art.lynx_pose("astera_kai", {}).is_empty(),
+		"chapter_art": {"kai": battle_art.has_illustrated_unit("astera_kai"),
+			"lux": battle_art.has_illustrated_lynx("astera_kai"),
 			"rina": battle_art.icon("eden_rina") != null, "quay": battle_art.quay_presentation}
 			if battle_art != null else {},
 		"battle_units": battle_snapshot.get("units", {}),

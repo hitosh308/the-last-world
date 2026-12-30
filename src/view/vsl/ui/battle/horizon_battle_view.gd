@@ -116,9 +116,10 @@ func _ready() -> void:
 	_backdrop.texture = (astera_art.background if astera_art != null and astera_art.background != null
 		else (MineBackdrop if in_mine else BACKDROP))
 	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	if astera_art != null and astera_art.illustrated:
+	if astera_art != null and astera_art.cover_backdrop():
 		_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_backdrop.texture_filter = TEXTURE_FILTER_NEAREST
+	_backdrop.texture_filter = (TEXTURE_FILTER_LINEAR if astera_art != null and astera_art.cover_backdrop()
+		and not astera_art.quay_presentation else TEXTURE_FILTER_NEAREST)
 	_backdrop.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_backdrop)
 	_backdrop.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -854,7 +855,7 @@ func _layout_backdrop() -> void:
 	if is_instance_valid(_result_view):
 		_backdrop.offset_bottom = 0.0
 		_layout_result_party()
-	elif astera_art != null and astera_art.illustrated:
+	elif astera_art != null and astera_art.cover_backdrop():
 		_backdrop.offset_bottom = 0.0
 	else:
 		var floor := _stage.get_global_rect().end.y - get_global_rect().position.y
@@ -887,7 +888,7 @@ func _layout_result_party() -> void:
 	var image_height := size.y
 	if astera_art != null:
 		floor = Vector2(0.70, 0.85)
-		if astera_art.illustrated:
+		if astera_art.cover_backdrop():
 			var texture_size := astera_art.background.get_size()
 			image_height = maxf(size.y, size.x * texture_size.y / texture_size.x)
 	var top := (size.y - image_height) * 0.5 + global_position.y - _stage.global_position.y
