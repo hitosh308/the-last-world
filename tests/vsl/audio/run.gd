@@ -5,6 +5,7 @@ const Resolver := preload("res://src/game/vsl/audio/asset_resolver.gd")
 const Silence := preload("res://tests/vsl/audio/silent_stream.gd")
 const Channel := Director.Channel
 const Result := Director.Result
+const SceneAudio := preload("res://src/game/vsl/audio/scene_audio.gd")
 
 class TestDirector extends Director:
 	var clock := 100
@@ -40,10 +41,79 @@ func _run() -> void:
 	assets.register_path(&"missing", "res://tests/vsl/audio/does-not-exist.wav")
 	_test_mixer(assets)
 	_test_gate_and_scope(assets)
+	_test_scene_boundaries(assets)
 	await _test_natural_finish(assets)
 	await create_timer(0.1).timeout
 	print("VSL Audio: %d checks, %d failures" % [_checks, _failures])
 	quit(0 if _failures == 0 else 1)
+
+
+func _test_scene_boundaries(assets: Resolver) -> void:
+	var director := TestDirector.new(assets, 8, 75, true)
+	root.add_child(director)
+	var audio := SceneAudio.new(director, {
+		"title": {"music": "a"},
+		"maps": {"port": {"music": "b", "ambience": "wind"}},
+		"states": {"port": {
+			"alert": {"music": "", "ambience": "rain"},
+			"dawn": {"music": "a"},
+			"unavailable": {"music": "missing"},
+		}},
+		"encounters": {"beast": {"music": "c"}},
+		"victories": {"beast": {"jingle": "bell"}},
+	}, 0.15)
+	var logo := audio.show_logo()
+	_expect(director._voices.is_empty() and director._pending.is_empty(), "publisher remains silent")
+	var title := audio.show_title()
+	_expect(title > logo and audio.show_title() == title and director._pending.size() == 1,
+		"title queues one loop before the first trusted input")
+	_expect(audio.play_effect(&"hit", logo) == Result.STALE, "the logo cannot play a late effect")
+	var coast := audio.show_world("port", "morning")
+	_expect(audio.play_effect(&"hit", coast) == Result.LOCKED, "early effects are not replayed later")
+	audio.unlock_from_gesture()
+	var music := director._current_loop(Channel.MUSIC)
+	var ambience := director._current_loop(Channel.AMBIENCE)
+	_expect(music != null and music.id == &"b" and ambience != null and ambience.id == &"wind",
+		"the first trusted input plays the latest exploration requests")
+	_expect(audio.show_world("port", "morning") == coast and director._current_loop(Channel.MUSIC) == music,
+		"repeated exploration frames keep the loop and its playback position")
+	audio.set_preferences(0.35, 0.6)
+	_expect(director.get_volume(Channel.MUSIC) == 0.35 and director.get_volume(Channel.AMBIENCE) == 0.6
+		and director.get_volume(Channel.SFX) == 0.6 and director.get_volume(Channel.UI) == 0.6,
+		"existing music and effects controls cover all configured channels")
+	var alert := audio.show_world("port", "alert")
+	_expect(alert > coast and director._current_loop(Channel.MUSIC) == null
+		and director._current_loop(Channel.AMBIENCE).id == &"rain",
+		"the ship trigger can leave only wind and waves")
+	var battle := audio.show_battle("beast", "beast/1")
+	_expect(battle > alert and director._current_loop(Channel.MUSIC).id == &"c",
+		"the fixed encounter takes over the music")
+	_expect(audio.show_victory("obsolete") == battle and director._find_voice(Channel.SFX, &"bell") == null,
+		"an older battle cannot cause a victory jingle")
+	var victory := audio.show_victory("beast/1")
+	var jingle := director._find_voice(Channel.SFX, &"bell")
+	_expect(jingle != null and victory > battle and audio.show_victory("beast/1") == victory
+		and director._find_voice(Channel.SFX, &"bell") == jingle,
+		"the victory jingle is played once for the live battle")
+	_expect(audio.show_battle("beast", "beast/1") == victory, "a late start cannot reopen a completed result")
+	var retry := audio.show_battle("beast", "beast/2")
+	_expect(retry > victory and audio.show_victory("beast/1") == retry
+		and audio.play_effect(&"hit", victory) == Result.STALE, "the new attempt invalidates the old battle and callbacks")
+	var dawn := audio.show_world("port", "dawn", true)
+	_expect(dawn > retry and director._find_voice(Channel.SFX, &"bell") == null
+		and director._current_loop(Channel.MUSIC).id == &"a"
+		and director._current_loop(Channel.AMBIENCE).id == &"wind",
+		"checkpoint restore resets previous voices and applies the new state with its map ambience")
+	_expect(audio.show_world("port", "dawn", true) > dawn,
+		"loading the same scene still invalidates delayed sounds")
+	audio.show_world("port", "unavailable")
+	_expect(director._current_loop(Channel.MUSIC) == null and director._current_loop(Channel.AMBIENCE).id == &"wind",
+		"missing music fades instead of carrying into the wrong scene")
+	audio.show_world("new_map", "default")
+	_expect(director._current_loop(Channel.MUSIC) == null and director._current_loop(Channel.AMBIENCE) == null,
+		"a map with no profile remains playable in silence")
+	root.remove_child(director)
+	director.queue_free()
 
 
 func _test_resolver(ogg: AudioStreamOggVorbis) -> void:
