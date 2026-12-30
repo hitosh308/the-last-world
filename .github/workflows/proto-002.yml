@@ -160,7 +160,9 @@ jobs:
         run: |
           python3 scripts/check-harbor-public.py --require-publication-gate
           registry=assets/vsl/astera/harbor_illustration/RIGHTS.json
-          if jq -e '(.records | length) == 0 or .publication_scope == "product_release"' "$registry" > /dev/null; then
+          if jq -e '(.records | length) == 0 or .publication_scope == "product_release"' "$registry" > /dev/null \
+            && jq -e 'all(.records[]; .product_release_decision == "approved")' \
+              assets/vsl/astera/OPENING_WINDOW_RIGHTS.json > /dev/null; then
             echo "product_zip=true" >> "$GITHUB_OUTPUT"
           fi
       - *configure-godot
@@ -177,6 +179,7 @@ jobs:
         run: |
           cp docs/vsl/vsl-004b-04/README.md build/web/G1-README.md
           cp assets/vsl/astera/RIGHTS.json build/web/ASTERA-RIGHTS.json
+          cp assets/vsl/astera/OPENING_WINDOW_RIGHTS.json build/web/ASTERA-OPENING-WINDOW-RIGHTS.json
           cp assets/vsl/astera/harbor_illustration/RIGHTS.json build/web/ASTERA-HARBOR-R3-RIGHTS.json
       - name: Package the Astera G1 Web build
         if: steps.harbor-publication.outputs.product_zip == 'true'
@@ -554,6 +557,7 @@ jobs:
             build/astera-browser/**/run.log
             build/astera-browser/**/backstreet-*.png
             build/astera-browser/**/laboratory-*.png
+            build/astera-browser/**/harbor-cg02-*.png
             build/astera-browser/**/harbor-e17-lift.png
             build/astera-browser/**/harbor-e22-*.png
             build/astera-browser/**/harbor-e24-*.png

@@ -181,6 +181,8 @@ func _frame() -> Dictionary:
 		"cg": surface.cg.picture.texture != null,
 		"cg_playback": surface.cg.playback_active,
 		"cg_elapsed": surface.cg.playback_elapsed,
+		"cg_phase": surface.cg.motion.phase,
+		"cg_receiver_light": surface.cg.motion.receiver_light,
 		"cg_can_confirm": surface.cg.accepts_confirmation(),
 		"cg_holding_skip": surface.cg._skip_input != null,
 		"effect": surface.effect.visible,

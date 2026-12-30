@@ -199,12 +199,21 @@ async function play(browser, origin, [width, height, dpr]) {
     async function prepareCgConfirmation(frame) {
         if (!frame.cg_playback) return;
         const cg01 = frame.event === "vs_s00_window";
-        const waitWithoutSkipping = cg01 && width === 1120 && dpr === 1;
+        const waitWithoutSkipping = width === 1120 && dpr === 1;
         const current = await wait(f => f.cg_playback && f.locked, "protected CG owns input");
         if (cg01 && checkLayout) await capture("laboratory-cg01-input");
         if (current.cg_elapsed < 5) {
             await enter();
             assert.equal((await page.evaluate(observe)).step, current.step, "A short press does not advance the CG");
+        }
+        if (waitWithoutSkipping && cg01) {
+            await wait(f => f.cg_phase === "receiver" && f.cg_receiver_light > 0.5,
+                "CG01 shows a local receiver strike");
+            await capture("laboratory-cg01-receiver");
+        }
+        if (waitWithoutSkipping && !cg01) {
+            await wait(f => f.cg_phase === "reveal", "CG02 opens from the port toward the ship");
+            await capture("harbor-cg02-reveal");
         }
         if (!waitWithoutSkipping) {
             const active = await wait(f => f.cg_can_confirm || f.buttons.some(b => b.text.includes("長押しでスキップ")),
@@ -233,6 +242,9 @@ async function play(browser, origin, [width, height, dpr]) {
         }
         const final = await wait(f => f.cg_can_confirm && f.cg && f.locked, "CG allows a separate confirmation");
         assert.equal(final.step, current.step);
+        assert.equal(final.cg_phase, cg01 ? "dark" : "plate");
+        assert.equal(final.cg_receiver_light, 0);
+        if (waitWithoutSkipping && !cg01) await capture("harbor-cg02-final");
         if (waitWithoutSkipping) record(`${frame.event} CG natural playback completed`);
     }
 
