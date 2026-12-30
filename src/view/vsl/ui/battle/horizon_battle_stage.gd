@@ -32,7 +32,8 @@ var _fx: Fx
 
 
 func _ready() -> void:
-	texture_filter = TEXTURE_FILTER_LINEAR if astera_art != null and astera_art.illustrated else TEXTURE_FILTER_NEAREST
+	texture_filter = (TEXTURE_FILTER_LINEAR if astera_art != null and astera_art.has_illustrated_party()
+		else TEXTURE_FILTER_NEAREST)
 	mouse_filter = MOUSE_FILTER_STOP
 	clip_contents = true
 	_fx = Fx.new()
@@ -94,7 +95,7 @@ func unit_icon(id: String, index: int, extent: Vector2) -> TextureRect:
 func lynx_icon(id: String) -> Texture2D:
 	if astera_art == null:
 		return LYNX
-	if astera_art.illustrated:
+	if astera_art.has_illustrated_lynx(id):
 		return astera_art.illustrated_lynx(id, {}, "").get("texture")
 	return astera_art.lynx_pose(id, {}).get("texture", LYNX)
 
@@ -102,12 +103,13 @@ func lynx_icon(id: String) -> Texture2D:
 func result_portraits(id: String, has_lynx: bool) -> Array[TextureRect]:
 	var person := unit_icon(id, party_art(id), Vector2.ZERO)
 	var companion := _picture(Vector2.ZERO)
-	if astera_art != null and astera_art.illustrated:
+	if astera_art != null:
 		if _result_outcome == "victory" and astera_art.has_illustrated_unit(id):
 			# Display bounds measured from the alpha of the registered battle PNGs.
 			person.texture = _crop_result_art(astera_art.illustration("kai_victory")["texture"],
 				Rect2(159, 76, 414, 488))
-		companion.texture_filter = TEXTURE_FILTER_LINEAR
+		if astera_art.has_illustrated_lynx(id):
+			companion.texture_filter = TEXTURE_FILTER_LINEAR
 	if person.texture == null:
 		person = portrait(party_art(id), Vector2.ZERO)
 	var pictures: Array[TextureRect] = [person]
@@ -187,16 +189,13 @@ func _result_art_for(id: String, images: Dictionary) -> Dictionary:
 	var figure := {}
 	var lynx := {}
 	var needs_lynx: bool = unit["lynx_name"] != null
-	var has_illustration := astera_art != null and astera_art.illustrated and astera_art.has_illustrated_unit(id)
+	var has_illustration := astera_art != null and astera_art.has_illustrated_unit(id)
 	if astera_art != null:
-		if astera_art.illustrated:
-			figure = astera_art.illustrated_unit(id, unit, {}, {}, _result_outcome, 0.0)
-			if needs_lynx:
-				lynx = astera_art.illustrated_lynx(id, {}, _result_outcome)
-		else:
-			figure = astera_art.unit_pose(id, unit, {}, {}, true, 0.0)
-			if needs_lynx:
-				lynx = astera_art.lynx_pose(id, {})
+		figure = (astera_art.illustrated_unit(id, unit, {}, {}, _result_outcome, 0.0) if has_illustration
+			else astera_art.unit_pose(id, unit, {}, {}, true, 0.0))
+		if needs_lynx:
+			lynx = (astera_art.illustrated_lynx(id, {}, _result_outcome) if astera_art.has_illustrated_lynx(id)
+				else astera_art.lynx_pose(id, {}))
 	if needs_lynx and lynx.is_empty():
 		lynx = {"texture": LYNX}
 	if figure.is_empty():
@@ -573,6 +572,10 @@ func _draw_unit(id: String, bounds: Rect2) -> void:
 		var scale := maxf(2.0, floorf(minf(bounds.size.x / 60.0, bounds.size.y / 89.0)))
 		if astera_art.is_beast(id):
 			scale = clampf(minf(bounds.size.x * 1.40 / 128.0, bounds.size.y / 86.0), 1.0, 3.0)
+		elif astera_art.has_illustrated_unit(id):
+			# The same visible neutral stance measurement used by the quay's illustrated lane.
+			scale = minf(art_size.x / 448.0, art_size.y / 480.0)
+			color = Color.WHITE
 		elif not quay:
 			var texture: Texture2D = picture["texture"]
 			scale = minf(art_size.x / texture.get_width(), art_size.y / texture.get_height())

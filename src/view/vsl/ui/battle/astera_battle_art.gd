@@ -21,9 +21,9 @@ const FX := [
 ]
 
 const ILLUSTRATED := "astera_battle_illustrated_"
-const POSES := [
-	"kai_ready", "kai_lunge", "kai_guard", "kai_cast", "kai_recoil", "kai_victory", "kai_defeat",
-	"lux_hover", "lux_focus", "lux_breath", "lux_victory", "lux_defeat",
+const KAI_POSES := ["kai_ready", "kai_lunge", "kai_guard", "kai_cast", "kai_recoil", "kai_victory", "kai_defeat"]
+const LUX_POSES := ["lux_hover", "lux_focus", "lux_breath", "lux_victory", "lux_defeat"]
+const BEAST_POSES := [
 	"beast_idle", "beast_swollen", "beast_raise", "beast_open_jaw", "beast_recoil", "beast_withdraw", "beast_slam",
 ]
 const ILLUSTRATED_FX := ["fx_slash", "fx_charge", "fx_impact", "fx_claw", "fx_dust", "fx_shield"]
@@ -47,7 +47,9 @@ func configure(bundle: Dictionary, units: Dictionary, lynxes: Dictionary,
 	quay_presentation = use_quay_presentation
 	_units = units.duplicate()
 	_lynxes = lynxes.duplicate()
-	illustrated = quay_presentation and bundle["tables"]["assets"].has(ILLUSTRATED + "kai_ready")
+	var registered: Dictionary = bundle["tables"]["assets"]
+	illustrated = quay_presentation and registered.has(ILLUSTRATED + "kai_ready")
+	_art.clear()
 	var ids: Array = units.values() + lynxes.values()
 	if quay_presentation:
 		ids += SPRITES + FX
@@ -55,8 +57,15 @@ func configure(bundle: Dictionary, units: Dictionary, lynxes: Dictionary,
 		# Retain the established carts, selection rings and registered fallbacks.
 		ids = units.values() + lynxes.values() + ["astera_battle_cart_intact", "astera_battle_cart_bent",
 			"astera_fx_fx_focus_ring", "astera_fx_fx_target_ring"]
-		for role: String in POSES + ILLUSTRATED_FX:
-			ids.append(ILLUSTRATED + role)
+		ids.append_array(_illustration_ids(KAI_POSES + LUX_POSES + BEAST_POSES + ILLUSTRATED_FX))
+	elif not quay_presentation:
+		# Chapter battles can reuse the approved ally poses with their own backdrop and enemy placements.
+		var kai := _illustration_ids(KAI_POSES)
+		var lux := _illustration_ids(LUX_POSES)
+		if KAI in units.values() and registered.has_all(kai):
+			ids.append_array(kai)
+		if LUX in lynxes.values() and registered.has_all(lux):
+			ids.append_array(lux)
 	for id: Variant in ids:
 		if id == null or _art.has(id):
 			continue
@@ -75,17 +84,30 @@ func configure(bundle: Dictionary, units: Dictionary, lynxes: Dictionary,
 	return true
 
 
+static func _illustration_ids(roles: Array) -> Array:
+	return roles.map(func(role: String) -> String: return ILLUSTRATED + role)
+
+
+func cover_backdrop() -> bool:
+	return background != null and (illustrated or not quay_presentation)
+
+
+func has_illustrated_party() -> bool:
+	return _art.has(ILLUSTRATED + "kai_ready") or _art.has(ILLUSTRATED + "lux_hover")
+
+
 func icon(id: String) -> Texture2D:
-	if illustrated:
-		match _units.get(id):
-			KAI: return illustration("kai_ready")["texture"]
-			BEAST: return illustration("beast_idle")["texture"]
+	if has_illustrated_unit(id):
+		var role := "beast_idle" if is_beast(id) else "kai_ready"
+		return illustration(role)["texture"]
 	return _art.get(_units.get(id), {}).get("texture")
 
 
 func unit_pose(id: String, info: Dictionary, effect: Dictionary, field: Dictionary, result: bool, motion: float) -> Dictionary:
 	var base: Variant = _units.get(id)
 	if not quay_presentation:
+		if has_illustrated_unit(id):
+			return illustrated_unit(id, info, effect, field, "", motion)
 		return _art.get(base, {})
 	var pose: Variant = base
 	var move: String = effect.get("motion", "")
@@ -119,6 +141,8 @@ func unit_pose(id: String, info: Dictionary, effect: Dictionary, field: Dictiona
 
 func lynx_pose(id: String, effect: Dictionary) -> Dictionary:
 	var pose: Variant = _lynxes.get(id)
+	if not quay_presentation and has_illustrated_lynx(id):
+		return illustrated_lynx(id, effect, "")
 	if quay_presentation and pose == LUX:
 		if (str(effect.get("option_id", "")).begins_with("link_art/")
 				or effect.get("option_id") == "art/astera_aimed_cut") and effect.get("motion") == "cast":
@@ -133,11 +157,13 @@ func illustration(role: String) -> Dictionary:
 
 
 func has_illustrated_unit(id: String) -> bool:
-	return _units.get(id) in [KAI, BEAST]
+	var base: Variant = _units.get(id)
+	return ((base == KAI and _art.has(ILLUSTRATED + "kai_ready"))
+		or (base == BEAST and _art.has(ILLUSTRATED + "beast_idle")))
 
 
 func has_illustrated_lynx(id: String) -> bool:
-	return _lynxes.get(id) == LUX
+	return _lynxes.get(id) == LUX and _art.has(ILLUSTRATED + "lux_hover")
 
 
 func illustrated_unit(id: String, unit: Dictionary, effect: Dictionary, field: Dictionary,
