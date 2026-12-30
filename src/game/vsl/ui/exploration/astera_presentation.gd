@@ -6,7 +6,8 @@ const CgView := preload("res://src/view/vsl/ui/dialogue/cg.gd")
 const BakeryReturn := preload("res://src/game/vsl/ui/exploration/astera_bakery_return.gd")
 const Components := preload("res://src/view/vsl/ui/common/horizon_components.gd")
 const ArmorDemonstration := preload("res://src/view/vsl/ui/dialogue/armor_demonstration.gd")
-const PROTECTED_CGS := ["astera_cg01_opening_r1", "astera_cg02_wind_r1"]
+const AsteraMotion := preload("res://src/view/vsl/ui/dialogue/astera_cg_motion.gd")
+const PROTECTED_CGS := [AsteraMotion.WINDOW, AsteraMotion.WIND]
 const POSE_ASSETS := [
 	"astera_cue_art_abduction", "astera_cue_art_rescue",
 	"astera_cue_art_mina_rescue_reach", "astera_cue_art_mina_throw",
@@ -46,10 +47,18 @@ func _init(bundle: Dictionary, surface: View, host: Host, world: H2, replacement
 func _show_cg(view: View, step: Dictionary) -> void:
 	var epoch := _epoch
 	super(view, step)
-	if _kind == "show_cg" and not _token.is_empty() and _epoch == epoch and step.get("asset_id") in PROTECTED_CGS:
-		var cg := view.cg as CgView
-		if cg != null:
-			cg.start_playback()
+	var id: Variant = step.get("asset_id")
+	if _kind != "show_cg" or _token.is_empty() or _epoch != epoch or id not in PROTECTED_CGS:
+		return
+	var cg := view.cg as CgView
+	if cg == null:
+		return
+	if id == AsteraMotion.WINDOW:
+		var off := _assets.resolve("astera_opening_receiver_off", "map_object")
+		var on := _assets.resolve("astera_opening_receiver_on", "map_object")
+		cg.start_playback(id, off["resource"] as Texture2D, on["resource"] as Texture2D)
+	else:
+		cg.start_playback(id)
 
 
 func _show_page(view: View) -> void:

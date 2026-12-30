@@ -75,6 +75,57 @@ export async function verifyHarbor(pack) {
 }
 
 
+export async function verifyAsteraArt(pack) {
+    const manifestPath = "data/vsl/astera-assets.json";
+    const prefix = "assets/vsl/astera/";
+    const rightsPaths = [prefix + "RIGHTS.json", prefix + "OPENING_WINDOW_RIGHTS.json"];
+    const fromCheckout = (path) => readFile(new URL("../../" + path, import.meta.url));
+    const manifest = await fromCheckout(manifestPath);
+    assert.deepEqual(pack.get(manifestPath), manifest, "The PCK contains the reviewed Astera asset registry");
+
+    const decisions = new Map();
+    const sourceByPath = new Map();
+    for (const file of rightsPaths) {
+        const bytes = await fromCheckout(file);
+        assert.deepEqual(pack.get(file), bytes, "The PCK retains " + file);
+        for (const record of JSON.parse(bytes).records) {
+            const { id, repo_path: path, sha256 } = record;
+            assert.match(path, /^assets\/vsl\/astera\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(png|svg)$/);
+            assert.ok(!sourceByPath.has(path), "Duplicate Astera source approval: " + path);
+            const key = "res://" + file + "#" + id;
+            assert.ok(!decisions.has(key), "Duplicate Astera rights reference: " + key);
+            decisions.set(key, record);
+            sourceByPath.set(path, record);
+
+            const original = await fromCheckout(path);
+            assert.equal(createHash("sha256").update(original).digest("hex"), sha256,
+                "Astera source matches the approved bytes: " + path);
+            remappedResource(pack, path + ".import");
+            if (pack.has(path)) assert.deepEqual(pack.get(path), original, "Packed raw source: " + path);
+        }
+    }
+
+    const titles = new Set([prefix + "title/title_background.png", prefix + "title/title_logo.png"]);
+    for (const path of titles) assert.ok(sourceByPath.has(path), "Missing reviewed title source: " + path);
+    const used = new Set(titles);
+    const assets = JSON.parse(manifest).records;
+    for (const { id, res_path, rights_ref } of assets) {
+        const approval = decisions.get(rights_ref);
+        assert.ok(approval, "Missing Astera rights reference for " + id);
+        assert.equal(res_path, "res://" + approval.repo_path, "Astera asset uses its approved path: " + id);
+        // A numbered frame/clip can share a PNG with its separately named cue.
+        used.add(approval.repo_path);
+    }
+    assert.deepEqual(used, new Set(sourceByPath.keys()), "All approved Astera art is covered by the registry or title");
+    const media = [...pack.keys()].filter((path) =>
+        path.startsWith(prefix) && !path.startsWith(prefix + "harbor_illustration/")
+        && /\.(?:png|svg|webp|jpe?g|avif|gif|bmp|tga|dds|ktx2|wav|ogg|mp3|flac|opus|m4a|aiff)(?:\.import)?$/i.test(path));
+    assert.deepEqual(media.filter((path) => !sourceByPath.has(path.replace(/\.import$/, ""))), [],
+        "The Astera PCK contains no media outside the approved art records");
+    return { assets: assets.length, sources: sourceByPath.size, rights: rightsPaths };
+}
+
+
 export async function verifyRelease(build) {
     const site = join(build, "web");
     const packPath = join(site, "index.pck");
@@ -86,6 +137,7 @@ export async function verifyRelease(build) {
 
     const publisher = await verifyPublisher(pack);
     const harbor = await verifyHarbor(pack);
+    const asteraArt = await verifyAsteraArt(pack);
     const components = Object.fromEntries(commonScripts.map((path) => {
         const remap = path + ".gd.remap";
         return [remap, remappedResource(pack, remap)];
@@ -113,6 +165,7 @@ export async function verifyRelease(build) {
             components,
             publisher,
             harbor,
+            asteraArt,
             font: {
                 source: fontPath,
                 resource: fontResource,

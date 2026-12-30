@@ -1,6 +1,7 @@
 extends "res://tests/vsl/presentation/run.gd"
 
 const D2 := preload("res://scenes/vsl/ui/dialogue/presentation.tscn")
+const Motion := preload("res://src/view/vsl/ui/dialogue/astera_cg_motion.gd")
 const LONG_TEXT := "「見張り台へ行こう。」風が強くなった。案内人の言葉を思い出しながら、崖沿いの細い道を進んだ。"
 
 
@@ -10,6 +11,7 @@ func _run() -> void:
 	if loaded["error"] == null:
 		var bundle: Dictionary = loaded["bundle"]
 		_dialogue_and_cg(bundle)
+		_astera_cg_motion()
 		_portrait_pages(bundle)
 		await _mouse_actions(bundle)
 		await _cue_lifecycle(bundle)
@@ -19,6 +21,52 @@ func _run() -> void:
 	await process_frame
 	print("VSL UI-IMP-04: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed else 0)
+
+
+func _astera_cg_motion() -> void:
+	var view := _surface()
+	var cg = view.cg
+	var plate := GradientTexture2D.new()
+	var receiver := GradientTexture2D.new()
+	view.show()
+	cg.show_picture(plate, "", false)
+	cg.start_playback(Motion.WINDOW, receiver, receiver)
+	_check(cg.motion.phase == "window" and not cg.motion.visible, "CG01 starts on the approved window plate")
+	cg.advance_playback(4.2, 4200, true)
+	_check(cg.motion.phase == "shutter" and cg.motion.visible, "CG01 closes its shutter before the receiver cut")
+	for peak: float in Motion.STRIKES:
+		cg.advance_playback(peak - cg.playback_elapsed, roundi(peak * 1000.0), true)
+		_check(cg.motion.phase == "receiver" and is_equal_approx(cg.motion.receiver_light, 1.0),
+			"CG01 reaches the receiver strike at %.1f seconds" % peak)
+		cg.advance_playback(0.4, roundi((peak + 0.4) * 1000.0), true)
+		_check(cg.motion.receiver_light == 0.0, "CG01 fully extinguishes between strikes")
+	cg.advance_playback(4.0, 12000, true)
+	_check(cg.motion.phase == "dark" and cg.accepts_confirmation(), "CG01 ends dark and waits for confirmation")
+	cg.clear()
+	_check(cg.motion.phase.is_empty() and not cg.motion.visible and cg.picture.texture == null,
+		"Clearing CG01 drops its artwork and never carries light into the next scene")
+
+	cg.show_picture(plate, "", false)
+	cg.start_playback(Motion.WINDOW, receiver)
+	cg.advance_playback(5.5, 5500, true)
+	_check(cg.motion.phase == "receiver" and cg.motion.receiver_light == 0.0,
+		"An incomplete receiver pair keeps the cut dark")
+	cg.clear()
+	cg.show_picture(plate, "", false)
+	cg.start_playback(Motion.WIND)
+	_check(cg.motion.phase == "port" and Motion._wind_region(0.0).position.y >= 0.4,
+		"CG02 uses a lower port crop before revealing the ship")
+	cg.advance_playback(3.5, 3500, true)
+	_check(cg.motion.phase == "reveal" and Motion._wind_region(3.5).size.x > Motion.WIND_START.size.x,
+		"CG02 widens the view as playback advances")
+	cg.advance_playback(2.0, 5500, true)
+	_check(cg.motion.phase == "plate" and not cg.motion.visible and cg.picture.texture == plate,
+		"CG02 returns to the original plate after the reveal")
+	cg.clear()
+	cg.show_picture(plate, "", false)
+	_check(cg.motion.phase.is_empty() and cg.accepts_confirmation(),
+		"An ordinary CG still allows immediate confirmation")
+	view.free()
 
 
 func _surface() -> Control:

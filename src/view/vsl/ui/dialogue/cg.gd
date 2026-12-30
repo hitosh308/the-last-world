@@ -5,6 +5,7 @@ signal cancel_requested
 
 const Components := preload("res://src/view/vsl/ui/common/horizon_components.gd")
 const Tokens := preload("res://src/view/vsl/ui/common/horizon_theme.gd")
+const AsteraMotion := preload("res://src/view/vsl/ui/dialogue/astera_cg_motion.gd")
 const PLAYBACK_SECONDS := 10.0
 const LOCKOUT_SECONDS := 0.8
 const HOLD_MS := 1500
@@ -16,6 +17,7 @@ var advance := Components.button("確認", true)
 var back := Components.button("取消")
 var playback_active := false
 var playback_elapsed := 0.0
+var motion := AsteraMotion.new()
 
 var _skip := Components.button("S / Y　長押しでスキップ")
 var _progress := ProgressBar.new()
@@ -48,6 +50,9 @@ func _ready() -> void:
 	picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(picture)
+	picture.add_child(motion)
+	motion.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	motion.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.custom_minimum_size.y = 48.0
@@ -95,7 +100,8 @@ func clear() -> void:
 	scroll.scroll_vertical = 0
 
 
-func start_playback() -> void:
+func start_playback(shot := "", receiver_off: Texture2D = null, receiver_on: Texture2D = null) -> void:
+	motion.begin(shot, picture.texture, receiver_off, receiver_on)
 	playback_active = true
 	playback_elapsed = 0.0
 	_waiting_for_release = true
@@ -161,6 +167,7 @@ func advance_playback(delta: float, now_ms: int, controls_neutral: bool) -> void
 
 
 func _refresh_playback_controls(now_ms: int = Time.get_ticks_msec()) -> void:
+	motion.render_at(playback_elapsed)
 	var at_end := playback_elapsed >= PLAYBACK_SECONDS
 	advance.visible = at_end and _skip_input == null
 	advance.disabled = not accepts_confirmation()
@@ -179,6 +186,7 @@ func _reset_hold() -> void:
 func _reset_playback() -> void:
 	set_process(false)
 	playback_active = false
+	motion.clear()
 	_skip_input = null
 	_skip.hide()
 	_progress.hide()
