@@ -14,6 +14,7 @@ func _run() -> void:
 		_dialogue_and_cg(bundle)
 		_astera_cg_motion()
 		_layered_motion()
+		_skip_releases_with_changed_modifiers()
 		_portrait_pages(bundle)
 		await _mouse_actions(bundle)
 		await _cue_lifecycle(bundle)
@@ -102,6 +103,52 @@ func _layered_motion() -> void:
 	cg.advance_playback(1.8, 8500, true)
 	_check(not cg.motion.visible and cg.picture.texture == plate and not cg.accepts_confirmation(),
 		"The original ship plate returns at 8.5 seconds with confirmation still gated")
+	view.free()
+
+
+func _skip_releases_with_changed_modifiers() -> void:
+	var view := _surface()
+	var cg = view.cg
+	view.show()
+	cg.show_picture(GradientTexture2D.new(), "", false)
+	cg.start_playback(Motion.WINDOW)
+	cg.advance_playback(1.0, 1000, true)
+
+	var key_down := InputEventKey.new()
+	key_down.device = 4
+	key_down.physical_keycode = KEY_S
+	key_down.shift_pressed = true
+	key_down.pressed = true
+	var key_up := InputEventKey.new()
+	key_up.device = 4
+	key_up.physical_keycode = KEY_S
+	cg.consume_playback_input(key_down, 1000)
+	cg.consume_playback_input(key_up, 1300)
+	cg.advance_playback(1.0, 2300, true)
+	_check(cg._skip_input == null and cg.playback_elapsed < cg.PLAYBACK_SECONDS,
+		"Releasing a changed modifier cannot turn a short skip key press into a full hold")
+
+	cg.clear()
+	cg.show_picture(GradientTexture2D.new(), "", false)
+	cg.start_playback(Motion.WIND)
+	cg.advance_playback(1.0, 2300, true)
+	var point: Vector2 = cg._skip.get_global_rect().get_center()
+	var mouse_down := InputEventMouseButton.new()
+	mouse_down.position = point
+	mouse_down.button_index = MOUSE_BUTTON_LEFT
+	mouse_down.ctrl_pressed = true
+	mouse_down.pressed = true
+	var mouse_up := InputEventMouseButton.new()
+	mouse_up.position = point
+	mouse_up.button_index = MOUSE_BUTTON_LEFT
+	cg.consume_playback_input(mouse_down, 2300)
+	_check(cg._skip_input == mouse_down, "The skip button recognizes the held pointer")
+	cg.advance_playback(0.0, 3800, false)
+	_check(not cg.accepts_confirmation(), "A held skip at the final image is not confirmation")
+	cg.consume_playback_input(mouse_up, 3820)
+	cg.advance_playback(0.0, 3821, true)
+	_check(cg._skip_input == null and cg.accepts_confirmation(),
+		"A mouse release still unlocks confirmation when Ctrl was released first")
 	view.free()
 
 
