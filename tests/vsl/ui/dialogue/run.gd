@@ -2,6 +2,7 @@ extends "res://tests/vsl/presentation/run.gd"
 
 const D2 := preload("res://scenes/vsl/ui/dialogue/presentation.tscn")
 const Motion := preload("res://src/view/vsl/ui/dialogue/astera_cg_motion.gd")
+const Layers := preload("res://src/view/vsl/ui/dialogue/astera_cg_layers.gd")
 const LONG_TEXT := "「見張り台へ行こう。」風が強くなった。案内人の言葉を思い出しながら、崖沿いの細い道を進んだ。"
 
 
@@ -12,6 +13,7 @@ func _run() -> void:
 		var bundle: Dictionary = loaded["bundle"]
 		_dialogue_and_cg(bundle)
 		_astera_cg_motion()
+		_layered_motion()
 		_portrait_pages(bundle)
 		await _mouse_actions(bundle)
 		await _cue_lifecycle(bundle)
@@ -66,6 +68,40 @@ func _astera_cg_motion() -> void:
 	cg.show_picture(plate, "", false)
 	_check(cg.motion.phase.is_empty() and cg.accepts_confirmation(),
 		"An ordinary CG still allows immediate confirmation")
+	view.free()
+
+
+func _layered_motion() -> void:
+	var view := _surface()
+	var cg = view.cg
+	var plate := GradientTexture2D.new()
+	var layers := {}
+	for name: String in Layers.WINDOW_LAYERS:
+		layers[name] = GradientTexture2D.new()
+	view.show()
+	cg.show_picture(plate, "", false)
+	cg.start_playback(Motion.WINDOW, null, null, layers)
+	_check(cg.motion.phase == "window" and cg.motion.visible,
+		"The registered window layers cover the bare original during the opening")
+	cg.advance_playback(5.5, 5500, true)
+	_check(cg.motion._glow.texture == layers["cg01_receiver_hd_emission_r002"]
+		and cg.motion._glow.visible and cg.motion.receiver_light > 0.99,
+		"The layered receiver uses the registered emission texture at each strike")
+	cg.clear()
+	cg.show_picture(plate, "", false)
+	cg.start_playback(Motion.WIND)
+	_check(cg.motion._layers.is_empty() and cg.motion._glow.texture == null,
+		"A subsequent CG cannot use the previous layer collection")
+	for name: String in Layers.WIND_LAYERS:
+		layers[name] = GradientTexture2D.new()
+	cg.clear()
+	cg.show_picture(plate, "", false)
+	cg.start_playback(Motion.WIND, null, null, layers)
+	cg.advance_playback(6.7, 6700, true)
+	_check(cg.motion.visible and cg.motion.phase == "plate", "The ship layers continue after the reveal")
+	cg.advance_playback(1.8, 8500, true)
+	_check(not cg.motion.visible and cg.picture.texture == plate and not cg.accepts_confirmation(),
+		"The original ship plate returns at 8.5 seconds with confirmation still gated")
 	view.free()
 
 

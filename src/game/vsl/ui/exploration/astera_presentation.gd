@@ -3,11 +3,16 @@ extends "res://src/game/vsl/presentation_port.gd"
 
 const H2 := preload("res://src/view/vsl/ui/exploration/exploration_h2.gd")
 const CgView := preload("res://src/view/vsl/ui/dialogue/cg.gd")
+const CgLayers := preload("res://src/view/vsl/ui/dialogue/astera_cg_layers.gd")
 const BakeryReturn := preload("res://src/game/vsl/ui/exploration/astera_bakery_return.gd")
 const Components := preload("res://src/view/vsl/ui/common/horizon_components.gd")
 const ArmorDemonstration := preload("res://src/view/vsl/ui/dialogue/armor_demonstration.gd")
 const AsteraMotion := preload("res://src/view/vsl/ui/dialogue/astera_cg_motion.gd")
 const PROTECTED_CGS := [AsteraMotion.WINDOW, AsteraMotion.WIND]
+const LOCATION_BACKDROPS := {
+	"vs_s04_meet_researcher": ["eden_observatory", "vs_s04_eden_arrived", "observatory"],
+	"vs_s06_observe_prisoner": ["novapolis_clinic", "vs_s06_clinic_arrived", "clinic"],
+}
 const POSE_ASSETS := [
 	"astera_cue_art_abduction", "astera_cue_art_rescue",
 	"astera_cue_art_mina_rescue_reach", "astera_cue_art_mina_throw",
@@ -34,6 +39,7 @@ var _rescue_shot := ""
 var _sea_fade: Tween
 var _first_light: Tween
 var _dawn_crew_visible := false
+var _location_backdrop: TextureRect
 var _armor_demonstration: ArmorDemonstration
 
 
@@ -56,12 +62,26 @@ func _show_cg(view: View, step: Dictionary) -> void:
 	if id == AsteraMotion.WINDOW:
 		var off := _assets.resolve("astera_opening_receiver_off", "map_object")
 		var on := _assets.resolve("astera_opening_receiver_on", "map_object")
-		cg.start_playback(id, off["resource"] as Texture2D, on["resource"] as Texture2D)
+		cg.start_playback(id, off["resource"] as Texture2D, on["resource"] as Texture2D,
+			_load_cg_layers(CgLayers.WINDOW_LAYERS))
 	else:
-		cg.start_playback(id)
+		cg.start_playback(id, null, null, _load_cg_layers(CgLayers.WIND_LAYERS))
+
+
+func _load_cg_layers(names: Array) -> Dictionary:
+	var layers := {}
+	for key: String in names:
+		var result := _assets.resolve("astera_chapter1_" + key, "cg")
+		var texture := result["resource"] as Texture2D
+		if result["error"] != null or texture == null:
+			return {}
+		layers[key] = texture
+	return layers
 
 
 func _show_page(view: View) -> void:
+	if _page == 0:
+		_show_location_backdrop(view)
 	# The worker's line is the cut from the retreating beast to the closed lift.
 	_show_lift(_dialogue_id == "beast_withdraws" and _page == 1)
 	var bridge := ""
@@ -98,6 +118,23 @@ func _show_page(view: View) -> void:
 			_show_armor_demo(view, false)
 		elif _dialogue_id == "vs_s06_lift_exterior_clasp" and _at_story_point("novapolis_clinic", "vs_s06_clasp_identified"):
 			_show_armor_demo(view, true)
+
+
+func _show_location_backdrop(view: View) -> void:
+	var scene: Array = LOCATION_BACKDROPS.get(_dialogue_id, [])
+	if scene.is_empty() or not _at_story_point(scene[0], scene[1]):
+		return
+	var result := _assets.resolve("astera_chapter1_" + scene[2], "cg")
+	if result["error"] != null or not result["resource"] is Texture2D:
+		return
+	_location_backdrop = TextureRect.new()
+	_location_backdrop.texture = result["resource"]
+	_location_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_location_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_location_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	view.add_child(_location_backdrop)
+	view.move_child(_location_backdrop, 0)
+	_location_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 func _show_armor_demo(view: View, cut: bool) -> void:
@@ -306,6 +343,10 @@ static func _opening_sound(bell: bool) -> AudioStreamWAV:
 
 
 func _clear() -> void:
+	if is_instance_valid(_location_backdrop):
+		_location_backdrop.hide()
+		_location_backdrop.queue_free()
+		_location_backdrop = null
 	if is_instance_valid(_armor_demonstration):
 		_armor_demonstration.hide()
 		_armor_demonstration.queue_free()
